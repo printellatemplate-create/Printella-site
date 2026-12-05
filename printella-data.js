@@ -610,12 +610,32 @@ async function lookupOrder(u) {
 /* Helpers shared by both pages */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : '#'; }
+/* "Perfect for" on Printella Finds. Whatever way the uses are typed (commas, bullets •, slashes /, new lines),
+   they become little tags. A long sentence stays a sentence. */
+function perfectForParts(note) {
+  note = String(note || '').trim();
+  if (!note) return null;
+  const seen = new Set();
+  const parts = note.split(/\s*(?:\r?\n|,|;|\||\/|•|·|●|◦|▪|★|☆|♡|❤|✓|✔|(?:^|\s)[-–*]\s)\s*/)
+    .map(x => x.replace(/^[\s\-–*.:]+|[\s.:]+$/g, '').replace(/\s+/g, ' '))
+    .filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()))
+    .map(x => x.charAt(0).toUpperCase() + x.slice(1));
+  const isTags = parts.length > 1 ? parts.length <= 24 && parts.every(x => x.length <= 40)
+    : parts.length === 1 && parts[0].length <= 30 && !/[.!?]$/.test(note);
+  return isTags ? { tags: parts } : { text: note };
+}
+function perfectForHtml(note) {
+  const p = perfectForParts(note);
+  if (!p) return '';
+  const heart = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z"/></svg>';
+  return `<div class="ffor"><b>${heart}Perfect for</b>${p.tags ? `<ul>${p.tags.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(p.text)}</p>`}</div>`;
+}
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
-  esc, safeUrl, safeImg
+  esc, safeUrl, safeImg, perfectForParts, perfectForHtml
 };
 })();

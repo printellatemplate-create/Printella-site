@@ -1829,13 +1829,7 @@ route(true);
 
 /* ---- Finds ---- */
 let FINDS=[],findCat='all';
-/* "Perfect for" box on each find: comma-separated uses become little tags, a sentence stays a sentence. */
-function perfectFor(note){
-  note=String(note||'').trim();if(!note)return '';
-  const parts=note.split(/\s*(?:,|\n|;|·|•)\s*/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
-  const tags=parts.length>1&&parts.length<=8&&parts.every(x=>x.length<=32);
-  return `<div class="ffor"><b><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Perfect for</b>${tags?`<ul>${parts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(note)}</p>`}</div>`;
-}
+const perfectFor=Printella.perfectForHtml;
 const catOf=f=>String(f.category||'').trim();
 function renderFinds(){
   /* Category buttons, in the order set in the admin panel. Only categories that have items show. */

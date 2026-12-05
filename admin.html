@@ -196,6 +196,14 @@ textarea.field{min-height:90px;resize:vertical}
 #fc-icons label:has(input:checked){border-color:var(--deep);background:var(--soft)}
 #fc-icons label:has(input:focus-visible){outline:3px dashed var(--deep);outline-offset:2px}
 .thumb svg{width:80%;height:80%}
+.ffor{margin-top:10px;padding:10px 12px 12px;border-radius:16px;background:var(--soft)}
+.ffor b{display:flex;align-items:center;gap:5px;font:700 13px Quicksand,sans-serif;margin-bottom:6px}
+.ffor b svg{width:15px;height:15px;color:var(--deep);flex:none}
+.ffor ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ffor li{padding:3px 11px;border-radius:999px;background:var(--paper);font:700 13px/1.4 Quicksand,sans-serif}
+.ffor p{margin:0;font-size:14px}
+.pfprev{margin-top:8px}
+.pfprev>span{font:700 12px Quicksand,sans-serif;color:var(--muted)}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
 .bdz{border:0;margin:0;padding:0}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -756,7 +764,7 @@ const FIELDS={
     {k:'category',label:'Category',type:'select',opts:[['','No category']],hint:'Add, rename or add pictures to categories in the Finds categories box above.'},
     {k:'store',label:'Shop',type:'text',ph:'Shopee',list:['Shopee','Lazada','TikTok Shop','Amazon']},
     {k:'price',label:'Shop price (optional)',type:'text',ph:'₱120',hint:'Shown as "About ₱120". Prices in the shop may change.'},
-    {k:'note',label:'Perfect for (what it\'s used for)',type:'textarea',max:200,ph:'Planner stickers, labels, journaling',hint:'Shown on your website under "Perfect for" so buyers know what the item is for. Separate uses with commas to show them as little tags, or write one short sentence.'},
+    {k:'note',label:'Perfect for (what it\'s used for)',type:'textarea',max:500,ph:'Planner stickers, labels, journaling',hint:'Type the uses any way you like: commas, • bullets, / slashes or one per line. Each one becomes a cute little tag on your website. Tip: add an emoji in front, like 📸 Photo prints.'},
     {k:'link',label:'Your affiliate link',type:'url',req:true,ph:'https://s.shopee.ph/…'},
     {k:'image',label:'Product photo',type:'image'},
     {k:'kind',label:'Drawing to show if there is no photo',type:'select',opts:[['paper','Paper'],['cutter','Scissors / cutter'],['tape','Tape'],['other','Shopping bag']]},
@@ -867,6 +875,7 @@ function resetForm(col){
   if(hasImg(col)){showImg(col);$(`${col}-image-h`).textContent="JPG or PNG. It's resized automatically."}
   $(`${col}-err`).textContent='';$(`${col}-save`).textContent='Add';$(`${col}-cancel`).hidden=true;
   $(`f-${col}-title`).textContent=TITLES[col][0];
+  if(col==='finds'&&window.showPerfectFor)showPerfectFor();
 }
 const nextSort=()=>data.faqs.reduce((m,f)=>Math.max(m,Number(f.sort)||0),0)+1;
 function editItem(col,id){
@@ -877,6 +886,7 @@ function editItem(col,id){
   if(hasImg(col))showImg(col);
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
+  if(col==='finds'&&window.showPerfectFor)showPerfectFor();
   $(`${col}-${FIELDS[col][0].k}`).focus();$(`f-${col}`).scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function saveItem(col){
@@ -1725,6 +1735,14 @@ addEventListener('beforeunload',e=>{if(contentDirty||catsDirty){e.preventDefault
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
+/* Live preview of "Perfect for" while typing */
+{
+  const ta=$('finds-note'),box=document.createElement('div');box.className='pfprev';box.setAttribute('aria-live','polite');
+  ta.parentNode.appendChild(box);
+  window.showPerfectFor=()=>{const h=P.perfectForHtml(ta.value);box.innerHTML=h?`<span>Preview on your website:</span>${h}`:''};
+  ta.addEventListener('input',showPerfectFor);
+}
+showPerfectFor();
 resetFc();
 renderCats();resetForm('templates');
 let started=false;
