@@ -1469,7 +1469,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206d"></script>
+<script src="printella-data.js?v=20261206e"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -1829,7 +1829,8 @@ route(true);
 
 /* ---- Finds ---- */
 let FINDS=[],findCat='all';
-const perfectFor=Printella.perfectForHtml;
+/* Falls back to plain text if an old copy of printella-data.js is still cached. */
+const perfectFor=Printella.perfectForHtml||(n=>n?`<p>${esc(n)}</p>`:'');
 const catOf=f=>String(f.category||'').trim();
 function renderFinds(){
   /* Category buttons, in the order set in the admin panel. Only categories that have items show. */
@@ -1847,7 +1848,7 @@ function renderFinds(){
   /* Each button shows the category's uploaded picture, or else its icon. */
   const icon=v=>{
     const d=v==='all'||v==='other'?null:defOf(v),u=d?safeImg(d.image):'';
-    return `<span class="cimg" aria-hidden="true">${u?`<img src="${esc(u)}" alt="">`:Printella.catIconSvg(d?Printella.catIconKey(d):v)}</span>`;
+    return `<span class="cimg" aria-hidden="true">${u?`<img src="${esc(u)}" alt="">`:(Printella.catIconSvg?Printella.catIconSvg(d&&Printella.catIconKey?Printella.catIconKey(d):v):'')}</span>`;
   };
   bar.innerHTML=cats.length?btns.map(([v,l])=>`<button type="button" data-fcat="${esc(v)}" aria-pressed="${v===findCat}">${icon(v)}${esc(l)}</button>`).join(''):'';
   const list=FINDS.filter(f=>findCat==='all'||(findCat==='other'?!catOf(f):catOf(f)===findCat));
