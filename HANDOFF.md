@@ -39,6 +39,16 @@ Facebook links, payment accounts and QR codes.
 - Greeting: edited in admin → Home extras → Greeting (show/hide, morning/afternoon/evening/late-night text, an extra message, and holiday greetings with start/end dates that repeat every year). Saved in `settings.data.greeting`; `renderGreeting()` in `index.html` picks the text by the visitor's own clock.
 - Visitors: each visit is one anonymous row in `visits` (random browser id, where they came from, phone/tablet/computer), counted once per browser tab. Visitors can only insert; the admin reads totals through `visit_stats()` (Manila dates). Admin → Visitors tab. The admin's own browser stops being counted after logging in once (`localStorage printella-is-admin`). Sharing a link with `?from=Name` labels the source.
 
+## Shop tools (added 2026-12-05)
+- **Sale price:** `templates.sale_price` (empty = no sale). Cards show the old price crossed out and a "₱X off" tag; Buy now charges the sale price.
+- **Popular ribbon:** each Download/Buy tap adds a row to `template_views` (visitors can only insert). `popular_templates()` returns unique viewers per template for 60 days. The top 3 with 3 or more get the ribbon. Admin → Visitors shows the most viewed.
+- **Orders:** admin → Orders tab (`orders` table, admin only). Buyers use "Check my order" on Home, which calls `order_lookup(u)` and only returns orders for that exact username.
+- **Reviews:** visitors post to `reviews` (always saved hidden). Admin → Reviews → Approve. Stars show on template cards.
+- **Mailing list:** `subscribers` (visitors insert only), admin → Mailing list (Copy all / Remove).
+- **Shop tools tab:** shop status (open/busy/break), promo codes, bundle deals, and on/off switches for Popular, Template of the day, How to order, Reviews, Check my order and Join our list. Saved in `settings.data.shop`, `promos` and `bundles`.
+- **Printing tips:** admin → Printing tips (`settings.data.tips`), shown at `#tips` in the menu.
+- **Categories:** no delete button. The eye button hides a category (`hidden: true` in `settings.data.categories`); its button and its templates disappear from the website.
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.

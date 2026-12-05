@@ -201,3 +201,109 @@ create policy "visitors are counted" on public.visits for insert to anon, authen
 drop policy if exists "admin reads visits" on public.visits;
 create policy "admin reads visits" on public.visits for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
 -- visit_stats(): totals for the admin Visitors tab (admin only). See the live database for the full function body.
+
+-- ===== Shop tools (sale price, popular, orders, reviews, mailing list) =====
+-- Sale price on templates (empty = no sale)
+alter table public.templates add column if not exists sale_price integer check (sale_price is null or sale_price >= 0);
+
+-- Template views (for "Popular" ribbons and the admin's most viewed list)
+create table if not exists public.template_views (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  template_id text not null check (char_length(template_id) between 1 and 64),
+  visitor text not null default '' check (char_length(visitor) <= 64)
+);
+alter table public.template_views enable row level security;
+drop policy if exists "visitors add views" on public.template_views;
+create policy "visitors add views" on public.template_views for insert to anon, authenticated with check (true);
+drop policy if exists "admin manages views" on public.template_views;
+create policy "admin manages views" on public.template_views for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create index if not exists template_views_created on public.template_views (created_at);
+
+create or replace function public.popular_templates()
+returns table (template_id text, views bigint)
+language sql stable security definer set search_path = ''
+as $$
+  select v.template_id, count(distinct case when v.visitor = '' then v.id::text else v.visitor end) as views
+  from public.template_views v
+  where v.created_at > now() - interval '60 days'
+  group by v.template_id
+  order by views desc
+  limit 50
+$$;
+revoke all on function public.popular_templates() from public;
+grant execute on function public.popular_templates() to anon, authenticated;
+
+-- Orders (admin writes; buyers look up their own by @username)
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 40),
+  item text not null default '' check (char_length(item) <= 120),
+  status text not null default 'received' check (status in ('received','paid','making','sent','done')),
+  note text not null default '' check (char_length(note) <= 300),
+  hidden boolean not null default false
+);
+alter table public.orders enable row level security;
+drop policy if exists "admin manages orders" on public.orders;
+create policy "admin manages orders" on public.orders for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create or replace function private.touch_updated() returns trigger language plpgsql set search_path = '' as $$ begin new.updated_at := now(); return new; end $$;
+drop trigger if exists orders_touch on public.orders;
+create trigger orders_touch before update on public.orders for each row execute function private.touch_updated();
+
+create or replace function public.order_lookup(u text)
+returns table (item text, status text, note text, updated_at timestamptz)
+language sql stable security definer set search_path = ''
+as $$
+  select o.item, o.status, o.note, o.updated_at
+  from public.orders o
+  where char_length(trim(u)) >= 2
+    and lower(regexp_replace(o.name, '^@+', '')) = lower(regexp_replace(trim(u), '^@+', ''))
+    and not o.hidden
+  order by o.created_at desc
+  limit 10
+$$;
+revoke all on function public.order_lookup(text) from public;
+grant execute on function public.order_lookup(text) to anon, authenticated;
+
+-- Reviews (visitors post; they stay hidden until the admin approves)
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  template_id text not null default '' check (char_length(template_id) <= 64),
+  name text not null default '' check (char_length(name) <= 40),
+  stars integer not null default 5 check (stars between 1 and 5),
+  message text not null default '' check (char_length(message) <= 400),
+  hidden boolean not null default true
+);
+alter table public.reviews enable row level security;
+drop policy if exists "public reads approved reviews" on public.reviews;
+create policy "public reads approved reviews" on public.reviews for select to public using (hidden = false or (select private.is_admin()));
+drop policy if exists "visitors post reviews" on public.reviews;
+create policy "visitors post reviews" on public.reviews for insert to anon, authenticated with check (hidden = true and char_length(message) >= 1);
+drop policy if exists "admin manages reviews" on public.reviews;
+create policy "admin manages reviews" on public.reviews for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+
+-- Mailing list ("Join our list")
+create table if not exists public.subscribers (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  contact text not null check (char_length(contact) between 3 and 100),
+  hidden boolean not null default false
+);
+alter table public.subscribers enable row level security;
+drop policy if exists "visitors join list" on public.subscribers;
+create policy "visitors join list" on public.subscribers for insert to anon, authenticated with check (hidden = false);
+drop policy if exists "admin manages subscribers" on public.subscribers;
+create policy "admin manages subscribers" on public.subscribers for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+
+do $$
+declare t text;
+begin
+  foreach t in array array['orders','reviews','subscribers'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
