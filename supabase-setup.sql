@@ -602,3 +602,7 @@ end $$;
 revoke all on function private.planner_new_code() from public, anon, authenticated;
 revoke all on function public.planner_claim(text) from public;
 grant execute on function public.planner_claim(text) to anon, authenticated;
+
+-- More thank-you note card styles (Dec 2026)
+alter table public.notes drop constraint if exists notes_style_check;
+alter table public.notes add constraint notes_style_check check (style in ('paper','sticky','letter','cloud','heart','star','grid','kraft','polaroid','gingham','berry','chalk','bubble','ticket'));

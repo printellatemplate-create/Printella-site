@@ -615,6 +615,32 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .ncard.s-star{background:radial-gradient(circle,#fff 1.6px,transparent 2px) 0 0/18px 18px,linear-gradient(160deg,#d8ccf6,#c9dcf7);color:#2a2150;outline-color:#fff}
 .ncard.s-star .tape{background:rgba(255,227,122,.8)}
 .ncard.s-star footer,.ncard.s-heart footer,.ncard.s-letter footer{color:inherit;opacity:.8}
+.ncard.s-grid{background:linear-gradient(#d3eee8 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,#d3eee8 1px,#fff 1px) 0 0/20px 20px;color:#1d3f3b;outline-color:#a6dcd6}
+.ncard.s-grid .tape{background:rgba(166,220,214,.85)}
+.ncard.s-kraft{background:radial-gradient(circle,rgba(120,80,30,.12) 1px,transparent 1.5px) 0 0/9px 9px,#d9b98c;color:#45290f;outline:2px dashed rgba(255,248,235,.9);outline-offset:-9px}
+.ncard.s-kraft .tape{background:rgba(255,255,255,.55)}
+.ncard.s-polaroid{background:#fff;padding:14px 14px 30px;border-radius:6px;outline:0;color:#3a3340;box-shadow:0 12px 24px rgba(0,0,0,.16)}
+.ncard.s-polaroid p{background:linear-gradient(160deg,#e6f3ff,#fde6f0);padding:22px 16px;border-radius:3px;min-height:96px;margin-bottom:14px}
+.ncard.s-polaroid footer{justify-content:center;color:#6b6070}
+.ncard.s-polaroid .tape{background:rgba(255,227,122,.75);width:70px}
+.ncard.s-gingham{background:repeating-linear-gradient(0deg,rgba(246,140,170,.28) 0 14px,transparent 14px 28px),repeating-linear-gradient(90deg,rgba(246,140,170,.28) 0 14px,#fff 14px 28px);color:#5a1a35;outline:0}
+.ncard.s-gingham p,.ncard.s-gingham footer{background:rgba(255,255,255,.88);border-radius:14px;padding:10px 12px}
+.ncard.s-gingham .tape{background:rgba(255,255,255,.7)}
+.ncard.s-berry{background:radial-gradient(ellipse 1.6px 2.4px,#fff6c2 90%,transparent) 0 0/22px 22px,radial-gradient(ellipse 1.6px 2.4px,#fff6c2 90%,transparent) 11px 11px/22px 22px,#ffb7c6;color:#4f0f22;border-radius:22px 22px 40px 40px;outline-color:#fff;padding-top:32px}
+.ncard.s-berry .tape{display:none}
+.ncard.s-berry::before{content:"🍃";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-10deg);font-size:26px}
+.ncard.s-berry p{background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
+.ncard.s-chalk{background:radial-gradient(circle,rgba(255,255,255,.05) 1px,transparent 1.5px) 0 0/7px 7px,#35524a;color:#f6f2e6;border-radius:12px;outline:0;border:8px solid #b08257;box-shadow:inset 0 0 18px rgba(0,0,0,.3),0 10px 22px rgba(0,0,0,.2)}
+.ncard.s-chalk .tape{display:none}
+.ncard.s-chalk p{font-family:var(--ufont);letter-spacing:.3px}
+.ncard.s-chalk footer{color:#e4eee6}.ncard.s-chalk footer svg{color:#ffc3d6}
+.ncard.s-bubble{background:#d9f0ff;color:#173650;border-radius:26px;outline:0;margin-bottom:30px}
+.ncard.s-bubble .tape{display:none}
+.ncard.s-bubble::after{content:"";position:absolute;bottom:-16px;left:34px;border:10px solid transparent;border-top:12px solid #d9f0ff;border-left:14px solid #d9f0ff}
+.ncard.s-bubble footer{color:#3f6585}
+.ncard.s-ticket{background:radial-gradient(circle at 0 50%,transparent 19px,#ffeeb8 20px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 19px,#ffeeb8 20px) right/51% 100% no-repeat;color:#4f3a08;border-radius:12px;outline:2px dashed #e5b54d;outline-offset:-10px;box-shadow:none;filter:drop-shadow(0 8px 12px rgba(120,90,20,.2));padding-inline:30px}
+.ncard.s-ticket .tape{background:rgba(255,166,197,.7)}
+.ncard.s-ticket footer{color:#7a5d17}
 .nform{margin-top:26px;padding:clamp(24px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 28px;align-items:start}
 .nform label,.nform legend{font:700 16px var(--ufont);display:block;margin-bottom:6px;padding:0}
 .nform textarea.field{border-radius:20px;min-height:110px;resize:vertical;padding-top:12px}
@@ -1668,7 +1694,11 @@ function renderFinds(list){
 
 /* ---- Thank-you notes ---- */
 const marq=$('marq'),track=$('track'),pauseBtn=$('pauseBtn');
-const NOTE_STYLES=[['paper','Washi paper','#fff'],['sticky','Sticky note','#fff4a8'],['letter','Love letter','#fffaf0'],['cloud','Cloud','#eaf6ff'],['heart','Hearts','#ffd3e3'],['star','Starry','#d8ccf6']];
+const NOTE_STYLES=[['paper','Washi paper','#fff'],['sticky','Sticky note','#fff4a8'],['letter','Love letter','#fffaf0'],['cloud','Cloud','#eaf6ff'],['heart','Hearts','#ffd3e3'],['star','Starry','#d8ccf6'],
+  ['grid','Grid notebook','linear-gradient(#bfe3dc 1px,transparent 1px) 0 0/6px 6px,linear-gradient(90deg,#bfe3dc 1px,#fff 1px) 0 0/6px 6px'],['kraft','Kraft paper','#d6b48a'],
+  ['polaroid','Polaroid','linear-gradient(160deg,#e8f4ff,#fde8f1) 4px 4px/16px 12px no-repeat,#fff'],['gingham','Gingham','repeating-linear-gradient(0deg,rgba(246,140,170,.45) 0 4px,transparent 4px 8px),repeating-linear-gradient(90deg,rgba(246,140,170,.45) 0 4px,#fff 4px 8px)'],
+  ['berry','Strawberry','radial-gradient(circle,#fff3b0 1px,transparent 1.5px) 0 0/6px 6px,#ffb3c3'],['chalk','Chalkboard','#35524a'],
+  ['bubble','Chat bubble','#d9f0ff'],['ticket','Ticket','#ffeeb8']];
 const cleanUser=v=>String(v||'').trim().replace(/^@+/,'').replace(/\s+/g,'').slice(0,30);
 const noteStyle=s=>NOTE_STYLES.some(x=>x[0]===s)?s:'paper';
 function noteDate(n){const ms=typeof n.createdAt==='number'?n.createdAt:Date.parse(n.createdAt);return ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):''}
