@@ -91,7 +91,7 @@ const TABLES = ['templates', 'finds', 'notes', 'faqs'];
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'link', 'image', 'featured', 'hidden'],
   finds: ['name', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
-  notes: ['name', 'message', 'hidden'],
+  notes: ['name', 'message', 'hidden', 'style'],
   faqs: ['question', 'answer', 'sort', 'hidden']
 };
 
