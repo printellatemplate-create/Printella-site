@@ -178,11 +178,11 @@ const SAMPLE = {
     { name: 'Budget Planner Bundle', fmt: 'PDF · 12 pages', kind: 'planner', price: 249, link: '#' }
   ],
   finds: [
-    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Great for printing planner stickers.', link: '#', kind: 'paper', category: 'Sticker paper' },
-    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Clean, straight cuts for cards and tags.', link: '#', kind: 'cutter', category: 'Cutting tools' },
-    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Cute for decorating your printables.', link: '#', kind: 'tape', category: 'Tapes & adhesives' },
-    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Bright colors for invitations.', link: '#', kind: 'paper', category: 'Photo paper' },
-    { name: 'Bond paper, A4 (500 sheets)', store: 'Shopee', price: '₱250', note: 'Everyday paper for planners and checklists.', link: '#', kind: 'paper', category: 'Bond paper' }
+    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Planner stickers, labels, journaling', link: '#', kind: 'paper', category: 'Sticker paper' },
+    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Cards, tags, invitations', link: '#', kind: 'cutter', category: 'Cutting tools' },
+    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Decorating printables, gift wrapping, scrapbooks', link: '#', kind: 'tape', category: 'Tapes & adhesives' },
+    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Invitations, photo prints, greeting cards', link: '#', kind: 'paper', category: 'Photo paper' },
+    { name: 'Bond paper, A4 (500 sheets)', store: 'Shopee', price: '₱250', note: 'Everyday printing of planners and checklists.', link: '#', kind: 'paper', category: 'Bond paper' }
   ],
   notes: [],
   faqs: DEFAULT_FAQS,

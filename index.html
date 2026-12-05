@@ -852,6 +852,12 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .fbody{padding:14px 18px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
 .fbody h3{font-size:19px;margin:0}
 .fbody p{margin:0;color:var(--muted);font-size:15px}
+.ffor{margin-top:8px;padding:10px 12px 12px;border-radius:16px;background:var(--soft)}
+.ffor b{display:flex;align-items:center;gap:5px;font:700 13px Quicksand,sans-serif;color:var(--ink);margin-bottom:6px}
+.ffor b svg{width:15px;height:15px;color:var(--accent);flex:none}
+.ffor ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ffor li{padding:3px 11px;border-radius:999px;background:var(--paper);font:700 13px/1.4 Quicksand,sans-serif;color:var(--ink)}
+.ffor p{color:var(--ink);font-size:14px}
 .fbody .row{padding-top:12px}
 .fcats{margin:0 0 30px;border-radius:28px;width:fit-content;max-width:100%}
 .fcats.pics{background:none;padding:0;gap:14px;width:auto}
@@ -1823,6 +1829,13 @@ route(true);
 
 /* ---- Finds ---- */
 let FINDS=[],findCat='all';
+/* "Perfect for" box on each find: comma-separated uses become little tags, a sentence stays a sentence. */
+function perfectFor(note){
+  note=String(note||'').trim();if(!note)return '';
+  const parts=note.split(/\s*(?:,|\n|;|·|•)\s*/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
+  const tags=parts.length>1&&parts.length<=8&&parts.every(x=>x.length<=32);
+  return `<div class="ffor"><b><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Perfect for</b>${tags?`<ul>${parts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(note)}</p>`}</div>`;
+}
 const catOf=f=>String(f.category||'').trim();
 function renderFinds(){
   /* Category buttons, in the order set in the admin panel. Only categories that have items show. */
@@ -1849,7 +1862,7 @@ function renderFinds(){
     const img=safeImg(f.image);
     return `<li class="fcard paper"><span class="tape" aria-hidden="true"></span>
     <div class="fimg">${f.store?`<span class="store">${esc(f.store)}</span>`:''}${img?`<img src="${esc(img)}" alt="">`:`<svg class="ico" viewBox="0 0 72 72" aria-hidden="true">${FIND_ICONS[f.kind]||FIND_ICONS.other}</svg>`}</div>
-    <div class="fbody">${catOf(f)?`<span class="fcat">${esc(catOf(f))}</span>`:''}<h3>${esc(f.name)}</h3>${f.note?`<p>${esc(f.note)}</p>`:''}
+    <div class="fbody">${catOf(f)?`<span class="fcat">${esc(catOf(f))}</span>`:''}<h3>${esc(f.name)}</h3>${perfectFor(f.note)}
     <div class="row"><span class="meta">${f.price?`About ${esc(f.price)}`:''}</span><a class="btn" href="${esc(safeUrl(f.link))}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Check out ${esc(f.name)}${f.store?' on '+esc(f.store):''}">${f.store?`View on ${esc(f.store)}`:'View item'}</a></div></div></li>`;
   }).join(''):'<li class="empty">Our favorite finds are coming soon!</li>';
 }
