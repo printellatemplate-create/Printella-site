@@ -256,6 +256,7 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
 .fwimg svg{width:50%;height:80%}
 #fwImg{aspect-ratio:1/1}
 #fwImg img{object-fit:contain}
+.fwbox.fwhl{box-shadow:0 0 0 4px var(--deep),0 14px 30px var(--glow);transition:box-shadow .3s}
 .fwtext h2{font-size:clamp(28px,3.4vw,40px)}
 .fwtext #fwNote{margin:6px 0 20px}
 @media(max-width:780px){.fwbox{grid-template-columns:minmax(0,1fr)}}
@@ -1775,7 +1776,7 @@ const FIND_ICONS={
 
 /* ---- Templates + favorites ---- */
 const grid=$('grid'),count=$('count');
-let filter='all',cat='all',TEMPLATES=[],wantTpl=null,oneTpl=null;
+let filter='all',cat='all',TEMPLATES=[],wantTpl=null,oneTpl=null,wantFw=false,fwReady=false;
 const isPaid=t=>Number(t.price)>0;
 let favs=new Set();try{favs=new Set(JSON.parse(store.get('printella-favs')||'[]'))}catch(e){}
 let ALL_TPL=[],POPULAR=new Set(),REVIEWS=[];
@@ -1829,7 +1830,8 @@ let curRoute=null;
 function route(first){
   let h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('t-')){wantTpl=oneTpl=h.slice(2);h='templates';filter='all';cat='all';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f==='all')));if(ALL_TPL.length)render();setTimeout(goTpl,first?0:60)}
-  else if(oneTpl){oneTpl=null;wantTpl=null;if(ALL_TPL.length)render()}
+  else{if(h==='freebie'){wantFw=true;h='home';setTimeout(goFw,first?0:60)}
+  if(oneTpl){oneTpl=null;wantTpl=null;if(ALL_TPL.length)render()}}
   let r=h===''?'home':h;
   if(!ROUTES.includes(r))return;
   if(r==='planner'&&!plAllowed()){if(curRoute!=='home'){curRoute=null;r='home'}else return}
@@ -2172,9 +2174,20 @@ document.addEventListener('click',e=>{
 });
 
 /* ---- Freebie of the week ---- */
+/* Link straight to the freebie of the week: #freebie (Copy link in the admin panel) */
+function goFw(){
+  if(!wantFw||!fwReady)return;
+  wantFw=false;
+  const sec=$('fwSec');if(sec.hidden)return;
+  const box=sec.querySelector('.fwbox');
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  box.classList.add('fwhl');setTimeout(()=>box.classList.remove('fwhl'),2600);
+}
 function renderFreebie(){
   const f=settings.freebie||{},free=TEMPLATES.filter(t=>!isPaid(t));
   const t=free.find(x=>x.id===f.id)||free[0];
+  if(ALL_TPL.length)fwReady=true;
+  if(wantFw)setTimeout(goFw,60);
   if(!f.show||!t){$('fwSec').hidden=true;return}
   $('fwSec').hidden=false;
   const img=safeImg(t.image);

@@ -615,6 +615,7 @@ textarea.field{min-height:90px;resize:vertical}
       <div><label class="lbl" for="fwId">Which free template?</label><select class="field" id="fwId"></select><p class="hint">Only free templates (price 0) are listed. "Pick for me" uses your newest free template.</p></div>
       <div><label class="lbl" for="fwNote">Short message</label><input class="field" id="fwNote" maxlength="120" placeholder="Our gift to you this week. Download it free!"></div>
       <div><button class="btn" type="submit">Save freebie</button></div>
+      <div><span class="lbl">Freebie link</span><p class="hint" style="margin:0 0 8px">Post this link on Facebook. It always opens your current freebie of the week, so you can use the same link every week.</p><button class="btn ghost" type="button" id="fwCopy">Copy freebie link</button></div>
     </form>
     <form class="setcard paper" id="plForm" novalidate style="margin-top:24px">
       <div><h2>Template request poll</h2><p class="hint" style="margin:0">Visitors vote on the next free template. Each browser can vote once per poll.</p></div>
@@ -1611,6 +1612,7 @@ $('vMark').addEventListener('click',async()=>{
   try{await P.markMyVisits(myVid(),on);toast(on?'Done! This device and its past visits are now counted as yours.':'This device now counts as a customer again.');loadVisits()}
   catch(err){console.warn(err);toast(errText(err))}
 });
+$('fwCopy').addEventListener('click',async()=>{const url=new URL('./',location.href).href+'#freebie';try{await navigator.clipboard.writeText(url);toast($('fwShow').checked?'Link copied! Paste it in your Facebook post.':'Link copied. Turn on "Show the freebie of the week" and save, so people can see it.')}catch(e){prompt('Copy this link:',url)}});
 $('vMeCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('vMeLink').value);toast('Link copied. Open it in Facebook or Messenger once.')}catch(e){$('vMeLink').select();toast('Select the link and copy it.')}});
 showMine();
 $('t-visits').addEventListener('click',loadVisits);
