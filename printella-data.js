@@ -39,6 +39,10 @@ const DEFAULT_CONTENT = {
   footTagline: 'Print · Cut · Create'
 };
 
+/* Starting categories for Printella Finds. The admin edits the real list in admin > Printella Finds > Categories
+   (saved in settings as findCats: [{ name, image }]). */
+const FIND_CATEGORIES = ['Photo paper', 'Bond paper', 'Sticker paper', 'Cardstock', 'Specialty paper', 'Ink & toner', 'Printers', 'Cutting tools', 'Tapes & adhesives', 'Laminating', 'Craft supplies'];
+
 const DEFAULT_SETTINGS = {
   messageLink: 'https://m.me/printellaprints',
   pageLink: 'https://www.facebook.com/printellaprints',
@@ -48,6 +52,7 @@ const DEFAULT_SETTINGS = {
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'MariBank', acctName: 'Your MariBank Name', number: 'XXXX XXXX XXXX', qr: '' }
   ],
+  findCats: FIND_CATEGORIES.map(name => ({ name, image: '' })),
   content: DEFAULT_CONTENT
 };
 
@@ -64,9 +69,6 @@ const DEFAULT_FAQS = [
   ['Can I request a custom template?', "Yes! [Message us] with what you need and we'll let you know if we can make it."],
   ['Can I get a refund?', "Because templates are digital files, all sales are final. If a file is broken or missing, message us and we'll fix or replace it."]
 ].map(([question, answer], i) => ({ question, answer, sort: i + 1, hidden: false }));
-
-/* Suggested categories for Printella Finds. The admin can also type a new one. */
-const FIND_CATEGORIES = ['Photo paper', 'Bond paper', 'Sticker paper', 'Cardstock', 'Specialty paper', 'Ink & toner', 'Printers', 'Cutting tools', 'Tapes & adhesives', 'Laminating', 'Craft supplies'];
 
 const SAMPLE = {
   templates: [
@@ -194,6 +196,7 @@ function mergeSettings(s) {
   return {
     ...DEFAULT_SETTINGS, ...s,
     announce: { ...DEFAULT_SETTINGS.announce, ...(s.announce || {}) },
+    findCats: Array.isArray(s.findCats) ? s.findCats.filter(c => c && String(c.name || '').trim()) : DEFAULT_SETTINGS.findCats,
     payMethods: (Array.isArray(s.payMethods) && s.payMethods.length) ? s.payMethods : DEFAULT_SETTINGS.payMethods,
     content: { ...DEFAULT_CONTENT, ...(s.content || {}), steps: (s.content && Array.isArray(s.content.steps) && s.content.steps.length) ? s.content.steps : DEFAULT_CONTENT.steps }
   };

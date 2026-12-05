@@ -172,6 +172,21 @@ textarea.field{min-height:90px;resize:vertical}
   </section>
 
   <section class="panel" id="p-finds" role="tabpanel" aria-labelledby="t-finds" hidden>
+    <div class="split" style="margin-bottom:24px">
+      <div class="formcard paper"><h2 id="f-cats-title">Add a category</h2>
+        <form id="f-cats" novalidate>
+          <div><label class="lbl" for="cat-name">Category name *</label><input class="field" id="cat-name" maxlength="40" placeholder="Photo paper" required></div>
+          <div><span class="lbl" id="cat-img-l">Category picture (optional)</span><div class="imgbox"><div class="pv" id="cat-img-pv">No image</div><div class="row"><label class="btn ghost sm" for="cat-img">Choose image</label><input class="sr" id="cat-img" type="file" accept="image/*" aria-labelledby="cat-img-l"><button class="btn ghost sm" type="button" id="cat-img-x">Remove</button></div></div><p class="hint" id="cat-img-h">Shown on the category button on your website. JPG or PNG.</p></div>
+          <p class="err" id="cat-err" aria-live="polite"></p>
+          <div class="row"><button class="btn" type="submit" id="cat-save">Add category</button><button class="btn ghost" type="button" id="cat-cancel" hidden>Cancel</button></div>
+        </form>
+      </div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Categories</h2></div>
+        <p class="hint" style="margin:0 0 12px">Visitors tap a category on the Printella Finds page to see only those items. A category shows on your website once it has at least one item. Use the arrows to change the order.</p>
+        <ul class="items" id="l-cats"></ul>
+      </div>
+    </div>
     <div class="split">
       <div class="formcard paper"><h2 id="f-finds-title">Add an affiliate link</h2><form id="f-finds" novalidate></form></div>
       <div class="listcard paper">
@@ -279,7 +294,7 @@ const FIELDS={
   ],
   finds:[
     {k:'name',label:'Product name',type:'text',req:true,ph:'Matte sticker paper, A4'},
-    {k:'category',label:'Category',type:'text',ph:'Photo paper',max:40,list:P.FIND_CATEGORIES||[],hint:'Pick one from the list or type a new one. Visitors can tap a category to see only those items.'},
+    {k:'category',label:'Category',type:'select',opts:[['','No category']],hint:'Add, rename or add pictures to categories in the Categories box above.'},
     {k:'store',label:'Shop',type:'text',ph:'Shopee',list:['Shopee','Lazada','TikTok Shop','Amazon']},
     {k:'price',label:'Shop price (optional)',type:'text',ph:'₱120',hint:'Shown as "About ₱120". Prices in the shop may change.'},
     {k:'note',label:'Short note',type:'textarea',ph:'Great for printing planner stickers.'},
@@ -379,7 +394,7 @@ const nextSort=()=>data.faqs.reduce((m,f)=>Math.max(m,Number(f.sort)||0),0)+1;
 function editItem(col,id){
   const it=data[col].find(x=>x.id===id);if(!it)return;
   editing[col]=id;if(hasImg(col))images[col]=it.image||'';
-  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type!=='image'&&d.type!=='file')el.value=it[d.k]??''});
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type!=='image'&&d.type!=='file'){const v=String(it[d.k]??'');if(d.type==='select'&&v&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v}});
   if(hasImg(col))showImg(col);
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
@@ -523,6 +538,86 @@ $('setForm').addEventListener('submit',async e=>{
   btn.disabled=false;
 });
 
+/* ---- Printella Finds categories (saved in settings as findCats) ---- */
+let cats=[],catEdit=-1,catImg='';
+const catKey=s=>String(s||'').trim().toLowerCase();
+const catCount=name=>data.finds.filter(f=>catKey(f.category)===catKey(name)).length;
+function fillCatSelect(){
+  const sel=$('finds-category'),cur=sel.value;
+  const names=cats.map(c=>c.name);
+  data.finds.forEach(f=>{const c=String(f.category||'').trim();if(c&&!names.some(n=>catKey(n)===catKey(c)))names.push(c)});
+  sel.innerHTML='<option value="">No category</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(cur&&![...sel.options].some(o=>o.value===cur))sel.add(new Option(cur,cur));
+  sel.value=cur;
+}
+function renderCats(){
+  $('l-cats').innerHTML=cats.length?cats.map((c,i)=>{
+    const img=safeImg(c.image),n=catCount(c.name);
+    return `<li class="item"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:'No image'}</div>
+      <div><h3>${esc(c.name)}</h3><p><span class="pill">${n} item${n===1?'':'s'}</span>${n?'':'Not shown until it has an item'}</p></div>
+      <div class="acts"><button class="btn ghost sm" type="button" data-cat="up" data-i="${i}" aria-label="Move ${esc(c.name)} up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-cat="down" data-i="${i}" aria-label="Move ${esc(c.name)} down"${i<cats.length-1?'':' disabled'}>↓</button><button class="btn ghost sm" type="button" data-cat="edit" data-i="${i}">Edit</button><button class="btn del sm" type="button" data-cat="del" data-i="${i}">Delete</button></div></li>`;
+  }).join(''):'<li class="empty">No categories yet. Add your first one with the form.</li>';
+  fillCatSelect();
+}
+function showCatImg(){const u=safeImg(catImg);$('cat-img-pv').innerHTML=u?`<img src="${esc(u)}" alt="Preview">`:'No image'}
+function resetCat(){catEdit=-1;catImg='';$('cat-name').value='';showCatImg();$('cat-err').textContent='';$('cat-save').textContent='Add category';$('cat-cancel').hidden=true;$('f-cats-title').textContent='Add a category';$('cat-img-h').textContent='Shown on the category button on your website. JPG or PNG.'}
+async function saveCats(next,msg){
+  await saveSettings({findCats:next});cats=next;renderCats();
+  toast(getMode()==='live'?msg:'Saved for this preview only (demo mode).');
+}
+/* Give every item in one category a new category name ('' = no category). */
+async function moveFinds(from,to){for(const f of data.finds.filter(f=>catKey(f.category)===catKey(from)))await update('finds',f.id,{category:to})}
+$('cat-img').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('cat-img-h').textContent='Resizing…';
+  try{catImg=await shrink(f,600);showCatImg();$('cat-img-h').textContent='Image ready. Tap Add or Save to keep it.'}catch(err){$('cat-img-h').textContent=err.message}
+  e.target.value='';
+});
+$('cat-img-x').addEventListener('click',()=>{catImg='';showCatImg()});
+$('cat-cancel').addEventListener('click',resetCat);
+$('f-cats').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('cat-name').value.trim().replace(/\s+/g,' ').slice(0,40),err=$('cat-err');
+  if(!name){err.textContent='Please type a category name.';$('cat-name').focus();return}
+  if(cats.some((c,i)=>i!==catEdit&&catKey(c.name)===catKey(name))){err.textContent='You already have a category with that name.';$('cat-name').focus();return}
+  err.textContent='';const btn=$('cat-save');btn.disabled=true;
+  try{
+    const image=await toStored(catImg,'categories');
+    const next=cats.map(c=>({...c}));
+    if(catEdit>=0){
+      const old=next[catEdit].name;next[catEdit]={name,image};
+      await saveCats(next,'Category saved!');
+      if(old!==name)await moveFinds(old,name);
+    }else{next.push({name,image});await saveCats(next,'Category added!')}
+    resetCat();
+  }catch(er){console.warn(er);err.textContent=errText(er)}
+  btn.disabled=false;
+});
+$('l-cats').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cat]');if(!b)return;
+  const i=+b.dataset.i,c=cats[i];if(!c)return;
+  try{
+    if(b.dataset.cat==='edit'){
+      catEdit=i;catImg=c.image||'';$('cat-name').value=c.name;showCatImg();
+      $('cat-save').textContent='Save changes';$('cat-cancel').hidden=false;$('f-cats-title').textContent='Edit category';
+      $('cat-name').focus();$('f-cats').scrollIntoView({behavior:'smooth',block:'start'});
+    }else if(b.dataset.cat==='up'||b.dataset.cat==='down'){
+      const j=b.dataset.cat==='up'?i-1:i+1;if(j<0||j>=cats.length)return;
+      const next=cats.map(x=>({...x}));[next[i],next[j]]=[next[j],next[i]];
+      await saveCats(next,'Order saved!');
+      const nb=$('l-cats').querySelector(`[data-cat="${b.dataset.cat}"][data-i="${j}"]`);if(nb&&!nb.disabled)nb.focus();
+    }else if(b.dataset.cat==='del'){
+      const n=catCount(c.name);
+      armDelete(b,async()=>{
+        try{
+          await saveCats(cats.filter((_,k)=>k!==i),n?`Deleted. Its ${n} item${n===1?' is':'s are'} now under "No category".`:'Deleted.');
+          await moveFinds(c.name,'');
+          if(catEdit===i)resetCat();
+        }catch(er){console.warn(er);toast(errText(er))}
+      });
+    }
+  }catch(er){console.warn(er);toast(errText(er))}
+});
+
 /* ---- Tabs ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function selectTab(name){
@@ -542,11 +637,12 @@ function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
   watch('templates',l=>{data.templates=l;renderList('templates')});
-  watch('finds',l=>{data.finds=l;renderList('finds')});
+  watch('finds',l=>{data.finds=l;renderList('finds');renderCats()});
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
+  cats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),image:c.image||''}));renderCats();
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
 }
 await connect();

@@ -426,6 +426,12 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .fbody p{margin:0;color:var(--muted);font-size:15px}
 .fbody .row{padding-top:12px}
 .fcats{margin:0 0 30px;border-radius:28px;width:fit-content;max-width:100%}
+.fcats.pics{background:none;padding:0;gap:14px;width:auto}
+.fcats.pics button{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;min-height:0;padding:8px 6px 10px;border-radius:20px;background:var(--paper);box-shadow:0 2px 8px var(--glow);font-size:14px;line-height:1.2;text-align:center}
+.fcats.pics button[aria-pressed=true]{background:var(--accent);box-shadow:0 3px 0 var(--deep)}
+.fcats .cimg{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;flex:none}
+.fcats .cimg img{width:100%;height:100%;object-fit:cover}
+.fcats .cimg svg{width:60%;height:60%;margin:0;color:inherit}
 .fcat{font:700 13px Quicksand,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 </style>
 <section class="wrap finds" id="sec-finds" aria-labelledby="h-finds">
@@ -815,8 +821,10 @@ route(true);
 let FINDS=[],findCat='all';
 const catOf=f=>String(f.category||'').trim();
 function renderFinds(){
-  /* Category buttons: suggested categories first (in their usual order), then any new ones A to Z. */
-  const ORDER=Printella.FIND_CATEGORIES||[];
+  /* Category buttons, in the order set in the admin panel. Only categories that have items show. */
+  const defs=(settings.findCats||[]).filter(c=>c&&c.name);
+  const ORDER=defs.map(c=>c.name.trim());
+  const imgOf=n=>safeImg((defs.find(c=>c.name.trim()===n)||{}).image);
   const cats=[...new Set(FINDS.map(catOf).filter(Boolean))].sort((a,b)=>{
     const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);
     return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b);
@@ -824,8 +832,10 @@ function renderFinds(){
   const hasOther=cats.length&&FINDS.some(f=>!catOf(f));
   if(findCat!=='all'&&!(findCat==='other'?hasOther:cats.includes(findCat)))findCat='all';
   const btns=[['all','All'],...cats.map(c=>[c,c]),...(hasOther?[['other','Others']]:[])];
-  const bar=$('fcats');bar.hidden=!cats.length;
-  bar.innerHTML=cats.length?btns.map(([v,l])=>`<button type="button" data-fcat="${esc(v)}" aria-pressed="${v===findCat}">${esc(l)}</button>`).join(''):'';
+  const pics=cats.some(imgOf);
+  const bar=$('fcats');bar.hidden=!cats.length;bar.classList.toggle('pics',pics);
+  const icon=v=>{const u=v==='all'||v==='other'?'':imgOf(v);return `<span class="cimg" aria-hidden="true">${u?`<img src="${esc(u)}" alt="">`:`<svg class="ico" viewBox="0 0 72 72">${v==='all'?FIND_ICONS.other:FIND_ICONS.paper}</svg>`}</span>`};
+  bar.innerHTML=cats.length?btns.map(([v,l])=>`<button type="button" data-fcat="${esc(v)}" aria-pressed="${v===findCat}">${pics?icon(v):''}${esc(l)}</button>`).join(''):'';
   const list=FINDS.filter(f=>findCat==='all'||(findCat==='other'?!catOf(f):catOf(f)===findCat));
   $('fcount').textContent=cats.length?`Showing ${list.length} of ${FINDS.length} finds`:'';
   $('fgrid').innerHTML=list.length?list.map(f=>{
@@ -906,6 +916,7 @@ function applySettings(){
   $('pick').innerHTML='<legend class="sr">Payment method</legend>'+settings.payMethods.map((m,i)=>`<label><input type="radio" name="pm" value="${i}"${i===mIdx?' checked':''}><span>${esc(m.name)}</span></label>`).join('');
   if(dlg.open)fillMethod();
   if(typeof renderFaqs==='function')renderFaqs();
+  if(typeof renderFinds==='function')renderFinds();
 }
 function fillMsg(){if(item)$('orderMsg').value=`Hi Printella! I paid ${CURRENCY}${Number(item.price)||0} via ${method().name} for "${item.name}".\nReference no.: \nMy name: `}
 function fillMethod(){
