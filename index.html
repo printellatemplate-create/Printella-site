@@ -996,7 +996,9 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       </div>
     </div>
     <section class="paper plrcpt" aria-labelledby="rcT">
-      <h3 id="rcT">🧾 Receipt maker</h3>
+      <h3 id="rcT">🧾 Acknowledgement receipt maker</h3>
+      <div class="rcnote"><b>📌 About this receipt</b>
+        <p>This is an <b>acknowledgement receipt only</b>. It is proof that your customer gave a downpayment or paid you. It is not an official receipt (OR) or sales invoice from the BIR. The same note is printed at the bottom of every receipt.</p></div>
       <p class="rchint">Make a receipt for any customer. Save it to keep it in your history and weekly inventory, then save the picture to send or print. Your shop details and logo stay on this phone or computer.</p>
       <div class="rcwrap">
         <div class="rcform perform">
@@ -1018,7 +1020,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
           </div>
           <div><div class="rchead" aria-hidden="true"><span>Item</span><span>Qty</span><span>Price each</span><span></span></div><div id="rcItems"></div>
             <button type="button" class="btn ghost plsm" id="rcAdd">+ Add item</button></div>
-          <label class="plpaid"><input type="checkbox" id="rcPaid"> Paid already</label>
+          <fieldset class="rcpay"><legend>Payment</legend>
+            <label><input type="radio" name="rcpay" value="down"> Downpayment</label><label><input type="radio" name="rcpay" value="paid"> Fully paid</label><label><input type="radio" name="rcpay" value="none"> Not yet paid</label>
+          </fieldset>
+          <div id="rcDownBox"><label for="rcDown">Downpayment received</label><input class="pf" id="rcDown" inputmode="decimal" maxlength="10" placeholder="₱200"></div>
           <div><label for="rcNotes">Notes (optional)</label><textarea class="pf" id="rcNotes" maxlength="300" placeholder="Downpayment ₱200, balance on pickup"></textarea></div>
         </div>
         <div class="rcprev">
@@ -1285,6 +1290,13 @@ textarea.pf{min-height:96px;resize:vertical}
 .rcprev{position:sticky;top:90px;display:grid;gap:10px}
 .rcimg{display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid var(--line);background:#fff}
 .rcprev .placts{justify-content:center}
+.rcnote{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--soft);border:2px dashed var(--line);text-align:left}
+.rcnote p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.rcpay{border:0;padding:0;margin:0}
+.rcpay legend{font:700 15px var(--ufont);margin-bottom:6px}
+.rcpay label{display:inline-flex;align-items:center;gap:6px;margin:0 14px 6px 0;font-weight:700}
+.rcpay input{width:20px;height:20px;accent-color:var(--deep)}
+#rcDownBox[hidden]{display:none}
 .rcedit{margin:0;text-align:center;font-weight:700;color:var(--deep)}
 .rcedit[hidden]{display:none}
 .rcbottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
@@ -2472,7 +2484,7 @@ const RC_F={rcShop:'printella-plan-shop',rcAddr:'printella-plan-addr',rcContact:
 const RC_COLORS=[['#f6b8cf','Pink'],['#a8e0d6','Mint'],['#b5d5f5','Blue'],['#d5c6f2','Lavender'],['#ffd2ad','Peach'],['#fbe69a','Lemon'],['#c3e8b8','Green'],['#e8d3c3','Latte']];
 const RC_DRAFT='printella-plan-rcdraft',RC_S=2.5;
 let rcCanvas=null,rcLogo=null,rcT=0,rcList=[],rcWeek=null,rcBusy=false;
-const rcBlank=()=>({customer:'',date:plToday(),items:[{d:'',q:'1',p:''}],paid:false,notes:''});
+const rcBlank=()=>({customer:'',date:plToday(),items:[{d:'',q:'1',p:''}],pay:'down',down:'',notes:''});
 let rc=(()=>{try{const d=JSON.parse(store.get(RC_DRAFT)||'null');if(d&&Array.isArray(d.items)&&d.items.length)return d}catch(e){}return rcBlank()})();
 const rcSave=()=>store.set(RC_DRAFT,JSON.stringify(rc));
 const rcColor=()=>{const c=store.get('printella-plan-rcolor');return RC_COLORS.some(x=>x[0]===c)?c:RC_COLORS[0][0]};
@@ -2482,7 +2494,11 @@ const rcPad=n=>String(n).padStart(4,'0');
 const rcNextNo=()=>rcList.reduce((m,r)=>Math.max(m,r.no||0),0)+1;
 const rcRows=r=>(r.items||[]).filter(it=>String(it.d||'').trim()||rcNum(it.p));
 const rcTotal=r=>rcRows(r).reduce((t,it)=>t+(rcNum(it.q)||1)*rcNum(it.p),0);
+const rcPay=r=>r.pay||(r.paid?'paid':'none');
+const rcRecv=r=>{const t=r.total!=null&&r.id?r.total:rcTotal(r),p=rcPay(r);return p==='paid'?t:p==='down'?Math.min(rcNum(r.down),t):0};
+const RC_PAYTXT={paid:'Fully paid',down:'Downpayment',none:'Not yet paid'};
 /* a darker shade of the pastel for text, so it stays easy to read */
+const rcRgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
 const rcDark=h=>{const n=parseInt(h.slice(1),16),m=v=>Math.round(v*.5);return `rgb(${m(n>>16&255)},${m(n>>8&255)},${m(n&255)})`};
 function rcLater(){clearTimeout(rcT);rcT=setTimeout(rcDraw,120)}
 function rcSay(t){$('rcMsg').textContent=t}
@@ -2501,7 +2517,7 @@ $('rcLogoIn').addEventListener('change',()=>{const f=$('rcLogoIn').files[0];$('r
   im.onerror=()=>{URL.revokeObjectURL(u);rcSay("Sorry, that picture didn't open. Please try a JPG or PNG.")};im.src=u});
 $('rcLogoDel').addEventListener('click',()=>{try{localStorage.removeItem('printella-plan-logo')}catch(e){}rcLoadLogo(rcDraw)});
 /* This receipt */
-function rcFill(){$('rcCust').value=rc.customer||'';$('rcDate').value=rc.date||plToday();$('rcPaid').checked=!!rc.paid;$('rcNotes').value=rc.notes||'';rcItemsRender();
+function rcFill(){$('rcCust').value=rc.customer||'';$('rcDate').value=rc.date||plToday();document.querySelectorAll('[name=rcpay]').forEach(x=>x.checked=x.value===rcPay(rc));$('rcDown').value=rc.down||'';$('rcDownBox').hidden=rcPay(rc)!=='down';$('rcNotes').value=rc.notes||'';rcItemsRender();
   $('rcEditing').hidden=!rc.id;if(rc.id)$('rcEditNo').textContent=rcPad(rc.no);$('rcSave').textContent=rc.id?'💾 Save changes':'💾 Save receipt'}
 function rcItemsRender(){
   $('rcItems').innerHTML=rc.items.map((it,i)=>`<div class="rcrow">
@@ -2513,7 +2529,8 @@ $('rcItems').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!rc
 $('rcItems').addEventListener('click',e=>{const b=e.target.closest('[data-rcdel]');if(!b)return;rc.items.splice(+b.dataset.rcdel,1);if(!rc.items.length)rc.items.push({d:'',q:'1',p:''});rcSave();rcItemsRender();rcDraw()});
 $('rcAdd').addEventListener('click',()=>{if(rc.items.length>=15){rcSay('You can add up to 15 items.');return}rc.items.push({d:'',q:'1',p:''});rcSave();rcItemsRender();$('rcItems').lastElementChild.querySelector('input').focus();rcDraw()});
 [['rcCust','customer'],['rcDate','date'],['rcNotes','notes']].forEach(([id,k])=>$(id).addEventListener('input',()=>{rc[k]=$(id).value;rcSave();rcLater()}));
-$('rcPaid').addEventListener('change',()=>{rc.paid=$('rcPaid').checked;rcSave();rcDraw()});
+document.querySelectorAll('[name=rcpay]').forEach(x=>x.addEventListener('change',()=>{rc.pay=x.value;rc.paid=x.value==='paid';$('rcDownBox').hidden=x.value!=='down';rcSave();rcDraw();if(x.value==='down')$('rcDown').focus()}));
+$('rcDown').addEventListener('input',()=>{rc.down=$('rcDown').value;rcSave();rcLater()});
 function rcNew(){rc=rcBlank();rcSave();rcFill();rcSay('');rcDraw()}
 $('rcNew').addEventListener('click',()=>{rcNew();$('rcCust').focus()});
 /* Sharp, flat receipt picture */
@@ -2535,7 +2552,7 @@ function rcDraw(){
   if(cl.length){fnt(22);const one=cl.join('     ');if(x.measureText(one).width<W-2*P)cl.splice(0,cl.length,one);cl.forEach(l=>{y+=32;txt(l,W/2,22,400,'center',mute)})}
   y+=30;hr(C,5);
   const no=rc.id?rc.no:rcNextNo();
-  y+=54;txt('RECEIPT',P,32,800,'left',D);txt('No. '+rcPad(no),W-P,24,700,'right',ink);
+  y+=54;txt('ACKNOWLEDGEMENT RECEIPT',P,30,800,'left',D);txt('No. '+rcPad(no),W-P,24,700,'right',ink);
   y+=38;const dt=plDate(rc.date);txt('Date: '+(dt?dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''),P,22,400,'left',mute);
   if(rc.customer&&rc.customer.trim()){y+=34;txt('Customer: '+rc.customer.trim(),P,22,600,'left',ink)}
   const cQ=W-P-330,cPr=W-P-170,cA=W-P;
@@ -2548,10 +2565,16 @@ function rcDraw(){
     ls.slice(1).forEach(l=>{y+=30;txt(l,P+14,24,600,'left',ink)});y+=16;x.fillStyle='#eee6ec';x.fillRect(P,y,W-2*P,2)});
   if(!rows.length){y+=40;txt('Add your items on the left',W/2,22,400,'center','#c4b6c0');y+=16}
   y+=12;hr(C,5);y+=52;txt('TOTAL',P+14,30,800,'left',ink);txt(rcPeso(rcTotal(rc)),cA-14,34,800,'right',D);
-  y+=64;const st=rc.paid?'PAID':'NOT YET PAID',sc=rc.paid?'#2e8b57':'#b3261e';fnt(26,800);const sw=x.measureText(st).width+50;
-  x.strokeStyle=sc;x.lineWidth=3;x.strokeRect(W-P-sw,y-34,sw,48);txt(st,W-P-sw/2,26,800,'center',sc);
+  const pay=rcPay(rc),tt=rcTotal(rc),rv=pay==='paid'?tt:pay==='down'?Math.min(rcNum(rc.down),tt):0;
+  if(pay==='down'){y+=46;txt('Downpayment received',P+14,24,600,'left','#2e8b57');txt(rcPeso(rv),cA-14,26,800,'right','#2e8b57')}
+  if(pay==='paid'){y+=46;txt('Amount received',P+14,24,600,'left','#2e8b57');txt(rcPeso(rv),cA-14,26,800,'right','#2e8b57')}
+  if(pay!=='paid'){y+=42;txt('Balance',P+14,24,700,'left',ink);txt(rcPeso(tt-rv),cA-14,26,800,'right',ink)}
+  y+=64;const st=pay==='paid'?'FULLY PAID':pay==='down'?'DOWNPAYMENT RECEIVED':'NOT YET PAID',sc=pay==='none'?'#b3261e':'#2e8b57';fnt(24,800);const sw=x.measureText(st).width+50;
+  x.strokeStyle=sc;x.lineWidth=3;x.strokeRect(W-P-sw,y-33,sw,46);txt(st,W-P-sw/2,24,800,'center',sc);
   if(rc.notes&&rc.notes.trim()){y+=56;txt('Notes',P,20,800,'left',D);lines(rc.notes.trim(),W-2*P,22).forEach(l=>{y+=32;txt(l,P,22,400,'left',ink)})}
-  y+=60;hr('#eee6ec',2);y+=50;txt('Thank you for your order! ♡',W/2,26,700,'center',ink);y+=56;
+  y+=44;const nl=lines('This is an acknowledgement receipt only. It serves as proof that the payment above was received. It is not an official receipt.',W-2*P-48,20,400);
+  const nh=nl.length*28+28;x.fillStyle=rcRgba(C,.35);x.fillRect(P,y,W-2*P,nh);y+=8;nl.forEach(l=>{y+=28;txt(l,W/2,20,400,'center',ink)});y+=nh-8-nl.length*28;
+  y+=50;txt('Thank you for your order! ♡',W/2,26,700,'center',ink);y+=56;
   const H=y+22;x.fillStyle=C;x.fillRect(0,H-22,W,22);
   const o=document.createElement('canvas');o.width=W*S;o.height=Math.ceil(H*S);o.getContext('2d').drawImage(c,0,0);rcCanvas=o;$('rcImg').src=o.toDataURL('image/png');
 }
@@ -2559,8 +2582,8 @@ function rcDraw(){
 $('rcSave').addEventListener('click',async()=>{
   if(rcBusy)return;if(!rcRows(rc).length){rcSay('Please add at least one item first.');return}
   const b=$('rcSave');rcBusy=true;b.disabled=true;rcSay('Saving…');
-  const item={customer:(rc.customer||'').trim().slice(0,60),date:rc.date||plToday(),paid:!!rc.paid,notes:(rc.notes||'').trim().slice(0,300),
-    items:rcRows(rc).map(it=>({d:String(it.d||'').trim().slice(0,60),q:String(rcNum(it.q)||1),p:String(rcNum(it.p))})),total:rcTotal(rc)};
+  const item={customer:(rc.customer||'').trim().slice(0,60),date:rc.date||plToday(),pay:rcPay(rc),paid:rcPay(rc)==='paid',down:rcPay(rc)==='down'?String(rcNum(rc.down)):'',notes:(rc.notes||'').trim().slice(0,300),
+    items:rcRows(rc).map(it=>({d:String(it.d||'').trim().slice(0,60),q:String(rcNum(it.q)||1),p:String(rcNum(it.p))})),total:rcTotal(rc)};item.received=rcRecv({...item,id:1});
   if(rc.id)item.id=rc.id;
   try{const r=await Printella.plannerReceiptSave(plCode,item);const saved={...item,id:r.id,no:r.no};
     const i=rcList.findIndex(x=>x.id===r.id);if(i>=0)rcList[i]=saved;else rcList.unshift(saved);rcList.sort((a,c)=>c.no-a.no);
@@ -2584,7 +2607,7 @@ function rcHist(){
   $('rcHistN').textContent=rcList.length?`(${rcList.length})`:'';
   $('rcHist').innerHTML=list.length?list.slice(0,60).map(r=>`<li><button type="button" class="rchit" data-rcopen="${esc(r.id)}"><b>No. ${rcPad(r.no)} · ${esc(r.customer||'Walk-in customer')}</b>
     <small>${esc(rcDay(r.date))} · ${esc((r.items||[]).map(it=>it.d).filter(Boolean).join(', ').slice(0,60))}</small></button>
-    <span class="rcamt">${rcPeso(r.total||rcTotal(r))}<span class="plst${r.paid?'':' late'}">${r.paid?'Paid':'Not yet paid'}</span></span>
+    <span class="rcamt">${rcPeso(r.total||rcTotal(r))}<span class="plst${rcPay(r)==='none'?' late':''}">${rcPay(r)==='down'?'Down '+rcPeso(rcRecv(r)):RC_PAYTXT[rcPay(r)]}</span></span>
     <button type="button" class="rcx" data-rcrm="${esc(r.id)}" aria-label="Delete receipt No. ${rcPad(r.no)}">🗑️</button></li>`).join('')
     :`<li class="empty">${rcList.length?'No receipts match your search.':'No saved receipts yet. Tap "Save receipt" to keep one here.'}</li>`}
 $('rcFind').addEventListener('input',rcHist);
@@ -2601,8 +2624,8 @@ function rcInv(){
   const a=plYmd(rcWeek),e=new Date(rcWeek);e.setDate(e.getDate()+6);const b=plYmd(e);
   const f=(d,o)=>d.toLocaleDateString('en-US',o);
   $('rcWk').textContent=`${f(rcWeek,{month:'short',day:'numeric'})} – ${f(e,{month:rcWeek.getMonth()===e.getMonth()?undefined:'short',day:'numeric',year:'numeric'})}`;
-  const wk=rcList.filter(r=>r.date>=a&&r.date<=b),tot=wk.reduce((t,r)=>t+(r.total||rcTotal(r)),0),paid=wk.filter(r=>r.paid).reduce((t,r)=>t+(r.total||rcTotal(r)),0);
-  $('rcStats').innerHTML=[['Receipts',String(wk.length)],['Total sales',rcPeso(tot)],['Paid',rcPeso(paid)],['To collect',rcPeso(tot-paid)]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+  const wk=rcList.filter(r=>r.date>=a&&r.date<=b),tot=wk.reduce((t,r)=>t+(r.total||rcTotal(r)),0),paid=wk.reduce((t,r)=>t+rcRecv(r),0);
+  $('rcStats').innerHTML=[['Receipts',String(wk.length)],['Total sales',rcPeso(tot)],['Received',rcPeso(paid)],['To collect',rcPeso(tot-paid)]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
   const m=new Map();wk.forEach(r=>(r.items||[]).forEach(it=>{const k=String(it.d||'Item').trim()||'Item',key=k.toLowerCase(),q=rcNum(it.q)||1,am=q*rcNum(it.p);const v=m.get(key)||{n:k,q:0,a:0};v.q+=q;v.a+=am;m.set(key,v)}));
   const items=[...m.values()].sort((x,y)=>y.q-x.q||y.a-x.a);
   $('rcInvList').innerHTML=items.length?`<tr><th>Item</th><th>Qty sold</th><th>Amount</th></tr>`+items.map(v=>`<tr><td>${esc(v.n)}</td><td>${v.q}</td><td>${rcPeso(v.a)}</td></tr>`).join(''):`<tr><td class="empty">No saved receipts this week.</td></tr>`;
