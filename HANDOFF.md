@@ -24,7 +24,7 @@ Facebook links, payment accounts and QR codes.
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.
 - Leaked password protection needs a paid Supabase plan, so it is off.
-- Hosting: `.github/workflows/pages.yml` publishes the site to GitHub Pages on every push.
+- Hosting: GitHub Pages serves the `gh-pages` branch at https://printellatemplate-create.github.io/Printella-site/ (admin: `/admin.html`). The 18-check test also passed on that live address. To update the website, change the files on the `gh-pages` branch.
 
 ## Still to do
-- Turn on GitHub Pages once (GitHub only lets the repo owner do this): repo Settings → Pages → Source: **GitHub Actions**. Then re-run the "Publish website" workflow from the Actions tab. The site will be at https://printellatemplate-create.github.io/Printella-site/
+- Nothing required. Optional: leaked password protection (needs a paid Supabase plan).
