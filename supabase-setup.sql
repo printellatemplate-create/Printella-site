@@ -185,3 +185,19 @@ begin
     alter publication supabase_realtime add table public.photos;
   end if;
 end $$;
+
+-- ---------- Visitor counter (anonymous: a random id per browser, where they came from, phone or computer) ----------
+create table if not exists public.visits (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  visitor text not null check (char_length(visitor) between 1 and 40),
+  source text not null default '' check (char_length(source) <= 40),
+  device text not null default '' check (char_length(device) <= 20)
+);
+create index if not exists visits_created_idx on public.visits (created_at);
+alter table public.visits enable row level security;
+drop policy if exists "visitors are counted" on public.visits;
+create policy "visitors are counted" on public.visits for insert to anon, authenticated with check (true);
+drop policy if exists "admin reads visits" on public.visits;
+create policy "admin reads visits" on public.visits for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+-- visit_stats(): totals for the admin Visitors tab (admin only). See the live database for the full function body.
