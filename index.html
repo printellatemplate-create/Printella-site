@@ -892,6 +892,9 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heartNum=n=>`<span class="num"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><b>${n}</b></span>`;
 let settings=DEFAULT_SETTINGS;
+/* Categories come from admin > Categories. Each one has a drawing used when a template has no picture. */
+const catsList=()=>(settings.categories||DEFAULT_SETTINGS.categories).filter(c=>c&&c.id&&c.name);
+const drawFor=t=>{const c=catsList().find(x=>x.id===t.kind);return THUMBS[c?c.draw:t.kind]?(c?c.draw:t.kind):'planner'};
 const HOOKS={};
 
 /* ---- Colors + cute cursor ---- */
@@ -1162,7 +1165,7 @@ function cardHTML(t){
   const paid=isPaid(t),img=safeImg(t.image),price=esc(Number(t.price)||0),on=favs.has(t.id);
   const isNew=Date.now()-(typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0)<7*864e5;
   return `<li class="card paper"><span class="tape" aria-hidden="true"></span>
-    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[t.kind]||THUMBS.planner}</svg>`}</div>
+    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</div>
     <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>
     <div class="row"><span class="price">${paid?CURRENCY+price:'Free'}</span>
     ${paid?`<button type="button" class="btn" data-buy="${esc(t.id)}" aria-label="Buy ${esc(t.name)} for ${CURRENCY}${price}">Buy now</button>`
@@ -1393,8 +1396,7 @@ $('sform').addEventListener('submit',async e=>{
 $('yr').textContent=new Date().getFullYear();
 
 /* ===================== Home extras & more Customize options ===================== */
-const KINDS=[['planner','Planners'],['card','Invitations & cards'],['social','Social media'],['list','Checklists'],['kit','Business kits']];
-const kindOf=t=>KINDS.some(k=>k[0]===t.kind)?t.kind:'planner';
+const kindOf=t=>catsList().some(c=>c.id===t.kind)?t.kind:'';
 const miniThumb=k=>`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[k]||THUMBS.planner}</svg>`;
 
 /* ---- Seasonal greeting ---- */
@@ -1429,7 +1431,10 @@ function renderCountdown(){
 
 /* ---- Category filter (Templates page) ---- */
 function renderCats(){
-  $('catSeg').innerHTML=[['all','All kinds'],...KINDS].map(([k,l])=>`<button type="button" data-catf="${k}" aria-pressed="${cat===k}">${l}</button>`).join('');
+  const used=catsList().filter(c=>TEMPLATES.some(t=>t.kind===c.id));
+  if(cat!=='all'&&!used.some(c=>c.id===cat)){cat='all'}
+  $('catSeg').hidden=!used.length;
+  $('catSeg').innerHTML=[{id:'all',name:'All kinds'},...used].map(c=>`<button type="button" data-catf="${esc(c.id)}" aria-pressed="${cat===c.id}">${esc(c.name)}</button>`).join('');
 }
 function setCat(k){cat=k;render()}
 document.addEventListener('click',e=>{
@@ -1444,7 +1449,7 @@ function renderFreebie(){
   if(!f.show||!t){$('fwSec').hidden=true;return}
   $('fwSec').hidden=false;
   const img=safeImg(t.image);
-  $('fwImg').innerHTML=img?`<img src="${esc(img)}" alt="">`:miniThumb(kindOf(t));
+  $('fwImg').innerHTML=img?`<img src="${esc(img)}" alt="">`:miniThumb(drawFor(t));
   $('h-fw').textContent=t.name;$('fwFmt').textContent=t.fmt||'';$('fwNote').textContent=f.note||'Our gift to you this week. Download it free!';
   $('fwBtn').href=safeUrl(t.link);$('fwBtn').dataset.view=t.id;
 }
@@ -1495,7 +1500,7 @@ function renderPhotos(list){
 }
 
 HOOKS.render=()=>{renderCats();renderFreebie();renderRecent()};
-HOOKS.settings=()=>{renderCountdown();renderFreebie();renderPoll()};
+HOOKS.settings=()=>{render();renderCountdown();renderFreebie();renderPoll()};
 
 /* ---- Font styles: change the headings AND the normal text (all stay easy to read) ---- */
 const FONTS=[
