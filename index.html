@@ -361,12 +361,41 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .ncard footer{display:flex;align-items:center;gap:8px;font:700 15px Quicksand,sans-serif;color:var(--muted);background:none;padding:0}
 .ncard footer svg{width:18px;height:18px;color:var(--accent);flex:none}
 .nempty{padding:30px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:22px;margin:20px 0}
-.nform{margin-top:26px;padding:clamp(24px,3vw,34px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:14px;align-items:end}
-.nform label{font:700 16px Quicksand,Nunito,sans-serif;display:block;margin-bottom:6px}
-.nform textarea.field{border-radius:20px;min-height:50px;height:50px;resize:vertical;padding-top:12px}
+.ncard footer .nd{font-weight:600;font-size:13px}
+/* Note card styles (the visitor picks one) */
+.ncard.s-sticky{background:#fff4a8;color:#4a3a10;border-radius:4px 4px 22px 4px;outline:0;box-shadow:0 10px 20px rgba(120,100,20,.2)}
+.ncard.s-sticky .tape{background:rgba(255,255,255,.55);width:70px}
+.ncard.s-sticky footer{color:#7a6620}
+.ncard.s-letter{background:repeating-linear-gradient(#fffaf0 0 27px,#f1d9c7 27px 28px);color:#4a2a20;outline:2px solid #f3d6c4;outline-offset:-8px;padding-top:34px}
+.ncard.s-letter .tape{display:none}
+.ncard.s-letter::before{content:"";position:absolute;top:-14px;left:50%;width:34px;height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff9aa8,#e0566c);box-shadow:0 3px 8px rgba(200,60,90,.35)}
+.ncard.s-letter::after{content:"♥";position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:#fff;font-size:17px;line-height:22px}
+.ncard.s-cloud{background:#eaf6ff;color:#1f3a52;border-radius:60px 60px 60px 60px/46px 46px 46px 46px;outline:3px dotted #bfe1f7;outline-offset:-10px;padding:30px 30px 24px}
+.ncard.s-cloud .tape{display:none}
+.ncard.s-cloud footer{color:#4c6d88}
+.ncard.s-heart{background:radial-gradient(circle,#ffd3e3 2.5px,transparent 3px) 0 0/22px 22px,#fff0f6;color:#5a1a35;outline-color:#f8b4cc}
+.ncard.s-heart .tape{background:rgba(248,165,194,.75)}
+.ncard.s-star{background:radial-gradient(circle,#fff 1.6px,transparent 2px) 0 0/18px 18px,linear-gradient(160deg,#d8ccf6,#c9dcf7);color:#2a2150;outline-color:#fff}
+.ncard.s-star .tape{background:rgba(255,227,122,.8)}
+.ncard.s-star footer,.ncard.s-heart footer,.ncard.s-letter footer{color:inherit;opacity:.8}
+.nform{margin-top:26px;padding:clamp(24px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+.nform label,.nform legend{font:700 16px Quicksand,Nunito,sans-serif;display:block;margin-bottom:6px;padding:0}
+.nform textarea.field{border-radius:20px;min-height:110px;resize:vertical;padding-top:12px}
+.nform fieldset{border:0;margin:0 0 14px;padding:0}
+.nstyles{display:flex;flex-wrap:wrap;gap:8px}
+.nstyles label{position:relative;margin:0;cursor:pointer}
+.nstyles input{position:absolute;opacity:0;pointer-events:none}
+.nstyles span{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;background:var(--soft);font:700 14px Quicksand,Nunito,sans-serif}
+.nstyles i{width:24px;height:24px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
+.nstyles input:checked+span{background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 2px var(--deep)}
+.nstyles input:focus-visible+span{outline:3px dashed var(--deep);outline-offset:2px}
+.npv{display:grid;justify-items:center;gap:10px}
+.npv>p{margin:0;font:700 15px Quicksand,Nunito,sans-serif;color:var(--muted)}
+.npv .ncard{margin:16px 0 0;transform:rotate(-1.5deg);max-width:100%}
+.nsend{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .cnt{font-size:13px;color:var(--muted);text-align:right;margin:4px 6px 0}
 .nmsg{grid-column:1/-1;margin:0;font-weight:700;min-height:1.4em}
-@media(max-width:780px){.nform{grid-template-columns:minmax(0,1fr)}.nform textarea.field{height:110px}}
+@media(max-width:780px){.nform{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.marq{overflow-x:auto}.track{animation:none}.track [aria-hidden=true]{display:none}.pause{display:none}}
 </style>
 <section class="band notes" id="sec-notes" aria-labelledby="h-notes">
@@ -384,15 +413,13 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
     <form class="nform paper" id="nform" novalidate>
       <span class="tape" aria-hidden="true"></span>
       <div>
-        <label for="nName">Your name</label>
-        <input class="field" id="nName" type="text" maxlength="40" autocomplete="given-name" placeholder="Optional">
-      </div>
-      <div>
+        <fieldset><legend>Pick your card style</legend><div class="nstyles" id="nStyles"></div></fieldset>
         <label for="nText">Your thank-you message</label>
         <textarea class="field" id="nText" maxlength="300" placeholder="Thank you, Printella! I loved…" aria-describedby="nCnt"></textarea>
         <p class="cnt" id="nCnt">0 / 300</p>
+        <div class="nsend"><button class="btn" type="submit" id="nBtn">Post my note</button><small style="color:var(--muted)">No name needed. Notes are posted without names.</small></div>
       </div>
-      <div><button class="btn" type="submit" id="nBtn">Post my note</button><p class="cnt">&nbsp;</p></div>
+      <div class="npv" aria-hidden="true"><p>This is how your note will look</p><div id="nPreview"></div></div>
       <p class="nmsg" id="nMsg" aria-live="polite"></p>
     </form>
   </div>
@@ -776,19 +803,17 @@ const SONGS=[
   {id:'study',name:'Study beats',bpm:80,root:50,prog:[[0,3,7,10],[5,8,12,15],[-2,2,5,9],[-4,0,3,7]],lead:'keys',comp:'stab',pad:0,bass:1,drums:'lofi',amb:'vinyl',mel:.3,minor:1}
 ];
 const Music=(()=>{
-  let ctx=null,out=null,bus=null,song=null,timer=null,step=0,nextT=0,vol=.6,amb=[],lastNote=7,noise={};
+  let ctx=null,out=null,bus=null,warm=null,chan=null,impulse=null,song=null,timer=null,step=0,nextT=0,vol=.6,amb=[],lastNote=7,noise={};
   const AC=window.AudioContext||window.webkitAudioContext;
   const hz=m=>440*Math.pow(2,(m-69)/12);
   function buf(len,fill){const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*len),ctx.sampleRate),d=b.getChannelData(0);fill(d);return b}
   function setup(){
     ctx=new AC();
-    out=ctx.createGain();out.gain.value=0;
+    out=ctx.createGain();out.gain.value=vol;
     const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
-    const warm=ctx.createBiquadFilter();warm.type='lowpass';warm.frequency.value=4800;
-    bus=ctx.createGain();bus.gain.value=.8;
-    const rev=ctx.createConvolver();rev.buffer=(()=>{const n=ctx.sampleRate*2.6,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b})();
-    const wet=ctx.createGain();wet.gain.value=.32;
-    bus.connect(warm);bus.connect(rev);rev.connect(wet);wet.connect(warm);warm.connect(comp);comp.connect(out);out.connect(ctx.destination);
+    warm=ctx.createBiquadFilter();warm.type='lowpass';warm.frequency.value=4800;
+    impulse=(()=>{const n=ctx.sampleRate*2.6,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b})();
+    warm.connect(comp);comp.connect(out);out.connect(ctx.destination);
     noise.white=buf(2,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
     noise.brown=buf(4,d=>{let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}});
     noise.crackle=buf(5,d=>{for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*.012;if(Math.random()<.0006){const a=(Math.random()*.5+.2)*(Math.random()<.5?-1:1);for(let k=0;k<30&&i+k<d.length;k++)d[i+k]+=a*Math.exp(-k/5)}}});
@@ -807,7 +832,7 @@ const Music=(()=>{
     else if(kind==='bell'){lp.frequency.value=5000;env(g,t,.004,.1*vel,2.8);osc('sine',f,t,t+3,g);const g2=ctx.createGain();g2.gain.value=.3;g2.connect(g);osc('sine',f*2.76,t,t+3,g2);const g3=ctx.createGain();g3.gain.value=.08;g3.connect(g);osc('sine',f*5.4,t,t+3,g3)}
     else if(kind==='kalimba'){lp.frequency.value=3500;env(g,t,.003,.16*vel,.9);osc('sine',f,t,t+1,g);const g2=ctx.createGain();g2.gain.value=.12;g2.connect(g);osc('sine',f*5.95,t,t+.3,g2)}
     else if(kind==='pluck'){lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(380,t+.6);env(g,t,.004,.11*vel,1.3);osc('sawtooth',f,t,t+1.4,g);osc('triangle',f,t,t+1.4,g,5)}
-    else if(kind==='pad'){lp.frequency.value=850;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028*vel,t+1.2);g.gain.setValueAtTime(.028*vel,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+1.4);osc('sawtooth',f,t,t+dur+1.5,g,-7);osc('sawtooth',f,t,t+dur+1.5,g,7)}
+    else if(kind==='pad'){lp.frequency.value=850;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028*vel,t+.5);g.gain.setValueAtTime(.028*vel,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+1.4);osc('sawtooth',f,t,t+dur+1.5,g,-7);osc('sawtooth',f,t,t+dur+1.5,g,7)}
     else if(kind==='bass'){lp.frequency.value=420;env(g,t,.01,.22*vel,dur+.3);osc('sine',f,t,t+dur+.5,g);osc('triangle',f,t,t+dur+.5,g)}
   }
   function hit(kind,t,vel){
@@ -836,7 +861,7 @@ const Music=(()=>{
     if(song.comp==='stab'&&(pos===0||(pos===3&&Math.random()<.7)||(pos===6&&Math.random()<.3)))ch.forEach((n,i)=>voice(song.lead,R+12+n,t+i*.012,.55,stepLen*1.5));
     if(song.comp==='arp'){const n=ch[[0,1,2,1,3,2,1,2][pos]%ch.length];voice(song.lead,R+12+n,t,.5,stepLen)}
     if(song.comp==='strum'&&(pos===0||pos===3||pos===6))ch.forEach((n,i)=>voice('pluck',R+n,t+i*.025,pos===0?.8:.5,stepLen));
-    if(Math.random()<song.mel&&(pos%2===0||Math.random()<.4)){
+    if(s===0||(Math.random()<song.mel&&(pos%2===0||Math.random()<.4))){
       lastNote=Math.max(0,Math.min(MAJ.length-1,lastNote+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));
       const SCALE=song.minor?MIN:MAJ,lk=song.lead==='pluck'?'kalimba':song.lead;voice(lk,R+12+SCALE[lastNote]+(lk==='musicbox'||lk==='bell'?12:0),t,.7,stepLen*2);
     }
@@ -848,9 +873,23 @@ const Music=(()=>{
     const base=60/song.bpm/2;
     while(nextT<ctx.currentTime+.3){const len=song.drums==='lofi'?base*(step%2?.84:1.16):base;play(step,nextT,base);nextT+=len;step++}
   }
+  /* Each song gets its own channel (with its own echo), so switching songs cuts the old one's
+     queued notes and echo tails right away instead of mixing them into the new song. */
+  function newChannel(){
+    const fade=ctx.createGain(),b=ctx.createGain(),rev=ctx.createConvolver(),wet=ctx.createGain();
+    b.gain.value=.8;rev.buffer=impulse;wet.gain.value=.32;
+    b.connect(fade);b.connect(rev);rev.connect(wet);wet.connect(fade);fade.connect(warm);
+    const now=ctx.currentTime;fade.gain.setValueAtTime(0,now);fade.gain.linearRampToValueAtTime(1,now+.12);
+    return{fade,bus:b};
+  }
   function stopSong(){
     if(timer){clearInterval(timer);timer=null}
-    const old=amb;amb=[];old.forEach(n=>{try{n.stop(ctx.currentTime+1.2)}catch(e){}});
+    const old=amb,oc=chan;amb=[];chan=null;
+    if(!oc)return;
+    const now=ctx.currentTime;
+    oc.fade.gain.cancelScheduledValues(now);oc.fade.gain.setValueAtTime(oc.fade.gain.value,now);oc.fade.gain.linearRampToValueAtTime(0,now+.15);
+    old.forEach(n=>{try{n.stop(now+.2)}catch(e){}});
+    setTimeout(()=>{try{oc.fade.disconnect()}catch(e){}},400);
   }
   return{
     start(id){
@@ -859,16 +898,15 @@ const Music=(()=>{
       ctx.resume();
       const next=SONGS.find(x=>x.id===id)||SONGS[0];
       if(song&&song.id===next.id&&timer)return true;
-      stopSong();song=next;step=0;nextT=ctx.currentTime+.15;lastNote=5;
-      out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setValueAtTime(out.gain.value,ctx.currentTime);out.gain.linearRampToValueAtTime(vol,ctx.currentTime+1.5);
-      startAmb(song.amb);timer=setInterval(tick,60);tick();return true;
+      stopSong();song=next;step=0;nextT=ctx.currentTime+.03;lastNote=5;
+      chan=newChannel();bus=chan.bus;
+      startAmb(song.amb);timer=setInterval(tick,50);tick();return true;
     },
     stop(){
       if(!ctx)return;song=null;
-      out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setValueAtTime(out.gain.value,ctx.currentTime);out.gain.linearRampToValueAtTime(0,ctx.currentTime+.6);
-      stopSong();setTimeout(()=>{if(!song)ctx.suspend()},800);
+      stopSong();setTimeout(()=>{if(!song)ctx.suspend()},600);
     },
-    volume(v){vol=v;if(ctx&&song){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(v,ctx.currentTime,.1)}},
+    volume(v){vol=v;if(ctx){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(v,ctx.currentTime,.05)}},
     playing:()=>!!song,
     ok:!!AC
   };
@@ -1036,8 +1074,12 @@ function renderFinds(list){
 
 /* ---- Thank-you notes ---- */
 const marq=$('marq'),track=$('track'),pauseBtn=$('pauseBtn');
+const NOTE_STYLES=[['paper','Washi paper','#fff'],['sticky','Sticky note','#fff4a8'],['letter','Love letter','#fffaf0'],['cloud','Cloud','#eaf6ff'],['heart','Hearts','#ffd3e3'],['star','Starry','#d8ccf6']];
+const noteStyle=s=>NOTE_STYLES.some(x=>x[0]===s)?s:'paper';
+function noteDate(n){const ms=typeof n.createdAt==='number'?n.createdAt:Date.parse(n.createdAt);return ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):''}
 function noteCard(n,hidden){
-  return `<article class="ncard paper"${hidden?' aria-hidden="true"':''}><span class="tape" aria-hidden="true"></span><p>${esc(n.message)}</p><footer><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>${esc(n.name||'A happy buyer')}</footer></article>`;
+  const d=noteDate(n);
+  return `<article class="ncard paper s-${noteStyle(n.style)}"${hidden?' aria-hidden="true"':''}><span class="tape" aria-hidden="true"></span><p>${esc(n.message)}</p><footer><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Printella family${d?` <span class="nd">· ${esc(d)}</span>`:''}</footer></article>`;
 }
 function renderNotes(list){
   list=list.filter(n=>!n.hidden&&n.message).slice(0,30);
@@ -1049,19 +1091,24 @@ function renderNotes(list){
 }
 pauseBtn.addEventListener('click',()=>{const p=!marq.classList.contains('paused');marq.classList.toggle('paused',p);pauseBtn.setAttribute('aria-pressed',String(p));pauseBtn.textContent=p?'Play':'Pause'});
 const nText=$('nText');
-nText.addEventListener('input',()=>{$('nCnt').textContent=`${nText.value.length} / 300`});
+$('nStyles').innerHTML=NOTE_STYLES.map(([id,label,c],i)=>`<label><input type="radio" name="nstyle" value="${id}"${i?'':' checked'}><span><i style="background:${c}"></i>${label}</span></label>`).join('');
+const curStyle=()=>(document.querySelector('input[name=nstyle]:checked')||{}).value||'paper';
+function previewNote(){$('nPreview').innerHTML=noteCard({message:nText.value.trim()||'Thank you, Printella! I loved your templates ♡',style:curStyle(),createdAt:Date.now()},false)}
+$('nStyles').addEventListener('change',previewNote);
+nText.addEventListener('input',()=>{$('nCnt').textContent=`${nText.value.length} / 300`;previewNote()});
+previewNote();
 $('nform').addEventListener('submit',async e=>{
   e.preventDefault();
-  const message=nText.value.trim(),name=$('nName').value.trim().slice(0,40);
+  const message=nText.value.trim(),style=curStyle();
   if(!message){$('nMsg').textContent='Please write your message first.';nText.focus();return}
   const last=+store.get('printella-note-at')||0;
   if(Date.now()-last<60000){$('nMsg').textContent='Thank you! Please wait a minute before posting another note.';return}
   $('nBtn').disabled=true;
   try{
-    await add('notes',{name,message:message.slice(0,300),hidden:false});
+    await add('notes',{name:'',style,message:message.slice(0,300),hidden:false});
     store.set('printella-note-at',String(Date.now()));
-    nText.value='';$('nCnt').textContent='0 / 300';
-    $('nMsg').textContent=getMode()==='live'?'Thank you so much! Your note is now on the board.':'Preview only: notes are saved for real once the site is connected to Supabase.';
+    nText.value='';$('nCnt').textContent='0 / 300';previewNote();
+    $('nMsg').textContent=getMode()==='live'?'Thank you so much! Your note is now on the board above.':'Preview only: notes are saved for real once the site is connected to Supabase.';
   }catch(err){$('nMsg').textContent="Sorry, your note didn't go through. Please try again.";console.warn(err)}
   $('nBtn').disabled=false;
 });

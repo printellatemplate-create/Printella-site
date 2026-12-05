@@ -43,7 +43,7 @@ const DEFAULT_SETTINGS = {
   messageLink: 'https://m.me/printellaprints',
   pageLink: 'https://www.facebook.com/printellaprints',
   announce: { title: 'Welcome to Printella!', text: 'Cute free and paid templates you can print, cut and create with. Follow our Facebook page so you never miss a new template.', btnText: 'See templates', btnLink: '#templates' },
-  banner: { show: false, label: 'Coming soon', items: ['New Christmas planner, abangan!', 'More free templates every week'], style: 'scroll', speed: 'normal', link: '' },
+  banner: { show: true, label: 'Coming soon', items: ['New templates are on the way, abangan!', 'Follow our Facebook page so you never miss a new template'], style: 'scroll', speed: 'normal', link: '' },
   payMethods: [
     { name: 'GCash', acctName: 'Your GCash Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },

@@ -39,6 +39,9 @@ create table if not exists public.notes (
   message text not null check (char_length(message) between 1 and 300),
   hidden boolean not null default false
 );
+alter table public.notes add column if not exists style text not null default 'paper';
+alter table public.notes drop constraint if exists notes_style_check;
+alter table public.notes add constraint notes_style_check check (style in ('paper','sticky','letter','cloud','heart','star'));
 
 create table if not exists public.faqs (
   id uuid primary key default gen_random_uuid(),

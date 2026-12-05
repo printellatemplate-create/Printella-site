@@ -156,6 +156,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-finds" aria-controls="p-finds" aria-selected="false">Printella Finds<span class="count" id="c-finds">0</span></button>
     <button role="tab" id="t-notes" aria-controls="p-notes" aria-selected="false">Thank-you notes<span class="count" id="c-notes">0</span></button>
     <button role="tab" id="t-faqs" aria-controls="p-faqs" aria-selected="false">FAQ<span class="count" id="c-faqs">0</span></button>
+    <button role="tab" id="t-banner" aria-controls="p-banner" aria-selected="false">Moving banner<span class="count" id="c-banner">Off</span></button>
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
     <button role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Setup guide</button>
@@ -210,18 +211,9 @@ textarea.field{min-height:90px;resize:vertical}
     </form>
   </section>
 
-  <section class="panel" id="p-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
-    <form class="setcard paper" id="setForm" novalidate>
-      <h2>Home, payment &amp; links</h2>
-      <h3>Home page announcement</h3>
-      <div><label class="lbl" for="aTitle">Title</label><input class="field" id="aTitle" maxlength="60" placeholder="New Christmas templates are here!"></div>
-      <div><label class="lbl" for="aText">Message</label><textarea class="field" id="aText" maxlength="300" placeholder="Get 20% off all paid templates until December 25."></textarea></div>
-      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-        <div><label class="lbl" for="aBtn">Button text (optional)</label><input class="field" id="aBtn" maxlength="30" placeholder="See templates"></div>
-        <div><label class="lbl" for="aLink">Button goes to</label><select class="field" id="aLink"><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
-      </div>
-      <div id="aCustomWrap" hidden><label class="lbl" for="aCustom">Link</label><input class="field" id="aCustom" type="url" placeholder="https://…"></div>
-      <h3>Moving banner (top of the website)</h3>
+  <section class="panel" id="p-banner" role="tabpanel" aria-labelledby="t-banner" hidden>
+    <form class="setcard paper" id="banForm" novalidate>
+      <div><h2>Moving banner</h2><p class="hint" style="margin:0">The colorful strip at the very top of your website. Use it for "Coming soon" news and templates people should look forward to (abangan).</p></div>
       <label class="chk"><input type="checkbox" id="bShow"> Show the moving banner</label>
       <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div><label class="lbl" for="bLabel">Little tag (optional)</label><input class="field" id="bLabel" maxlength="24" placeholder="Coming soon"><p class="hint">Shows at the start of the banner, like "Coming soon", "Abangan" or "New".</p></div>
@@ -233,6 +225,21 @@ textarea.field{min-height:90px;resize:vertical}
         <div><label class="lbl" for="bStyle">How it moves</label><select class="field" id="bStyle"><option value="scroll">Scrolls across (ticker)</option><option value="slide">Slides in one at a time</option></select></div>
         <div><label class="lbl" for="bSpeed">Speed</label><select class="field" id="bSpeed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></div>
       </div>
+      <div><button class="btn" type="submit">Save banner</button></div>
+    </form>
+  </section>
+
+  <section class="panel" id="p-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <form class="setcard paper" id="setForm" novalidate>
+      <h2>Home, payment &amp; links</h2>
+      <h3>Home page announcement</h3>
+      <div><label class="lbl" for="aTitle">Title</label><input class="field" id="aTitle" maxlength="60" placeholder="New Christmas templates are here!"></div>
+      <div><label class="lbl" for="aText">Message</label><textarea class="field" id="aText" maxlength="300" placeholder="Get 20% off all paid templates until December 25."></textarea></div>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="aBtn">Button text (optional)</label><input class="field" id="aBtn" maxlength="30" placeholder="See templates"></div>
+        <div><label class="lbl" for="aLink">Button goes to</label><select class="field" id="aLink"><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
+      </div>
+      <div id="aCustomWrap" hidden><label class="lbl" for="aCustom">Link</label><input class="field" id="aCustom" type="url" placeholder="https://…"></div>
       <h3>Links</h3>
       <div><label class="lbl" for="sMsgLink">Messenger link</label><input class="field" id="sMsgLink" type="url" placeholder="https://m.me/printellaprints"><p class="hint">Buyers tap "Message us" to open this.</p></div>
       <div><label class="lbl" for="sPageLink">Facebook page link</label><input class="field" id="sPageLink" type="url" placeholder="https://www.facebook.com/printellaprints"></div>
@@ -449,7 +456,7 @@ function renderNotes(){
   $('l-notes').innerHTML=data.notes.length?data.notes.map(n=>{
     const ms=typeof n.createdAt==='number'?n.createdAt:Date.parse(n.createdAt);
     const when=ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'';
-    return `<li class="item note-item${n.hidden?' off':''}"><div><blockquote>${esc(n.message)}</blockquote><p>${n.hidden?'<span class="pill hid">Hidden</span>':''}${esc(n.name||'A happy buyer')} · ${esc(when)}</p></div>
+    return `<li class="item note-item${n.hidden?' off':''}"><div><blockquote>${esc(n.message)}</blockquote><p>${n.hidden?'<span class="pill hid">Hidden</span>':''}${esc({paper:'Washi paper',sticky:'Sticky note',letter:'Love letter',cloud:'Cloud',heart:'Hearts',star:'Starry'}[n.style]||'Washi paper')} card · ${esc(when)}</p></div>
     <div class="acts"><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(n.id)}">${n.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(n.id)}">Delete</button></div></li>`;
   }).join(''):'<li class="empty">No thank-you notes yet. They show up here as soon as buyers post them.</li>';
 }
@@ -518,21 +525,31 @@ function showQr(i){const u=safeImg(payQr[i]);$(`pm${i}q-pv`).innerHTML=u?`<img s
 $('payGrid').addEventListener('click',e=>{const b=e.target.closest('[data-qx]');if(b){payQr[+b.dataset.qx]='';showQr(+b.dataset.qx)}});
 $('aLink').addEventListener('change',()=>{$('aCustomWrap').hidden=$('aLink').value!=='custom'});
 $('bLink').addEventListener('change',()=>{$('bCustomWrap').hidden=$('bLink').value!=='custom'});
+$('banForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const bsel=$('bLink').value,bcustom=$('bCustom').value.trim();
+  if(bsel==='custom'&&bcustom&&safeUrl(bcustom)==='#'){toast('Banner link must start with https://');return}
+  const items=$('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);
+  if($('bShow').checked&&!items.length){toast('Write at least one message for the banner.');$('bItems').focus();return}
+  const banner={show:$('bShow').checked,label:$('bLabel').value.trim(),items,style:$('bStyle').value,speed:$('bSpeed').value,link:bsel==='custom'?bcustom:bsel};
+  const btn=e.submitter||$('banForm').querySelector('[type=submit]');btn.disabled=true;
+  try{await saveSettings({banner});toast(getMode()==='live'?(banner.show?'Saved! The banner is now on your website.':'Saved! The banner is hidden.'):'Saved for this preview only (demo mode).')}
+  catch(err){console.warn(err);toast(errText(err))}
+  btn.disabled=false;
+});
 $('setForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=$('sMsgLink').value.trim(),page=$('sPageLink').value.trim();
   if((msg&&safeUrl(msg)==='#')||(page&&safeUrl(page)==='#')){toast('Links must start with https://');return}
   const sel=$('aLink').value,custom=$('aCustom').value.trim();
   if(sel==='custom'&&custom&&safeUrl(custom)==='#'){toast('Links must start with https://');return}
-  const bsel=$('bLink').value,bcustom=$('bCustom').value.trim();
-  if(bsel==='custom'&&bcustom&&safeUrl(bcustom)==='#'){toast('Banner link must start with https://');return}
+
   const btn=e.submitter||$('setForm').querySelector('[type=submit]');btn.disabled=true;
   try{
     const qrs=await Promise.all(payQr.map(q=>toStored(q,'qr')));payQr=qrs;
     const payMethods=[0,1,2].map(i=>({name:$(`pm${i}n`).value.trim()||DEFAULT_SETTINGS.payMethods[i].name,acctName:$(`pm${i}a`).value.trim(),number:$(`pm${i}u`).value.trim(),qr:qrs[i]||''}));
     const announce={title:$('aTitle').value.trim(),text:$('aText').value.trim(),btnText:$('aBtn').value.trim(),btnLink:sel==='custom'?custom:sel};
-    const banner={show:$('bShow').checked,label:$('bLabel').value.trim(),items:$('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),style:$('bStyle').value,speed:$('bSpeed').value,link:bsel==='custom'?bcustom:bsel};
-    await saveSettings({banner,announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods});
+    await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods});
     toast(getMode()==='live'?'Saved! Your website is updated.':'Saved for this preview only (demo mode).');
   }catch(err){console.warn(err);toast(errText(err))}
   btn.disabled=false;
@@ -561,7 +578,7 @@ function startDash(){
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
-  const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';
+  const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
 }

@@ -23,7 +23,9 @@ Facebook links, payment accounts and QR codes.
 ## Visitor extras (Customize menu on the website)
 - Falling designs: 26 choices (the `FALLS` list in `index.html`; drawings are the `f-…` SVG symbols near the top).
 - Cozy music: 10 songs made live in the browser with Web Audio (the `SONGS` list in `index.html`), so there are no audio files. Off by default, with an on/off switch, a volume slider and a floating music button to stop it. Browsers only allow sound after a tap, so a saved song starts on the visitor's first tap.
-- Moving banner: edited in admin → Home, payment & links → Moving banner (show/hide, little tag, messages one per line, scroll or slide, speed, link). Saved in `settings.data.banner`.
+- Moving banner: edited in admin → Moving banner tab (show/hide, little tag, messages one per line, scroll or slide, speed, link). Saved in `settings.data.banner`. Shown by default with two sample messages until it is saved.
+- Thank-you notes: no names. Visitors pick a card style (washi paper, sticky note, love letter, cloud, hearts, starry) and see a live preview. Saved in the `notes.style` column.
+- Music: each song plays through its own channel, so switching songs cuts the old one at once.
 
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
