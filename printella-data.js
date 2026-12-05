@@ -39,15 +39,117 @@ const DEFAULT_CONTENT = {
   footTagline: 'Print · Cut · Create'
 };
 
+/* Designs for the moving banner: [name, background, text color]. "var(--accent)" follows the visitor's chosen color. */
+const BANNER_DESIGNS = {
+  stripes: ['Pastel stripes', 'repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 10px,transparent 10px 20px),var(--accent)', 'var(--on-accent)'],
+  solid: ['Simple color', 'var(--accent)', 'var(--on-accent)'],
+  rainbow: ['Pastel rainbow', 'linear-gradient(90deg,#ffd1dc,#ffe3b8,#fff3b0,#d4f5d4,#cfe8ff,#e3d6ff,#ffd1dc)', '#4a2a3a'],
+  dots: ['Polka dots', 'radial-gradient(circle,rgba(255,255,255,.55) 3px,transparent 3.5px) 0 0/22px 22px,var(--accent)', 'var(--on-accent)'],
+  gingham: ['Gingham', 'linear-gradient(90deg,rgba(255,255,255,.35) 50%,transparent 50%) 0 0/22px 22px,linear-gradient(rgba(255,255,255,.35) 50%,transparent 50%) 0 0/22px 22px,var(--accent)', 'var(--on-accent)'],
+  candy: ['Pink candy', 'repeating-linear-gradient(-45deg,#ffd6e5 0 12px,#fff0f6 12px 24px)', '#6a1f45'],
+  sakura: ['Sakura hearts', 'radial-gradient(circle,#ffc2d6 2.5px,transparent 3px) 0 0/16px 16px,#ffe4ee', '#6a1f45'],
+  mint: ['Mint fresh', 'repeating-linear-gradient(90deg,#c8f1e0 0 18px,#dcf7ec 18px 36px)', '#1d4a3a'],
+  sunny: ['Sunny lemon', 'radial-gradient(circle,#fff 2px,transparent 2.5px) 0 0/18px 18px,linear-gradient(90deg,#fff1a6,#ffd9a0)', '#5a3d10'],
+  lavender: ['Lavender dream', 'linear-gradient(90deg,#e6dcff,#d6e6ff,#e6dcff)', '#2e2357'],
+  kraft: ['Kraft paper', 'repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 2px,transparent 2px 5px),#ead7b7', '#4a3420'],
+  night: ['Starry night', 'radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/26px 26px,radial-gradient(circle,#ffe9a0 1.4px,transparent 2px) 13px 9px/38px 38px,linear-gradient(90deg,#2b2350,#3d2f6b,#2b2350)', '#fff8e6'],
+  christmas: ['Christmas', 'repeating-linear-gradient(-45deg,#f9c9cd 0 12px,#fff6f6 12px 24px)', '#7a1520'],
+  holly: ['Holly green', 'radial-gradient(circle,#e8505b 2.5px,transparent 3px) 0 0/24px 24px,#2f7d5b', '#fffaf0']
+};
+/* Starting categories for Printella Finds. The admin edits the real list in admin > Printella Finds > Categories
+   (saved in settings as findCats: [{ name, image }]). */
+const FIND_CATEGORIES = ['Photo paper', 'Bond paper', 'Sticker paper', 'Cardstock', 'Specialty paper', 'Ink & toner', 'Printers', 'Cutting tools', 'Tapes & adhesives', 'Laminating', 'Craft supplies'];
+
+/* Category icons (72×72). They use the site's theme colors, so they match whatever theme a visitor picks. */
+const A = 'var(--accent,#a6dcd6)', W = 'var(--paper,#fff)', SO = 'var(--soft,#cbebe7)', Y = '#ffe27a', R = '#ef6b7b';
+const HEART = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s / 32})" fill="${c}" stroke="none" d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z"/>`;
+const SPARK = (x, y, r, c) => `<path fill="${c}" stroke-width="1.6" d="M${x} ${y - r}Q${x + r * .2} ${y - r * .2} ${x + r} ${y}Q${x + r * .2} ${y + r * .2} ${x} ${y + r}Q${x - r * .2} ${y + r * .2} ${x - r} ${y}Q${x - r * .2} ${y - r * .2} ${x} ${y - r}z"/>`;
+const CAT_ICONS = {
+  photo: { label: 'Photo paper', svg: `<rect x="10" y="14" width="52" height="46" rx="8" fill="${W}" stroke-width="2.5"/><rect x="16" y="20" width="40" height="28" rx="4" fill="${SO}" stroke-width="2"/><path d="M16 46l12-13 8 8 6-5 14 11v1H16z" fill="${A}" stroke-width="2"/><circle cx="46" cy="28" r="4.5" fill="${Y}" stroke-width="2"/>` },
+  bond: { label: 'Bond paper', svg: `<rect x="20" y="8" width="38" height="50" rx="6" fill="${SO}" stroke-width="2.5"/><rect x="14" y="14" width="38" height="50" rx="6" fill="${W}" stroke-width="2.5"/><path d="M22 28h22M22 36h22M22 44h14" stroke-width="2.5"/><rect x="22" y="19" width="12" height="4" rx="2" fill="${A}" stroke="none"/>` },
+  sticker: { label: 'Sticker paper', svg: `<path d="M12 12h48v32L44 60H12z" fill="${W}" stroke-width="2.5"/><path d="M60 44H48a4 4 0 0 0-4 4v12z" fill="${A}" stroke-width="2.5"/><circle cx="25" cy="25" r="7" fill="${A}" stroke-width="2"/>${HEART(34, 30, 16, R)}${SPARK(22, 46, 5, Y)}` },
+  cardstock: { label: 'Cardstock', svg: `<rect x="18" y="10" width="34" height="48" rx="6" fill="${Y}" stroke-width="2.5" transform="rotate(14 35 34)"/><rect x="18" y="12" width="34" height="48" rx="6" fill="${A}" stroke-width="2.5" transform="rotate(-6 35 36)"/><rect x="20" y="16" width="34" height="48" rx="6" fill="${W}" stroke-width="2.5"/>${HEART(29, 32, 16, R)}` },
+  specialty: { label: 'Specialty / glitter paper', svg: `<rect x="14" y="12" width="44" height="52" rx="8" fill="${A}" stroke-width="2.5"/><path d="M14 30l44-12M14 48l44-12" stroke="${W}" stroke-width="3" opacity=".7"/>${SPARK(30, 30, 8, Y)}${SPARK(46, 48, 6, W)}${SPARK(54, 10, 5, Y)}` },
+  ink: { label: 'Ink & toner', svg: `<rect x="34" y="26" width="26" height="36" rx="6" fill="${W}" stroke-width="2.5"/><rect x="40" y="18" width="14" height="9" rx="2" fill="${A}" stroke-width="2.5"/><rect x="34" y="40" width="26" height="12" fill="${A}" stroke="none"/><rect x="34" y="26" width="26" height="36" rx="6" fill="none" stroke-width="2.5"/><path d="M20 14c6 9 10 14 10 20a10 10 0 0 1-20 0c0-6 4-11 10-20z" fill="${A}" stroke-width="2.5"/><path d="M16 34a4 4 0 0 0 4 4" fill="none" stroke="${W}" stroke-width="2.5"/>` },
+  printer: { label: 'Printer', svg: `<rect x="20" y="8" width="32" height="20" rx="3" fill="${W}" stroke-width="2.5"/><rect x="8" y="24" width="56" height="26" rx="8" fill="${A}" stroke-width="2.5"/><circle cx="54" cy="33" r="2.5" fill="${Y}" stroke-width="1.5"/><rect x="18" y="42" width="36" height="22" rx="3" fill="${W}" stroke-width="2.5"/>${HEART(29, 46, 14, R)}` },
+  cutter: { label: 'Scissors / cutter', svg: `<circle cx="22" cy="54" r="9" fill="${W}" stroke-width="2.5"/><circle cx="50" cy="54" r="9" fill="${W}" stroke-width="2.5"/><path d="M28 47L52 10M44 47L20 10" fill="none" stroke-width="3.5"/><circle cx="36" cy="30" r="2.5" fill="${A}"/>` },
+  tape: { label: 'Tape & glue', svg: `<circle cx="34" cy="36" r="24" fill="${A}" stroke-width="2.5"/><circle cx="34" cy="36" r="10" fill="${W}" stroke-width="2.5"/><path d="M56 44l10 16-14-4z" fill="${A}" stroke-width="2"/>` },
+  laminate: { label: 'Laminating', svg: `<rect x="10" y="10" width="52" height="54" rx="10" fill="${SO}" stroke-width="2.5"/><rect x="18" y="18" width="36" height="38" rx="5" fill="${W}" stroke-width="2.5"/><path d="M24 30h24M24 38h18" stroke="${A}" stroke-width="3"/><path d="M15 50L44 12M24 58L56 18" stroke="${W}" stroke-width="3" opacity=".8"/>` },
+  craft: { label: 'Craft supplies', svg: `<path d="M44 10l12 12-26 26-14 2 2-14z" fill="${Y}" stroke-width="2.5"/><path d="M40 14l12 12" stroke-width="2.5"/><path d="M18 36l12 12" stroke-width="2"/>${HEART(36, 40, 24, R)}` },
+  heart: { label: 'Heart', svg: `<circle cx="36" cy="36" r="26" fill="${SO}" stroke-width="2.5"/>${HEART(20, 20, 32, R)}${SPARK(56, 14, 6, Y)}` },
+  other: { label: 'Shopping bag', svg: `<path d="M14 26h44l-4 36H18z" fill="${A}" stroke-width="2.5"/><path d="M26 26c0-10 4-14 10-14s10 4 10 14" fill="none" stroke-width="2.5"/>${HEART(28, 34, 16, W)}` },
+  all: { label: 'All', svg: `<rect x="12" y="12" width="21" height="21" rx="6" fill="${A}" stroke-width="2.5"/><rect x="39" y="12" width="21" height="21" rx="6" fill="${W}" stroke-width="2.5"/><rect x="12" y="39" width="21" height="21" rx="6" fill="${W}" stroke-width="2.5"/><rect x="39" y="39" width="21" height="21" rx="6" fill="${Y}" stroke-width="2.5"/>` }
+};
+/* The icon that fits a category name best (used when no icon was chosen). */
+function guessCatIcon(name) {
+  const n = String(name || '').toLowerCase();
+  const rules = [[/photo/, 'photo'], [/bond|copy|a4|letter/, 'bond'], [/sticker|label|vinyl/, 'sticker'], [/card/, 'cardstock'],
+    [/special|glitter|metal|pearl|holo|textur/, 'specialty'], [/ink|toner|refill/, 'ink'], [/printer/, 'printer'], [/cut|scissor|punch|blade/, 'cutter'],
+    [/tape|adhesive|glue/, 'tape'], [/lamin/, 'laminate'], [/craft|pen|marker|brush|paint/, 'craft']];
+  for (const [re, k] of rules) if (re.test(n)) return k;
+  return 'other';
+}
+const catIconKey = c => (c && CAT_ICONS[c.icon] && c.icon !== 'all') ? c.icon : guessCatIcon(c && c.name);
+function catIconSvg(key, cls = '') {
+  const ic = CAT_ICONS[key] || CAT_ICONS.other;
+  return `<svg class="${cls}" viewBox="0 0 72 72" aria-hidden="true" fill="none" stroke="var(--stroke,#517b76)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="overflow:visible">${ic.svg}</svg>`;
+}
+
 const DEFAULT_SETTINGS = {
   messageLink: 'https://m.me/printellaprints',
   pageLink: 'https://www.facebook.com/printellaprints',
   announce: { title: 'Welcome to Printella!', text: 'Cute free and paid templates you can print, cut and create with. Follow our Facebook page so you never miss a new template.', btnText: 'See templates', btnLink: '#templates' },
+  banner: { show: true, label: 'Coming soon', items: ['New templates are on the way, abangan!', 'Follow our Facebook page so you never miss a new template'], style: 'scroll', speed: 'normal', link: '', design: 'stripes' },
+  categories: [
+    { id: 'planner', name: 'Planners', draw: 'planner' },
+    { id: 'card', name: 'Invitations & cards', draw: 'card' },
+    { id: 'social', name: 'Social media', draw: 'social' },
+    { id: 'list', name: 'Checklists', draw: 'list' },
+    { id: 'kit', name: 'Business kits', draw: 'kit' }
+  ],
+  greeting: {
+    show: true,
+    morning: '☀️ Good morning!', afternoon: '🌤️ Good afternoon!', evening: '🌙 Good evening!', night: '🌙 Hello, night owl!',
+    auto: false, hiMorning: '☀️ Good morning!', hiAfternoon: '🌤️ Good afternoon!', hiEvening: '🌙 Good evening!', hiNight: '🦉 Hi, night owl!',
+    extra: '',
+    holidays: [
+      { text: '🎄 Maligayang Pasko!', from: '12-01', to: '12-25' },
+      { text: '🎉 Happy New Year!', from: '12-26', to: '01-07' },
+      { text: "💕 Happy Valentine's!", from: '02-07', to: '02-15' },
+      { text: '🌸 Happy spring!', from: '03-20', to: '03-31' },
+      { text: '🍉 Happy summer!', from: '04-01', to: '05-04' },
+      { text: "🌷 Happy Mother's Day!", from: '05-05', to: '05-14' },
+      { text: '🎒 Happy back to school!', from: '06-01', to: '06-20' },
+      { text: '🍂 Ber months na!', from: '09-01', to: '10-19' },
+      { text: '🎃 Happy Halloween!', from: '10-20', to: '11-02' },
+      { text: '🍂 Ber months na!', from: '11-03', to: '11-30' }
+    ]
+  },
+  countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
+  freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
+  poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
+  shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Get an email when we add new templates, products, freebies and sales.', reviewsShow: true, orderShow: true },
+  promos: { show: true, items: [] },
+  planner: { show: false, mode: 'message', title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. It\'s all free, and it\'s just for you.' },
+  bundles: { show: true, items: [] },
+  tips: {
+    show: true,
+    items: [
+      { title: 'Print at 100% (actual size)', text: 'In the print window, pick "Actual size" or "100%", not "Fit to page". This keeps cards and planners the right size.' },
+      { title: 'Pick the right paper', text: 'Use 80 gsm paper for planners and checklists, 200 to 250 gsm cardstock for invitations and cards, and sticker paper for labels.' },
+      { title: 'Use the best quality setting', text: 'Set your printer to "High" or "Best" quality and choose the paper type you loaded (matte, glossy or cardstock) for brighter colors.' },
+      { title: 'Do a test print first', text: 'Print one page on plain paper first to check the size and colors before using your nice paper.' },
+      { title: 'Cut neatly', text: 'Use a paper cutter or a ruler and craft knife for straight edges. Cut a little inside the line so no white edge shows.' },
+      { title: 'Let the ink dry', text: 'Wait a few minutes before touching or stacking your prints, especially on glossy paper, so the ink doesn\'t smudge.' }
+    ]
+  },
   payMethods: [
     { name: 'GCash', acctName: 'Your GCash Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'MariBank', acctName: 'Your MariBank Name', number: 'XXXX XXXX XXXX', qr: '' }
   ],
+  perfectForShow: true,
+  findCats: FIND_CATEGORIES.map(name => ({ name, icon: guessCatIcon(name), image: '' })),
   content: DEFAULT_CONTENT
 };
 
@@ -77,21 +179,38 @@ const SAMPLE = {
     { name: 'Budget Planner Bundle', fmt: 'PDF · 12 pages', kind: 'planner', price: 249, link: '#' }
   ],
   finds: [
-    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Great for printing planner stickers.', link: '#', kind: 'paper' },
-    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Clean, straight cuts for cards and tags.', link: '#', kind: 'cutter' },
-    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Cute for decorating your printables.', link: '#', kind: 'tape' },
-    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Bright colors for invitations.', link: '#', kind: 'paper' }
+    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Planner stickers, labels, journaling', link: '#', kind: 'paper', category: 'Sticker paper' },
+    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Cards, tags, invitations', link: '#', kind: 'cutter', category: 'Cutting tools' },
+    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Decorating printables, gift wrapping, scrapbooks', link: '#', kind: 'tape', category: 'Tapes & adhesives' },
+    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Invitations, photo prints, greeting cards', link: '#', kind: 'paper', category: 'Photo paper' },
+    { name: 'Bond paper, A4 (500 sheets)', store: 'Shopee', price: '₱250', note: 'Everyday printing of planners and checklists.', link: '#', kind: 'paper', category: 'Bond paper' }
   ],
   notes: [],
-  faqs: DEFAULT_FAQS
+  faqs: DEFAULT_FAQS,
+  photos: [],
+  orders: [],
+  reviews: [],
+  subscribers: [],
+  custom_requests: [],
+  campaigns: [],
+  planner_users: [],
+  planner_requests: []
 };
-const TABLES = ['templates', 'finds', 'notes', 'faqs'];
+const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users', 'planner_requests'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
-  templates: ['name', 'fmt', 'kind', 'price', 'link', 'image', 'featured', 'hidden'],
-  finds: ['name', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
-  notes: ['name', 'message', 'hidden'],
-  faqs: ['question', 'answer', 'sort', 'hidden']
+  templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
+  finds: ['name', 'category', 'show_for', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
+  notes: ['name', 'message', 'hidden', 'style'],
+  faqs: ['question', 'answer', 'sort', 'hidden'],
+  photos: ['image', 'caption', 'hidden'],
+  orders: ['name', 'item', 'status', 'note', 'hidden'],
+  reviews: ['template_id', 'name', 'stars', 'message', 'hidden'],
+  subscribers: ['contact', 'hidden', 'unsubscribed'],
+  campaigns: ['subject', 'data', 'html', 'status', 'hidden'],
+  planner_users: ['name', 'email', 'code', 'active', 'hidden'],
+  planner_requests: ['username', 'hidden'],
+  custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden']
 };
 
 let mode = 'demo', sb = null, connecting = null;
@@ -190,6 +309,18 @@ function mergeSettings(s) {
   return {
     ...DEFAULT_SETTINGS, ...s,
     announce: { ...DEFAULT_SETTINGS.announce, ...(s.announce || {}) },
+    banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) },
+    categories: (Array.isArray(s.categories) && s.categories.length) ? s.categories : DEFAULT_SETTINGS.categories,
+    greeting: { ...DEFAULT_SETTINGS.greeting, ...(s.greeting || {}), holidays: (s.greeting && Array.isArray(s.greeting.holidays)) ? s.greeting.holidays : DEFAULT_SETTINGS.greeting.holidays },
+    countdown: { ...DEFAULT_SETTINGS.countdown, ...(s.countdown || {}) },
+    freebie: { ...DEFAULT_SETTINGS.freebie, ...(s.freebie || {}) },
+    poll: { ...DEFAULT_SETTINGS.poll, ...(s.poll || {}) },
+    shop: { ...DEFAULT_SETTINGS.shop, ...(s.shop || {}) },
+    promos: { ...DEFAULT_SETTINGS.promos, ...(s.promos || {}) },
+    planner: { ...DEFAULT_SETTINGS.planner, ...(s.planner || {}) },
+    bundles: { ...DEFAULT_SETTINGS.bundles, ...(s.bundles || {}) },
+    tips: { ...DEFAULT_SETTINGS.tips, ...(s.tips || {}), items: (s.tips && Array.isArray(s.tips.items)) ? s.tips.items : DEFAULT_SETTINGS.tips.items },
+    findCats: Array.isArray(s.findCats) ? s.findCats.filter(c => c && String(c.name || '').trim()) : DEFAULT_SETTINGS.findCats,
     payMethods: (Array.isArray(s.payMethods) && s.payMethods.length) ? s.payMethods : DEFAULT_SETTINGS.payMethods,
     content: { ...DEFAULT_CONTENT, ...(s.content || {}), steps: (s.content && Array.isArray(s.content.steps) && s.content.steps.length) ? s.content.steps : DEFAULT_CONTENT.steps }
   };
@@ -251,13 +382,27 @@ async function upload(fileOrDataUrl, folder = 'images', name = '') {
 }
 
 /* Admin login */
+/* Stays logged in after a refresh or when the device wakes up: a short network hiccup while the login is
+   renewed is not treated as a log out. Only a real log out (or a login that can no longer be renewed) shows the login screen. */
 function onUser(cb) {
-  if (mode === 'live') {
-    sb.auth.getSession().then(({ data }) => cb(data.session ? data.session.user : null));
-    const { data } = sb.auth.onAuthStateChange((_e, session) => cb(session ? session.user : null));
-    return () => data.subscription.unsubscribe();
-  }
-  cb(null); return () => {};
+  if (mode !== 'live') { cb(null); return () => {}; }
+  let last, timer = 0, stopped = false;
+  const send = u => { const id = u ? u.id : null; if (id === last) return; last = id; cb(u); };
+  const check = async (tries = 0) => {
+    clearTimeout(timer); if (stopped) return;
+    let res; try { res = await sb.auth.getSession(); } catch (e) { res = { data: {}, error: e }; }
+    const session = res && res.data && res.data.session;
+    if (session) { send(session.user); return; }
+    if (res && res.error && tries < 8 && last !== null) { timer = setTimeout(() => check(tries + 1), Math.min(10000, 1500 * (tries + 1))); return; }
+    send(null);
+  };
+  check();
+  const { data } = sb.auth.onAuthStateChange((event, session) => {
+    if (session) send(session.user); else if (event === 'SIGNED_OUT') send(null);
+  });
+  const wake = () => { if (document.visibilityState === 'visible') { try { sb.auth.startAutoRefresh(); } catch (e) {} check(); } };
+  document.addEventListener('visibilitychange', wake); addEventListener('online', wake);
+  return () => { stopped = true; clearTimeout(timer); data.subscription.unsubscribe(); document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); };
 }
 async function login(email, password) {
   const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -273,15 +418,226 @@ async function setPassword(password) {
   if (error) throw error;
 }
 
+/* Template poll: anyone can vote; totals come back as {choiceIndex: votes}. */
+const memVotes = {};
+async function vote(poll, choice) {
+  if (mode === 'live') { const { error } = await sb.from('poll_votes').insert({ poll, choice }); if (error) throw error; return; }
+  memVotes[poll] = memVotes[poll] || {}; memVotes[poll][choice] = (memVotes[poll][choice] || 0) + 1;
+}
+async function pollCounts(poll) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('poll_counts', { p: poll });
+    if (error) throw error;
+    const o = {}; (data || []).forEach(r => { o[r.choice] = Number(r.votes) || 0; }); return o;
+  }
+  return { ...(memVotes[poll] || {}) };
+}
+async function resetPoll(poll) {
+  if (mode === 'live') { const { error } = await sb.from('poll_votes').delete().eq('poll', poll); if (error) throw error; return; }
+  delete memVotes[poll];
+}
+
+/* Visitor counter: one anonymous row per visit (random browser id, where they came from, phone or computer). */
+async function trackVisit(row) {
+  if (mode !== 'live') return;
+  const { error } = await sb.from('visits').insert(row);
+  if (error) console.warn('Printella: visit not counted', error);
+}
+/* Planner: each small-business printer opens their own plans with a private code from the admin.
+   The plans are only reachable through these functions with the right code. */
+const memPlans = {};
+const planErr = e => { const m = String((e && e.message) || e || ''); return new Error(/too_many/.test(m) ? 'too_many' : /bad_code/.test(m) ? 'bad_code' : m || 'failed'); };
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function demoPlanUser(code) {
+  const k = normCode(code);
+  if (k === 'PLANDEMO2026') return { id: 'demo', name: 'Demo shop' };
+  return mem.planner_users.find(u => u.active !== false && normCode(u.code) === k) || null;
+}
+async function plannerOpen(code) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_open', { p_code: String(code || '') });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  return { name: u.name, items: clone(memPlans[u.id] || []) };
+}
+async function plannerSave(code, item) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_save', { p_code: String(code || ''), p_item: item });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data.id;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  const list = memPlans[u.id] = memPlans[u.id] || [];
+  const i = item.id ? list.findIndex(x => x.id === item.id) : -1;
+  if (i >= 0) { list[i] = clone(item); return item.id; }
+  const id = 'plan' + idn++; list.push({ ...clone(item), id }); return id;
+}
+async function plannerDelete(code, id) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_delete', { p_code: String(code || ''), p_id: id });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  memPlans[u.id] = (memPlans[u.id] || []).filter(x => x.id !== id);
+}
+/* Receipts saved by a planner user (history and weekly totals). The number is given by the server. */
+const memReceipts = {};
+async function plannerReceipts(code) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_receipts_list', { p_code: String(code || '') });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data.items || [];
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  return clone((memReceipts[u.id] || []).slice().sort((a, b) => b.no - a.no));
+}
+async function plannerReceiptSave(code, item) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_receipt_save', { p_code: String(code || ''), p_item: item });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  const list = memReceipts[u.id] = memReceipts[u.id] || [];
+  const i = item.id ? list.findIndex(x => x.id === item.id) : -1;
+  if (i >= 0) { list[i] = { ...clone(item), no: list[i].no }; return { id: item.id, no: list[i].no }; }
+  const no = list.reduce((m, x) => Math.max(m, x.no), 0) + 1, id = 'rc' + idn++;
+  list.push({ ...clone(item), id, no }); return { id, no };
+}
+async function plannerReceiptDelete(code, id) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_receipt_delete', { p_code: String(code || ''), p_id: id });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  memReceipts[u.id] = (memReceipts[u.id] || []).filter(x => x.id !== id);
+}
+/* A visitor picks a username, then messages the shop for their code. The request lasts 1 hour. */
+async function plannerRequest(username) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_request', { p_username: String(username || '') });
+    if (error) throw planErr(error); if (data && data.error) throw new Error(data.error); return data;
+  }
+  const u = String(username || '').trim().replace(/\s+/g, ' ');
+  if ([...u].length < 2 || [...u].length > 30) throw new Error('bad_name');
+  const hour = 36e5, now = Date.now();
+  mem.planner_requests = mem.planner_requests.filter(r => now - toMs(r.createdAt) < hour);
+  if (mem.planner_users.some(x => String(x.name).toLowerCase() === u.toLowerCase()) || mem.planner_requests.some(r => r.username.toLowerCase() === u.toLowerCase())) throw new Error('taken');
+  mem.planner_requests.push({ id: 'req' + idn++, username: u, hidden: false, createdAt: now }); emit('planner_requests');
+  return { ok: true, username: u, expires_at: new Date(now + hour).toISOString() };
+}
+/* Instant mode: the code is made right away and shown on the website (only while admin picked instant). */
+async function plannerClaim(username) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_claim', { p_username: String(username || '') });
+    if (error) throw planErr(error); if (data && data.error) throw new Error(data.error); return data;
+  }
+  const u = String(username || '').trim().replace(/\s+/g, ' ');
+  if (((mem.settings.planner || {}).mode || 'message') !== 'instant') throw new Error('not_instant');
+  if ([...u].length < 2 || [...u].length > 30) throw new Error('bad_name');
+  if (mem.planner_users.some(x => String(x.name).toLowerCase() === u.toLowerCase())) throw new Error('taken');
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(8); crypto.getRandomValues(r);
+  const k = [...r].map(n => abc[n % abc.length]).join(''), code = `PLAN-${k.slice(0, 4)}-${k.slice(4)}`;
+  mem.planner_users.push({ id: 'pu' + idn++, name: u, email: '', code, active: true, hidden: false, createdAt: Date.now() }); emit('planner_users');
+  return { ok: true, username: u, code };
+}
+/* Admin: how many plans each person saved (not what they wrote). */
+async function plannerCounts() {
+  if (mode !== 'live') { const o = {}; for (const k in memPlans) o[k] = memPlans[k].length; return o; }
+  const { data, error } = await sb.rpc('planner_counts'); if (error) throw error; return data || {};
+}
+/* Email campaigns: talks to the send-email function (Resend). Admin only. */
+async function emailAction(action, body) {
+  if (mode !== 'live') throw new Error('Sending emails works once your site is connected to Supabase.');
+  const { data, error } = await sb.functions.invoke('send-email', { body: { action, ...(body || {}) } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  return data;
+}
+async function addReturning(table, data) {
+  if (mode === 'live') {
+    const { data: row, error } = await sb.from(table).insert(pickCols(table, data)).select('id').single();
+    if (error) throw error;
+    refresh(table); return row.id;
+  }
+  return add(table, data);
+}
+/* Move this device's past visits to (or out of) "Your own visits". Admin only. */
+async function markMyVisits(visitor, on) {
+  if (mode !== 'live' || !visitor) return;
+  const { error } = await sb.from('visits').update({ is_owner: !!on }).eq('visitor', String(visitor).slice(0, 40));
+  if (error) throw error;
+}
+async function visitStats() {
+  if (mode !== 'live') return null;
+  const { data, error } = await sb.rpc('visit_stats');
+  if (error) throw error;
+  return data;
+}
+
+/* Template views: one row each time a visitor opens a template. Totals power the "Popular" ribbons. */
+const memViews = {};
+async function viewTemplate(template_id, visitor, action) {
+  if (mode === 'live') { const { error } = await sb.from('template_views').insert({ template_id, visitor: String(visitor || '').slice(0, 64), action: action === 'buy' ? 'buy' : 'download' }); if (error) console.warn('Printella: view not counted', error); return; }
+  memViews[template_id] = (memViews[template_id] || 0) + 1;
+}
+/* Downloads and Buy now taps for admin > Visitors (customers only, last 30 days). */
+async function downloadStats() {
+  if (mode !== 'live') return null;
+  const { data, error } = await sb.rpc('download_stats');
+  if (error) throw error;
+  return data;
+}
+async function popularTemplates() {
+  if (mode === 'live') { const { data, error } = await sb.rpc('popular_templates'); if (error) throw error; return (data || []).map(r => ({ id: r.template_id, views: Number(r.views) || 0 })); }
+  return Object.entries(memViews).map(([id, views]) => ({ id, views })).sort((a, b) => b.views - a.views);
+}
+/* Order status: buyers type their @username and see only their own orders. */
+async function lookupOrder(u) {
+  if (mode === 'live') { const { data, error } = await sb.rpc('order_lookup', { u }); if (error) throw error; return data || []; }
+  const k = String(u || '').trim().replace(/^@+/, '').toLowerCase();
+  return mem.orders.filter(o => !o.hidden && String(o.name).replace(/^@+/, '').toLowerCase() === k).map(o => ({ item: o.item, status: o.status, note: o.note, updated_at: o.createdAt }));
+}
+
 /* Helpers shared by both pages */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : '#'; }
+/* "Perfect for" on Printella Finds. Whatever way the uses are typed (commas, bullets •, slashes /, new lines),
+   they become little tags. A long sentence stays a sentence. */
+function perfectForParts(note) {
+  note = String(note || '').trim();
+  if (!note) return null;
+  const seen = new Set();
+  const parts = note.split(/\s*(?:\r?\n|,|;|\||\/|•|·|●|◦|▪|★|☆|♡|❤|✓|✔|(?:^|\s)[-–*]\s)\s*/)
+    .map(x => x.replace(/^[\s\-–*.:]+|[\s.:]+$/g, '').replace(/\s+/g, ' '))
+    .filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()))
+    .map(x => x.charAt(0).toUpperCase() + x.slice(1));
+  const isTags = parts.length > 1 ? parts.length <= 24 && parts.every(x => x.length <= 40)
+    : parts.length === 1 && parts[0].length <= 30 && !/[.!?]$/.test(note);
+  return isTags ? { tags: parts } : { text: note };
+}
+/* A small "♡ Perfect for" that opens when tapped (no arrow). open = start opened (admin preview). */
+function perfectForHtml(note, open) {
+  const p = perfectForParts(note);
+  if (!p) return '';
+  const heart = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z"/></svg>';
+  return `<details class="ffor"${open ? ' open' : ''}><summary>${heart}Perfect for</summary><div class="ffor-in">${p.tags ? `<ul>${p.tags.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(p.text)}</p>`}</div></details>`;
+}
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
-  ADMIN_EMAIL, DEFAULT_SETTINGS, DEFAULT_CONTENT, DEFAULT_FAQS,
+  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, onUser, login, logout, resetPassword, setPassword,
-  esc, safeUrl, safeImg
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  esc, safeUrl, safeImg, perfectForParts, perfectForHtml
 };
 })();

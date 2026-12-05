@@ -20,11 +20,81 @@ Templates (link, file upload, preview image, price, featured, hidden), Printella
 FAQ, website words (titles, intros, the 4 buying steps, footer tagline), announcement, Messenger and
 Facebook links, payment accounts and QR codes.
 
+## Visitor extras (Customize menu on the website)
+- Falling designs: 26 choices (the `FALLS` list in `index.html`; drawings are the `f-…` SVG symbols near the top).
+- Cozy music: 10 songs made live in the browser with Web Audio (the `SONGS` list in `index.html`), so there are no audio files. Off by default, with an on/off switch, a volume slider and a floating music button to stop it. Browsers only allow sound after a tap, so a saved song starts on the visitor's first tap.
+- Moving banner: edited in admin → Moving banner tab (show/hide, little tag, messages one per line, scroll or slide, speed, link). Saved in `settings.data.banner`. Shown by default with two sample messages until it is saved.
+- Thank-you notes: no names. Visitors pick a card style (washi paper, sticky note, love letter, cloud, hearts, starry) and see a live preview. Saved in the `notes.style` column.
+- Music: each song plays through its own channel, so switching songs cuts the old one at once.
+
+## Home extras (added 2026-12-05)
+- Home page: seasonal greeting, countdown, freebie of the week, "New!" ribbons (templates added in the last 7 days), recently viewed, template poll, customer photo wall.
+- Admin: **Home extras** tab (countdown, freebie, poll; settings keys `countdown`, `freebie`, `poll`) and **Customer photos** tab (`photos` table). The template "Category" field drives the category bubbles.
+- Poll votes go to `poll_votes` (visitors can only insert); totals come from the `poll_counts(p)` function. "Start a new poll" gives the poll a new id, so votes restart at 0.
+- Customize: font style (10 sets, changes headings and normal text), 16 background patterns, buddy mascot, night mode, music (all saved in the visitor's browser). Cursor shapes, click sounds, sticker mode and the Home category bubbles were removed on request; the Templates page still has category buttons.
+- Thank-you notes ask for an @username (letters, numbers, dots, underscores), saved in `notes.name`.
+- Categories: edited in admin → Categories tab (add, rename, reorder, delete). Changes save by themselves. Saved in `settings.data.categories`; a template's `kind` holds the category id. The Templates page shows a button for every category (empty ones say "coming soon").
+- Buddy: 12 mascots; tapping one shows affirmations, small-business encouragement and self-care reminders (the `BUB_MSGS` list in `index.html`).
+- Banner designs: the `BANNER_DESIGNS` list in `printella-data.js`, picked in admin (saved as `banner.design`).
+- Greeting: edited in admin → Home extras → Greeting (show/hide, morning/afternoon/evening/late-night text, an extra message, and holiday greetings with start/end dates that repeat every year). Saved in `settings.data.greeting`; `renderGreeting()` in `index.html` picks the text by the visitor's own clock.
+- Visitors: each visit is one anonymous row in `visits` (random browser id, where they came from, phone/tablet/computer), counted once per browser tab. Visitors can only insert; the admin reads totals through `visit_stats()` (Manila dates). Admin → Visitors tab. The admin's own browser stops being counted after logging in once (`localStorage printella-is-admin`). Sharing a link with `?from=Name` labels the source.
+
+## Shop tools (added 2026-12-05)
+- **Sale price:** `templates.sale_price` (empty = no sale). Cards show the old price crossed out and a "₱X off" tag; Buy now charges the sale price.
+- **Popular ribbon:** each Download/Buy tap adds a row to `template_views` (visitors can only insert). `popular_templates()` returns unique viewers per template for 60 days. The top 3 with 3 or more get the ribbon. Admin → Visitors shows the most viewed.
+- **Orders:** admin → Orders tab (`orders` table, admin only). Buyers use "Check my order" on Home, which calls `order_lookup(u)` and only returns orders for that exact username.
+- **Reviews:** visitors post to `reviews` (always saved hidden). Admin → Reviews → Approve. Stars show on template cards.
+- **Mailing list:** `subscribers` (visitors insert only), admin → Mailing list (Copy all / Remove).
+- **Shop tools tab:** shop status (open/busy/break), promo codes, bundle deals, and on/off switches for Popular, Template of the day, How to order, Reviews, Check my order and Join our list. Saved in `settings.data.shop`, `promos` and `bundles`.
+- **Printing tips:** admin → Printing tips (`settings.data.tips`), shown at `#tips` in the menu.
+- **Category groups (added 2026-12-05):** a category can have `parent` = the id of a main category (one level only). Admin → Categories: "Put under" on each row, and "As a main category / Under …" when adding. The website's Templates page shows only main categories (with ▾ when they have sub-categories); tapping one opens a second row with "All <main>" and its sub-categories. A main category shows its own templates plus its sub-categories' templates. Hiding a main category also hides its sub-categories and their templates. The template Category list groups sub-categories under their main category.
+- **Categories:** each main category and sub-category has a Delete button (tap twice). Deleting a sub-category moves its templates to its main category; deleting a main category turns its sub-categories into main categories and leaves its own templates with no category (still shown under All kinds). The eye button hides instead of deleting.
+
+## Personalize requests (added 2026-12-05)
+- Website: a small "✨ Personalize" button at the end of the menu (also on the Templates page and in the footer) opens a form: product, what they want, pieces, date needed, and their Facebook/Messenger link. `facebook.com/…` and `m.me/…` links get `https://` added.
+- Saved to `custom_requests` (visitors can only insert, always as status `new`; they can't read). One request per minute per browser, plus a hidden honeypot field.
+- Admin → **Personalize** tab: "Message them" opens their link, status New / Talking / Done, delete. The tab number counts New ones.
+
+## Visitor location (added 2026-12-05)
+- Each visit looks up an approximate location in the visitor's browser (get.geojs.io, then ipapi.co if that fails, 3 s limit each) and saves `country`, `region`, `city` in `visits`. The IP is never saved. If both fail, the visit is still counted without a location.
+- Admin → Visitors shows "📍 Countries" and "📍 Cities & provinces" for the last 30 days (per visitor). The Terms & privacy page says this.
+- The ✨ Personalize button was removed from the menu and the footer; the form opens from the Templates page link only.
+
+## Your own visits (added 2026-12-05)
+- Visits from the owner's devices are saved with `visits.is_owner = true` and shown in admin → Visitors → "Your own visits". All other numbers (cards, chart, sources, devices, locations) are customers only.
+- A browser is the owner's when localStorage `printella-is-admin` is `1`: set when logging in to admin (unless "Unmark this device" was used, which sets `printella-not-mine`), by the admin "Mark this device as mine" button, or by opening the website with `?thisisme=printella` (for the Facebook/Messenger in-app browsers).
+- Marking a device from admin also moves that browser's past visits (same `printella-vid`) to "Your own visits".
+
+## Email campaigns (added 2026-12-05)
+- Resend: domain `printellatemplate.site` verified (Tokyo region, DNS added automatically in Vercel). Sender: `Printella <hello@printellatemplate.site>`; replies go to the admin's email. The API key is the Supabase secret `RESEND_API_KEY` (never in the repo).
+- Supabase Edge Function `send-email` (verify_jwt off; it checks the admin login itself): actions `status`, `test` (to the admin's email), `send` (campaign id; batches of 50, skips people who already got it, marks the campaign `sent` or `partial`). `?u=<unsub_token>` unsubscribes (link in every email plus List-Unsubscribe headers). Get its code with the Supabase dashboard or `get_edge_function`.
+- Layout: `printella-email.js` (`buildEmail(data, templates)`), the 3D mint design. `{{UNSUB_URL}}` is filled per subscriber.
+- Admin → 📧 Email: editor, phone/computer preview, Save draft, Send me a test, Send to all (tap twice), list of drafts/sent with "Use again" and "Send to the rest". Admin → Mailing list shows unsubscribed people.
+- Home "Join our list" now takes emails only (no duplicates). It is turned on/off in Shop tools (`shop.joinShow`).
+- Resend free plan limits apply (about 100 emails a day); a bigger send stops at the limit and can be finished later with "Send to the rest".
+
+## Downloads in Visitors (added 2026-12-05)
+- Tapping Download or Buy now saves a `template_views` row with `action` = `download` or `buy` (once per template per page load; the owner's devices are skipped).
+- Admin → Visitors → "What customers download": totals, most downloaded, most Buy now taps, and the latest 25 taps with place and device (`download_stats()`, admin only, last 30 days, owner devices left out).
+
+## Printella Finds categories (added 2026-12-05)
+- Each find has a `finds.category` (text, the category name). Admin → Printella Finds → **Finds categories** box: add, rename, reorder (↑ ↓), delete, and pick an icon or upload a picture. Renaming moves its items to the new name; deleting leaves them with no category.
+- Saved in `settings.data.findCats` as `[{name, icon, image}]` (separate from the template `categories`). Icons are `CAT_ICONS` in `printella-data.js` and use the theme colors.
+- Website Finds page: a button with an icon (or picture) for each category that has items, plus All and Others.
+- **Perfect for:** the find's `note` field (admin label "Perfect for") shows on each card in a "Perfect for" box. Uses separated by commas become little tags (`perfectForParts()` / `perfectForHtml()` in `printella-data.js`: commas, • bullets, / slashes and new lines all split; a long sentence stays a sentence). On the website it is a small "♡ Perfect for" button that opens the tags when tapped (a <details>, no arrow). The admin form shows a live preview (opened) under the box. On/off: one master switch at the top of the Printella Finds tab (`settings.data.perfectForShow`) and a switch on each item (`finds.show_for`, default on).
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.
 - Leaked password protection needs a paid Supabase plan, so it is off.
 - Hosting: GitHub Pages serves the `gh-pages` branch at https://printellatemplate-create.github.io/Printella-site/ (admin: `/admin.html`). The 18-check test also passed on that live address. To update the website, change the files on the `gh-pages` branch.
+
+## Planner (December 2026)
+- Free private planner for small-business printers at `#planner` (calendar, plans with customer, pieces, work day, deadline, status, price, paid, notes, color, "Add to my phone calendar" .ics download).
+- Hidden from customers until admin > 🗓️ Planner codes > "Show the Planner on my website" is on (`settings.planner.show`). The owner's own devices (`printella-is-admin`) can always preview it.
+- Visitors choose a username on the Planner page (`planner_request`), then message the shop. Requests show in admin > Planner codes > Waiting for a code for 1 hour; after that the username is free again. Admin taps ✨ Make code (`PLAN-XXXX-XXXX`, random, no look-alike letters; the Messenger message is copied). Admin can also make a code directly, copy it, email it if an email is stored (send-email action `planner_code`), turn it off, make a new code, or delete (deletes their plans).
+- Plans live in `planner_items`, which nobody reads directly: only `planner_open/save/delete(code, ...)` functions. Admin only sees counts (`planner_counts`). Wrong codes are rate limited (`private.planner_attempts`).
+- The email function source is kept in `supabase/functions/send-email/index.ts` (the Resend key is only in Supabase secrets).
 
 ## Still to do
 - Nothing required. Optional: leaked password protection (needs a paid Supabase plan).

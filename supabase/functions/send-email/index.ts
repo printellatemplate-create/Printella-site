@@ -1,0 +1,139 @@
+// Printella email sender (Resend).
+// POST {action:'status'|'test'|'send'|'planner_code', ...} needs the admin's login token.
+// GET or POST ?u=<token> unsubscribes a subscriber (link in every email).
+// The Resend key lives only in Supabase secrets (RESEND_API_KEY), never in this file.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const URL_ = Deno.env.get('SUPABASE_URL')!;
+const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const RESEND = Deno.env.get('RESEND_API_KEY') || '';
+const FROM = 'Printella <hello@printellatemplate.site>';
+const SITE = 'https://printellatemplate.site';
+const SELF = URL_ + '/functions/v1/send-email';
+const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
+};
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+function page(title: string, text: string) {
+  return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
+<body style="margin:0;background:#edf8f7;font-family:Nunito,Arial,sans-serif;color:#1d3f3b"><div style="max-width:460px;margin:60px auto;padding:30px 26px;background:#fff;border-radius:26px;border-bottom:6px solid #a6dcd6;box-shadow:0 14px 30px rgba(29,63,59,.15);text-align:center">
+<img src="${SITE}/logo.png" width="80" height="80" alt="Printella" style="border-radius:50%"><h1 style="font-size:24px">${title}</h1><p style="line-height:1.6;color:#426662">${text}</p>
+<a href="${SITE}" style="display:inline-block;margin-top:8px;background:#a6dcd6;color:#1d3f3b;text-decoration:none;font-weight:800;padding:12px 26px;border-radius:999px;border-bottom:4px solid #689590">Back to Printella</a></div></body></html>`, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+async function unsubscribe(token: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return false;
+  const { data } = await db.from('subscribers').update({ unsubscribed: true }).eq('unsub_token', token).select('id');
+  return !!(data && data.length);
+}
+
+const toText = (html: string) => html.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<br\s*\/?>(\s*)/gi, '\n').replace(/<\/(p|div|h1|h2|tr|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\n\s*\n+/g, '\n\n').trim();
+
+async function resendBatch(items: unknown[]) {
+  const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' }, body: JSON.stringify(items) });
+  const body = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, body };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const url = new URL(req.url);
+
+  // Unsubscribe link (GET from the email, POST from Gmail's one-click button)
+  const u = url.searchParams.get('u');
+  if (u) {
+    const ok = await unsubscribe(u);
+    if (req.method === 'POST') return new Response('ok', { headers: cors });
+    return ok ? page("You're unsubscribed", "You won't get any more emails from Printella. You can join again anytime on our website. Thank you for being part of the Printella family ♡")
+              : page('Link not found', 'This unsubscribe link is not valid anymore, or you were already removed from our list.');
+  }
+  if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
+
+  // Admin only
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const { data: ud } = await db.auth.getUser(token);
+  const email = ud?.user?.email || '';
+  if (!email) return json({ error: 'Please log in to the admin panel again.' }, 401);
+  const { data: adm } = await db.from('admins').select('email').ilike('email', email).maybeSingle();
+  if (!adm) return json({ error: 'Only the admin can send emails.' }, 403);
+  if (!RESEND.startsWith('re_')) return json({ error: 'The Resend key is missing in Supabase secrets (RESEND_API_KEY).' }, 500);
+
+  const body = await req.json().catch(() => ({}));
+  const action = String(body.action || '');
+
+  if (action === 'status') {
+    const { data: subs } = await db.from('subscribers').select('contact').eq('unsubscribed', false).eq('hidden', false);
+    return json({ ok: true, subscribers: (subs || []).filter(s => EMAIL_RE.test(s.contact)).length, adminEmail: email });
+  }
+
+  if (action === 'test') {
+    const subject = String(body.subject || '').slice(0, 150);
+    const html = String(body.html || '').split('{{UNSUB_URL}}').join(SITE);
+    if (!subject || !html) return json({ error: 'Add a subject first.' }, 400);
+    const r = await resendBatch([{ from: FROM, to: [email], reply_to: email, subject: '[TEST] ' + subject, html, text: toText(html) }]);
+    if (!r.ok) return json({ error: (r.body as any)?.message || 'Resend did not accept the email.' }, 502);
+    return json({ ok: true, to: email });
+  }
+
+  if (action === 'send') {
+    const id = String(body.campaignId || '');
+    const { data: c } = await db.from('campaigns').select('*').eq('id', id).maybeSingle();
+    if (!c) return json({ error: 'Campaign not found. Save it first.' }, 404);
+    if (!c.subject || !c.html) return json({ error: 'This campaign has no subject or content.' }, 400);
+    const { data: subs } = await db.from('subscribers').select('id, contact, unsub_token').eq('unsubscribed', false).eq('hidden', false);
+    const { data: done } = await db.from('campaign_recipients').select('subscriber_id').eq('campaign_id', id);
+    const already = new Set((done || []).map(d => d.subscriber_id));
+    const todo = (subs || []).filter(s => EMAIL_RE.test(s.contact) && !already.has(s.id));
+    await db.from('campaigns').update({ status: 'sending' }).eq('id', id);
+    let sent = 0, stopped = '';
+    for (let i = 0; i < todo.length; i += 50) {
+      const chunk = todo.slice(i, i + 50);
+      const items = chunk.map(s => {
+        const unsub = `${SELF}?u=${s.unsub_token}`;
+        const html = String(c.html).split('{{UNSUB_URL}}').join(unsub);
+        return { from: FROM, to: [s.contact], reply_to: email, subject: c.subject, html, text: toText(html),
+          headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+      });
+      const r = await resendBatch(items);
+      if (!r.ok) { stopped = (r.body as any)?.message || `Resend error ${r.status}`; break; }
+      await db.from('campaign_recipients').insert(chunk.map(s => ({ campaign_id: id, subscriber_id: s.id })));
+      sent += chunk.length;
+      if (i + 50 < todo.length) await sleep(700);
+    }
+    const total = already.size + sent, left = todo.length - sent;
+    await db.from('campaigns').update({ status: left ? 'partial' : 'sent', sent_at: new Date().toISOString(), sent_count: total, failed_count: left }).eq('id', id);
+    return json({ ok: !stopped, sent, total, left, error: stopped || undefined });
+  }
+
+  if (action === 'planner_code') {
+    const { data: pu } = await db.from('planner_users').select('id, name, email, code, active').eq('id', String(body.userId || '')).maybeSingle();
+    if (!pu) return json({ error: 'Planner user not found.' }, 404);
+    if (!EMAIL_RE.test(pu.email || '')) return json({ error: 'Add a valid email for this person first.' }, 400);
+    if (!pu.active) return json({ error: 'This code is turned off. Turn it on first.' }, 400);
+    const e = (s: string) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
+    const hi = pu.name ? `Hi ${e(pu.name)}!` : 'Hi there!';
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"></head>
+<body style="margin:0;padding:0;background:#e3f4f2"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e3f4f2;background-image:linear-gradient(#e3f4f2,#e3f4f2)"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);border-radius:26px;border-bottom:6px solid #a6dcd6;font-family:Nunito,Arial,sans-serif;color:#1d3f3b">
+<tr><td align="center" style="padding:28px 26px 30px">
+<img src="${SITE}/logo.png" width="76" height="76" alt="Printella" style="display:block;border-radius:50%">
+<h1 style="font-size:24px;margin:14px 0 6px">Your Printella Planner code 🗓️</h1>
+<p style="font-size:16px;line-height:1.6;color:#426662;margin:0 0 18px">${hi} Here's your own private code for the Printella Planner. Save your plans, projects and orders in one cute place. It's free and just for you ♡</p>
+<div style="display:inline-block;padding:12px 24px;border-radius:16px;background:#e2f5f2;background-image:linear-gradient(#e2f5f2,#e2f5f2);border:2px dashed #8fcfc7;font-size:26px;font-weight:800;letter-spacing:3px;color:#1d3f3b">${e(pu.code)}</div>
+<p style="margin:22px 0 0"><a href="${SITE}/#planner" style="display:inline-block;background:#a6dcd6;background-image:linear-gradient(#a6dcd6,#a6dcd6);color:#1d3f3b;text-decoration:none;font-weight:800;font-size:16px;padding:13px 30px;border-radius:999px;border-bottom:4px solid #689590">Open my planner</a></p>
+<p style="font-size:13px;line-height:1.6;color:#426662;margin:22px 0 0">Tap <b>Open my planner</b>, type your code once and your planner opens. Please keep this code to yourself: anyone with it can open your planner. Lost it? Just message us.</p>
+</td></tr></table></td></tr></table></body></html>`;
+    const r = await resendBatch([{ from: FROM, to: [pu.email], reply_to: email, subject: 'Your Printella Planner code 🗓️', html, text: toText(html) }]);
+    if (!r.ok) return json({ error: (r.body as any)?.message || 'Resend did not accept the email.' }, 502);
+    return json({ ok: true, to: pu.email });
+  }
+
+  return json({ error: 'Unknown action' }, 400);
+});
