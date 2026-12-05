@@ -226,6 +226,7 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
 .bgsw{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background-color:var(--bg)}
 /* ===== Home extras ===== */
 .greet{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 14px;padding:6px 16px;border-radius:999px;background:var(--paper);box-shadow:0 6px 16px var(--glow);font:700 15px var(--ufont)}
+.greet[hidden]{display:none}
 .xcd{padding-block:6px 30px}
 .cdbox{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:18px 26px;align-items:center;padding:24px clamp(20px,3vw,34px)}
 .cdhead{display:flex;align-items:center;gap:10px}
@@ -755,6 +756,7 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
       <li><b>Payments:</b> the receipt and details you send us on Messenger are used only to confirm your order.</li>
       <li><b>Your settings:</b> your chosen color, cursor and favorites are saved only on your own device. We don't collect them.</li>
       <li>We don't sell your information to anyone.</li>
+        <li>We count website visits anonymously (a random number saved in your browser, where you came from, and phone or computer) to see how many people visit. No names or personal details are collected.</li>
       <li>Want your note or photo removed? <a href="#" data-msg target="_blank" rel="noopener">Message us</a> and we'll take it down.</li>
     </ul>
     <h3>Affiliate links</h3>
@@ -1399,22 +1401,17 @@ $('yr').textContent=new Date().getFullYear();
 const kindOf=t=>catsList().some(c=>c.id===t.kind)?t.kind:'';
 const miniThumb=k=>`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[k]||THUMBS.planner}</svg>`;
 
-/* ---- Seasonal greeting ---- */
-(function(){
-  const d=new Date(),h=d.getHours(),m=d.getMonth()+1,day=d.getDate();
-  const g=h<5?'🌙 Hello, night owl!':h<12?'☀️ Good morning!':h<18?'🌤️ Good afternoon!':'🌙 Good evening!';
-  let x='';
-  if(m===12&&day<=25)x='🎄 Maligayang Pasko!';
-  else if((m===12&&day>25)||(m===1&&day<=7))x='🎉 Happy New Year!';
-  else if(m===2&&day>=7&&day<=15)x="💕 Happy Valentine's!";
-  else if(m===3&&day>=20||m===4&&day<=10)x='🌸 Happy spring!';
-  else if(m===4||m===5&&day<5)x='🍉 Happy summer!';
-  else if(m===5&&day>=5&&day<=14)x="🌷 Happy Mother's Day!";
-  else if(m===6&&day<=20)x='🎒 Happy back to school!';
-  else if(m===10&&day>=20||m===11&&day<=2)x='🎃 Happy Halloween!';
-  else if(m===9||m===10||m===11)x='🍂 Ber months na!';
-  $('greet').innerHTML=`<span>${g}</span>${x?`<span>${x}</span>`:''}`;$('greet').hidden=false;
-})();
+/* ---- Greeting (edit it in admin > Home extras) ---- */
+function renderGreeting(){
+  const g=settings.greeting||{};
+  if(g.show===false){$('greet').hidden=true;return}
+  const now=new Date(),h=now.getHours(),md=String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const t=h<5?g.night:h<12?g.morning:h<18?g.afternoon:g.evening;
+  const inRange=x=>x&&x.text&&/^\d\d-\d\d$/.test(x.from)&&/^\d\d-\d\d$/.test(x.to)&&(x.from<=x.to?md>=x.from&&md<=x.to:md>=x.from||md<=x.to);
+  const hol=(g.holidays||[]).find(inRange);
+  const parts=[t,hol&&hol.text,g.extra].map(x=>String(x||'').trim()).filter(Boolean);
+  $('greet').innerHTML=parts.map(x=>`<span>${esc(x)}</span>`).join('');$('greet').hidden=!parts.length;
+}
 
 /* ---- Countdown ---- */
 let cdTimer=null;
@@ -1500,7 +1497,7 @@ function renderPhotos(list){
 }
 
 HOOKS.render=()=>{renderCats();renderFreebie();renderRecent()};
-HOOKS.settings=()=>{render();renderCountdown();renderFreebie();renderPoll()};
+HOOKS.settings=()=>{render();renderGreeting();renderCountdown();renderFreebie();renderPoll()};
 
 /* ---- Font styles: change the headings AND the normal text (all stay easy to read) ---- */
 const FONTS=[
@@ -1650,6 +1647,19 @@ watch('finds',list=>renderFinds(list.filter(f=>!f.hidden)),{publicOnly:true});
 watch('notes',renderNotes,{publicOnly:true});
 watch('faqs',list=>{FAQS=list;renderFaqs()},{publicOnly:true});
 watch('photos',renderPhotos,{publicOnly:true});
+/* Count this visit once per browser tab (anonymous). The admin's own browser is not counted. */
+try{
+  if(store.get('printella-is-admin')!=='1'&&!sessionStorage.getItem('printella-counted')){
+    sessionStorage.setItem('printella-counted','1');
+    let vid=store.get('printella-vid');if(!vid){vid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set('printella-vid',vid)}
+    const qs=new URLSearchParams(location.search),ref=document.referrer;let host='';try{host=ref?new URL(ref).hostname.replace(/^www\./,''):''}catch(e){}
+    const known=[[/m\.me|messenger/,'Messenger'],[/facebook|fb\.com|fb\.me/,'Facebook'],[/instagram/,'Instagram'],[/tiktok/,'TikTok'],[/google\./,'Google'],[/shopee/,'Shopee'],[/lazada/,'Lazada'],[/youtube/,'YouTube'],[/pinterest/,'Pinterest'],[/t\.co|twitter|x\.com/,'X (Twitter)']];
+    let source=(qs.get('utm_source')||qs.get('from')||'').slice(0,40);
+    if(!source&&host&&host!==location.hostname){const k=known.find(([re])=>re.test(host));source=k?k[1]:host.slice(0,40)}
+    const ua=navigator.userAgent,device=/iPad|Tablet/i.test(ua)?'Tablet':/Mobi|Android|iPhone/i.test(ua)?'Phone':'Computer';
+    Printella.trackVisit({visitor:vid.slice(0,40),source,device});
+  }
+}catch(e){}
 })();
 </script>
 </body>

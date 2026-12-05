@@ -36,6 +36,8 @@ Facebook links, payment accounts and QR codes.
 - Categories: edited in admin → Categories tab (add, rename, reorder, delete). Changes save by themselves. Saved in `settings.data.categories`; a template's `kind` holds the category id. The Templates page shows a button for every category (empty ones say "coming soon").
 - Buddy: 12 mascots; tapping one shows affirmations, small-business encouragement and self-care reminders (the `BUB_MSGS` list in `index.html`).
 - Banner designs: the `BANNER_DESIGNS` list in `printella-data.js`, picked in admin (saved as `banner.design`).
+- Greeting: edited in admin → Home extras → Greeting (show/hide, morning/afternoon/evening/late-night text, an extra message, and holiday greetings with start/end dates that repeat every year). Saved in `settings.data.greeting`; `renderGreeting()` in `index.html` picks the text by the visitor's own clock.
+- Visitors: each visit is one anonymous row in `visits` (random browser id, where they came from, phone/tablet/computer), counted once per browser tab. Visitors can only insert; the admin reads totals through `visit_stats()` (Manila dates). Admin → Visitors tab. The admin's own browser stops being counted after logging in once (`localStorage printella-is-admin`). Sharing a link with `?from=Name` labels the source.
 
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.

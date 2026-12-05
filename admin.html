@@ -168,6 +168,27 @@ textarea.field{min-height:90px;resize:vertical}
 .catadd{display:flex;gap:10px;flex-wrap:wrap}
 .catadd .field{flex:1 1 240px}
 
+.grrow{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto!important}
+.grrow small{display:block;font-size:12px;color:var(--muted);margin:0 4px 2px;font-weight:700}
+@media(max-width:700px){.grrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.grrow>:first-child{grid-column:1/-1}}
+.vhead{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+.vcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.vcard{padding:14px;border-radius:18px;background:var(--soft)}
+.vcard b{display:block;font:700 30px/1.1 Quicksand,Nunito,sans-serif}
+.vcard span{font:700 13px Quicksand,Nunito,sans-serif;color:var(--muted)}
+.vcard small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.vchart{display:flex;align-items:flex-end;gap:6px;height:190px;padding:24px 4px 0;border-bottom:2px solid var(--line)}
+.vbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.vbar i{display:block;width:100%;max-width:34px;background:var(--deep);border-radius:8px 8px 3px 3px;min-height:2px}
+.vbar b{font:700 12px Quicksand,Nunito,sans-serif;margin-bottom:3px}
+.vdays{display:flex;gap:6px;padding:4px 4px 0}
+.vdays span{flex:1;text-align:center;font-size:11px;color:var(--muted);min-width:0}
+.vtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.vlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.vlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-weight:700;font-size:15px}
+.vlist li i{grid-column:1/-1;display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.vlist li i::after{content:"";display:block;height:100%;width:var(--w);background:var(--deep);border-radius:99px}
+@media(max-width:800px){.vcards{grid-template-columns:repeat(2,minmax(0,1fr))}.vtwo{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main id="dash" class="wrap" hidden>
   <div class="tabs" role="tablist" aria-label="Admin sections">
@@ -181,6 +202,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-banner" aria-controls="p-banner" aria-selected="false">Moving banner<span class="count" id="c-banner">Off</span></button>
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
+    <button role="tab" id="t-visits" aria-controls="p-visits" aria-selected="false">Visitors</button>
     <button role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Setup guide</button>
   </div>
 
@@ -224,7 +246,21 @@ textarea.field{min-height:90px;resize:vertical}
   </section>
 
   <section class="panel" id="p-extras" role="tabpanel" aria-labelledby="t-extras" hidden>
-    <form class="setcard paper" id="cdForm" novalidate>
+    <form class="setcard paper" id="grForm" novalidate>
+      <div><h2>Greeting</h2><p class="hint" style="margin:0">The little bubble above your big title on the Home page, like "🌤️ Good afternoon! 🎄 Maligayang Pasko!". It changes with the time of day and the date.</p></div>
+      <label class="chk"><input type="checkbox" id="grShow"> Show the greeting</label>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="grMorning">Morning (5 AM to 12 noon)</label><input class="field" id="grMorning" maxlength="60"></div>
+        <div><label class="lbl" for="grAfternoon">Afternoon (12 noon to 6 PM)</label><input class="field" id="grAfternoon" maxlength="60"></div>
+        <div><label class="lbl" for="grEvening">Evening (6 PM to midnight)</label><input class="field" id="grEvening" maxlength="60"></div>
+        <div><label class="lbl" for="grNight">Late night (midnight to 5 AM)</label><input class="field" id="grNight" maxlength="60"></div>
+      </div>
+      <div><label class="lbl" for="grExtra">Extra message, always shown (optional)</label><input class="field" id="grExtra" maxlength="80" placeholder="Free shipping this week! / Sale ends Sunday!"></div>
+      <div><span class="lbl">Holiday and season greetings</span><p class="hint" style="margin:0 0 8px">Shown between the start and end dates every year (the year doesn't matter). If dates overlap, the first one in the list wins. Leave the time-of-day boxes empty if you only want these.</p><ul class="catrows" id="grRows"></ul>
+      <button class="btn ghost sm" type="button" id="grAdd" style="margin-top:10px">+ Add a greeting</button></div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Save greeting</button><button class="btn ghost sm" type="button" id="grReset">Use original greetings</button></div>
+    </form>
+    <form class="setcard paper" id="cdForm" novalidate style="margin-top:24px">
       <div><h2>Countdown timer</h2><p class="hint" style="margin:0">Shows a ticking countdown on the Home page, like "Christmas templates drop in 3 days 4 hours". It hides by itself when the time comes.</p></div>
       <label class="chk"><input type="checkbox" id="cdShow"> Show the countdown</label>
       <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -318,6 +354,19 @@ textarea.field{min-height:90px;resize:vertical}
       <div class="paygrid" id="payGrid"></div>
       <div><button class="btn" type="submit">Save changes</button></div>
     </form>
+  </section>
+
+  <section class="panel" id="p-visits" role="tabpanel" aria-labelledby="t-visits" hidden>
+    <div class="setcard paper" style="max-width:980px">
+      <div class="vhead"><div><h2>Visitors</h2><p class="hint" style="margin:0">How many people opened your website. Counted anonymously: no names or personal details. Your own visits on this browser aren't counted.</p></div><button class="btn ghost sm" type="button" id="vRefresh">Refresh</button></div>
+      <div class="vcards" id="vCards"></div>
+      <div><h3>Visitors per day (last 14 days)</h3><div class="vchart" id="vChart" role="img"></div></div>
+      <div class="vtwo">
+        <div><h3>Where they came from (30 days)</h3><ul class="vlist" id="vSources"></ul></div>
+        <div><h3>Phone or computer (30 days)</h3><ul class="vlist" id="vDevices"></ul></div>
+      </div>
+      <p class="hint" style="margin:0">Tip: when you share your link, add <code>?from=TikTok</code> (or any name) to the end, for example <code>…/Printella-site/?from=TikTok</code>, and it shows up here as its own source.</p>
+    </div>
   </section>
 
   <section class="panel" id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
@@ -697,6 +746,56 @@ $('catAddBtn').addEventListener('click',addCat);
 $('catNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
 $('catForm').addEventListener('submit',e=>{e.preventDefault();saveCats()});
 
+/* ---- Greeting ---- */
+let grHol=[];
+function grRows(){
+  const v=md=>/^\d\d-\d\d$/.test(md||'')?'2026-'+md:'';
+  $('grRows').innerHTML=grHol.length?grHol.map((h,i)=>`<li class="catrow grrow">
+    <div><label class="sr" for="grt${i}">Greeting</label><input class="field" id="grt${i}" data-gt="${i}" maxlength="60" value="${esc(h.text)}" placeholder="🎄 Maligayang Pasko!"></div>
+    <div><small>Starts</small><label class="sr" for="grf${i}">Starts</label><input class="field" type="date" id="grf${i}" data-gf="${i}" value="${v(h.from)}"></div>
+    <div><small>Ends</small><label class="sr" for="gre${i}">Ends</label><input class="field" type="date" id="gre${i}" data-ge="${i}" value="${v(h.to)}"></div>
+    <button class="btn del sm" type="button" data-gx="${i}">Delete</button></li>`).join(''):'<li class="empty">No holiday greetings. Add one below.</li>';
+}
+function fillGreeting(g){
+  $('grShow').checked=g.show!==false;['morning','afternoon','evening','night'].forEach(k=>$('gr'+k[0].toUpperCase()+k.slice(1)).value=g[k]||'');
+  $('grExtra').value=g.extra||'';grHol=(g.holidays||[]).map(h=>({...h}));grRows();
+}
+$('grRows').addEventListener('input',e=>{const d=e.target.dataset;if(d.gt)grHol[+d.gt].text=e.target.value});
+$('grRows').addEventListener('change',e=>{const d=e.target.dataset,md=String(e.target.value||'').slice(5);if(d.gf)grHol[+d.gf].from=md;if(d.ge)grHol[+d.ge].to=md});
+$('grRows').addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(b){grHol.splice(+b.dataset.gx,1);grRows()}});
+$('grAdd').addEventListener('click',()=>{const t=new Date(),md=String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');grHol.push({text:'',from:md,to:md});grRows();$('grt'+(grHol.length-1)).focus()});
+$('grReset').addEventListener('click',()=>{fillGreeting(DEFAULT_SETTINGS.greeting);toast('Original greetings are back in the boxes. Tap Save greeting to use them.')});
+$('grForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const holidays=grHol.map(h=>({text:String(h.text||'').trim(),from:h.from,to:h.to})).filter(h=>h.text);
+  if(holidays.some(h=>!/^\d\d-\d\d$/.test(h.from||'')||!/^\d\d-\d\d$/.test(h.to||''))){toast('Please pick a start and end date for every holiday greeting.');return}
+  const greeting={show:$('grShow').checked,morning:$('grMorning').value.trim(),afternoon:$('grAfternoon').value.trim(),evening:$('grEvening').value.trim(),night:$('grNight').value.trim(),extra:$('grExtra').value.trim(),holidays};
+  try{await saveSettings({greeting});saved('Saved! Your greeting is updated.')}catch(err){console.warn(err);toast(errText(err))}
+});
+
+/* ---- Visitors ---- */
+async function loadVisits(){
+  if(getMode()!=='live'){$('vCards').innerHTML='<p class="hint">Visitor counting works once your site is connected to Supabase.</p>';return}
+  $('vRefresh').disabled=true;
+  try{
+    const st=await P.visitStats();
+    const card=(l,x)=>`<div class="vcard"><span>${l}</span><b>${x.visitors}</b><small>visitor${x.visitors===1?'':'s'} · ${x.visits} visit${x.visits===1?'':'s'}</small></div>`;
+    $('vCards').innerHTML=card('Today',st.today)+card('Last 7 days',st.week)+card('Last 30 days',st.month)+card('All time',st.all);
+    const max=Math.max(1,...st.days.map(d=>d.visitors));
+    const lbl=d=>new Date(String(d).slice(0,10)+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+    $('vChart').innerHTML=st.days.map(d=>`<div class="vbar" title="${lbl(d.d)}: ${d.visitors} visitors, ${d.visits} visits"><b>${d.visitors||''}</b><i style="height:${Math.round(d.visitors/max*100)}%"></i></div>`).join('');
+    $('vChart').setAttribute('aria-label','Visitors per day: '+st.days.map(d=>`${lbl(d.d)} ${d.visitors}`).join(', '));
+    $('vChart').insertAdjacentHTML('afterend','');
+    const old=document.getElementById('vDays');if(old)old.remove();
+    $('vChart').insertAdjacentHTML('afterend',`<div class="vdays" id="vDays">${st.days.map((d,i)=>`<span>${i%2===1||st.days.length<8?lbl(d.d):''}</span>`).join('')}</div>`);
+    const list=(arr)=>{const tot=arr.reduce((a,b)=>a+b.n,0)||1;return arr.length?arr.map(x=>`<li><span>${esc(x.name)}</span><span>${x.n} · ${Math.round(x.n*100/tot)}%</span><i style="--w:${Math.round(x.n*100/tot)}%"></i></li>`).join(''):'<li class="hint">No visits yet.</li>'};
+    $('vSources').innerHTML=list(st.sources);$('vDevices').innerHTML=list(st.devices);
+  }catch(err){console.warn(err);$('vCards').innerHTML=`<p class="hint">${esc(errText(err))}</p>`}
+  $('vRefresh').disabled=false;
+}
+$('vRefresh').addEventListener('click',loadVisits);
+$('t-visits').addEventListener('click',loadVisits);
+
 /* ---- Home extras: countdown, freebie, poll ---- */
 let extras={countdown:DEFAULT_SETTINGS.countdown,freebie:DEFAULT_SETTINGS.freebie,poll:DEFAULT_SETTINGS.poll};
 function fillFreebie(){
@@ -764,6 +863,7 @@ let started=false;
 function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
+  try{if(getMode()==='live')localStorage.setItem('printella-is-admin','1')}catch(e){}
   watch('templates',l=>{data.templates=l;renderList('templates');fillFreebie();renderCats()});
   watch('finds',l=>{data.finds=l;renderList('finds')});
   watch('photos',l=>{data.photos=l;renderList('photos')});
@@ -773,6 +873,7 @@ function startDash(){
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
   fillExtras(s);
+  if(!$('grForm').contains(document.activeElement))fillGreeting(s.greeting||DEFAULT_SETTINGS.greeting);
   if(!catsDirty&&!$('catRows').contains(document.activeElement)){cats=(s.categories||DEFAULT_SETTINGS.categories).map(c=>({...c}));renderCats()}
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
 }

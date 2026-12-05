@@ -68,6 +68,23 @@ const DEFAULT_SETTINGS = {
     { id: 'list', name: 'Checklists', draw: 'list' },
     { id: 'kit', name: 'Business kits', draw: 'kit' }
   ],
+  greeting: {
+    show: true,
+    morning: '☀️ Good morning!', afternoon: '🌤️ Good afternoon!', evening: '🌙 Good evening!', night: '🌙 Hello, night owl!',
+    extra: '',
+    holidays: [
+      { text: '🎄 Maligayang Pasko!', from: '12-01', to: '12-25' },
+      { text: '🎉 Happy New Year!', from: '12-26', to: '01-07' },
+      { text: "💕 Happy Valentine's!", from: '02-07', to: '02-15' },
+      { text: '🌸 Happy spring!', from: '03-20', to: '03-31' },
+      { text: '🍉 Happy summer!', from: '04-01', to: '05-04' },
+      { text: "🌷 Happy Mother's Day!", from: '05-05', to: '05-14' },
+      { text: '🎒 Happy back to school!', from: '06-01', to: '06-20' },
+      { text: '🍂 Ber months na!', from: '09-01', to: '10-19' },
+      { text: '🎃 Happy Halloween!', from: '10-20', to: '11-02' },
+      { text: '🍂 Ber months na!', from: '11-03', to: '11-30' }
+    ]
+  },
   countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
   freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
@@ -222,6 +239,7 @@ function mergeSettings(s) {
     announce: { ...DEFAULT_SETTINGS.announce, ...(s.announce || {}) },
     banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) },
     categories: (Array.isArray(s.categories) && s.categories.length) ? s.categories : DEFAULT_SETTINGS.categories,
+    greeting: { ...DEFAULT_SETTINGS.greeting, ...(s.greeting || {}), holidays: (s.greeting && Array.isArray(s.greeting.holidays)) ? s.greeting.holidays : DEFAULT_SETTINGS.greeting.holidays },
     countdown: { ...DEFAULT_SETTINGS.countdown, ...(s.countdown || {}) },
     freebie: { ...DEFAULT_SETTINGS.freebie, ...(s.freebie || {}) },
     poll: { ...DEFAULT_SETTINGS.poll, ...(s.poll || {}) },
@@ -327,6 +345,19 @@ async function resetPoll(poll) {
   delete memVotes[poll];
 }
 
+/* Visitor counter: one anonymous row per visit (random browser id, where they came from, phone or computer). */
+async function trackVisit(row) {
+  if (mode !== 'live') return;
+  const { error } = await sb.from('visits').insert(row);
+  if (error) console.warn('Printella: visit not counted', error);
+}
+async function visitStats() {
+  if (mode !== 'live') return null;
+  const { data, error } = await sb.rpc('visit_stats');
+  if (error) throw error;
+  return data;
+}
+
 /* Helpers shared by both pages */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : '#'; }
@@ -335,7 +366,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, visitStats, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();
