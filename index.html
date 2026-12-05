@@ -958,10 +958,17 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     </div>
     <div class="plwait plgot" id="plGot" hidden>
       <h3>🎉 Your code is ready, <span id="plGotUser"></span>!</h3>
+      <p class="plstep"><b>Step 1.</b> Copy your code and save it somewhere safe, like your notes or a screenshot.</p>
       <div class="pltimer"><span class="pltl">🔑 Your personalized code</span><span class="pltn plgc" id="plGotCode"></span>
-        <button type="button" class="btn ghost plsm" id="plGotCopy">Copy my code</button></div>
-      <p class="plexp">Save your code somewhere safe, like a screenshot or your notes. You'll need it to open your planner on another phone or computer. Please don't share it: anyone with your code can open your planner.</p>
-      <button type="button" class="btn" id="plGotOpen">Open my planner ♡</button>
+        <button type="button" class="btn plsm" id="plGotCopy">📋 Copy my code</button></div>
+      <p class="plexp">You'll need it to open your planner on another phone or computer. Please don't share it: anyone with your code can open your planner.</p>
+      <button type="button" class="plagain" id="plGotSkip">I already saved my code</button>
+      <div class="plpaste" id="plPasteBox" hidden>
+        <p class="plstep"><b>Step 2.</b> Paste your code below to open your planner.</p>
+        <div class="plrow"><label class="sr" for="plPasteIn">Paste your code</label><input class="field plcodein" id="plPasteIn" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste your code here"><button type="button" class="btn ghost" id="plPasteBtn">📋 Paste</button></div>
+        <p class="plmsg" id="plPasteMsg" role="status"></p>
+        <button type="button" class="btn" id="plGotOpen" hidden>Open my planner ♡</button>
+      </div>
     </div>
     <form class="plcode" id="plForm" novalidate>
       <label for="plCode">Already have your code?</label>
@@ -977,6 +984,11 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     </div>
     <div class="plmy" id="plMy" hidden><span>Your code: <b id="plMyVal"></b></span><button type="button" class="btn ghost plsm" id="plMyCopy">Copy</button></div>
     <p class="plnote" id="plNote" role="status"></p>
+    <div class="paper plbox plrem" id="plRem" hidden>
+      <h3>⏰ Don't forget <span class="plremn" id="plRemN"></span></h3>
+      <p class="plremsub">Plans that are not done yet: late ones, today's, and deadlines in the next 3 days.</p>
+      <ul class="pllist" id="plRemList"></ul>
+    </div>
     <div class="plgrid">
       <div class="plcal paper">
         <div class="plmon"><button type="button" class="plnav" id="plPrevM" aria-label="Previous month">‹</button><h3 id="plMonth" aria-live="polite"></h3><button type="button" class="plnav" id="plNextM" aria-label="Next month">›</button></div>
@@ -1140,6 +1152,7 @@ textarea.pf{min-height:96px;resize:vertical}
 .plwait .plexp{font-size:13px;color:var(--muted);margin:12px 0 4px}
 .plagain{border:0;background:none;padding:4px 0;color:var(--ink);text-decoration:underline;font:700 13px var(--bfont);cursor:pointer}
 .plgc{font-size:clamp(20px,7vw,30px);white-space:nowrap;user-select:all}
+.plmy[hidden]{display:none}
 .plmy{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:-4px 0 10px}
 .plmy b{font:800 18px var(--ufont);letter-spacing:1px;user-select:all}
 .plpriv{margin:18px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
@@ -1197,6 +1210,22 @@ textarea.pf{min-height:96px;resize:vertical}
 #plCols input:checked+span{box-shadow:0 0 0 3px var(--deep)}
 #plCols input:focus-visible+span{outline:2px solid var(--deep);outline-offset:3px}
 .placts{display:flex;flex-wrap:wrap;gap:8px}
+.plstep{margin:0 0 10px!important}
+.plpaste{margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
+.plpaste .plmsg.ok{color:var(--deep)}
+.plpaste #plGotOpen{margin-top:10px}
+.plrem{margin:0 0 16px!important;border:2px solid #f3a59d}
+.plrem h3{display:flex;align-items:center;gap:8px}
+.plremn{font:800 13px var(--ufont);background:#ffd9d6;color:#8a1c14;border-radius:999px;padding:2px 10px}
+.plremsub{margin:-4px 0 10px;font-size:13px;color:var(--muted)}
+.plcalx{padding:12px;border-radius:16px;background:var(--soft)}
+.plcalh{margin:0 0 8px;font-weight:800;font-size:14px}
+.plcalx .off{opacity:.5}
+.plcalm{min-height:1em;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.plrc{flex:none;width:40px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:17px;cursor:pointer}
+.rcimg{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);background:#fff}
+#rcPrintArea{display:none}
+@media print{body.rcprint>*:not(#rcPrintArea){display:none!important}body.rcprint #rcPrintArea{display:block!important}#rcPrintArea img{display:block;width:80mm;max-width:100%;margin:0 auto}}
 .pldel.armed{background:#b3261e;color:#fff;border-color:#b3261e}
 .plcal,.plbox{width:100%;max-width:none;box-sizing:border-box;margin:0}
 .plnote{min-height:1.3em;margin:-6px 0 8px;font-weight:700;color:var(--deep);text-align:right}
@@ -1276,12 +1305,32 @@ textarea.pf{min-height:96px;resize:vertical}
       <p class="perr" id="plErr" role="alert"></p>
       <div class="placts">
         <button class="btn" type="submit" id="plSave">Save</button>
-        <button type="button" class="btn ghost" id="plIcs" hidden>📅 Add to my phone calendar</button>
+        <button type="button" class="btn ghost" id="plRcpt" hidden>🧾 Make a receipt</button>
         <button type="button" class="btn ghost pldel" id="plDel" hidden>Delete</button>
+      </div>
+      <div class="plcalx">
+        <p class="plcalh">📅 Save it to your calendar (with a reminder)</p>
+        <div class="placts"><a class="btn ghost plsm" id="plGcal" href="#" target="_blank" rel="noopener">Google Calendar</a><button type="button" class="btn ghost plsm" id="plIcs">iPhone / other calendar</button></div>
+        <p class="plcalm" id="plCalMsg" role="status"></p>
       </div>
     </form>
   </div>
 </dialog>
+<dialog id="rcDlg" aria-labelledby="rcT">
+  <div class="dl">
+    <div class="dhead"><h2 id="rcT">🧾 Receipt</h2><button type="button" class="x" id="rcX" aria-label="Close">×</button></div>
+    <div class="perform">
+      <div class="perrow">
+        <div><label for="rcShop">Your shop name</label><input class="pf" id="rcShop" maxlength="50" placeholder="Ella's Prints"></div>
+        <div><label for="rcContact">Contact (optional)</label><input class="pf" id="rcContact" maxlength="50" placeholder="0917 123 4567"></div>
+      </div>
+      <img class="rcimg" id="rcImg" alt="Receipt preview">
+      <div class="placts"><button type="button" class="btn" id="rcPdf">⬇️ Save as PDF</button><button type="button" class="btn ghost" id="rcPrint">🖨️ Print</button></div>
+      <p class="plcalm" id="rcMsg" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<div id="rcPrintArea" aria-hidden="true"></div>
 <dialog id="per" aria-labelledby="perTitle">
   <div class="dl">
     <div class="dhead">
@@ -2145,7 +2194,7 @@ function renderTips(){
 }
 
 /* ---- Planner: small-business printers open their own plans with a private code from the admin ---- */
-const PL_KEY='printella-plan-code',PL_COLORS=['#ffb3c7','#a9d8ff','#b8ebc9','#ffe58f','#d4c2ff','#ffc9a3'];
+const PL_KEY='printella-plan-code',PLN_KEY='printella-plan-new',PL_COLORS=['#ffb3c7','#a9d8ff','#b8ebc9','#ffe58f','#d4c2ff','#ffc9a3'];
 const PL_ST={todo:'To do',doing:'Doing',done:'Done'};
 let plCode=store.get(PL_KEY)||'',plItems=[],plName='',plOpen=false,plLoading=false,plMonth=new Date(),plSel='',plEdit=null;
 plMonth.setDate(1);
@@ -2165,6 +2214,7 @@ function plGate(){
   $('plStep1').textContent=inst?'Choose your own username':'1. Choose your own username';
   $('plReqGo').textContent=inst?'Get my code ✨':'Save my username';
   if(inst){$('plWait').hidden=true;if(!$('plGot').hidden)$('plReqForm').hidden=true;else $('plReqForm').hidden=false}else if($('plGot').hidden)plReqState();
+  plNewState();
   if(location.hash==='#planner'){curRoute=null;route(true)}
 }
 let plNT=0;function plNote(t){const n=$("plNote");n.textContent=t;clearTimeout(plNT);plNT=setTimeout(()=>n.textContent="",3000)}
@@ -2176,7 +2226,7 @@ function plErrText(e){const m=(e&&e.message)||'';
 function plShow(){$('plLock').hidden=plOpen;$('plApp').hidden=!plOpen;if(plOpen)plRender()}
 async function plLogin(code,quiet){
   if(plLoading)return;plLoading=true;$('plGo').disabled=true;if(!quiet)plMsg('Opening your planner…');
-  try{const r=await Printella.plannerOpen(code);plCode=code;store.set(PL_KEY,code);try{localStorage.removeItem('printella-plan-req')}catch(e){}plName=r.name||'';plItems=r.items||[];plOpen=true;plSel=plSel||plToday();plMsg('');plShow()}
+  try{const r=await Printella.plannerOpen(code);plCode=code;store.set(PL_KEY,code);try{localStorage.removeItem('printella-plan-req');localStorage.removeItem(PLN_KEY)}catch(e){}plName=r.name||'';plItems=r.items||[];plOpen=true;plSel=plSel||plToday();plMsg('');plShow();const nd=plItems.filter(it=>it.status!=='done'&&(plLate(it)||it.day===plToday())).length;if(nd)plNote(`⏰ You have ${nd} plan${nd>1?'s':''} to finish today or that ${nd>1?'are':'is'} late.`)}
   catch(e){console.warn(e);if(e.message==='bad_code'){plLogout(true)}plMsg(plErrText(e),true)}
   finally{plLoading=false;$('plGo').disabled=false}
 }
@@ -2186,7 +2236,7 @@ function plItemHtml(it,day){
   const late=plLate(it),meta=[it.customer,it.qty?it.qty+' pcs':'',it.price,it.paid?'Paid ✓':'',
     it.due?(it.due===day&&it.day!==day?'🚩 Deadline today':'Due '+plFmt(it.due)):'',day?'':plFmt(it.day,{weekday:'short',month:'short',day:'numeric'})].filter(Boolean).join(' · ');
   return `<li><button type="button" class="plit${it.status==='done'?' done':''}" data-pled="${esc(it.id)}" style="--c:${esc(it.color||PL_COLORS[0])}"><b>${esc(it.title)}</b>${meta?`<small>${esc(meta)}</small>`:''}<span class="plst${late?' late':''}">${late?'Late':PL_ST[it.status]||'To do'}</span></button>
-  <button type="button" class="plchk" data-pldone="${esc(it.id)}" aria-pressed="${it.status==='done'}" aria-label="Mark ${esc(it.title)} as done">✓</button></li>`;
+  ${it.status==='done'?`<button type="button" class="plrc" data-plrc="${esc(it.id)}" aria-label="Receipt for ${esc(it.title)}">🧾</button>`:''}<button type="button" class="plchk" data-pldone="${esc(it.id)}" aria-pressed="${it.status==='done'}" aria-label="Mark ${esc(it.title)} as done">✓</button></li>`;
 }
 function plRender(){
   $('plHi').textContent=plName?`Hi, ${plName}! ♡`:'Your planner ♡';
@@ -2205,6 +2255,11 @@ function plRender(){
   $('plDayList').innerHTML=di.length?di.map(it=>plItemHtml(it,plSel)).join(''):'<li class="empty">Nothing planned. Rest day? ♡</li>';
   const end=plYmd(new Date(Date.now()+30*864e5));
   const soon=plItems.filter(it=>it.status!=='done'&&(plLate(it)||(it.day>=today&&it.day<=end))).sort((a,b)=>(plLate(b)-plLate(a))||String(a.day).localeCompare(b.day)).slice(0,10);
+  const in3=plYmd(new Date(Date.now()+3*864e5));
+  const rem=plItems.filter(it=>it.status!=='done'&&(plLate(it)||it.day===today||(it.due&&it.due>=today&&it.due<=in3)))
+    .sort((a,b)=>(plLate(b)-plLate(a))||String(a.due||a.day).localeCompare(b.due||b.day)).slice(0,8);
+  $('plRem').hidden=!rem.length;$('plRemN').textContent=rem.length+' not done';
+  $('plRemList').innerHTML=rem.map(it=>plItemHtml(it,'')).join('');
   $('plSoon').innerHTML=soon.length?soon.map(it=>plItemHtml(it,'')).join(''):'<li class="empty">All clear for the next 30 days ✨</li>';
 }
 const plDlg=$('plDlg');
@@ -2215,7 +2270,7 @@ function plOpenEd(it,day){
   $('plDay').value=it?it.day||'':(day||plSel||plToday());$('plDue').value=it?it.due||'':'';$('plSt').value=it?it.status||'todo':'todo';
   $('plPrice').value=it?it.price||'':'';$('plPaid').checked=!!(it&&it.paid);$('plNotes').value=it?it.notes||'':'';
   const col=(it&&it.color)||PL_COLORS[0];document.querySelectorAll('[name=plc]').forEach(r=>r.checked=r.value===col);
-  $('plDel').hidden=!it;$('plIcs').hidden=!it;$('plDel').classList.remove('armed');$('plDel').textContent='Delete';
+  $('plDel').hidden=!it;$('plCalMsg').textContent='';plEdSync();$('plDel').classList.remove('armed');$('plDel').textContent='Delete';
   if(plDlg.showModal)plDlg.showModal();else plDlg.setAttribute('open','');$('plT').focus();
 }
 function plClose(){if(plDlg.close)plDlg.close();else plDlg.removeAttribute('open')}
@@ -2245,8 +2300,7 @@ $('plReqForm').addEventListener('submit',async e=>{e.preventDefault();
   if(u.length<2){m.textContent='Please type a username (at least 2 characters).';$('plUser').focus();return}
   const b=$('plReqGo');b.disabled=true;m.classList.remove('bad');m.textContent='Saving…';
   if((settings.planner||{}).mode==='instant'){
-    try{const r=await Printella.plannerClaim(u);m.textContent='';plGotCode=r.code;$('plGotUser').textContent=r.username||u;$('plGotCode').textContent=r.code;
-      store.set(PL_KEY,r.code);$('plReqForm').hidden=true;$('plForm').hidden=true;$('plGot').hidden=false;$('plGotCopy').focus()}
+    try{const r=await Printella.plannerClaim(u);m.textContent='';store.set(PLN_KEY,JSON.stringify({u:r.username||u,code:r.code}));plGotShow(r.username||u,r.code);$('plGotCopy').focus()}
     catch(err){console.warn(err);m.classList.add('bad');const c=err&&err.message;
       m.textContent=c==='taken'?`Sorry, "${u}" is already taken. Please choose another username.`:c==='bad_name'?'Please use 2 to 30 characters.':c==='too_many'?'Too many new planners right now. Please try again later.':c==='not_instant'?'Please message us to get your code.':"Sorry, that didn't go through. Check your internet and try again."}
     b.disabled=false;return}
@@ -2255,14 +2309,35 @@ $('plReqForm').addEventListener('submit',async e=>{e.preventDefault();
     m.textContent=c==='taken'?`Sorry, "${u}" is already taken. Please choose another username.`:c==='bad_name'?'Please use 2 to 30 characters.':c==='too_many'?'Too many requests right now. Please try again later.':"Sorry, that didn't go through. Check your internet and try again."}
   b.disabled=false;
 });
-let plGotCode='';
-const plCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
-$('plGotCopy').addEventListener('click',async()=>{const b=$('plGotCopy');b.textContent=await plCopy(plGotCode)?'Copied ✓':'Press and hold the code to copy';setTimeout(()=>b.textContent='Copy my code',2500)});
-$('plGotOpen').addEventListener('click',()=>{$('plGot').hidden=true;$('plForm').hidden=false;$('plReqForm').hidden=false;$('plUser').value='';plLogin(plGotCode)});
+/* New code (instant mode): step 1 copy it, step 2 paste it, then it opens after a short pause.
+   The code is kept as "new" (not logged in) so coming back to the page shows it again instead of opening the planner. */
+let plGotCode='',plOpenT=0;
+const plNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function plGotShow(u,code){plGotCode=code;$('plGotUser').textContent=u;$('plGotCode').textContent=code;
+  $('plReqForm').hidden=true;$('plForm').hidden=true;$('plWait').hidden=true;$('plGot').hidden=false;
+  $('plPasteBox').hidden=true;$('plGotSkip').hidden=false;$('plPasteIn').value='';$('plPasteMsg').textContent='';$('plGotOpen').hidden=true}
+function plNewState(){if(plCode||plOpen)return;let r=null;try{r=JSON.parse(store.get(PLN_KEY)||'null')}catch(e){}if(r&&r.code&&$('plGot').hidden)plGotShow(r.u||'',r.code)}
+function plPasteStep(){$('plPasteBox').hidden=false;$('plGotSkip').hidden=true}
+const plCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
+$('plGotCopy').addEventListener('click',async()=>{const b=$('plGotCopy'),ok=await plCopy(plGotCode);b.textContent=ok?'Copied ✓':'Press and hold the code to copy';setTimeout(()=>b.textContent='📋 Copy my code',2500);if(ok)plPasteStep()});
+$('plGotSkip').addEventListener('click',()=>{plPasteStep();$('plPasteIn').focus()});
+function plPasteCheck(){
+  clearInterval(plOpenT);const m=$('plPasteMsg'),v=plNorm($('plPasteIn').value),want=plNorm(plGotCode);m.classList.remove('bad','ok');$('plGotOpen').hidden=true;
+  if(!v){m.textContent='';return}
+  if(v!==want){m.textContent=v.length>=want.length?"That's not the same code. Please copy it again and paste it here.":'';if(v.length>=want.length)m.classList.add('bad');return}
+  m.classList.add('ok');$('plGotOpen').hidden=false;$('plPasteIn').blur();let n=3;
+  const t=()=>{if(n<=0){clearInterval(plOpenT);plGotGo();return}m.textContent=`✓ Code pasted! Opening your planner in ${n}…`;n--};t();plOpenT=setInterval(t,1000)}
+$('plPasteIn').addEventListener('input',plPasteCheck);
+$('plPasteBtn').addEventListener('click',async()=>{const m=$('plPasteMsg');
+  try{const t=await navigator.clipboard.readText();$('plPasteIn').value=t.trim();plPasteCheck()}
+  catch(e){m.classList.remove('ok');m.classList.add('bad');m.textContent='Press and hold the box above, then tap Paste.';$('plPasteIn').focus()}});
+function plGotGo(){clearInterval(plOpenT);if(plNorm($('plPasteIn').value)!==plNorm(plGotCode))return;$('plGot').hidden=true;$('plForm').hidden=false;$('plReqForm').hidden=false;$('plUser').value='';plLogin(plGotCode)}
+$('plGotOpen').addEventListener('click',plGotGo);
 $('plMyCode').addEventListener('click',()=>{const b=$('plMyCode'),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);$('plMyVal').textContent=plCode;$('plMy').hidden=!open});
 $('plMyCopy').addEventListener('click',async()=>{plNote(await plCopy(plCode)?'Code copied ✓':'Press and hold the code to copy')});
 $('plAgain').addEventListener('click',()=>{try{localStorage.removeItem(PLR_KEY)}catch(e){}$('plUser').value='';$('plReqMsg').textContent='';plReqState();$('plUser').focus()});
-plReqState();
+plReqState();plNewState();
 $('plOut').addEventListener('click',()=>plLogout());
 $('plAdd').addEventListener('click',()=>plOpenEd(null,plSel));
 $('plAddDay').addEventListener('click',()=>plOpenEd(null,plSel));
@@ -2273,6 +2348,7 @@ plDlg.addEventListener('click',e=>{if(e.target===plDlg)plClose()});
 $('plApp').addEventListener('click',async e=>{
   const d=e.target.closest('[data-plday]');if(d){plSel=d.dataset.plday;plRender();return}
   const ed=e.target.closest('[data-pled]');if(ed){const it=plItems.find(x=>x.id===ed.dataset.pled);if(it)plOpenEd(it);return}
+  const rc=e.target.closest('[data-plrc]');if(rc){const it=plItems.find(x=>x.id===rc.dataset.plrc);if(it)rcOpen(it);return}
   const dn=e.target.closest('[data-pldone]');if(dn){const it=plItems.find(x=>x.id===dn.dataset.pldone);if(!it)return;dn.disabled=true;
     try{await plPut({...it,status:it.status==='done'?'todo':'done'});plRender()}catch(err){const t=plFail(err);if(t)plNote(t)}dn.disabled=false}
 });
@@ -2298,20 +2374,83 @@ $('plDel').addEventListener('click',async()=>{
   catch(err){const m=plFail(err);if(m)$('plErr').textContent=m}
   b.disabled=false;
 });
-/* Download an .ics file so the plan (and its deadline) shows in their phone's calendar with a reminder */
+/* Calendar: Google Calendar link (works on every phone), or an .ics file for iPhone / other calendars. Uses what is typed in the form now. */
+function plFormItem(){const q=parseInt($('plQty').value,10);
+  return {id:plEdit?plEdit.id:'new'+Date.now(),title:$('plT').value.trim(),customer:$('plCust').value.trim(),qty:q>0?q:null,day:$('plDay').value,due:$('plDue').value||'',
+    status:$('plSt').value,price:$('plPrice').value.trim(),paid:$('plPaid').checked,notes:$('plNotes').value.trim()}}
+const plDt=s=>s.replace(/-/g,''),plNext=s=>{const d=plDate(s);d.setDate(d.getDate()+1);return plDt(plYmd(d))};
+const plDesc=it=>[it.customer&&'Customer: '+it.customer,it.qty&&'Pieces: '+it.qty,it.price&&'Price: '+it.price,it.due&&'Deadline: '+plFmt(it.due,{month:'long',day:'numeric'}),it.notes].filter(Boolean).join('\n');
+function plEdSync(){const it=plFormItem();$('plRcpt').hidden=it.status!=='done';
+  const ok=it.title&&it.day,g=$('plGcal');g.classList.toggle('off',!ok);
+  g.href=ok?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:it.title,dates:plDt(it.day)+'/'+plNext(it.day),details:plDesc(it)}):'#'}
+['plT','plDay','plDue','plSt','plCust','plQty','plPrice','plNotes'].forEach(id=>{$(id).addEventListener('input',plEdSync);$(id).addEventListener('change',plEdSync)});
+$('plGcal').addEventListener('click',e=>{const it=plFormItem();if(!it.title||!it.day){e.preventDefault();$('plCalMsg').textContent='Type the plan and pick a day first.'}});
+const plInApp=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+const plIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 $('plIcs').addEventListener('click',()=>{
-  const it=plEdit;if(!it||!it.day)return;
-  const ic=s=>String(s||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
-  const dt=s=>s.replace(/-/g,''),next=s=>{const d=plDate(s);d.setDate(d.getDate()+1);return dt(plYmd(d))};
+  const it=plFormItem(),m=$('plCalMsg');if(!it.title||!it.day){m.textContent='Type the plan and pick a day first.';return}
+  const ic=s=>String(s||'').replace(/[\;,]/g,x=>'\\'+x).replace(/\r?\n/g,'\\n');
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const desc=[it.customer&&'Customer: '+it.customer,it.qty&&'Pieces: '+it.qty,it.price&&'Price: '+it.price,it.due&&'Deadline: '+plFmt(it.due,{month:'long',day:'numeric'}),it.notes].filter(Boolean).join('\n');
-  const ev=(uid,day,title)=>['BEGIN:VEVENT','UID:'+uid+'@printellatemplate.site','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+dt(day),'DTEND;VALUE=DATE:'+next(day),'SUMMARY:'+ic(title),'DESCRIPTION:'+ic(desc),
+  const ev=(uid,day,title)=>['BEGIN:VEVENT','UID:'+uid+'@printellatemplate.site','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+plDt(day),'DTEND;VALUE=DATE:'+plNext(day),'SUMMARY:'+ic(title),'DESCRIPTION:'+ic(plDesc(it)),
     'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic(title),'TRIGGER:-PT15H','END:VALARM','END:VEVENT'];
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Printella//Planner//EN','CALSCALE:GREGORIAN',...ev(it.id+'-work',it.day,it.title),...(it.due&&it.due!==it.day?ev(it.id+'-due',it.due,'🚩 Deadline: '+it.title):[]),'END:VCALENDAR'];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'}));
-  a.download=(it.title.replace(/[^\w -]+/g,'').trim().slice(0,40)||'plan')+'.ics';document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Printella//Planner//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev(it.id+'-work',it.day,it.title),...(it.due&&it.due!==it.day?ev(it.id+'-due',it.due,'🚩 Deadline: '+it.title):[]),'END:VCALENDAR'].join('\r\n');
+  if(plIOS){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=(it.title.replace(/[^\w -]+/g,'').trim().slice(0,40)||'plan')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+  m.textContent=plInApp?'If nothing opens, tap ⋯ and open this page in Safari or Chrome, or use Google Calendar.':(plIOS?'Tap "Add to Calendar" ✓':'Downloaded. Open the file to add it to your calendar ✓');
 });
+/* Receipt: drawn on a canvas, then saved as a PDF or printed */
+const rcDlg=$('rcDlg');let rcItem=null,rcCanvas=null;
+$('plRcpt').addEventListener('click',()=>{const it=plFormItem();if(!it.title){$('plErr').textContent='Please type what the plan is.';return}rcOpen(it)});
+function rcOpen(it){rcItem=it;$('rcShop').value=store.get('printella-plan-shop')||plName||'';$('rcContact').value=store.get('printella-plan-contact')||'';$('rcMsg').textContent='';rcDraw();
+  if(plDlg.open)plClose();if(rcDlg.showModal)rcDlg.showModal();else rcDlg.setAttribute('open','')}
+function rcClose(){if(rcDlg.close)rcDlg.close();else rcDlg.removeAttribute('open')}
+$('rcX').addEventListener('click',rcClose);rcDlg.addEventListener('click',e=>{if(e.target===rcDlg)rcClose()});
+['rcShop','rcContact'].forEach(id=>$(id).addEventListener('input',()=>{store.set(id==='rcShop'?'printella-plan-shop':'printella-plan-contact',$(id).value.trim());rcDraw()}));
+const rcNo=it=>{let h=0;for(const c of String(it.id))h=(h*31+c.charCodeAt(0))>>>0;return 'No. '+String(h%1e6).padStart(6,'0')};
+function rcDraw(){
+  const it=rcItem,W=720,P=48,font=getComputedStyle(document.body).fontFamily||'sans-serif';
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=3000;
+  x.fillStyle='#fff';x.fillRect(0,0,W,3000);let y=P;
+  const txt=(t,sz,wt,al,col)=>{x.font=`${wt||400} ${sz}px ${font}`;x.fillStyle=col||'#2b2230';x.textAlign=al||'left';x.fillText(t,al==='center'?W/2:al==='right'?W-P:P,y)};
+  const wrap=(t,sz,wt,col)=>{x.font=`${wt||400} ${sz}px ${font}`;const out=[];String(t).split('\n').forEach(par=>{let ln='';par.split(' ').forEach(w=>{const tr=ln?ln+' '+w:w;if(x.measureText(tr).width>W-2*P&&ln){out.push(ln);ln=w}else ln=tr});out.push(ln)});
+    out.forEach(l=>{y+=sz*1.35;txt(l,sz,wt,'left',col)})};
+  const dash=()=>{y+=22;x.strokeStyle='#c9b8c4';x.setLineDash([10,8]);x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);y+=8};
+  const row=(k,v,b)=>{y+=40;txt(k,26,400,'left','#7a6b76');txt(v,26,b?800:600,'right')};
+  const shop=$('rcShop').value.trim()||'My Shop',ct=$('rcContact').value.trim();
+  y+=40;txt(shop,40,800,'center');if(ct){y+=36;txt(ct,24,400,'center','#7a6b76')}
+  y+=50;txt('RECEIPT',28,800,'center','#d1477a');y+=34;txt(rcNo(it)+'  ·  '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),22,400,'center','#7a6b76');
+  dash();if(it.customer)row('Customer',it.customer);
+  y+=40;txt('Item',26,400,'left','#7a6b76');wrap(it.title,30,700);
+  if(it.qty)row('Pieces',String(it.qty));if(it.due)row('Due date',plFmt(it.due,{month:'short',day:'numeric',year:'numeric'}));
+  if(it.notes){y+=40;txt('Notes',26,400,'left','#7a6b76');wrap(it.notes,24,400)}
+  dash();row('TOTAL',it.price||'—',true);x.font=`800 34px ${font}`;
+  y+=70;const st=it.paid?'PAID ✓':'NOT YET PAID';x.font=`800 30px ${font}`;const sw=x.measureText(st).width+48;
+  x.strokeStyle=it.paid?'#2e8b57':'#b3261e';x.lineWidth=4;x.strokeRect((W-sw)/2,y-36,sw,52);txt(st,30,800,'center',it.paid?'#2e8b57':'#b3261e');
+  dash();y+=40;txt('Thank you for your order! ♡',26,700,'center');y+=32;txt('Made with Printella Planner',20,400,'center','#a596a1');y+=P;
+  const o=document.createElement('canvas');o.width=W;o.height=y;const ox=o.getContext('2d');ox.drawImage(c,0,0);rcCanvas=o;$('rcImg').src=o.toDataURL('image/png');
+}
+/* Small PDF writer: one page with the receipt picture on it */
+function rcPdfBlob(){
+  const cv=rcCanvas,jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)img[i]=jpg.charCodeAt(i);
+  const pw=226.8+72,iw=226.8,ih=Math.round(iw*cv.height/cv.width);/* 80 mm wide receipt with 0.5in margins */
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
+  const obj=(n,body,stream)=>{offs[n]=len;add(`${n} 0 obj\n${body}\n`);if(stream){add('stream\n');add(stream);add('\nendstream\n')}add('endobj\n')};
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const cs=`q ${iw} 0 0 ${ih} 36 36 cm /Im0 Do Q`;
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ih+72}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4,`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>`,img);
+  obj(5,`<< /Length ${cs.length} >>`,cs);
+  const xref=len;add(`xref\n0 6\n0000000000 65535 f \n${[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+const rcName=()=>'Receipt - '+((rcItem.customer||rcItem.title).replace(/[^\w -]+/g,'').trim().slice(0,30)||'order')+'.pdf';
+$('rcPdf').addEventListener('click',async()=>{const blob=rcPdfBlob(),m=$('rcMsg'),f=new File([blob],rcName(),{type:'application/pdf'});
+  if((plIOS||/Android/i.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:rcName()});m.textContent='✓ Done';return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=rcName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  m.textContent=plInApp?'If it did not download, open this page in Safari or Chrome, or use Print.':'✓ Saved as PDF. You can print it from your files.'});
+$('rcPrint').addEventListener('click',()=>{const a=$('rcPrintArea');a.innerHTML=`<img src="${rcCanvas.toDataURL('image/png')}" alt="">`;rcClose();document.body.classList.add('rcprint');
+  const done=()=>{document.body.classList.remove('rcprint');a.innerHTML=''};addEventListener('afterprint',done,{once:true});setTimeout(()=>{window.print();setTimeout(done,60000)},200)});
 addEventListener('hashchange',()=>{if(location.hash==='#planner'&&plCode&&!plOpen)plLogin(plCode,true)});
 if(location.hash==='#planner'&&plCode)plLogin(plCode,true);
 
