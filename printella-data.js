@@ -396,6 +396,7 @@ function demoPlanUser(code) {
   return mem.planner_users.find(u => u.active !== false && normCode(u.code) === k) || null;
 }
 async function plannerOpen(code) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_open', { p_code: String(code || '') });
     if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data;
@@ -404,6 +405,7 @@ async function plannerOpen(code) {
   return { name: u.name, items: clone(memPlans[u.id] || []) };
 }
 async function plannerSave(code, item) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_save', { p_code: String(code || ''), p_item: item });
     if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data.id;
@@ -415,6 +417,7 @@ async function plannerSave(code, item) {
   const id = 'plan' + idn++; list.push({ ...clone(item), id }); return id;
 }
 async function plannerDelete(code, id) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_delete', { p_code: String(code || ''), p_id: id });
     if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return;
@@ -425,6 +428,7 @@ async function plannerDelete(code, id) {
 /* Receipts saved by a planner user (history and weekly totals). The number is given by the server. */
 const memReceipts = {};
 async function plannerReceipts(code) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_receipts_list', { p_code: String(code || '') });
     if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data.items || [];
@@ -433,6 +437,7 @@ async function plannerReceipts(code) {
   return clone((memReceipts[u.id] || []).slice().sort((a, b) => b.no - a.no));
 }
 async function plannerReceiptSave(code, item) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_receipt_save', { p_code: String(code || ''), p_item: item });
     if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data;
@@ -445,6 +450,7 @@ async function plannerReceiptSave(code, item) {
   list.push({ ...clone(item), id, no }); return { id, no };
 }
 async function plannerReceiptDelete(code, id) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_receipt_delete', { p_code: String(code || ''), p_id: id });
     if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return;
@@ -454,6 +460,7 @@ async function plannerReceiptDelete(code, id) {
 }
 /* A visitor picks a username, then messages the shop for their code. The request lasts 1 hour. */
 async function plannerRequest(username) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_request', { p_username: String(username || '') });
     if (error) throw planErr(error); if (data && data.error) throw new Error(data.error); return data;
@@ -468,6 +475,7 @@ async function plannerRequest(username) {
 }
 /* Instant mode: the code is made right away and shown on the website (only while admin picked instant). */
 async function plannerClaim(username) {
+  await connect(); /* wait for the database connection, so a saved code is not mistaken for a wrong one */
   if (mode === 'live') {
     const { data, error } = await sb.rpc('planner_claim', { p_username: String(username || '') });
     if (error) throw planErr(error); if (data && data.error) throw new Error(data.error); return data;

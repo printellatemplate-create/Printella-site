@@ -1440,7 +1440,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206a"></script>
+<script src="printella-data.js?v=20261206b"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2294,10 +2294,17 @@ function plErrText(e){const m=(e&&e.message)||'';
 function plShow(){$('plLock').hidden=plOpen;$('plApp').hidden=!plOpen;if(plOpen){plRender();rcDraw()}}
 async function plLogin(code,quiet){
   if(plLoading)return;plLoading=true;$('plGo').disabled=true;if(!quiet)plMsg('Opening your planner…');
-  try{const r=await Printella.plannerOpen(code);plCode=code;store.set(PL_KEY,code);try{localStorage.removeItem('printella-plan-req');localStorage.removeItem(PLN_KEY)}catch(e){}plName=r.name||'';plItems=r.items||[];plOpen=true;plSel=plSel||plToday();plMsg('');plShow();rcLoad();const nd=plItems.filter(it=>it.status!=='done'&&(plLate(it)||it.day===plToday())).length;if(nd)plNote(`⏰ You have ${nd} plan${nd>1?'s':''} to finish today or that ${nd>1?'are':'is'} late.`)}
-  catch(e){console.warn(e);if(e.message==='bad_code'){plLogout(true)}plMsg(plErrText(e),true)}
+  try{const r=await Printella.plannerOpen(code);plCode=code;store.set(PL_KEY,code);try{localStorage.removeItem('printella-plan-req');localStorage.removeItem(PLN_KEY)}catch(e){}plName=r.name||'';plItems=r.items||[];plOpen=true;plRetry=0;plSel=plSel||plToday();plMsg('');plShow();rcLoad();const nd=plItems.filter(it=>it.status!=='done'&&(plLate(it)||it.day===plToday())).length;if(nd)plNote(`⏰ You have ${nd} plan${nd>1?'s':''} to finish today or that ${nd>1?'are':'is'} late.`)}
+  catch(e){console.warn(e);if(e.message==='bad_code'){plLogout(true)}
+    else if(quiet&&plRetry<4){plRetry++;plMsg('Opening your planner…');plLoading=false;$('plGo').disabled=false;setTimeout(()=>{if(plCode&&!plOpen)plLogin(plCode,true)},2000*plRetry);return}
+    plMsg(plErrText(e),true)}
   finally{plLoading=false;$('plGo').disabled=false}
 }
+/* Stay open: after a refresh or when the phone wakes up, open the planner again with the saved code */
+let plRetry=0;
+const plResume=()=>{if(plCode&&!plOpen&&!plLoading&&location.hash==='#planner'){plRetry=0;plLogin(plCode,true)}};
+addEventListener('online',plResume);addEventListener('pageshow',plResume);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')plResume()});
 function plLogout(keepMsg){$('plMy').hidden=true;$('plMyCode').setAttribute('aria-expanded','false');plCode='';plItems=[];plName='';plOpen=false;try{localStorage.removeItem(PL_KEY)}catch(e){}$('plCode').value='';if(!keepMsg)plMsg('');plShow()}
 function plDayItems(day){return plItems.filter(it=>it.day===day||(it.due===day&&it.day!==day))}
 function plItemHtml(it,day){
