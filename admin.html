@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Printella Admin</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Quicksand:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tidy workroom for the shop owner; same Printella sweetness, less decoration.
+   IDEA: the back room of the stationery shop: a desk of paper cards.
+   PICTURE: the working lists and forms themselves.
+   COLOUR+TYPE: Printella teal, white paper, gingham ground; Cherry Bomb One titles, Quicksand labels, Nunito text.
+   LAYOUT: top bar, tab row, then form beside list; stacks on phones. */
+:root{--bg:#ebf8f5;--paper:#fff;--ink:#17332f;--muted:#456a64;--accent:#86d8cb;--soft:#cdefe9;--line:#ade2d9;--deep:#4aa8a0;--warn:#fff4c9;--danger:#b3261e;--glow:rgba(23,51,47,.12);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(90deg,rgba(134,216,203,.12) 50%,transparent 50%),linear-gradient(rgba(134,216,203,.12) 50%,transparent 50%);background-size:36px 36px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+h1,h2{font-family:"Cherry Bomb One",Quicksand,sans-serif;font-weight:400;line-height:1.15;margin:0 0 .4em}
+h3{font:700 18px Quicksand,Nunito,sans-serif;margin:0 0 .4em}
+a{color:inherit}
+:focus-visible{outline:3px dashed var(--deep);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,14px)}
+.paper{background:var(--paper);border-radius:20px;box-shadow:0 8px 22px var(--glow);outline:2px dashed var(--line);outline-offset:-8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:linear-gradient(180deg,#b7e8e0,var(--accent));color:var(--ink);font:700 16px/1 Quicksand,Nunito,sans-serif;text-decoration:none;box-shadow:0 3px 0 var(--deep);cursor:pointer;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--deep)}
+.btn.ghost{background:var(--paper);box-shadow:0 3px 0 var(--line)}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:14px}
+.btn.del{background:#fde7e5;box-shadow:0 3px 0 #f0b8b3;color:var(--danger)}
+.btn.del.armed{background:var(--danger);color:#fff;box-shadow:0 3px 0 #7a1a15}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.field{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fbfefd;color:var(--ink);font:16px Nunito,sans-serif}
+.field:focus-visible{border-color:var(--deep);outline-offset:2px}
+textarea.field{min-height:90px;resize:vertical}
+.lbl{display:block;font:700 15px Quicksand,Nunito,sans-serif;margin-bottom:5px}
+.hint{font-size:13px;color:var(--muted);margin:4px 2px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--paper);box-shadow:0 4px 14px var(--glow);position:sticky;top:0;z-index:10}
+.topbar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;min-height:66px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
+.brand img{width:46px;height:46px;border-radius:50%}
+.brand b{font:400 24px "Cherry Bomb One",Quicksand,sans-serif}
+.brand span{font:700 14px Quicksand,sans-serif;color:var(--muted);background:var(--soft);padding:2px 10px;border-radius:999px}
+.who{font-size:14px;color:var(--muted)}
+.banner{background:var(--warn);border-bottom:2px dashed #e8cf6a;padding:12px 0;font-size:15px}
+.banner b{font-weight:800}
+.banner button{background:none;border:0;padding:0;font:inherit;font-weight:800;text-decoration:underline;color:inherit;cursor:pointer}
+</style>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="index.html"><img src="logo.png" alt="" width="46" height="46"><b>Printella</b><span>Admin</span></a>
+    <span class="who" id="who"></span>
+    <a class="btn ghost sm" href="index.html" target="_blank" rel="noopener">View website</a>
+    <button class="btn ghost sm" id="logoutBtn" type="button" hidden>Log out</button>
+  </div>
+  <div class="banner" id="demoBanner" hidden><div class="wrap"><b>Demo mode.</b> This admin panel is not connected to Supabase yet, so changes are not saved and don't show on your website. <button type="button" data-goto="setup">See the setup guide</button>.</div></div>
+</header>
+
+<style>
+.login{min-height:calc(100vh - 70px);min-height:calc(100dvh - 70px);display:grid;place-items:center;padding:30px 14px}
+.lcard{width:min(400px,100%);padding:34px 28px;text-align:center}
+.lcard img{width:120px;height:120px;border-radius:50%;margin-bottom:8px}
+.lcard form{display:grid;gap:14px;text-align:left;margin-top:16px}
+.err{color:var(--danger);font-weight:700;margin:0;min-height:1.3em}
+.linkbtn{background:none;border:0;padding:6px;font:700 15px Quicksand,Nunito,sans-serif;color:var(--muted);text-decoration:underline;cursor:pointer;justify-self:center}
+</style>
+<main id="loginView" class="login" hidden>
+  <div class="lcard paper">
+    <img src="logo.png" alt="Printella logo" width="120" height="120">
+    <h1>Admin login</h1>
+    <p class="hint">Only the Printella owner can log in here.</p>
+    <form id="loginForm" novalidate>
+      <div><label class="lbl" for="lEmail">Email</label><input class="field" id="lEmail" type="email" autocomplete="username" required></div>
+      <div><label class="lbl" for="lPass">Password</label><input class="field" id="lPass" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="lErr" aria-live="polite"></p>
+      <button class="btn" type="submit" id="lBtn">Log in</button>
+      <button class="linkbtn" type="button" id="forgotBtn">Forgot your password?</button>
+    </form>
+    <form id="newPassForm" novalidate hidden>
+      <div><label class="lbl" for="npPass">New password</label><input class="field" id="npPass" type="password" autocomplete="new-password" minlength="8" required><p class="hint">At least 8 characters.</p></div>
+      <p class="err" id="npErr" aria-live="polite"></p>
+      <button class="btn" type="submit" id="npBtn">Save new password</button>
+    </form>
+  </div>
+</main>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:18px 0 4px}
+.tabs button{flex:none;min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:700 15px Quicksand,Nunito,sans-serif;box-shadow:0 2px 8px var(--glow);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);box-shadow:0 3px 0 var(--deep)}
+.tabs .count{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--soft);font-size:13px}
+.panel{padding:18px 0 60px}
+.split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+.formcard{padding:24px 22px;position:sticky;top:96px}
+.formcard form{display:grid;gap:14px}
+.formcard .row{display:flex;gap:10px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--deep)}
+.imgbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.imgbox .pv{width:84px;height:84px;border-radius:14px;background:var(--soft);display:grid;place-items:center;overflow:hidden;flex:none;font-size:12px;color:var(--muted);text-align:center}
+.imgbox .pv img{width:100%;height:100%;object-fit:cover}
+.imgbox .row:has(input:focus-visible) label{outline:3px dashed var(--deep);outline-offset:3px}
+.listcard{padding:20px}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lhead input{max-width:260px}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;border-radius:16px;background:var(--bg)}
+.item.off{opacity:.6}
+.thumb{width:64px;height:64px;border-radius:12px;background:var(--soft);overflow:hidden;display:grid;place-items:center;font:700 12px Quicksand,sans-serif;color:var(--muted)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.item h3{font-size:16px;margin:0;overflow-wrap:anywhere}
+.item p{margin:0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font:700 12px Quicksand,sans-serif;background:var(--paper);margin-right:6px}
+.pill.paid{background:var(--accent)}
+.pill.hid{background:var(--warn)}
+.empty{padding:28px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
+.note-item{grid-template-columns:minmax(0,1fr) auto}
+.note-item blockquote{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}
+.setcard{padding:26px 24px;display:grid;gap:18px;max-width:820px}
+.paygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.paybox{padding:16px;border-radius:16px;background:var(--bg);display:grid;gap:10px}
+.guide{padding:28px 26px;max-width:860px}
+.guide ol{padding-left:22px;margin:0 0 20px}
+.guide li{margin-bottom:12px}
+.guide code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+.guide pre{background:#17332f;color:#e9fbf7;padding:16px;border-radius:14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:50;max-width:92vw;text-align:center}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.formcard{position:static}.paygrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.item{grid-template-columns:52px minmax(0,1fr)}.item .thumb{width:52px;height:52px}.acts{grid-column:1/-1;justify-content:start}.note-item .acts{grid-column:auto}}
+</style>
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.cgroup{padding:18px;border-radius:16px;background:var(--bg);display:grid;gap:12px;align-content:start}
+.cgroup h3{margin:0}
+.stepbox{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.stepbox .n{width:44px;height:44px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font:700 18px Quicksand,sans-serif}
+.savebar{position:sticky;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-radius:999px;background:var(--paper);box-shadow:0 6px 18px var(--glow);z-index:5}
+.upl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.upl .row:has(input:focus-visible) label{outline:3px dashed var(--deep);outline-offset:3px}
+.faq-a{white-space:pre-line}
+@media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
+</style>
+<main id="dash" class="wrap" hidden>
+  <div class="tabs" role="tablist" aria-label="Admin sections">
+    <button role="tab" id="t-templates" aria-controls="p-templates" aria-selected="true">Templates<span class="count" id="c-templates">0</span></button>
+    <button role="tab" id="t-finds" aria-controls="p-finds" aria-selected="false">Printella Finds<span class="count" id="c-finds">0</span></button>
+    <button role="tab" id="t-notes" aria-controls="p-notes" aria-selected="false">Thank-you notes<span class="count" id="c-notes">0</span></button>
+    <button role="tab" id="t-faqs" aria-controls="p-faqs" aria-selected="false">FAQ<span class="count" id="c-faqs">0</span></button>
+    <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
+    <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
+    <button role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Setup guide</button>
+  </div>
+
+  <section class="panel" id="p-templates" role="tabpanel" aria-labelledby="t-templates">
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-templates-title">Add a template</h2><form id="f-templates" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Your templates</h2><label class="sr" for="s-templates">Search templates</label><input class="field" id="s-templates" type="search" placeholder="Search…"></div>
+        <ul class="items" id="l-templates"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-finds" role="tabpanel" aria-labelledby="t-finds" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-finds-title">Add an affiliate link</h2><form id="f-finds" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Your affiliate links</h2><label class="sr" for="s-finds">Search products</label><input class="field" id="s-finds" type="search" placeholder="Search…"></div>
+        <ul class="items" id="l-finds"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-notes" role="tabpanel" aria-labelledby="t-notes" hidden>
+    <div class="listcard paper" style="max-width:860px">
+      <div class="lhead"><h2>Thank-you notes</h2></div>
+      <p class="hint" style="margin:0 0 14px">New notes show on your website right away. Hide or delete any note you don't want shown.</p>
+      <ul class="items" id="l-notes"></ul>
+    </div>
+  </section>
+
+  <section class="panel" id="p-faqs" role="tabpanel" aria-labelledby="t-faqs" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-faqs-title">Add a question</h2><form id="f-faqs" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Your questions</h2><label class="sr" for="s-faqs">Search questions</label><input class="field" id="s-faqs" type="search" placeholder="Search…"></div>
+        <p class="hint" style="margin:0 0 12px">Shown on the FAQ page from the smallest order number to the biggest.</p>
+        <ul class="items" id="l-faqs"></ul>
+        <div style="margin-top:14px" id="seedWrap" hidden><button class="btn ghost sm" type="button" id="seedFaqs">Add the starter questions</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-content" role="tabpanel" aria-labelledby="t-content" hidden>
+    <form class="setcard paper" id="contentForm" novalidate style="max-width:980px">
+      <div><h2>Website words</h2><p class="hint" style="margin:0">Change the titles and text people read on your website. Leave a box empty to use the original words.</p></div>
+      <div class="cgrid" id="contentGrid"></div>
+      <div class="cgroup"><h3>How to buy: the 4 steps</h3><p class="hint" style="margin:-6px 0 0">These show on the How to buy page and inside the Buy now window.</p><div id="stepsGrid" style="display:grid;gap:12px"></div></div>
+      <div class="savebar"><button class="btn" type="submit">Save website words</button><button class="btn ghost sm" type="button" id="contentReset">Use original words</button><span class="hint" style="margin:0">Remember to save before leaving this tab.</span></div>
+    </form>
+  </section>
+
+  <section class="panel" id="p-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <form class="setcard paper" id="setForm" novalidate>
+      <h2>Home, payment &amp; links</h2>
+      <h3>Home page announcement</h3>
+      <div><label class="lbl" for="aTitle">Title</label><input class="field" id="aTitle" maxlength="60" placeholder="New Christmas templates are here!"></div>
+      <div><label class="lbl" for="aText">Message</label><textarea class="field" id="aText" maxlength="300" placeholder="Get 20% off all paid templates until December 25."></textarea></div>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="aBtn">Button text (optional)</label><input class="field" id="aBtn" maxlength="30" placeholder="See templates"></div>
+        <div><label class="lbl" for="aLink">Button goes to</label><select class="field" id="aLink"><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
+      </div>
+      <div id="aCustomWrap" hidden><label class="lbl" for="aCustom">Link</label><input class="field" id="aCustom" type="url" placeholder="https://…"></div>
+      <h3>Links</h3>
+      <div><label class="lbl" for="sMsgLink">Messenger link</label><input class="field" id="sMsgLink" type="url" placeholder="https://m.me/printellaprints"><p class="hint">Buyers tap "Message us" to open this.</p></div>
+      <div><label class="lbl" for="sPageLink">Facebook page link</label><input class="field" id="sPageLink" type="url" placeholder="https://www.facebook.com/printellaprints"></div>
+      <h3>Payment accounts</h3>
+      <div class="paygrid" id="payGrid"></div>
+      <div><button class="btn" type="submit">Save changes</button></div>
+    </form>
+  </section>
+
+  <section class="panel" id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
+    <div class="guide paper">
+      <h2>Setup guide</h2>
+      <p>Do this once to turn on your admin panel and live thank-you notes. Supabase is free for a small shop like Printella.</p>
+      <ol>
+        <li>Go to <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a>, sign in and tap <b>New project</b>. Name it <code>printella</code>, make up a database password (keep it safe), and choose the region <code>Southeast Asia (Singapore)</code>.</li>
+        <li>When it's ready, open <b>SQL Editor</b> → <b>New query</b>. Open the file <code>supabase-setup.sql</code> from your Printella folder, copy everything in it and paste it in. At the very bottom, change <code>YOUR-EMAIL@gmail.com</code> to your email, then tap <b>Run</b>.</li>
+        <li>Open <b>Authentication → Users</b> → <b>Add user → Create new user</b>. Type the same email and a strong password, and tick <b>Auto Confirm User</b>. This is your admin login.</li>
+        <li>Open <b>Project Settings → API Keys</b> (or tap <b>Connect</b> at the top). Copy the <b>Project URL</b> and the <b>publishable</b> key (it starts with <code>sb_publishable_</code>; the older <code>anon</code> key also works).</li>
+        <li>Open <code>supabase-config.js</code> in a text editor. Paste the URL and key between the quotes, and type your admin email. Save the file.</li>
+        <li>Upload your whole Printella folder to a free host such as <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a>. Then in Supabase go to <b>Authentication → URL Configuration</b> and put your new site address as the <b>Site URL</b>, for example <code>https://printella.netlify.app</code>. (This makes "Forgot your password?" emails open your site.)</li>
+        <li>Open <code>your-site-address/admin.html</code>, log in, and add your templates, products, questions and payment details.</li>
+      </ol>
+      <h3>Good to know</h3>
+      <ul>
+        <li>Pictures, QR codes and template files you upload are saved in Supabase <b>Storage</b> (bucket <code>printella</code>). The free plan holds 1 GB, and each file can be up to 50 MB.</li>
+        <li>Free Supabase projects pause after 7 days with no visitors. If your site stops loading content, open your Supabase dashboard and tap <b>Restore</b>.</li>
+        <li>To let another person use the admin panel, run this in the SQL Editor with their email, then add them as a user: <code>insert into admins (email) values ('their@email.com');</code></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="supabase-config.js"></script>
+<script src="printella-data.js"></script>
+<script>
+(async()=>{
+/* ===== Printella data (Supabase or demo): see printella-data.js ===== */
+const P=window.Printella;
+const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,onUser,login,logout,esc,safeUrl,safeImg}=P;
+
+const $=id=>document.getElementById(id);
+
+/* ---- Form fields for each list ---- */
+const FIELDS={
+  templates:[
+    {k:'name',label:'Template name',type:'text',req:true,ph:'Weekly Planner'},
+    {k:'fmt',label:'Format / details',type:'text',ph:'Canva · 5×7 in'},
+    {k:'price',label:'Price in pesos',type:'number',hint:'Type 0 for a free template.'},
+    {k:'link',label:'Template link',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: this stays private to you, and buyers see your payment details instead.'},
+    {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. The link above fills in by itself.'},
+    {k:'image',label:'Preview image',type:'image'},
+    {k:'kind',label:'Drawing to show if there is no image',type:'select',opts:[['planner','Planner'],['card','Card / invitation'],['social','Social media post'],['list','Checklist'],['kit','Bundle / kit']]},
+    {k:'featured',label:'Show on Home page (featured)',type:'check'},
+    {k:'hidden',label:'Hide from website',type:'check'}
+  ],
+  finds:[
+    {k:'name',label:'Product name',type:'text',req:true,ph:'Matte sticker paper, A4'},
+    {k:'store',label:'Shop',type:'text',ph:'Shopee',list:['Shopee','Lazada','TikTok Shop','Amazon']},
+    {k:'price',label:'Shop price (optional)',type:'text',ph:'₱120',hint:'Shown as "About ₱120". Prices in the shop may change.'},
+    {k:'note',label:'Short note',type:'textarea',ph:'Great for printing planner stickers.'},
+    {k:'link',label:'Your affiliate link',type:'url',req:true,ph:'https://s.shopee.ph/…'},
+    {k:'image',label:'Product photo',type:'image'},
+    {k:'kind',label:'Drawing to show if there is no photo',type:'select',opts:[['paper','Paper'],['cutter','Scissors / cutter'],['tape','Tape'],['other','Shopping bag']]},
+    {k:'hidden',label:'Hide from website',type:'check'}
+  ],
+  faqs:[
+    {k:'question',label:'Question',type:'text',req:true,ph:'Do I need Canva Pro?',max:200},
+    {k:'answer',label:'Answer',type:'textarea',req:true,max:1500,ph:'Most templates work with a free Canva account.',hint:'Put words in [square brackets] to turn them into a "message us on Messenger" link.'},
+    {k:'sort',label:'Order number',type:'number',hint:'1 shows first. Questions with the same number keep their adding order.'},
+    {k:'hidden',label:'Hide from website',type:'check'}
+  ]
+};
+const TITLES={templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
+const LISTS=['templates','finds','faqs'];
+const data={templates:[],finds:[],notes:[],faqs:[]};
+const editing={templates:null,finds:null,faqs:null};
+const images={templates:'',finds:''};
+const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
+function errText(e){const m=String(e&&e.message||'');if(/row-level security|permission|not authorized|403|401/i.test(m))return "Couldn't save: your account is not allowed. Check the admins list in the Setup guide.";if(/maximum allowed size|too large|413/i.test(m))return 'That file is too big (max 50 MB).';return "Couldn't save. Check your internet and try again."}
+
+/* Shrink a picked image so it loads fast on phones. Returns a data: link for preview. */
+function shrink(file,max=1200,png=false){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{const img=new Image();img.onload=()=>{
+      let w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h));
+      const c=document.createElement('canvas');
+      for(const [s,q] of [[sc,.85],[sc*.8,.75],[sc*.6,.7],[sc*.45,.65]]){
+        c.width=Math.round(w*s);c.height=Math.round(h*s);
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+        const out=png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q);
+        if(out.length<900000)return res(out);
+      }
+      rej(new Error('Image is too big. Try a smaller picture.'));
+    };img.onerror=()=>rej(new Error('That file is not a picture.'));img.src=r.result};
+    r.onerror=()=>rej(r.error);r.readAsDataURL(file);
+  });
+}
+/* Pictures picked in the form are uploaded to Supabase Storage when you tap Add / Save. */
+const toStored=async(u,folder)=>u&&u.startsWith('data:')&&getMode()==='live'?upload(u,folder):u;
+
+function buildForm(col){
+  const f=$('f-'+col);
+  f.innerHTML=FIELDS[col].map(d=>{
+    const id=`${col}-${d.k}`;
+    if(d.type==='check')return `<label class="chk"><input type="checkbox" id="${id}"> ${d.label}</label>`;
+    if(d.type==='image')return `<div><span class="lbl" id="${id}-l">${d.label}</span><div class="imgbox"><div class="pv" id="${id}-pv">No image</div><div class="row"><label class="btn ghost sm" for="${id}">Choose image</label><input class="sr" id="${id}" type="file" accept="image/*" aria-labelledby="${id}-l"><button class="btn ghost sm" type="button" id="${id}-x">Remove</button></div></div><p class="hint" id="${id}-h">JPG or PNG. It's resized automatically.</p></div>`;
+    if(d.type==='file')return `<div><span class="lbl" id="${id}-l">${d.label}</span><div class="upl"><div class="row"><label class="btn ghost sm" for="${id}">Choose file</label><input class="sr" id="${id}" type="file" accept="${d.accept}" aria-labelledby="${id}-l ${id}-h"></div></div><p class="hint" id="${id}-h">${d.hint}</p></div>`;
+    const ph=d.ph?` placeholder="${esc(d.ph)}"`:'';
+    let input;
+    if(d.type==='select')input=`<select class="field" id="${id}">${d.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
+    else if(d.type==='textarea')input=`<textarea class="field" id="${id}"${ph} maxlength="${d.max||200}"></textarea>`;
+    else input=`<input class="field" id="${id}" type="${d.type==='number'?'number':d.type}"${d.type==='number'?' min="0" step="1" inputmode="numeric"':''}${d.max?` maxlength="${d.max}"`:''}${ph}${d.list?` list="${id}-dl"`:''}${d.req?' required':''}>${d.list?`<datalist id="${id}-dl">${d.list.map(v=>`<option value="${v}">`).join('')}</datalist>`:''}`;
+    return `<div><label class="lbl" for="${id}">${d.label}${d.req?' *':''}</label>${input}${d.hint?`<p class="hint">${d.hint}</p>`:''}</div>`;
+  }).join('')+`<p class="err" id="${col}-err" aria-live="polite"></p><div class="row"><button class="btn" type="submit" id="${col}-save">Add</button><button class="btn ghost" type="button" id="${col}-cancel" hidden>Cancel</button></div>`;
+  if(hasImg(col)){
+    const fileIn=$(`${col}-image`);
+    fileIn.addEventListener('change',async()=>{
+      const file=fileIn.files[0];if(!file)return;
+      $(`${col}-image-h`).textContent='Resizing…';
+      try{images[col]=await shrink(file);showImg(col);$(`${col}-image-h`).textContent='Image ready. Tap Add or Save to keep it.'}
+      catch(e){$(`${col}-image-h`).textContent=e.message}
+      fileIn.value='';
+    });
+    $(`${col}-image-x`).addEventListener('click',()=>{images[col]='';showImg(col)});
+  }
+  const up=FIELDS[col].find(d=>d.type==='file');
+  if(up){
+    const inp=$(`${col}-${up.k}`),h=$(`${col}-${up.k}-h`),save=$(`${col}-save`);
+    inp.addEventListener('change',async()=>{
+      const file=inp.files[0];if(!file)return;
+      if(file.size>50*1024*1024){h.textContent='That file is too big (max 50 MB).';inp.value='';return}
+      if(getMode()!=='live'){h.textContent='Uploading files works once your site is connected to Supabase. For now, paste a link above.';inp.value='';return}
+      h.textContent=`Uploading ${file.name}… please wait.`;save.disabled=true;
+      try{const url=await upload(file,'files');$(`${col}-link`).value=url;h.textContent=`Uploaded ${file.name}. The link is filled in above. Tap Add or Save to keep it.`}
+      catch(e){console.warn(e);h.textContent=errText(e)}
+      save.disabled=false;inp.value='';
+    });
+  }
+  f.addEventListener('submit',e=>{e.preventDefault();saveItem(col)});
+  $(`${col}-cancel`).addEventListener('click',()=>resetForm(col));
+}
+function showImg(col){const pv=$(`${col}-image-pv`),u=safeImg(images[col]);pv.innerHTML=u?`<img src="${esc(u)}" alt="Preview">`:'No image'}
+function resetForm(col){
+  editing[col]=null;if(hasImg(col))images[col]='';
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=false;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):'0'):''});
+  if(hasImg(col)){showImg(col);$(`${col}-image-h`).textContent="JPG or PNG. It's resized automatically."}
+  $(`${col}-err`).textContent='';$(`${col}-save`).textContent='Add';$(`${col}-cancel`).hidden=true;
+  $(`f-${col}-title`).textContent=TITLES[col][0];
+}
+const nextSort=()=>data.faqs.reduce((m,f)=>Math.max(m,Number(f.sort)||0),0)+1;
+function editItem(col,id){
+  const it=data[col].find(x=>x.id===id);if(!it)return;
+  editing[col]=id;if(hasImg(col))images[col]=it.image||'';
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type!=='image'&&d.type!=='file')el.value=it[d.k]??''});
+  if(hasImg(col))showImg(col);
+  $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
+  $(`f-${col}-title`).textContent=TITLES[col][1];
+  $(`${col}-${FIELDS[col][0].k}`).focus();$(`f-${col}`).scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveItem(col){
+  const out={},err=$(`${col}-err`);
+  for(const d of FIELDS[col]){
+    if(d.type==='file')continue;
+    const el=$(`${col}-${d.k}`);
+    if(d.type==='check')out[d.k]=el.checked;
+    else if(d.type==='image')out[d.k]=images[col]||'';
+    else if(d.type==='number')out[d.k]=Math.max(0,Math.round(Number(el.value)||0));
+    else out[d.k]=el.value.trim();
+    if(d.req&&!out[d.k]){err.textContent=`Please fill in "${d.label}".`;el.focus();return}
+    if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'){err.textContent='Links must start with https://';el.focus();return}
+  }
+  err.textContent='';const btn=$(`${col}-save`);btn.disabled=true;
+  try{
+    if('image' in out)out.image=await toStored(out.image,col);
+    if(editing[col]){await update(col,editing[col],out);toast('Saved!')}
+    else{await add(col,out);toast('Added to your website!')}
+    resetForm(col);
+  }catch(e){console.warn(e);err.textContent=errText(e)}
+  btn.disabled=false;
+}
+
+/* ---- Lists ---- */
+function armDelete(btn,fn){
+  if(btn.classList.contains('armed')){fn();return}
+  btn.classList.add('armed');btn.textContent='Tap again to delete';
+  setTimeout(()=>{btn.classList.remove('armed');btn.textContent='Delete'},3500);
+}
+const actBtns=x=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
+function renderList(col){
+  const term=$(`s-${col}`).value.trim().toLowerCase();
+  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer]).toLowerCase().includes(term));
+  $(`c-${col}`).textContent=data[col].length;
+  if(col==='faqs'){
+    $('seedWrap').hidden=data.faqs.length>0;
+    $('l-faqs').innerHTML=list.length?list.map(x=>`<li class="item note-item${x.hidden?' off':''}"><div><h3>${esc(x.question)}</h3><p class="faq-a">${x.hidden?'<span class="pill hid">Hidden</span>':''}<span class="pill">#${esc(x.sort??0)}</span>${esc(x.answer)}</p></div>${actBtns(x)}</li>`).join('')
+      :`<li class="empty">${data.faqs.length?'Nothing matches that search.':'No questions yet. Add one with the form, or tap "Add the starter questions".'}</li>`;
+    return;
+  }
+  $(`l-${col}`).innerHTML=list.length?list.map(x=>{
+    const img=safeImg(x.image);
+    const meta=col==='templates'
+      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      :`${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
+    return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
+      <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x)}</li>`;
+  }).join(''):`<li class="empty">${data[col].length?'Nothing matches that search.':'Nothing here yet. Add your first one with the form.'}</li>`;
+}
+function renderNotes(){
+  $('c-notes').textContent=data.notes.length;
+  $('l-notes').innerHTML=data.notes.length?data.notes.map(n=>{
+    const ms=typeof n.createdAt==='number'?n.createdAt:Date.parse(n.createdAt);
+    const when=ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'';
+    return `<li class="item note-item${n.hidden?' off':''}"><div><blockquote>${esc(n.message)}</blockquote><p>${n.hidden?'<span class="pill hid">Hidden</span>':''}${esc(n.name||'A happy buyer')} · ${esc(when)}</p></div>
+    <div class="acts"><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(n.id)}">${n.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(n.id)}">Delete</button></div></li>`;
+  }).join(''):'<li class="empty">No thank-you notes yet. They show up here as soon as buyers post them.</li>';
+}
+for(const col of ['templates','finds','notes','faqs']){
+  $(`l-${col}`).addEventListener('click',async e=>{
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const id=b.dataset.id,it=data[col].find(x=>x.id===id);if(!it)return;
+    try{
+      if(b.dataset.act==='edit')editItem(col,id);
+      else if(b.dataset.act==='toggle'){await update(col,id,{hidden:!it.hidden});toast(it.hidden?'Now showing on your website.':'Hidden from your website.')}
+      else if(b.dataset.act==='del')armDelete(b,async()=>{try{await remove(col,id);if(editing[col]===id)resetForm(col);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}});
+    }catch(err){console.warn(err);toast(errText(err))}
+  });
+}
+for(const col of LISTS)$(`s-${col}`).addEventListener('input',()=>renderList(col));
+$('seedFaqs').addEventListener('click',async e=>{
+  e.target.disabled=true;
+  try{for(const f of DEFAULT_FAQS)await add('faqs',f);toast('Starter questions added. Edit them any time.')}catch(err){console.warn(err);toast(errText(err))}
+  e.target.disabled=false;
+});
+
+/* ---- Website words ---- */
+const CONTENT_GROUPS=[
+  ['Home page',[['heroTitle','Big title',60],['heroHighlight','Colored words after the title',40],['heroText','Text under the title',400,1],['featTitle','Featured section title',60],['featLead','Featured section text',300,1],['notesTitle','Thank-you notes title',60],['notesLead','Thank-you notes text',400,1]]],
+  ['Templates page',[['tplTitle','Title',60],['tplLead','Text under the title',300,1]]],
+  ['How to buy page',[['buyTitle','Title',80],['buyLead','Text under the title',300,1]]],
+  ['Printella Finds page',[['findsTitle','Title',60],['findsLead','Text under the title',300,1],['findsDisc','Affiliate note (small print)',600,1]]],
+  ['FAQ page',[['faqTitle','FAQ title',60],['sugTitle','Suggestion box title',60],['sugLead','Suggestion box text',300,1]]],
+  ['Footer',[['footTagline','Tagline under "Printella"',60]]]
+];
+$('contentGrid').innerHTML=CONTENT_GROUPS.map(([g,fs])=>`<div class="cgroup"><h3>${g}</h3>${fs.map(([k,l,max,ta])=>`<div><label class="lbl" for="ct-${k}">${l}</label>${ta?`<textarea class="field" id="ct-${k}" maxlength="${max}"></textarea>`:`<input class="field" id="ct-${k}" maxlength="${max}">`}</div>`).join('')}</div>`).join('');
+$('stepsGrid').innerHTML=[0,1,2,3].map(i=>`<div class="stepbox"><span class="n" aria-hidden="true">${i+1}</span><div style="display:grid;gap:8px"><div><label class="lbl" for="st${i}t">Step ${i+1} title</label><input class="field" id="st${i}t" maxlength="60"></div><div><label class="lbl" for="st${i}d">Step ${i+1} text</label><textarea class="field" id="st${i}d" maxlength="300"></textarea></div></div></div>`).join('');
+const CKEYS=CONTENT_GROUPS.flatMap(([,fs])=>fs.map(f=>f[0]));
+function fillContent(c){
+  CKEYS.forEach(k=>{$('ct-'+k).value=c[k]??'';$('ct-'+k).placeholder=DEFAULT_CONTENT[k]});
+  [0,1,2,3].forEach(i=>{const s=(c.steps||[])[i]||DEFAULT_CONTENT.steps[i];$(`st${i}t`).value=s.t;$(`st${i}d`).value=s.d;$(`st${i}t`).placeholder=DEFAULT_CONTENT.steps[i].t;$(`st${i}d`).placeholder=DEFAULT_CONTENT.steps[i].d});
+}
+let contentDirty=false;
+$('contentForm').addEventListener('input',()=>contentDirty=true);
+$('contentForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const content={};
+  CKEYS.forEach(k=>{content[k]=$('ct-'+k).value.trim()||DEFAULT_CONTENT[k]});
+  content.steps=[0,1,2,3].map(i=>({t:$(`st${i}t`).value.trim()||DEFAULT_CONTENT.steps[i].t,d:$(`st${i}d`).value.trim()||DEFAULT_CONTENT.steps[i].d}));
+  try{await saveSettings({content});contentDirty=false;toast(getMode()==='live'?'Saved! Your website is updated.':'Saved for this preview only (demo mode).')}
+  catch(err){console.warn(err);toast(errText(err))}
+});
+$('contentReset').addEventListener('click',()=>{fillContent(DEFAULT_CONTENT);contentDirty=true;toast('Original words are back in the boxes. Tap Save to use them.')});
+
+/* ---- Settings ---- */
+let payQr=['','',''];
+function buildPay(s){
+  const pm=[0,1,2].map(i=>s.payMethods[i]||DEFAULT_SETTINGS.payMethods[i]);
+  payQr=pm.map(m=>m.qr||'');
+  $('payGrid').innerHTML=pm.map((m,i)=>`<div class="paybox">
+    <div><label class="lbl" for="pm${i}n">Name</label><input class="field" id="pm${i}n" value="${esc(m.name)}"></div>
+    <div><label class="lbl" for="pm${i}a">Account name</label><input class="field" id="pm${i}a" value="${esc(m.acctName)}"></div>
+    <div><label class="lbl" for="pm${i}u">Number</label><input class="field" id="pm${i}u" value="${esc(m.number)}" inputmode="numeric"></div>
+    <div><span class="lbl" id="pm${i}q-l">QR code</span><div class="imgbox"><div class="pv" id="pm${i}q-pv"></div><div class="row"><label class="btn ghost sm" for="pm${i}q">Choose</label><input class="sr" type="file" accept="image/*" id="pm${i}q" aria-labelledby="pm${i}q-l"><button class="btn ghost sm" type="button" data-qx="${i}">Remove</button></div></div></div></div>`).join('');
+  [0,1,2].forEach(i=>{
+    showQr(i);
+    $(`pm${i}q`).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{payQr[i]=await shrink(f,800,true);showQr(i)}catch(err){toast(err.message)}e.target.value=''});
+  });
+}
+function showQr(i){const u=safeImg(payQr[i]);$(`pm${i}q-pv`).innerHTML=u?`<img src="${esc(u)}" alt="QR preview" style="object-fit:contain">`:'No QR yet'}
+$('payGrid').addEventListener('click',e=>{const b=e.target.closest('[data-qx]');if(b){payQr[+b.dataset.qx]='';showQr(+b.dataset.qx)}});
+$('aLink').addEventListener('change',()=>{$('aCustomWrap').hidden=$('aLink').value!=='custom'});
+$('setForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=$('sMsgLink').value.trim(),page=$('sPageLink').value.trim();
+  if((msg&&safeUrl(msg)==='#')||(page&&safeUrl(page)==='#')){toast('Links must start with https://');return}
+  const sel=$('aLink').value,custom=$('aCustom').value.trim();
+  if(sel==='custom'&&custom&&safeUrl(custom)==='#'){toast('Links must start with https://');return}
+  const btn=e.submitter||$('setForm').querySelector('[type=submit]');btn.disabled=true;
+  try{
+    const qrs=await Promise.all(payQr.map(q=>toStored(q,'qr')));payQr=qrs;
+    const payMethods=[0,1,2].map(i=>({name:$(`pm${i}n`).value.trim()||DEFAULT_SETTINGS.payMethods[i].name,acctName:$(`pm${i}a`).value.trim(),number:$(`pm${i}u`).value.trim(),qr:qrs[i]||''}));
+    const announce={title:$('aTitle').value.trim(),text:$('aText').value.trim(),btnText:$('aBtn').value.trim(),btnLink:sel==='custom'?custom:sel};
+    await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods});
+    toast(getMode()==='live'?'Saved! Your website is updated.':'Saved for this preview only (demo mode).');
+  }catch(err){console.warn(err);toast(errText(err))}
+  btn.disabled=false;
+});
+
+/* ---- Tabs ---- */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function selectTab(name){
+  tabs.forEach(t=>{const on=t.id==='t-'+name;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on});
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>selectTab(t.id.slice(2)));
+  t.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();selectTab(n.id.slice(2))});
+});
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{selectTab(b.dataset.goto);$('t-'+b.dataset.goto).focus()}));
+addEventListener('beforeunload',e=>{if(contentDirty){e.preventDefault();e.returnValue=''}});
+
+/* ---- Start ---- */
+for(const col of LISTS){buildForm(col);resetForm(col)}
+let started=false;
+function startDash(){
+  if(started)return;started=true;
+  $('dash').hidden=false;
+  watch('templates',l=>{data.templates=l;renderList('templates')});
+  watch('finds',l=>{data.finds=l;renderList('finds')});
+  watch('notes',l=>{data.notes=l;renderNotes()});
+  watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
+  watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
+  $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
+  if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
+}
+await connect();
+const recovering=/type=recovery/.test(location.hash);
+if(getMode()!=='live'){
+  $('demoBanner').hidden=false;$('who').textContent=isConfigured()?'Supabase did not load':'Not connected';
+  startDash();
+}else{
+  onUser(user=>{
+    if(recovering&&user){$('loginView').hidden=false;$('loginForm').hidden=true;$('newPassForm').hidden=false;return}
+    const ok=user&&(!ADMIN_EMAIL||String(user.email).toLowerCase()===ADMIN_EMAIL.toLowerCase());
+    if(user&&!ok){logout();$('lErr').textContent='This account is not allowed to use the admin panel.';}
+    $('loginView').hidden=!!ok;$('logoutBtn').hidden=!ok;$('who').textContent=ok?user.email:'';
+    if(ok)startDash();else if(started)location.reload();
+  });
+}
+$('logoutBtn').addEventListener('click',()=>logout());
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const em=$('lEmail').value.trim(),pw=$('lPass').value;
+  if(!em||!pw){$('lErr').textContent='Please type your email and password.';return}
+  $('lBtn').disabled=true;$('lErr').textContent='';
+  try{await login(em,pw)}catch(err){$('lErr').textContent='Wrong email or password. Please try again.'}
+  $('lBtn').disabled=false;
+});
+$('forgotBtn').addEventListener('click',async()=>{
+  const em=$('lEmail').value.trim();
+  if(!em){$('lErr').textContent='Type your email first, then tap "Forgot your password?".';$('lEmail').focus();return}
+  try{await P.resetPassword(em,location.href.split('#')[0]);$('lErr').textContent='';toast('Check your email for a link to make a new password.')}
+  catch(err){console.warn(err);$('lErr').textContent="Couldn't send the email. Please try again in a minute."}
+});
+$('newPassForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pw=$('npPass').value;
+  if(pw.length<8){$('npErr').textContent='Please use at least 8 characters.';return}
+  $('npBtn').disabled=true;
+  try{await P.setPassword(pw);toast('New password saved!');history.replaceState(null,'',location.pathname);setTimeout(()=>location.reload(),900)}
+  catch(err){console.warn(err);$('npErr').textContent="Couldn't save the new password. Please try again."}
+  $('npBtn').disabled=false;
+});
+})();
+</script>
+</body>
+</html>

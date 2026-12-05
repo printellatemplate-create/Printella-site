@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printella Templates</title>
+<meta name="description" content="Printella: cute free and paid printable templates. Print, cut, create.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Quicksand:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sweet stationery-shop cute; soft, friendly, easy to use.
+   IDEA: a scrapbook page: gingham paper, washi tape, stitched paper cards.
+   PICTURE: printables tied with a bow, with hearts, stars, sparkles and clouds bobbing gently.
+   COLOUR+TYPE: visitor picks one of 8 palettes; soft shadows, no hard outlines; Cherry Bomb One + Quicksand + Nunito.
+   LAYOUT: header, hero, templates, how to buy, suggestion box, FAQ, footer. */
+:root{--bg:#fff3f7;--paper:#fff;--ink:#4a1830;--muted:#7a4a60;--accent:#ffa6c5;--on-accent:#4a1830;--soft:#ffdce8;--line:#f6bfd2;color-scheme:light;--stroke:#8f4e69;--deep:#cc7e9b;--check:rgba(255,166,197,0.1);--glow:rgba(204,126,155,0.22);--accent-l:#ffc1d6;--tape:rgba(255,166,197,0.8)}
+[data-palette=babypink]{--bg:#fef4f8;--ink:#45172a;--muted:#6d3b50;--accent:#f8c8dc;--on-accent:#45172a;--soft:#fbdfeb;--line:#f9cfe0;--stroke:#895a6e;--deep:#ad7e91;--check:rgba(248,200,220,0.16);--glow:rgba(173,126,145,0.22);--accent-l:#fadbe8;--tape:rgba(248,200,220,0.85)}
+[data-palette=blush]{--bg:#fdf3f3;--ink:#451717;--muted:#6c3c3c;--accent:#f4c2c2;--on-accent:#451717;--soft:#f9dcdc;--line:#f5c9c9;--stroke:#875858;--deep:#b07f7f;--check:rgba(244,194,194,0.16);--glow:rgba(176,127,127,0.22);--accent-l:#f8d7d7;--tape:rgba(244,194,194,0.85)}
+[data-palette=rose]{--bg:#fcf0f3;--ink:#451722;--muted:#6d3c48;--accent:#f2b5c4;--on-accent:#451722;--soft:#f7d4dd;--line:#f4becb;--stroke:#875360;--deep:#b47c8a;--check:rgba(242,181,196,0.16);--glow:rgba(180,124,138,0.22);--accent-l:#f7cfd9;--tape:rgba(242,181,196,0.85)}
+[data-palette=cottoncandy]{--bg:#fff2f7;--ink:#45172b;--muted:#6d3b51;--accent:#ffbcd9;--on-accent:#45172b;--soft:#ffd8e9;--line:#ffc4de;--stroke:#8c566d;--deep:#b67c95;--check:rgba(255,188,217,0.16);--glow:rgba(182,124,149,0.22);--accent-l:#ffd3e6;--tape:rgba(255,188,217,0.85)}
+[data-palette=coral]{--bg:#fdf1ed;--ink:#452217;--muted:#6d473b;--accent:#f7b7a3;--on-accent:#452217;--soft:#fad5ca;--line:#f8c0ae;--stroke:#895b4c;--deep:#b27d6c;--check:rgba(247,183,163,0.16);--glow:rgba(178,125,108,0.22);--accent-l:#fad0c3;--tape:rgba(247,183,163,0.85)}
+[data-palette=peach]{--bg:#fff6f0;--ink:#452917;--muted:#6d4f3b;--accent:#ffd3b6;--on-accent:#452917;--soft:#ffe5d5;--line:#ffd8bf;--stroke:#8c6a53;--deep:#ab876e;--check:rgba(255,211,182,0.16);--glow:rgba(171,135,110,0.22);--accent-l:#ffe2d0;--tape:rgba(255,211,182,0.85)}
+[data-palette=apricot]{--bg:#fef5ef;--ink:#452917;--muted:#6d4f3b;--accent:#fbceb1;--on-accent:#452917;--soft:#fde3d2;--line:#fbd4ba;--stroke:#8a6851;--deep:#a9846c;--check:rgba(251,206,177,0.16);--glow:rgba(169,132,108,0.22);--accent-l:#fcdfcc;--tape:rgba(251,206,177,0.85)}
+[data-palette=orange]{--bg:#fff4ec;--ink:#452b17;--muted:#6d513b;--accent:#ffc99e;--on-accent:#452b17;--soft:#ffe0c7;--line:#ffcfaa;--stroke:#8c674a;--deep:#ab8261;--check:rgba(255,201,158,0.16);--glow:rgba(171,130,97,0.22);--accent-l:#ffdcc0;--tape:rgba(255,201,158,0.85)}
+[data-palette=butter]{--bg:#fefcf0;--ink:#453d17;--muted:#6d643b;--accent:#fcefb4;--on-accent:#453d17;--soft:#fdf6d4;--line:#fcf1bd;--stroke:#8a8053;--deep:#998f5f;--check:rgba(252,239,180,0.16);--glow:rgba(153,143,95,0.22);--accent-l:#fdf5ce;--tape:rgba(252,239,180,0.85)}
+[data-palette=lemon]{--bg:#fffded;--ink:#454017;--muted:#6d683b;--accent:#fff6a6;--on-accent:#454017;--soft:#fffacb;--line:#fff7b1;--stroke:#8c854d;--deep:#9a9459;--check:rgba(255,246,166,0.16);--glow:rgba(154,148,89,0.22);--accent-l:#fff9c5;--tape:rgba(255,246,166,0.85)}
+[data-palette=mint]{--bg:#f2fbf7;--ink:#1b412e;--muted:#406854;--accent:#bfebd5;--on-accent:#1b412e;--soft:#daf3e7;--line:#c7edda;--stroke:#59816d;--deep:#709985;--check:rgba(191,235,213,0.16);--glow:rgba(112,153,133,0.22);--accent-l:#d5f2e4;--tape:rgba(191,235,213,0.85)}
+[data-palette=pistachio]{--bg:#f6fbf2;--ink:#2c411b;--muted:#526840;--accent:#d3ebc0;--on-accent:#2c411b;--soft:#e5f3da;--line:#d8edc8;--stroke:#6b815a;--deep:#7e946c;--check:rgba(211,235,192,0.16);--glow:rgba(126,148,108,0.22);--accent-l:#e2f2d6;--tape:rgba(211,235,192,0.85)}
+[data-palette=matcha]{--bg:#f4f8ee;--ink:#323e1e;--muted:#586543;--accent:#c8dba9;--on-accent:#323e1e;--soft:#dfeacd;--line:#cfdfb3;--stroke:#6b7a53;--deep:#84946a;--check:rgba(200,219,169,0.16);--glow:rgba(132,148,106,0.22);--accent-l:#dbe8c7;--tape:rgba(200,219,169,0.85)}
+[data-palette=sage]{--bg:#f3f6f0;--ink:#2f3b21;--muted:#556147;--accent:#c5d3b5;--on-accent:#2f3b21;--soft:#dde5d4;--line:#ccd8be;--stroke:#687559;--deep:#818e72;--check:rgba(197,211,181,0.16);--glow:rgba(129,142,114,0.22);--accent-l:#d9e2cf;--tape:rgba(197,211,181,0.85)}
+[data-palette=teal]{--bg:#edf8f7;--ink:#1d3f3b;--muted:#426662;--accent:#a6dcd6;--on-accent:#1d3f3b;--soft:#cbebe7;--line:#b1e0db;--stroke:#517b76;--deep:#689590;--check:rgba(166,220,214,0.16);--glow:rgba(104,149,144,0.22);--accent-l:#c5e8e4;--tape:rgba(166,220,214,0.85)}
+[data-palette=seafoam]{--bg:#f0faf8;--ink:#1b4139;--muted:#40685f;--accent:#b4e7dc;--on-accent:#1b4139;--soft:#d4f1eb;--line:#bdeae0;--stroke:#558077;--deep:#6b978e;--check:rgba(180,231,220,0.16);--glow:rgba(107,151,142,0.22);--accent-l:#ceefe8;--tape:rgba(180,231,220,0.85)}
+[data-palette=aqua]{--bg:#f0fafb;--ink:#194043;--muted:#3e676a;--accent:#b3e8ec;--on-accent:#194043;--soft:#d3f2f4;--line:#bcebee;--stroke:#548083;--deep:#69979b;--check:rgba(179,232,236,0.16);--glow:rgba(105,151,155,0.22);--accent-l:#cef0f3;--tape:rgba(179,232,236,0.85)}
+[data-palette=sky]{--bg:#f2f9fd;--ink:#173345;--muted:#3b5a6d;--accent:#bfe1f7;--on-accent:#173345;--soft:#daeefa;--line:#c7e5f8;--stroke:#577589;--deep:#7393a7;--check:rgba(191,225,247,0.16);--glow:rgba(115,147,167,0.22);--accent-l:#d5ebfa;--tape:rgba(191,225,247,0.85)}
+[data-palette=babyblue]{--bg:#f4f9fc;--ink:#192f43;--muted:#3e566a;--accent:#c9dff2;--on-accent:#192f43;--soft:#e0ecf7;--line:#cfe3f4;--stroke:#5c7285;--deep:#7a90a3;--check:rgba(201,223,242,0.16);--glow:rgba(122,144,163,0.22);--accent-l:#dceaf7;--tape:rgba(201,223,242,0.85)}
+[data-palette=periwinkle]{--bg:#f4f5fd;--ink:#171c44;--muted:#3c426c;--accent:#c6cbf4;--on-accent:#171c44;--soft:#dee1f9;--line:#cdd1f5;--stroke:#5a5f87;--deep:#8287af;--check:rgba(198,203,244,0.16);--glow:rgba(130,135,175,0.22);--accent-l:#daddf8;--tape:rgba(198,203,244,0.85)}
+[data-palette=lavender]{--bg:#f7f5fd;--ink:#241943;--muted:#4a3e6b;--accent:#d6cbf3;--on-accent:#241943;--soft:#e7e1f8;--line:#dbd1f4;--stroke:#685c86;--deep:#9185ae;--check:rgba(214,203,243,0.16);--glow:rgba(145,133,174,0.22);--accent-l:#e4ddf7;--tape:rgba(214,203,243,0.85)}
+[data-palette=lilac]{--bg:#f8f3f9;--ink:#371f3d;--muted:#5d4564;--accent:#ddc5e3;--on-accent:#371f3d;--soft:#ebddef;--line:#e1cce6;--stroke:#765e7c;--deep:#9c84a2;--check:rgba(221,197,227,0.16);--glow:rgba(156,132,162,0.22);--accent-l:#e9d9ed;--tape:rgba(221,197,227,0.85)}
+[data-palette=purple]{--bg:#f5f0f9;--ink:#2e1d3f;--muted:#554266;--accent:#cdb6e3;--on-accent:#2e1d3f;--soft:#e2d5ef;--line:#d3bfe6;--stroke:#6b577d;--deep:#9983ad;--check:rgba(205,182,227,0.16);--glow:rgba(153,131,173,0.22);--accent-l:#ded0ed;--tape:rgba(205,182,227,0.85)}
+[data-palette=mauve]{--bg:#f8f1f5;--ink:#3d1f2f;--muted:#644555;--accent:#ddb8cc;--on-accent:#3d1f2f;--soft:#ebd6e1;--line:#e1c1d2;--stroke:#7a596b;--deep:#a38194;--check:rgba(221,184,204,0.16);--glow:rgba(163,129,148,0.22);--accent-l:#e9d1de;--tape:rgba(221,184,204,0.85)}
+[data-palette=cream]{--bg:#fefdf8;--ink:#453917;--muted:#6d603b;--accent:#fbf3dc;--on-accent:#453917;--soft:#fdf8eb;--line:#fbf4e0;--stroke:#8a8062;--deep:#998f72;--check:rgba(251,243,220,0.16);--glow:rgba(153,143,114,0.22);--accent-l:#fcf7e8;--tape:rgba(251,243,220,0.85)}
+[data-palette=beige]{--bg:#fbf8f4;--ink:#3f301d;--muted:#665642;--accent:#eadbc8;--on-accent:#3f301d;--soft:#f3eadf;--line:#eddfcf;--stroke:#80715e;--deep:#9d8e7b;--check:rgba(234,219,200,0.16);--glow:rgba(157,142,123,0.22);--accent-l:#f1e8db;--tape:rgba(234,219,200,0.85)}
+[data-palette=latte]{--bg:#f9f4ef;--ink:#3f2f1d;--muted:#665543;--accent:#dfc8af;--on-accent:#3f2f1d;--soft:#ecdfd1;--line:#e3cfb9;--stroke:#7c6955;--deep:#9c8872;--check:rgba(223,200,175,0.16);--glow:rgba(156,136,114,0.22);--accent-l:#eadbcb;--tape:rgba(223,200,175,0.85)}
+[data-palette=taupe]{--bg:#f7f5f3;--ink:#392e23;--muted:#605448;--accent:#d6ccc2;--on-accent:#392e23;--soft:#e7e1dc;--line:#dbd2c9;--stroke:#756a5f;--deep:#948a7f;--check:rgba(214,204,194,0.16);--glow:rgba(148,138,127,0.22);--accent-l:#e4ded7;--tape:rgba(214,204,194,0.85)}
+[data-palette=black]{--bg:#151318;--paper:#211e25;--ink:#fff5f9;--muted:#d2c8d0;--accent:#ffb3cf;--on-accent:#2a1420;--soft:#2f2a35;--line:#4a4352;color-scheme:dark;--stroke:#ffb3cf;--deep:#c97a98;--check:rgba(255,179,207,.05);--glow:rgba(0,0,0,.45);--accent-l:#ffcadd;--tape:rgba(255,179,207,0.8)}
+[data-palette=white]{--bg:#fff;--paper:#fff;--ink:#1f1d22;--muted:#57535c;--accent:#ece8f0;--on-accent:#1f1d22;--soft:#f4f2f6;--line:#e2dee6;--stroke:#8a8590;--deep:#c9c4cf;--check:rgba(0,0,0,.022);--glow:rgba(0,0,0,.08);--accent-l:#f2eff4;--tape:rgba(236,232,240,0.8)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+html.cute,html.cute a,html.cute button,html.cute summary,html.cute label{cursor:var(--cur,auto)}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(90deg,var(--check) 50%,transparent 50%),linear-gradient(var(--check) 50%,transparent 50%);background-size:36px 36px;color:var(--ink);font:17px/1.6 Nunito,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;transition:background-color .3s,color .3s}
+h1,h2{font-family:"Cherry Bomb One",ui-rounded,"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",Quicksand,sans-serif;font-weight:400;line-height:1.12;text-wrap:balance;margin:0 0 .45em}
+h3,h4{font-family:Quicksand,Nunito,sans-serif;font-weight:700;line-height:1.2;margin:0 0 .35em}
+a{color:inherit}
+:focus-visible{outline:3px dashed var(--deep);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 24px;border:0;border-radius:999px;background:linear-gradient(180deg,var(--accent-l),var(--accent));color:var(--on-accent);font:700 17px/1 Quicksand,Nunito,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 4px 0 var(--deep),0 8px 18px var(--glow);transition:transform .15s,box-shadow .15s;cursor:pointer}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--deep),0 12px 22px var(--glow)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep),0 4px 10px var(--glow)}
+.btn.ghost{background:var(--paper);box-shadow:0 4px 0 var(--line),0 8px 18px var(--glow);color:var(--ink)}
+.paper{position:relative;background:var(--paper);border-radius:22px;box-shadow:0 10px 26px var(--glow);outline:2px dashed var(--line);outline-offset:-9px}
+.tape{position:absolute;top:-13px;left:50%;width:92px;height:26px;transform:translateX(-50%) rotate(-4deg);background:repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px),var(--tape);clip-path:polygon(0 0,4% 20%,0 40%,4% 60%,0 80%,4% 100%,96% 100%,100% 80%,96% 60%,100% 40%,96% 20%,100% 0);z-index:2;pointer-events:none}
+.ico{stroke:var(--stroke);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
+.deco{position:absolute;pointer-events:none;width:34px;height:34px;animation:bob 3.4s ease-in-out infinite;z-index:1}
+.deco:nth-of-type(2n){animation-delay:-1.2s;animation-duration:3.9s}
+.deco:nth-of-type(3n){animation-delay:-2.3s;animation-duration:4.4s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(calc(var(--r,0deg) + 8deg))}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){.deco{width:24px;height:24px}.deco.hide-sm{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s-heart" viewBox="0 0 32 32"><path fill="currentColor" d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z"/><ellipse cx="10" cy="11" rx="2.2" ry="1.4" fill="#fff" stroke="none" opacity=".85"/></symbol>
+    <symbol id="s-star" viewBox="0 0 32 32"><polygon fill="currentColor" points="16,3.5 19.4,12.3 28.8,12.8 21.5,18.8 23.9,27.9 16,22.8 8.1,27.9 10.5,18.8 3.2,12.8 12.6,12.3"/><circle cx="13" cy="15" r="1.5" fill="#fff" stroke="none"/></symbol>
+    <symbol id="s-sparkle" viewBox="0 0 32 32"><path fill="currentColor" d="M16 2c1 10 4 13 14 14-10 1-13 4-14 14-1-10-4-13-14-14 10-1 13-4 14-14z"/></symbol>
+    <symbol id="s-ribbon" viewBox="0 0 32 32"><g fill="currentColor"><path d="M15 17l-5 10 3-1 2.5 2.5L17 18zM17 17l5 10-3-1-2.5 2.5L15 18z"/><path d="M16 14C11 6 3 7 3.5 13s8.5 4.5 12.5 1zM16 14c5-8 13-7 12.5-1S20.5 17.5 16 14z"/><circle cx="16" cy="14.5" r="3.4"/></g></symbol>
+    <symbol id="s-cloud" viewBox="0 0 32 32"><path fill="currentColor" d="M9 25a6 6 0 0 1-.6-12A8 8 0 0 1 24 11.5 6.8 6.8 0 0 1 24.5 25z"/><circle cx="13" cy="19" r="1.2" fill="var(--ink)" stroke="none"/><circle cx="20" cy="19" r="1.2" fill="var(--ink)" stroke="none"/></symbol>
+    <symbol id="s-flower" viewBox="0 0 32 32"><g fill="currentColor"><circle cx="16" cy="8.5" r="5.4"/><circle cx="23.1" cy="13.7" r="5.4"/><circle cx="20.4" cy="22.1" r="5.4"/><circle cx="11.6" cy="22.1" r="5.4"/><circle cx="8.9" cy="13.7" r="5.4"/></g><circle cx="16" cy="16" r="4.2" fill="#ffe27a"/></symbol>
+    <symbol id="f-santa" viewBox="0 0 32 32"><circle cx="16" cy="20" r="7.5" fill="#ffdcc8"/><path d="M8.5 21q.5 8.5 7.5 8.5t7.5-8.5q-3 3-7.5 3t-7.5-3z" fill="#fff"/><path d="M7 15C8 6 15 3 22 5l5 8z" fill="#ef6b7b"/><rect x="6" y="13" width="20" height="5" rx="2.5" fill="#fff"/><circle cx="26.5" cy="13" r="3" fill="#fff"/><circle cx="13" cy="20.5" r="1.1" fill="#4a2a33" stroke="none"/><circle cx="19" cy="20.5" r="1.1" fill="#4a2a33" stroke="none"/><circle cx="16" cy="23" r="1.4" fill="#f4a3a3" stroke="none"/></symbol>
+    <symbol id="f-tree" viewBox="0 0 32 32"><rect x="14" y="24" width="4" height="5" rx="1" fill="#c89a7a"/><path d="M16 4l9 10h-4l7 10H4l7-10H7z" fill="#8fd1a8"/><circle cx="12" cy="19" r="1.5" fill="#ef6b7b" stroke="none"/><circle cx="20" cy="20" r="1.5" fill="#ffd36b" stroke="none"/><circle cx="16" cy="13" r="1.4" fill="#9fcdee" stroke="none"/><polygon points="16,1 17.2,3.6 20,3.8 17.8,5.6 18.5,8.3 16,6.8 13.5,8.3 14.2,5.6 12,3.8 14.8,3.6" fill="#ffd36b"/></symbol>
+    <symbol id="f-parol" viewBox="0 0 32 32"><path d="M13 22l-2 9M19 22l2 9M16 23v8" fill="none" stroke="#ef6b7b" stroke-width="1.6"/><polygon points="16,2 19.2,10.2 28,10.6 21.2,16.2 23.4,24.6 16,19.9 8.6,24.6 10.8,16.2 4,10.6 12.8,10.2" fill="#ffd36b"/><circle cx="16" cy="14" r="3.4" fill="#ef6b7b"/></symbol>
+    <symbol id="f-cane" viewBox="0 0 32 32"><path d="M12 29V12a5.5 5.5 0 0 1 11 0v2" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><path d="M12 29V12a5.5 5.5 0 0 1 11 0v2" fill="none" stroke="#ef6b7b" stroke-width="5.5" stroke-dasharray="3 3"/></symbol>
+    <symbol id="f-gift" viewBox="0 0 32 32"><rect x="5" y="14" width="22" height="15" rx="2" fill="#a6dcd6"/><rect x="4" y="10" width="24" height="6" rx="2" fill="#bfebd5"/><rect x="14" y="10" width="4" height="19" fill="#ef6b7b" stroke="none"/><path d="M16 10c-3-6-9-5-7-1s7 1 7 1zm0 0c3-6 9-5 7-1s-7 1-7 1z" fill="#ef6b7b"/></symbol>
+    <symbol id="f-snow" viewBox="0 0 32 32"><g fill="none" stroke="#9fcdee" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13"/><path d="M12.5 5.5L16 8.5l3.5-3M12.5 26.5L16 23.5l3.5 3"/></g></symbol>
+    <symbol id="f-confetti" viewBox="0 0 32 32"><rect x="11" y="6" width="10" height="20" rx="3" fill="currentColor" transform="rotate(25 16 16)"/></symbol>
+    <symbol id="f-letter" viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="17" rx="3" fill="#fff"/><path d="M5 10l11 8 11-8" fill="none"/><path d="M16 22c-3-4-7-2-5 1l5 3 5-3c2-3-2-5-5-1z" fill="#ef6b7b" stroke="none"/></symbol>
+    <symbol id="f-rose" viewBox="0 0 32 32"><path d="M16 18v12M16 25c-4-1-6-4-6-4s4-1 6 2" fill="none" stroke="#7fbf8f" stroke-width="2"/><circle cx="16" cy="12" r="8" fill="#f4a3b4"/><path d="M16 8a4 4 0 1 1-4 4M16 11a1.5 1.5 0 1 0 1.5 1.5" fill="none"/></symbol>
+    <symbol id="f-balloon" viewBox="0 0 32 32"><path d="M16 23q-2 4 1 8" fill="none" stroke-width="1.3"/><ellipse cx="16" cy="12" rx="8.5" ry="10" fill="currentColor"/><path d="M14 22h4l-2 2.5z" fill="currentColor"/><ellipse cx="12.5" cy="8" rx="2" ry="3" fill="#fff" stroke="none" opacity=".7"/></symbol>
+    <symbol id="f-cupcake" viewBox="0 0 32 32"><path d="M7 17h18l-3 12H10z" fill="#f7c59f"/><path d="M6 17c-2-6 4-8 6-7 1-4 7-4 8 0 2-1 8 1 6 7z" fill="#f8c8dc"/><circle cx="16" cy="6" r="2.6" fill="#ef6b7b"/></symbol>
+    <symbol id="f-petal" viewBox="0 0 32 32"><path d="M16 4c7 5 9 14 0 24C7 18 9 9 16 4z" fill="#f9c4d6"/><path d="M16 4l-1.5 4L16 7l1.5 1z" fill="#fff" stroke="none"/></symbol>
+    <symbol id="f-daisy" viewBox="0 0 32 32"><g fill="#fff"><ellipse cx="16" cy="7" rx="3.5" ry="5.5"/><ellipse cx="16" cy="25" rx="3.5" ry="5.5"/><ellipse cx="7" cy="16" rx="5.5" ry="3.5"/><ellipse cx="25" cy="16" rx="5.5" ry="3.5"/></g><circle cx="16" cy="16" r="4.5" fill="#ffd36b"/></symbol>
+    <symbol id="f-butterfly" viewBox="0 0 32 32"><path d="M16 15C11 3 2 6 4 13s9 4 12 2zM16 15c5-12 14-9 12-2s-9 4-12 2zM16 17c-4 2-9 9-5 11s5-6 5-11zM16 17c4 2 9 9 5 11s-5-6-5-11z" fill="currentColor"/><rect x="15" y="10" width="2" height="15" rx="1" fill="#6b4a55" stroke="none"/></symbol>
+    <symbol id="f-drop" viewBox="0 0 32 32"><path d="M16 4c5 8 8 12 8 17a8 8 0 0 1-16 0c0-5 3-9 8-17z" fill="#b3dcf5"/><ellipse cx="13" cy="20" rx="1.6" ry="3" fill="#fff" stroke="none" opacity=".8"/></symbol>
+    <symbol id="f-cloud" viewBox="0 0 32 32"><path d="M9 25a6 6 0 0 1-.6-12A8 8 0 0 1 24 11.5 6.8 6.8 0 0 1 24.5 25z" fill="#fff"/><circle cx="13" cy="19" r="1.1" fill="#4a2a33" stroke="none"/><circle cx="20" cy="19" r="1.1" fill="#4a2a33" stroke="none"/></symbol>
+    <symbol id="f-umbrella" viewBox="0 0 32 32"><path d="M16 15v11a3 3 0 0 1-6 0" fill="none" stroke-width="2"/><path d="M3 15a13 11 0 0 1 26 0q-3-2-6.5 0-3-2-6.5 0-3-2-6.5 0Q6 13 3 15z" fill="currentColor"/></symbol>
+    <symbol id="f-pumpkin" viewBox="0 0 32 32"><path d="M16 9c0-3 1-5 4-6" fill="none" stroke="#7fbf8f" stroke-width="2.4"/><ellipse cx="11" cy="19" rx="7" ry="9" fill="#ffb27a"/><ellipse cx="21" cy="19" rx="7" ry="9" fill="#ffb27a"/><ellipse cx="16" cy="19" rx="5" ry="9.5" fill="#ffc18f"/><circle cx="12.5" cy="17.5" r="1.3" fill="#4a2a33" stroke="none"/><circle cx="19.5" cy="17.5" r="1.3" fill="#4a2a33" stroke="none"/><path d="M14 22q2 2 4 0" fill="none" stroke="#4a2a33" stroke-width="1.4"/></symbol>
+    <symbol id="f-ghost" viewBox="0 0 32 32"><path d="M7 29V14a9 9 0 0 1 18 0v15l-3-2.5-3 2.5-3-2.5-3 2.5-3-2.5z" fill="#fff"/><ellipse cx="13" cy="15" rx="1.4" ry="2" fill="#4a2a33" stroke="none"/><ellipse cx="19" cy="15" rx="1.4" ry="2" fill="#4a2a33" stroke="none"/><ellipse cx="11" cy="19" rx="1.8" ry="1" fill="#f8c8dc" stroke="none"/><ellipse cx="21" cy="19" rx="1.8" ry="1" fill="#f8c8dc" stroke="none"/></symbol>
+    <symbol id="f-candy" viewBox="0 0 32 32"><path d="M9 16L3 10v12zM23 16l6-6v12z" fill="currentColor"/><circle cx="16" cy="16" r="7.5" fill="currentColor"/><path d="M11 13q5 3 10 0M11 19q5-3 10 0" fill="none" stroke="#fff" stroke-width="1.6"/></symbol>
+    <symbol id="f-cap" viewBox="0 0 32 32"><path d="M9 15v6c0 2 3 4 7 4s7-2 7-4v-6" fill="#5b5f86"/><path d="M2 13l14-7 14 7-14 7z" fill="#6c70a0"/><path d="M26 15v7" fill="none" stroke="#ffd36b" stroke-width="2"/><circle cx="26" cy="23.5" r="2" fill="#ffd36b" stroke="none"/></symbol>
+    <symbol id="f-diploma" viewBox="0 0 32 32"><rect x="3" y="11" width="26" height="10" rx="5" fill="#fff"/><ellipse cx="27" cy="16" rx="2" ry="5" fill="#f3e9cf"/><rect x="13" y="10" width="5" height="12" fill="#ef6b7b" stroke="none"/></symbol>
+    <symbol id="f-pencil" viewBox="0 0 32 32"><path d="M20 4l8 8-15 15-8 1 1-8z" fill="#ffd36b"/><path d="M20 4l8 8 2-2a2.8 2.8 0 0 0 0-4l-4-4a2.8 2.8 0 0 0-4 0z" fill="#f8b4c8"/><path d="M6 20l6 6-7 2z" fill="#f3e0c6"/><path d="M5 26l2 0-2 2z" fill="#4a2a33" stroke="none"/></symbol>
+    <symbol id="f-crayon" viewBox="0 0 32 32"><path d="M8 26L22 12l4 4-14 14z" fill="currentColor"/><path d="M22 12l4-6 2 2-2 8z" fill="currentColor"/><path d="M12 22l6-6 3 3-6 6z" fill="#fff" stroke="none" opacity=".75"/></symbol>
+    <symbol id="f-notebook" viewBox="0 0 32 32"><rect x="7" y="4" width="20" height="25" rx="3" fill="currentColor"/><rect x="11" y="9" width="12" height="5" rx="1.5" fill="#fff" stroke="none"/><g fill="#fff"><circle cx="7" cy="9" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="7" cy="21" r="1.6"/></g></symbol>
+    <symbol id="f-off" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke-width="2.4"/><path d="M8.5 8.5l15 15" fill="none" stroke-width="2.4"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<style>
+.skip{position:absolute;left:12px;top:-70px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-weight:800}
+.skip:focus{top:12px}
+header{position:sticky;top:0;z-index:30;background:var(--paper);box-shadow:0 6px 18px var(--glow)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:radial-gradient(circle at 10px 0,var(--paper) 10px,transparent 10.5px) 0 0/20px 12px repeat-x}
+.bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;min-height:70px;padding-block:8px}
+.logo{display:flex;align-items:center;gap:8px;font:400 28px/1 "Cherry Bomb One",ui-rounded,"Arial Rounded MT Bold",sans-serif;text-decoration:none;margin-right:auto;color:var(--ink)}
+.logo img{width:52px;height:52px;border-radius:50%;box-shadow:0 3px 10px var(--glow)}
+nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+nav li{flex:none}
+nav a{display:block;padding:9px 14px;border-radius:999px;text-decoration:none;font:700 16px Quicksand,Nunito,sans-serif}
+nav a:hover{background:var(--soft)}
+.cz{position:relative}
+.cz summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:999px;background:var(--soft);font:700 16px Quicksand,Nunito,sans-serif;cursor:pointer}
+.cz summary::-webkit-details-marker{display:none}
+.cz summary svg{width:22px;height:22px;color:var(--accent)}
+.panel{position:absolute;right:0;top:calc(100% + 14px);width:min(360px,94vw);max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;padding:18px;z-index:5}
+.panel fieldset{border:0;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.panel fieldset.falls{grid-template-columns:repeat(6,minmax(0,1fr))}
+.panel legend,.tg-l{font:700 17px Quicksand,Nunito,sans-serif;margin-bottom:6px;padding:0}
+.opt{position:relative;display:flex;align-items:center;justify-content:center;padding:6px 2px;border-radius:14px;cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt input:focus-visible+span{outline:3px dashed var(--deep);outline-offset:3px}
+.opt input:checked+span{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--deep)}
+.sw{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(0,0,0,.18);flex:none}
+.fi{width:42px;height:42px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.fi svg{width:30px;height:30px}
+.fall{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.fall .f{position:absolute;top:-70px;animation:drop linear infinite}
+.fall .f svg{display:block;animation:sway ease-in-out infinite alternate}
+@keyframes drop{to{transform:translateY(calc(100vh + 140px))}}
+@keyframes sway{from{transform:translateX(-16px) rotate(-18deg)}to{transform:translateX(16px) rotate(18deg)}}
+.tgrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px 2px;border-top:2px dashed var(--line)}
+.tgrow small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.switch{position:relative;flex:none;width:58px;height:34px;border:0;border-radius:999px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch span{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);display:grid;place-items:center;transition:transform .2s}
+.switch span svg{width:16px;height:16px;color:var(--accent);opacity:0;transition:opacity .2s}
+.switch[aria-checked=true]{background:var(--deep)}
+.switch[aria-checked=true] span{transform:translateX(24px)}
+.switch[aria-checked=true] span svg{opacity:1}
+@media(max-width:780px){nav{order:3;width:100%;overflow-x:auto}nav a{white-space:nowrap}}
+</style>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#home"><img src="logo.png" alt="" width="52" height="52">Printella</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#templates">Templates</a></li>
+        <li><a href="#how-to-buy">How to buy</a></li>
+        <li><a href="#finds">Finds</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <details class="cz" id="cz">
+      <summary><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Customize</summary>
+      <div class="panel paper">
+        <fieldset id="palList"><legend>Color</legend></fieldset>
+        <fieldset id="fallList" class="falls"><legend>Falling</legend></fieldset>
+        <div class="tgrow">
+          <div><span class="tg-l" id="tgLbl">Cute cursor</span></div>
+          <button type="button" class="switch" id="cuteSw" role="switch" aria-checked="true" aria-labelledby="tgLbl"><span><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></span></button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+<style>
+.page[hidden]{display:none}
+.page.sub{padding-top:clamp(30px,5vw,56px)}
+nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
+.more{display:flex;justify-content:center;margin-top:34px}
+.feat{position:relative;padding-block:clamp(36px,5vw,64px)}
+.fav{position:absolute;top:8px;left:8px;width:44px;height:44px;border:0;border-radius:50%;background:var(--paper);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 8px var(--glow);z-index:2}
+.fav svg{width:24px;height:24px;color:transparent;transition:transform .2s}
+.fav[aria-pressed=true] svg{color:var(--accent);transform:scale(1.12)}
+.seg button svg{width:16px;height:16px;vertical-align:-2px;margin-right:4px;color:var(--accent)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:34px 24px;list-style:none;margin:0;padding:0}
+.pol{padding:14px 14px 18px}
+.pol:nth-child(3n+1){transform:rotate(-1.5deg)}.pol:nth-child(3n+2){transform:rotate(1deg)}
+.pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--soft)}
+.pol p{margin:12px 4px 0;font-size:15px;overflow-wrap:anywhere}
+.pol small{display:block;margin:6px 4px 0;color:var(--muted);font:700 14px Quicksand,Nunito,sans-serif;overflow-wrap:anywhere}
+.share{margin-top:44px;padding:clamp(24px,3vw,36px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:26px;align-items:start}
+.share form{display:grid;gap:14px}
+.share label.lbl{font:700 16px Quicksand,Nunito,sans-serif;display:block;margin-bottom:6px}
+.share textarea.field{border-radius:20px;min-height:90px;resize:vertical}
+.drop{display:grid;place-items:center;gap:8px;min-height:180px;padding:16px;border:2.5px dashed var(--line);border-radius:20px;background:var(--bg);text-align:center;cursor:pointer;font-weight:700;color:var(--muted)}
+.drop img{max-width:100%;max-height:240px;border-radius:12px}
+.drop svg{width:40px;height:40px;color:var(--accent)}
+.drop:focus-within{border-color:var(--deep)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;cursor:pointer}
+.consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--deep)}
+.okmsg{margin:0;font-weight:700;min-height:1.4em}
+.guide{display:grid;gap:30px;max-width:900px}
+.gcard{padding:clamp(24px,3vw,34px)}
+.gcard h3{font-size:22px;display:flex;align-items:center;gap:10px}
+.gcard h3 svg{width:28px;height:28px;color:var(--accent);flex:none}
+.gcard ol,.gcard ul{margin:0;padding-left:22px}
+.gcard li{margin-bottom:10px}
+.gcard li b{color:var(--ink)}
+.gcard p{color:var(--muted)}
+.ptable{width:100%;border-collapse:collapse;font-size:16px}
+.ptable th,.ptable td{text-align:left;padding:10px 8px;border-bottom:2px dashed var(--line);vertical-align:top}
+.ptable th{font:700 15px Quicksand,Nunito,sans-serif;color:var(--muted)}
+.terms{max-width:860px;padding:clamp(24px,3vw,40px)}
+.terms h3{font-size:21px;margin-top:1.4em}
+.terms li{margin-bottom:8px}
+.terms .upd{color:var(--muted);font-size:14px}
+.flinks2{display:flex;gap:6px 16px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.flinks2 a{font-weight:700}
+@media(max-width:780px){.share{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ptable thead{display:none}.ptable tr{display:grid;padding-block:8px;border-bottom:2px dashed var(--line)}.ptable td{border:0;padding:2px 0}.ptable td:first-child{font-weight:800}}
+</style>
+
+<div class="page" data-route="home" data-title="Cute printable templates">
+<style>
+.hero{position:relative;padding-block:clamp(44px,6vw,88px) clamp(30px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,64px)}
+.hero h1 span+span{color:var(--deep)}
+.hero p{font-size:19px;color:var(--muted);max-width:32em;margin:0 0 28px}
+.ctas{display:flex;gap:14px;flex-wrap:wrap}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 0;padding:0;list-style:none}
+.stats li{padding:8px 18px;border-radius:999px;background:var(--paper);box-shadow:0 6px 16px var(--glow);font-weight:700;color:var(--muted)}
+.stats b{font:700 22px/1 Quicksand,sans-serif;color:var(--ink);margin-right:4px}
+.board{position:relative;padding:34px clamp(22px,3vw,36px) 30px;text-align:center;transform:rotate(1.2deg);max-width:520px;justify-self:center;width:100%}
+.blogo{width:150px;height:150px;border-radius:50%;margin:0 auto 10px;display:block;box-shadow:0 8px 20px var(--glow)}
+.pin{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 14px;border-radius:999px;background:var(--soft);font:700 14px Quicksand,Nunito,sans-serif;color:var(--ink)}
+.pin svg{width:16px;height:16px;color:var(--deep)}
+.board h2{font-size:clamp(26px,3vw,34px);margin:0 0 8px}
+.atext{color:var(--muted);margin:0 auto 20px;max-width:30em;white-space:pre-line;overflow-wrap:anywhere}
+.abtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.art{width:100%;aspect-ratio:5/4;display:block;overflow:visible}
+.art .sheet{filter:drop-shadow(0 10px 16px var(--glow))}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}.art{max-width:440px;margin:0 auto}.board{transform:none}}
+</style>
+<section class="wrap hero" id="top" aria-labelledby="h-hero">
+  <svg class="deco ico" style="left:1%;top:14%;color:var(--accent);--r:-12deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>
+  <svg class="deco ico hide-sm" style="left:44%;top:8%;color:var(--soft)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-cloud"/></svg>
+  <svg class="deco ico" style="right:2%;top:10%;color:#ffe27a;--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>
+  <svg class="deco ico hide-sm" style="left:40%;bottom:10%;color:var(--accent)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-sparkle"/></svg>
+  <svg class="deco ico" style="right:6%;bottom:4%;color:var(--soft)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-flower"/></svg>
+  <div>
+    <h1 id="h-hero"><span data-c="heroTitle">Cute templates made</span> <span data-c="heroHighlight">just for you</span></h1>
+    <p data-c="heroText">Sweet planners, invitations, social media posts and small-business kits. Grab the free ones today, or get a paid template and pay easily with GCash, Maya or MariBank.</p>
+  </div>
+  <aside class="board paper" aria-labelledby="annTitle">
+    <span class="tape" aria-hidden="true"></span>
+    <img class="blogo" src="logo.png" alt="Printella: print, cut, create" width="150" height="150">
+    <p class="pin"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-sparkle"/></svg>Announcement</p>
+    <h2 id="annTitle"></h2>
+    <p class="atext" id="annText"></p>
+    <div class="abtns">
+      <a class="btn" id="annBtn" href="#templates" hidden></a>
+      <a class="btn ghost" href="#" data-page target="_blank" rel="noopener">Follow us on Facebook</a>
+    </div>
+  </aside>
+</section>
+<section class="wrap feat" aria-labelledby="h-feat">
+  <svg class="deco ico hide-sm" style="right:3%;top:30px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-ribbon"/></svg>
+  <h2 class="sec-h" id="h-feat" data-c="featTitle">Featured templates</h2>
+  <p class="lead" data-c="featLead">A few of our favorites. Tap the heart to save one for later.</p>
+  <ul class="grid" id="homeGrid"></ul>
+  <div class="more"><a class="btn" href="#templates">See all templates</a></div>
+</section>
+
+<style>
+.notes{position:relative;padding-block:clamp(36px,5vw,64px)}
+.nhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.pause{min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:700 15px Quicksand,Nunito,sans-serif;cursor:pointer;margin-bottom:20px}
+.marq{overflow:hidden;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.track{display:flex;width:max-content;padding:26px 0 14px;animation:slide var(--dur,40s) linear infinite}
+.marq:hover .track,.marq:focus-within .track,.marq.paused .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.marq.static .track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}
+.ncard{flex:none;width:270px;margin:0 24px 18px 0;padding:24px 22px 20px;background:var(--paper)}
+.ncard:nth-child(3n+1){transform:rotate(-2deg)}.ncard:nth-child(3n+2){transform:rotate(1.5deg)}
+.ncard p{margin:0 0 12px;font-size:16px;overflow-wrap:anywhere}
+.ncard footer{display:flex;align-items:center;gap:8px;font:700 15px Quicksand,sans-serif;color:var(--muted);background:none;padding:0}
+.ncard footer svg{width:18px;height:18px;color:var(--accent);flex:none}
+.nempty{padding:30px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:22px;margin:20px 0}
+.nform{margin-top:26px;padding:clamp(24px,3vw,34px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:14px;align-items:end}
+.nform label{font:700 16px Quicksand,Nunito,sans-serif;display:block;margin-bottom:6px}
+.nform textarea.field{border-radius:20px;min-height:50px;height:50px;resize:vertical;padding-top:12px}
+.cnt{font-size:13px;color:var(--muted);text-align:right;margin:4px 6px 0}
+.nmsg{grid-column:1/-1;margin:0;font-weight:700;min-height:1.4em}
+@media(max-width:780px){.nform{grid-template-columns:minmax(0,1fr)}.nform textarea.field{height:110px}}
+@media (prefers-reduced-motion:reduce){.marq{overflow-x:auto}.track{animation:none}.track [aria-hidden=true]{display:none}.pause{display:none}}
+</style>
+<section class="band notes" id="sec-notes" aria-labelledby="h-notes">
+  <svg class="deco ico" style="left:3%;top:30px;color:var(--accent);--r:-10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>
+  <svg class="deco ico hide-sm" style="right:4%;top:24px;color:#ffe27a" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>
+  <div class="wrap">
+    <div class="nhead">
+      <div>
+        <h2 class="sec-h" id="h-notes" data-c="notesTitle">Thank-you notes</h2>
+        <p class="lead" data-c="notesLead">Sweet messages from our Printella family. If you'd like to leave us a message to inspire us to create more free templates, you can leave yours too!</p>
+      </div>
+      <button type="button" class="pause" id="pauseBtn" aria-pressed="false" hidden>Pause</button>
+    </div>
+    <div class="marq" id="marq"><div class="track" id="track"></div></div>
+    <form class="nform paper" id="nform" novalidate>
+      <span class="tape" aria-hidden="true"></span>
+      <div>
+        <label for="nName">Your name</label>
+        <input class="field" id="nName" type="text" maxlength="40" autocomplete="given-name" placeholder="Optional">
+      </div>
+      <div>
+        <label for="nText">Your thank-you message</label>
+        <textarea class="field" id="nText" maxlength="300" placeholder="Thank you, Printella! I loved…" aria-describedby="nCnt"></textarea>
+        <p class="cnt" id="nCnt">0 / 300</p>
+      </div>
+      <div><button class="btn" type="submit" id="nBtn">Post my note</button><p class="cnt">&nbsp;</p></div>
+      <p class="nmsg" id="nMsg" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+</div>
+<div class="page sub" data-route="templates" data-title="Templates" hidden>
+<style>
+.band{position:relative;background:var(--paper);padding-block:clamp(36px,5vw,64px)}
+.band::before,.band::after{content:"";position:absolute;left:0;right:0;height:14px;background:radial-gradient(circle at 12px 14px,var(--paper) 11px,transparent 11.5px) 0 0/24px 14px repeat-x}
+.band::before{top:-13px}
+.band::after{bottom:-13px;transform:scaleY(-1)}
+.sec-h{font-size:clamp(32px,4vw,46px)}
+.lead{color:var(--muted);margin:0 0 24px;max-width:42em}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:5px;border-radius:999px;background:var(--soft)}
+.seg button{min-height:42px;padding:6px 20px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:700 16px Quicksand,Nunito,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 3px 10px var(--glow)}
+.search{flex:1 1 220px;max-width:340px}
+.field{width:100%;min-height:50px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px}
+.field:focus-visible{border-color:var(--deep);outline-offset:2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:34px 26px;list-style:none;margin:0;padding:0}
+.card{display:flex;flex-direction:column;background:var(--bg);transition:transform .25s}
+.card:nth-child(odd){transform:rotate(-1deg)}.card:nth-child(even){transform:rotate(1deg)}
+.card:hover{transform:rotate(0) translateY(-6px)}
+.thumb{aspect-ratio:4/3;margin:14px 14px 0;border-radius:16px;background:var(--soft);display:grid;place-items:center;position:relative}
+.thumb svg{width:58%;height:80%}
+.tag{position:absolute;top:10px;right:10px;padding:3px 12px;border-radius:999px;font:700 14px Quicksand,sans-serif;background:var(--paper);color:var(--ink)}
+.tag.paid{background:var(--accent);color:var(--on-accent)}
+.body{padding:14px 20px 22px;display:flex;flex-direction:column;gap:2px;flex:1}
+.body h3{font-size:20px;margin:0}
+.meta{color:var(--muted);font-size:15px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+.price{font:700 22px/1 Quicksand,sans-serif;white-space:nowrap}
+.empty{padding:40px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:22px}
+</style>
+<section class="band" id="sec-templates" aria-labelledby="h-tpl">
+  <svg class="deco ico hide-sm" style="right:4%;top:20px;color:var(--accent);--r:12deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-ribbon"/></svg>
+  <svg class="deco ico" style="left:2%;top:46px;color:#ffe27a" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-sparkle"/></svg>
+  <div class="wrap">
+    <h2 class="sec-h" id="h-tpl" data-c="tplTitle">Templates</h2>
+    <p class="lead" data-c="tplLead">Free templates download right away. For paid templates, tap Buy now to see how to pay.</p>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Filter templates">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="free" aria-pressed="false">Free</button>
+        <button type="button" data-f="paid" aria-pressed="false">Paid</button>
+        <button type="button" data-f="fav" aria-pressed="false"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Favorites <span id="favN">0</span></button>
+      </div>
+      <div class="search">
+        <label class="sr" for="q">Search templates</label>
+        <input class="field" id="q" type="search" placeholder="Search planners, invites…" autocomplete="off">
+      </div>
+    </div>
+    <p class="note"><span id="count" aria-live="polite"></span><span id="sampleNote" hidden> · Sample listings shown. Add your own in the admin panel.</span></p>
+    <ul class="grid" id="grid"></ul>
+  </div>
+</section>
+</div>
+<div class="page sub" data-route="how-to-buy" data-title="How to buy" hidden>
+<style>
+.buy{position:relative;padding-block:clamp(48px,6vw,84px)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px}
+.steps>li{padding:30px 22px 24px}
+.num{position:relative;display:grid;place-items:center;width:54px;height:54px;margin-bottom:10px}
+.num svg{position:absolute;inset:0;width:100%;height:100%;color:var(--accent)}
+.num b{position:relative;font:700 20px Quicksand,sans-serif;color:var(--on-accent);margin-top:-4px}
+.steps h3{font-size:20px}
+.steps p{margin:0;color:var(--muted);font-size:16px}
+.qr{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:16px;background:#fff;border:2px dashed var(--line);overflow:hidden}
+.qr img{width:100%;height:100%;object-fit:contain}
+.qr .ph{padding:6px;text-align:center;color:#666;font-size:12px;line-height:1.3;margin:0}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap buy" id="sec-buy" aria-labelledby="h-buy">
+  <svg class="deco ico" style="right:3%;top:44px;color:var(--soft)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-cloud"/></svg>
+  <svg class="deco ico hide-sm" style="left:46%;top:30px;color:var(--accent);--r:-10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>
+  <h2 class="sec-h" id="h-buy" data-c="buyTitle">How to buy a paid template</h2>
+  <p class="lead" data-c="buyLead">Tap Buy now on any paid template. You'll follow these same 4 steps.</p>
+  <ol class="steps" id="stepList"></ol>
+</section>
+</div>
+</div>
+<div class="page sub" data-route="finds" data-title="Printella Finds" hidden>
+<style>
+.finds{position:relative;padding-block:clamp(56px,6vw,88px) clamp(48px,6vw,84px)}
+.disc{font-size:14px;color:var(--muted);margin:-12px 0 30px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:34px 24px;list-style:none;margin:0;padding:0}
+.fcard{display:flex;flex-direction:column}
+.fimg{aspect-ratio:1;margin:14px 14px 0;border-radius:16px;background:var(--soft);display:grid;place-items:center;position:relative;overflow:hidden}
+.fimg img{width:100%;height:100%;object-fit:cover}
+.fimg>svg{width:55%;height:55%}
+.store{position:absolute;top:10px;left:10px;padding:3px 12px;border-radius:999px;background:var(--paper);font:700 13px Quicksand,sans-serif}
+.fbody{padding:14px 18px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
+.fbody h3{font-size:19px;margin:0}
+.fbody p{margin:0;color:var(--muted);font-size:15px}
+.fbody .row{padding-top:12px}
+</style>
+<section class="wrap finds" id="sec-finds" aria-labelledby="h-finds">
+  <svg class="deco ico" style="right:2%;top:40px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-ribbon"/></svg>
+  <svg class="deco ico hide-sm" style="left:42%;top:30px;color:var(--soft)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-cloud"/></svg>
+  <h2 class="sec-h" id="h-finds" data-c="findsTitle">Printella Finds</h2>
+  <p class="lead" data-c="findsLead">Printing and crafting supplies we love and recommend. Tap a find to check it out in the online shop where it's sold.</p>
+  <p class="disc"><span data-c="findsDisc">Printella doesn't sell these items. These are affiliate links: when you buy through them, Printella may earn a small commission at no extra cost to you. Your order, payment, shipping and returns are all handled by the shop.</span><span id="findSample" hidden> Sample items shown.</span></p>
+  <ul class="fgrid" id="fgrid"></ul>
+</section>
+</div>
+<div class="page sub" data-route="faq" data-title="FAQ" hidden>
+<style>
+.faq{position:relative;padding-block:0 clamp(48px,6vw,84px);max-width:880px}
+.faq details{margin-bottom:16px}
+.faq summary{padding:18px 24px;font:700 18px Quicksand,Nunito,sans-serif;min-height:48px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{flex:none;width:28px;height:28px;color:var(--accent);transition:transform .3s}
+.faq details[open] summary svg{transform:rotate(180deg) scale(1.1)}
+.faq details p{margin:0;padding:0 24px 20px;color:var(--muted)}
+.faq details p a{color:var(--ink);font-weight:800}
+</style>
+<section class="wrap faq" id="sec-faq" aria-labelledby="h-faq">
+  <svg class="deco ico hide-sm" style="right:-40px;top:10px;color:var(--accent)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-flower"/></svg>
+  <h2 class="sec-h" id="h-faq" data-c="faqTitle">Questions</h2>
+  <div id="faqList"></div>
+</section>
+<style>
+.suggest{position:relative;padding-block:0 clamp(48px,6vw,84px)}
+.sbox{padding:clamp(26px,3.4vw,40px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.mail{width:min(190px,56%);display:block;margin-top:6px;animation:bob 4s ease-in-out infinite}
+.sform{display:grid;gap:14px}
+.sform label{font:700 16px Quicksand,Nunito,sans-serif;display:block;margin-bottom:6px}
+.sform textarea.field{border-radius:20px;min-height:120px;resize:vertical}
+.sform select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 24px) 22px,calc(100% - 18px) 22px;background-size:6px 6px;background-repeat:no-repeat}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font:700 15px Quicksand,Nunito,sans-serif;cursor:pointer}
+.chips button:hover{background:var(--accent)}
+.sdone{padding:16px 18px;border-radius:20px;background:var(--soft)}
+.sdone[hidden]{display:none}
+.sdone p{margin:0 0 12px;font-weight:700}
+.err{font-weight:800;font-size:15px;margin:6px 0 0}
+@media(max-width:780px){.sbox{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap suggest" id="sec-suggest" aria-labelledby="h-sug">
+  <svg class="deco ico" style="left:1%;top:-14px;color:#ffe27a;--r:-8deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>
+  <div class="sbox paper">
+    <span class="tape" aria-hidden="true"></span>
+    <div>
+      <h2 class="sec-h" id="h-sug" data-c="sugTitle">Suggestion box</h2>
+      <p class="lead" data-c="sugLead">What free template should we make next? Tell us and we might make it for you!</p>
+      <svg class="mail ico" viewBox="0 0 200 150" aria-hidden="true"><rect x="20" y="42" width="160" height="98" rx="20" fill="var(--accent)" stroke-width="2.5"/><rect x="42" y="12" width="116" height="70" rx="12" fill="var(--paper)" stroke-width="2.5"/><path d="M62 34h76M62 50h52" stroke="var(--line)" stroke-width="5"/><path d="M22 60l78 44 78-44" fill="none" stroke-width="2.5"/><use href="#s-heart" x="86" y="88" width="28" height="28" style="color:var(--paper)"/></svg>
+    </div>
+    <form class="sform" id="sform" novalidate>
+      <div>
+        <label for="sIdea">Your template idea</label>
+        <textarea class="field" id="sIdea" placeholder="Example: a cute monthly bill tracker" aria-describedby="sErr"></textarea>
+        <p class="err" id="sErr" aria-live="polite"></p>
+      </div>
+      <div>
+        <span id="qLbl" class="sr">Quick ideas</span>
+        <div class="chips" role="group" aria-labelledby="qLbl">
+          <button type="button">Meal planner</button><button type="button">Baby shower invite</button><button type="button">Price list</button><button type="button">Lesson planner</button><button type="button">Thank you card</button>
+        </div>
+      </div>
+      <div>
+        <label for="sCat">Category</label>
+        <select class="field" id="sCat"><option>Planner</option><option>Invitation</option><option>Social media</option><option>Small business</option><option>School</option><option>Other</option></select>
+      </div>
+      <div>
+        <label for="sName">Your name (optional)</label>
+        <input class="field" id="sName" type="text" autocomplete="given-name">
+      </div>
+      <button class="btn" type="submit">Send suggestion</button>
+      <div class="sdone" id="sDone" hidden>
+        <p id="sMsg"></p>
+        <a class="btn" data-msg href="#" target="_blank" rel="noopener">Open Messenger</a>
+      </div>
+    </form>
+  </div>
+</section>
+</div>
+<div class="page sub" data-route="terms" data-title="Terms & privacy" hidden>
+<section class="wrap feat" aria-labelledby="h-terms">
+  <div class="terms paper">
+    <h2 class="sec-h" id="h-terms">Terms of use &amp; privacy</h2>
+    <p class="upd">Last updated: December 5, 2026</p>
+    <h3>Using our templates</h3>
+    <ul>
+      <li><b>Free templates</b> are free to use for physical products only.</li>
+      <li><b>Paid templates</b> are for the buyer only. Each purchase is for one person.</li>
+      <li>You may not sell, resell, share, or upload our template files anywhere, or claim them as your own. This applies to both free and paid templates.</li>
+      <li>All Printella designs stay owned by Printella.</li>
+    </ul>
+    <h3>Payments and refunds</h3>
+    <ul>
+      <li>Paid templates are paid by GCash, Maya or MariBank. We send your template after we confirm your payment.</li>
+      <li>Because templates are digital files, all sales are final. If a file is broken or missing, message us and we'll fix or replace it.</li>
+    </ul>
+    <h3>Your privacy</h3>
+    <ul>
+      <li><b>Thank-you notes:</b> the name and message you post are shown publicly on this website.</li>
+      <li><b>Payments:</b> the receipt and details you send us on Messenger are used only to confirm your order.</li>
+      <li><b>Your settings:</b> your chosen color, cursor and favorites are saved only on your own device. We don't collect them.</li>
+      <li>We don't sell your information to anyone.</li>
+      <li>Want your note or photo removed? <a href="#" data-msg target="_blank" rel="noopener">Message us</a> and we'll take it down.</li>
+    </ul>
+    <h3>Affiliate links</h3>
+    <p>Printella doesn't sell the items in Printella Finds. They are affiliate links to other online shops. When you buy through them, Printella may earn a small commission at no extra cost to you. The shop handles your order, payment, shipping and returns, so please contact the shop for any problem with the item.</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<style>
+#contact{position:relative;background:var(--soft);padding-block:44px 40px}
+#contact::before{content:"";position:absolute;left:0;right:0;top:-13px;height:14px;background:radial-gradient(circle at 12px 14px,var(--soft) 11px,transparent 11.5px) 0 0/24px 14px repeat-x}
+#contact .wrap{display:flex;gap:16px 40px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+#contact h2{font-size:30px;margin:0}
+#contact p{margin:0;color:var(--muted)}
+#contact a{color:var(--ink);font-weight:800}
+.fbrand{display:flex;align-items:center;gap:16px}
+.fbrand img{width:96px;height:96px;border-radius:50%;box-shadow:0 6px 16px var(--glow)}
+.flinks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.flinks a{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--paper);text-decoration:none}
+.flinks svg{width:20px;height:20px;color:var(--accent)}
+</style>
+<footer id="contact">
+  <svg class="deco ico" style="left:46%;top:18px;color:var(--accent)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>
+  <div class="wrap">
+    <div class="fbrand"><img src="logo.png" alt="Printella: print, cut, create" width="96" height="96"><div><h2>Printella</h2><p data-c="footTagline">Print · Cut · Create</p></div></div>
+    <ul class="flinks">
+      <li><a href="#" data-msg target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Message us on Messenger</a></li>
+      <li><a href="#" data-page target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>Visit our Facebook page</a></li>
+    </ul>
+    <div><ul class="flinks2"><li><a href="#faq">FAQ</a></li><li><a href="#terms">Terms &amp; privacy</a></li></ul><p style="margin-top:6px">© <span id="yr"></span> Printella</p></div>
+  </div>
+</footer>
+
+<style>
+dialog{width:min(480px,calc(100vw - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:0;border:0;border-radius:28px;background:var(--paper);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(40,20,30,.5)}
+.dl{padding:24px 20px 26px}
+.dhead{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dhead h2{font-size:28px;margin:0}
+.x{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.for{margin:4px 0 16px;color:var(--muted)}
+.amt{font:700 28px/1 Quicksand,sans-serif;color:var(--ink);white-space:nowrap}
+.dsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.dsteps>li{padding:16px;border:2px dashed var(--line);border-radius:22px}
+.dsteps h3{display:flex;align-items:center;gap:10px;font-size:19px;margin:0 0 4px}
+.dsteps .num{width:40px;height:40px;margin:0;flex:none}
+.dsteps .num b{font-size:16px}
+.dsteps p{margin:0 0 10px;color:var(--muted);font-size:15px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;border:0;margin:0;padding:0}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0}
+.pick span{display:block;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--soft);font:700 16px Quicksand,sans-serif}
+.pick input:checked+span{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--deep)}
+.pick input:focus-visible+span{outline:3px dashed var(--deep);outline-offset:3px}
+.dqr{width:min(210px,70%);margin:4px auto 12px}
+.acct{display:grid;gap:6px;margin:0;padding:12px 14px;background:var(--soft);border-radius:18px}
+.acct div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.acct dt{color:var(--muted);font-size:14px}
+.acct dd{margin:0;font-weight:800;white-space:nowrap}
+.mini{min-height:36px;padding:4px 12px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);font:700 14px Quicksand,sans-serif;margin-left:6px;cursor:pointer}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;padding:10px 14px;border-radius:18px;background:var(--bg);font:700 16px Quicksand,Nunito,sans-serif;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--deep)}
+.after{margin-top:12px;display:grid;gap:10px}
+.after[hidden]{display:none}
+.after label{font-size:14px;color:var(--muted)}
+.after textarea{width:100%;min-height:92px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;resize:vertical}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns .btn{flex:1 1 150px}
+.ok{font-size:14px;color:var(--muted);min-height:1.2em;margin:0}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.fx svg{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px}
+</style>
+<dialog id="pay" aria-labelledby="payTitle">
+  <div class="dl">
+    <div class="dhead">
+      <h2 id="payTitle">Buy this template</h2>
+      <button type="button" class="x" id="payClose" aria-label="Close">×</button>
+    </div>
+    <p class="for"><strong id="payItem"></strong> · <span class="amt" id="payAmt"></span></p>
+    <ol class="dsteps">
+      <li><h3 data-st="0"></h3><p data-sd="0"></p>
+        <fieldset class="pick" id="pick"><legend class="sr">Payment method</legend></fieldset></li>
+      <li><h3 data-st="1"></h3><p data-sd="1"></p>
+        <div class="qr dqr" id="dQr"></div>
+        <dl class="acct">
+          <div><dt>Pay to</dt><dd id="dMethod"></dd></div>
+          <div><dt>Account name</dt><dd id="dName"></dd></div>
+          <div><dt>Number</dt><dd><span id="dNum"></span><button type="button" class="mini" id="copyNum">Copy</button></dd></div>
+          <div><dt>Amount</dt><dd id="dAmt"></dd></div>
+        </dl></li>
+      <li><h3 data-st="2"></h3><p data-sd="2"></p></li>
+      <li><h3 data-st="3"></h3><p data-sd="3"></p>
+        <label class="chk"><input type="checkbox" id="didPay"> I've sent my payment</label>
+        <div class="after" id="after" hidden>
+          <label for="orderMsg">Copy this message and send it with your receipt:</label>
+          <textarea id="orderMsg" readonly></textarea>
+          <div class="btns">
+            <button type="button" class="btn ghost" id="copyMsg">Copy message</button>
+            <a class="btn" data-msg href="#" target="_blank" rel="noopener">Message us</a>
+          </div>
+          <p class="ok" id="copyOk" aria-live="polite"></p>
+        </div></li>
+    </ol>
+  </div>
+</dialog>
+<div class="fall" id="fall" aria-hidden="true"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script src="supabase-config.js"></script>
+<script src="printella-data.js"></script>
+<script>
+(async()=>{
+/* ===== Printella data (Supabase or demo): see printella-data.js ===== */
+const {DEFAULT_SETTINGS,DEFAULT_FAQS,getMode,connect,watch,add,watchSettings,esc,safeUrl,safeImg}=window.Printella;
+
+/* ===== Page ===== */
+
+/* The 4 buying steps show in BOTH the Buy now window and the How to buy page. Edit them in admin > Website content. */
+const CURRENCY='₱';
+const PALETTES=[['babypink','Baby pink','#F8C8DC'],['blush','Blush','#F4C2C2'],['rose','Rose','#F2B5C4'],['cottoncandy','Cotton candy','#FFBCD9'],['coral','Coral','#F7B7A3'],['peach','Peach','#FFD3B6'],['apricot','Apricot','#FBCEB1'],['orange','Pastel orange','#FFC99E'],['butter','Butter','#FCEFB4'],['lemon','Lemon','#FFF6A6'],['mint','Mint','#BFEBD5'],['pistachio','Pistachio','#D3EBC0'],['matcha','Matcha','#C8DBA9'],['sage','Sage','#C5D3B5'],['teal','Teal','#A6DCD6'],['seafoam','Seafoam','#B4E7DC'],['aqua','Aqua','#B3E8EC'],['sky','Sky blue','#BFE1F7'],['babyblue','Baby blue','#C9DFF2'],['periwinkle','Periwinkle','#C6CBF4'],['lavender','Lavender','#D6CBF3'],['lilac','Lilac','#DDC5E3'],['purple','Pastel purple','#CDB6E3'],['mauve','Mauve','#DDB8CC'],['cream','Cream','#FBF3DC'],['beige','Beige','#EADBC8'],['latte','Latte','#DFC8AF'],['taupe','Taupe','#D6CCC2'],['white','White','#ffffff'],['black','Black','#1f1d22']];
+const CUR_FILL={babypink:'#dab0c2',blush:'#d7abab',rose:'#d59fac',cottoncandy:'#e0a5bf',coral:'#d9a18f',peach:'#e0baa0',apricot:'#ddb59c',orange:'#e0b18b',butter:'#ded29e',lemon:'#e0d892',mint:'#a8cfbb',pistachio:'#bacfa9',matcha:'#b0c195',sage:'#adba9f',teal:'#92c2bc',seafoam:'#9ecbc2',aqua:'#9eccd0',sky:'#a8c6d9',babyblue:'#b1c4d5',periwinkle:'#aeb3d7',lavender:'#bcb3d6',lilac:'#c2adc8',purple:'#b4a0c8',mauve:'#c2a2b4',cream:'#ddd6c2',beige:'#cec1b0',latte:'#c4b09a',taupe:'#bcb4ab',black:'#ffb3cf',white:'#ff9ec0'};
+const FX_SHAPES=['heart','star','sparkle','ribbon','flower'];
+
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heartNum=n=>`<span class="num"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><b>${n}</b></span>`;
+let settings=DEFAULT_SETTINGS;
+
+/* ---- Colors + cute cursor ---- */
+$('palList').insertAdjacentHTML('beforeend',PALETTES.map(([id,label,c])=>`<label class="opt" title="${label}"><input type="radio" name="pal" value="${id}" aria-label="${label}"><span class="sw" style="background:${c}"></span></label>`).join(''));
+
+/* ---- Falling designs ---- */
+const FALLS=[['off','No falling',['off']],['christmas','Christmas',['santa','tree','parol','cane','gift','snow']],['snow','Snow',['snow']],['newyear','New Year',['star','sparkle','confetti']],['valentine',"Valentine's",['heart','letter','rose']],['party','Birthday and party',['balloon','confetti','cupcake']],['spring','Spring flowers',['petal','daisy','butterfly']],['rainy','Rainy day',['drop','cloud','umbrella']],['halloween','Halloween',['pumpkin','ghost','candy']],['grad','Graduation',['cap','diploma','star']],['school','Back to school',['pencil','crayon','notebook']],['sweets','Printella sweets',['ribbon','heart','star','sparkle']]];
+const PASTEL=['#f8a5c2','#ffc99e','#fce38a','#a8e6cf','#9fd3f5','#c5b3f0','#f7b7a3'];
+const symId=n=>['star','sparkle','heart','ribbon'].includes(n)?'s-'+n:'f-'+n;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const itemColor=n=>n==='star'?'#ffd36b':(n==='heart'||n==='ribbon')?pick(['#f8a5c2','#f4a3b4','#ef8fa3','#ffbcd9']):pick(PASTEL);
+$('fallList').insertAdjacentHTML('beforeend',FALLS.map(([id,name,items])=>`<label class="opt" title="${name}"><input type="radio" name="fall" value="${id}" aria-label="${name}"><span class="fi"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true" style="color:${itemColor(items[0])}"><use href="#${symId(items[0])}"/></svg></span></label>`).join(''));
+let fall='off';
+function buildFall(){
+  const box=$('fall');box.innerHTML='';
+  const pack=FALLS.find(f=>f[0]===fall);
+  if(!pack||fall==='off'||reduce)return;
+  const items=pack[2],n=innerWidth<600?10:16;let h='';
+  for(let i=0;i<n;i++){
+    const it=items[i%items.length],small=it==='snow'||it==='confetti'||it==='petal'||it==='drop';
+    const size=Math.round((small?16:26)+Math.random()*12),dur=(9+Math.random()*9).toFixed(1),sw=(2.4+Math.random()*2).toFixed(1);
+    h+=`<div class="f" style="left:${(Math.random()*98).toFixed(1)}%;animation-duration:${dur}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s"><svg class="ico" viewBox="0 0 32 32" style="width:${size}px;height:${size}px;color:${itemColor(it)};animation-duration:${sw}s;animation-delay:-${(Math.random()*sw).toFixed(1)}s"><use href="#${symId(it)}"/></svg></div>`;
+  }
+  box.innerHTML=h;
+}
+function setFall(id,save){
+  fall=FALLS.some(f=>f[0]===id)?id:'off';
+  const r=document.querySelector(`input[name=fall][value="${fall}"]`);if(r)r.checked=true;
+  if(save)store.set('printella-fall',fall);buildFall();
+}
+setFall(store.get('printella-fall')||'off');
+$('fallList').addEventListener('change',e=>setFall(e.target.value,true));
+let pal='teal',cute=true;
+function setPal(id,save){
+  pal=PALETTES.some(p=>p[0]===id)?id:'teal';root.dataset.palette=pal;
+  const r=document.querySelector(`input[name=pal][value="${pal}"]`);if(r)r.checked=true;
+  if(save)store.set('printella-color',pal);applyCute();
+}
+function applyCute(){
+  $('cuteSw').setAttribute('aria-checked',String(cute));
+  root.classList.toggle('cute',cute);
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 32 32'><path d='M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z' fill='${CUR_FILL[pal]}' stroke='#5a2a40' stroke-width='2' stroke-linejoin='round'/><ellipse cx='10' cy='11' rx='2.2' ry='1.4' fill='white'/></svg>`;
+  root.style.setProperty('--cur',`url("data:image/svg+xml,${encodeURIComponent(svg)}") 15 15, auto`);
+}
+const savedCute=store.get('printella-cute');
+cute=savedCute===null?!reduce:savedCute==='1';
+setPal(store.get('printella-color')||'teal');
+$('palList').addEventListener('change',e=>setPal(e.target.value,true));
+$('cuteSw').addEventListener('click',()=>{cute=!cute;store.set('printella-cute',cute?'1':'0');applyCute()});
+const cz=$('cz');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cz.open){cz.open=false;cz.querySelector('summary').focus()}});
+document.addEventListener('click',e=>{if(cz.open&&!cz.contains(e.target))cz.open=false});
+
+const fx=$('fx');let lastTrail=0;
+function pop(x,y,dx,dy,size,dur){
+  if(fx.childElementCount>40)return;
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox','0 0 32 32');s.setAttribute('class','ico');
+  s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;color:${CUR_FILL[pal]}`;
+  s.innerHTML=`<use href="#s-${FX_SHAPES[Math.floor(Math.random()*FX_SHAPES.length)]}"/>`;fx.appendChild(s);
+  const a=s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(1) rotate(${(Math.random()-.5)*90}deg)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.8,.3,1)'});
+  a.onfinish=()=>s.remove();
+}
+document.addEventListener('pointerdown',e=>{
+  if(!cute||reduce)return;
+  for(let i=0;i<6;i++){const ang=Math.PI*2*i/6+Math.random()*.5,d=36+Math.random()*26;pop(e.clientX,e.clientY,Math.cos(ang)*d,Math.sin(ang)*d,14+Math.random()*8,700)}
+});
+document.addEventListener('pointermove',e=>{
+  if(!cute||reduce||e.pointerType!=='mouse')return;
+  const now=performance.now();if(now-lastTrail<90)return;lastTrail=now;
+  pop(e.clientX+6,e.clientY+10,(Math.random()-.5)*16,20+Math.random()*14,12,800);
+});
+
+/* ---- Drawings ---- */
+const THUMBS={
+  planner:`<rect x="10" y="6" width="100" height="128" rx="16" fill="var(--paper)" stroke-width="2.5"/><rect x="18" y="14" width="84" height="112" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><g fill="var(--soft)" stroke="none"><rect x="24" y="40" width="34" height="26" rx="8"/><rect x="62" y="40" width="34" height="26" rx="8"/><rect x="24" y="72" width="34" height="26" rx="8"/><rect x="62" y="72" width="34" height="26" rx="8"/><rect x="24" y="104" width="72" height="14" rx="7"/></g><rect x="36" y="22" width="48" height="9" rx="4.5" fill="var(--accent)" stroke="none"/>`,
+  list:`<rect x="10" y="6" width="100" height="128" rx="16" fill="var(--paper)" stroke-width="2.5"/><rect x="26" y="18" width="56" height="10" rx="5" fill="var(--accent)" stroke="none"/>${[40,58,76,94,112].map(y=>`<use href="#s-heart" x="22" y="${y-2}" width="14" height="14" style="color:var(--soft)"/><rect x="42" y="${y+2}" width="54" height="7" rx="3.5" fill="var(--soft)" stroke="none"/>`).join('')}`,
+  card:`<rect x="14" y="12" width="92" height="122" rx="16" fill="var(--paper)" stroke-width="2.5"/><rect x="22" y="20" width="76" height="106" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><use href="#s-heart" x="47" y="36" width="26" height="26" style="color:var(--accent)"/><rect x="34" y="72" width="52" height="8" rx="4" fill="var(--soft)" stroke="none"/><rect x="40" y="88" width="40" height="6" rx="3" fill="var(--soft)" stroke="none"/><rect x="42" y="104" width="36" height="12" rx="6" fill="var(--accent)" stroke="none"/><use href="#s-ribbon" x="40" y="-4" width="40" height="40" style="color:var(--accent)"/>`,
+  social:`<rect x="10" y="20" width="100" height="100" rx="18" fill="var(--paper)" stroke-width="2.5"/><circle cx="60" cy="62" r="24" fill="var(--accent)"/><circle cx="52" cy="59" r="3" fill="var(--ink)" stroke="none"/><circle cx="68" cy="59" r="3" fill="var(--ink)" stroke="none"/><path d="M55 67q5 4 10 0" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="32" y="98" width="56" height="8" rx="4" fill="var(--soft)" stroke="none"/>`,
+  kit:`<rect x="26" y="4" width="84" height="106" rx="16" fill="var(--soft)" stroke-width="2.5"/><rect x="18" y="16" width="84" height="106" rx="16" fill="var(--paper)" stroke-width="2.5"/><rect x="10" y="28" width="84" height="106" rx="16" fill="var(--paper)" stroke-width="2.5"/><rect x="20" y="38" width="64" height="36" rx="10" fill="var(--accent)" stroke="none"/><use href="#s-star" x="40" y="44" width="24" height="24" style="color:var(--paper)"/><rect x="22" y="86" width="56" height="8" rx="4" fill="var(--soft)" stroke="none"/><rect x="22" y="102" width="40" height="8" rx="4" fill="var(--soft)" stroke="none"/>`
+};
+const FIND_ICONS={
+  paper:`<rect x="16" y="8" width="44" height="56" rx="8" fill="var(--paper)" stroke-width="2.5" transform="rotate(-8 38 36)"/><rect x="22" y="12" width="44" height="56" rx="8" fill="var(--paper)" stroke-width="2.5"/><use href="#s-heart" x="34" y="28" width="20" height="20" style="color:var(--accent)"/>`,
+  cutter:`<circle cx="22" cy="54" r="9" fill="var(--paper)" stroke-width="2.5"/><circle cx="50" cy="54" r="9" fill="var(--paper)" stroke-width="2.5"/><path d="M28 47L52 10M44 47L20 10" fill="none" stroke-width="3.5"/><circle cx="36" cy="30" r="2.5" fill="var(--accent)"/>`,
+  tape:`<circle cx="36" cy="36" r="24" fill="var(--accent)" stroke-width="2.5"/><circle cx="36" cy="36" r="10" fill="var(--paper)" stroke-width="2.5"/><path d="M58 44l10 16-14-4z" fill="var(--accent)" stroke-width="2"/>`,
+  other:`<path d="M14 26h44l-4 36H18z" fill="var(--accent)" stroke-width="2.5"/><path d="M26 26c0-10 4-14 10-14s10 4 10 14" fill="none" stroke-width="2.5"/><use href="#s-heart" x="28" y="34" width="16" height="16" style="color:var(--paper)"/>`
+};
+
+/* ---- Templates + favorites ---- */
+const grid=$('grid'),count=$('count'),q=$('q');
+let filter='all',TEMPLATES=[];
+const isPaid=t=>Number(t.price)>0;
+let favs=new Set();try{favs=new Set(JSON.parse(store.get('printella-favs')||'[]'))}catch(e){}
+function cardHTML(t){
+  const paid=isPaid(t),img=safeImg(t.image),price=esc(Number(t.price)||0),on=favs.has(t.id);
+  return `<li class="card paper"><span class="tape" aria-hidden="true"></span>
+    <div class="thumb"><button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[t.kind]||THUMBS.planner}</svg>`}</div>
+    <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>
+    <div class="row"><span class="price">${paid?CURRENCY+price:'Free'}</span>
+    ${paid?`<button type="button" class="btn" data-buy="${esc(t.id)}" aria-label="Buy ${esc(t.name)} for ${CURRENCY}${price}">Buy now</button>`
+    :`<a class="btn" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener" aria-label="Download ${esc(t.name)}">Download</a>`}</div></div></li>`;
+}
+function render(){
+  const term=q.value.trim().toLowerCase();
+  const list=TEMPLATES.filter(t=>(filter==='all'||(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
+  const empty=filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates match that search.':'New templates are coming soon!');
+  grid.innerHTML=list.length?list.map(cardHTML).join(''):`<li class="empty">${empty}</li>`;
+  count.textContent=`Showing ${list.length} of ${TEMPLATES.length}`;
+  $('favN').textContent=TEMPLATES.filter(t=>favs.has(t.id)).length;
+  const featured=TEMPLATES.filter(t=>t.featured);
+  const mixd=[...TEMPLATES.filter(t=>!isPaid(t)).slice(0,2),...TEMPLATES.filter(isPaid).slice(0,2)];
+  const home=(featured.length?featured:(mixd.length>=4?mixd:TEMPLATES)).slice(0,4);
+  $('homeGrid').innerHTML=home.length?home.map(cardHTML).join(''):'<li class="empty">New templates are coming soon!</li>';
+}
+function setFilter(f){filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));render()}
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.f)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.go)));
+q.addEventListener('input',render);
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-fav]');if(!f)return;
+  const id=f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);
+  store.set('printella-favs',JSON.stringify([...favs]));
+  const on=favs.has(id);
+  document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>b.setAttribute('aria-pressed',String(on)));
+  $('favN').textContent=TEMPLATES.filter(t=>favs.has(t.id)).length;
+  if(filter==='fav')render();
+});
+
+/* ---- Tabs ---- */
+const pages=[...document.querySelectorAll('.page')],ROUTES=pages.map(p=>p.dataset.route);
+let curRoute=null;
+function route(first){
+  const h=decodeURIComponent(location.hash.slice(1));
+  const r=h===''?'home':h;
+  if(!ROUTES.includes(r))return;
+  if(r===curRoute)return;
+  curRoute=r;
+  pages.forEach(p=>p.hidden=p.dataset.route!==r);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const cur=document.querySelector('nav a[aria-current]');if(cur){const nv=cur.closest('nav');nv.scrollTo({left:cur.offsetLeft-(nv.clientWidth-cur.offsetWidth)/2,behavior:'smooth'})}
+  const pg=pages.find(p=>p.dataset.route===r);
+  document.title=r==='home'?'Printella Templates':`${pg.dataset.title} · Printella`;
+  if(!first){window.scrollTo(0,0);const hd=pg.querySelector('h1,h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}}
+  if(cz.open)cz.open=false;
+}
+addEventListener('hashchange',()=>route(false));
+route(true);
+
+/* ---- Finds ---- */
+function renderFinds(list){
+  $('fgrid').innerHTML=list.length?list.map(f=>{
+    const img=safeImg(f.image);
+    return `<li class="fcard paper"><span class="tape" aria-hidden="true"></span>
+    <div class="fimg">${f.store?`<span class="store">${esc(f.store)}</span>`:''}${img?`<img src="${esc(img)}" alt="">`:`<svg class="ico" viewBox="0 0 72 72" aria-hidden="true">${FIND_ICONS[f.kind]||FIND_ICONS.other}</svg>`}</div>
+    <div class="fbody"><h3>${esc(f.name)}</h3>${f.note?`<p>${esc(f.note)}</p>`:''}
+    <div class="row"><span class="meta">${f.price?`About ${esc(f.price)}`:''}</span><a class="btn" href="${esc(safeUrl(f.link))}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Check out ${esc(f.name)}${f.store?' on '+esc(f.store):''}">${f.store?`View on ${esc(f.store)}`:'View item'}</a></div></div></li>`;
+  }).join(''):'<li class="empty">Our favorite finds are coming soon!</li>';
+}
+
+/* ---- Thank-you notes ---- */
+const marq=$('marq'),track=$('track'),pauseBtn=$('pauseBtn');
+function noteCard(n,hidden){
+  return `<article class="ncard paper"${hidden?' aria-hidden="true"':''}><span class="tape" aria-hidden="true"></span><p>${esc(n.message)}</p><footer><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>${esc(n.name||'A happy buyer')}</footer></article>`;
+}
+function renderNotes(list){
+  list=list.filter(n=>!n.hidden&&n.message).slice(0,30);
+  if(!list.length){track.innerHTML='<p class="nempty">No notes yet. Be the first to leave a thank-you message!</p>';marq.classList.add('static');pauseBtn.hidden=true;return}
+  const moving=list.length>=3;
+  marq.classList.toggle('static',!moving);pauseBtn.hidden=!moving;
+  track.innerHTML=list.map(n=>noteCard(n,false)).join('')+(moving?list.map(n=>noteCard(n,true)).join(''):'');
+  track.style.setProperty('--dur',Math.max(25,list.length*7)+'s');
+}
+pauseBtn.addEventListener('click',()=>{const p=!marq.classList.contains('paused');marq.classList.toggle('paused',p);pauseBtn.setAttribute('aria-pressed',String(p));pauseBtn.textContent=p?'Play':'Pause'});
+const nText=$('nText');
+nText.addEventListener('input',()=>{$('nCnt').textContent=`${nText.value.length} / 300`});
+$('nform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const message=nText.value.trim(),name=$('nName').value.trim().slice(0,40);
+  if(!message){$('nMsg').textContent='Please write your message first.';nText.focus();return}
+  const last=+store.get('printella-note-at')||0;
+  if(Date.now()-last<60000){$('nMsg').textContent='Thank you! Please wait a minute before posting another note.';return}
+  $('nBtn').disabled=true;
+  try{
+    await add('notes',{name,message:message.slice(0,300),hidden:false});
+    store.set('printella-note-at',String(Date.now()));
+    nText.value='';$('nCnt').textContent='0 / 300';
+    $('nMsg').textContent=getMode()==='live'?'Thank you so much! Your note is now on the board.':'Preview only: notes are saved for real once the site is connected to Supabase.';
+  }catch(err){$('nMsg').textContent="Sorry, your note didn't go through. Please try again.";console.warn(err)}
+  $('nBtn').disabled=false;
+});
+
+/* ---- Steps, website words and FAQ (editable in the admin panel) ---- */
+function renderSteps(steps){
+  steps=[0,1,2,3].map(i=>steps[i]||Printella.DEFAULT_CONTENT.steps[i]);
+  $('stepList').innerHTML=steps.map((s,i)=>`<li class="paper"><span class="tape" aria-hidden="true"></span>${heartNum(i+1)}<h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join('');
+  document.querySelectorAll('[data-st]').forEach(h=>h.innerHTML=heartNum(+h.dataset.st+1)+esc(steps[h.dataset.st].t));
+  document.querySelectorAll('[data-sd]').forEach(p=>p.textContent=steps[p.dataset.sd].d);
+}
+function applyContent(c){
+  document.querySelectorAll('[data-c]').forEach(el=>{const v=c[el.dataset.c];if(typeof v==='string'&&v.trim())el.textContent=v});
+  renderSteps(c.steps||[]);
+}
+/* In FAQ answers, [words in brackets] turn into a "message us" link. */
+function faqAnswer(text){
+  return esc(text).replace(/\[([^\]]{1,80})\]/g,(m,w)=>`<a href="${esc(safeUrl(settings.messageLink))}" data-msg target="_blank" rel="noopener">${w}</a>`);
+}
+let FAQS=DEFAULT_FAQS;
+function renderFaqs(){
+  const list=FAQS.filter(f=>!f.hidden&&f.question);
+  $('faqList').innerHTML=list.length?list.map(f=>`<details class="paper"><summary>${esc(f.question)}<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></summary><p>${faqAnswer(f.answer)}</p></details>`).join(''):'<p class="empty">No questions yet.</p>';
+}
+renderFaqs();
+
+/* ---- Buy now window ---- */
+const dlg=$('pay');let item=null,mIdx=0,lastBtn=null;
+const method=()=>settings.payMethods[mIdx]||settings.payMethods[0];
+function applySettings(){
+  applyContent(settings.content||Printella.DEFAULT_CONTENT);
+  const an=Object.assign({},DEFAULT_SETTINGS.announce,settings.announce||{});
+  $('annTitle').textContent=an.title||'Welcome to Printella!';$('annText').textContent=an.text||'';$('annText').hidden=!an.text;
+  const bl=String(an.btnLink||'').trim(),ok=an.btnText&&(/^#[a-z-]+$/.test(bl)||safeUrl(bl)!=='#');
+  $('annBtn').hidden=!ok;if(ok){$('annBtn').textContent=an.btnText;$('annBtn').href=bl.startsWith('#')?bl:safeUrl(bl);if(bl.startsWith('#')){$('annBtn').removeAttribute('target')}else{$('annBtn').target='_blank';$('annBtn').rel='noopener'}}
+  document.querySelectorAll('[data-msg]').forEach(a=>a.href=safeUrl(settings.messageLink));
+  document.querySelectorAll('[data-page]').forEach(a=>a.href=safeUrl(settings.pageLink));
+  $('pick').innerHTML='<legend class="sr">Payment method</legend>'+settings.payMethods.map((m,i)=>`<label><input type="radio" name="pm" value="${i}"${i===mIdx?' checked':''}><span>${esc(m.name)}</span></label>`).join('');
+  if(dlg.open)fillMethod();
+  if(typeof renderFaqs==='function')renderFaqs();
+}
+function fillMsg(){if(item)$('orderMsg').value=`Hi Printella! I paid ${CURRENCY}${Number(item.price)||0} via ${method().name} for "${item.name}".\nReference no.: \nMy name: `}
+function fillMethod(){
+  const m=method(),qr=safeImg(m.qr);
+  $('dQr').innerHTML=qr?`<img src="${esc(qr)}" alt="${esc(m.name)} QR code">`:`<p class="ph">${esc(m.name)} QR code goes here</p>`;
+  $('dMethod').textContent=m.name;$('dName').textContent=m.acctName;$('dNum').textContent=m.number;
+  $('copyNum').textContent='Copy';fillMsg();
+}
+function openPay(t){
+  item=t;const amt=CURRENCY+(Number(t.price)||0);
+  $('payItem').textContent=t.name;$('payAmt').textContent=amt;$('dAmt').textContent=amt;
+  $('didPay').checked=false;$('after').hidden=true;$('copyOk').textContent='';
+  fillMethod();
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+}
+function closePay(){if(dlg.close)dlg.close();else{dlg.removeAttribute('open');if(lastBtn)lastBtn.focus()}}
+dlg.addEventListener('close',()=>{if(lastBtn)lastBtn.focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const t=TEMPLATES.find(x=>x.id===b.dataset.buy);if(!t)return;lastBtn=b;openPay(t)});
+$('payClose').addEventListener('click',closePay);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closePay()});
+$('pick').addEventListener('change',e=>{mIdx=+e.target.value;fillMethod()});
+$('didPay').addEventListener('change',e=>{$('after').hidden=!e.target.checked});
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(err){return false}}
+$('copyNum').addEventListener('click',async()=>{$('copyNum').textContent=await copy(String(method().number).replace(/\s/g,''))?'Copied':'Copy failed'});
+$('copyMsg').addEventListener('click',async()=>{$('orderMsg').select();$('copyOk').textContent=await copy($('orderMsg').value)?'Copied! Now tap Message us and paste it.':"Copy didn't work here. Press and hold the text to copy it."});
+
+/* ---- Suggestion box ---- */
+const idea=$('sIdea');
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{idea.value=b.textContent;$('sErr').textContent='';idea.focus()}));
+$('sform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!idea.value.trim()){$('sErr').textContent='Please write your template idea first.';idea.focus();return}
+  $('sErr').textContent='';
+  const name=$('sName').value.trim();
+  const text=`Hi Printella! Free template suggestion:\n${idea.value.trim()}\nCategory: ${$('sCat').value}${name?`\nFrom: ${name}`:''}`;
+  $('sMsg').textContent=await copy(text)?'Your suggestion is copied! Open Messenger and paste it to send it to us.':'Open Messenger and type your suggestion there. Thank you!';
+  $('sDone').hidden=false;
+});
+$('yr').textContent=new Date().getFullYear();
+
+/* ---- Load data ---- */
+applySettings();render();
+await connect(false);
+const demo=getMode()!=='live';
+$('sampleNote').hidden=!demo;$('findSample').hidden=!demo;
+watchSettings(s=>{settings=s;if(mIdx>=settings.payMethods.length)mIdx=0;applySettings()});
+watch('templates',list=>{TEMPLATES=list.filter(t=>!t.hidden);render()},{publicOnly:true});
+watch('finds',list=>renderFinds(list.filter(f=>!f.hidden)),{publicOnly:true});
+watch('notes',renderNotes,{publicOnly:true});
+watch('faqs',list=>{FAQS=list;renderFaqs()},{publicOnly:true});
+})();
+</script>
+</body>
+</html>
