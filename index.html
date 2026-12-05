@@ -962,16 +962,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       <div class="pltimer"><span class="pltl">🔑 Your personalized code</span><span class="pltn plgc" id="plGotCode"></span>
         <button type="button" class="btn plsm" id="plGotCopy">📋 Copy my code</button></div>
       <p class="plexp">You'll need it to open your planner on another phone or computer. Please don't share it: anyone with your code can open your planner.</p>
-      <button type="button" class="plagain" id="plGotSkip">I already saved my code</button>
-      <div class="plpaste" id="plPasteBox" hidden>
-        <p class="plstep"><b>Step 2.</b> Paste your code below to open your planner.</p>
-        <div class="plrow"><label class="sr" for="plPasteIn">Paste your code</label><input class="field plcodein" id="plPasteIn" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste your code here"><button type="button" class="btn ghost" id="plPasteBtn">📋 Paste</button></div>
-        <p class="plmsg" id="plPasteMsg" role="status"></p>
-        <button type="button" class="btn" id="plGotOpen" hidden>Open my planner ♡</button>
-      </div>
+      <p class="plnext" id="plGotNext" hidden>✓ Copied! <b>Step 2.</b> Paste your code in the box below 👇 and your planner opens by itself.</p>
     </div>
     <form class="plcode" id="plForm" novalidate>
-      <label for="plCode">Already have your code?</label>
+      <label for="plCode" id="plCodeLbl">Already have your code?</label>
       <div class="plrow"><input class="field plcodein" id="plCode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PLAN-XXXX-XXXX"><button class="btn" type="submit" id="plGo">Open my planner</button></div>
       <p class="plmsg" id="plMsg" role="status"></p>
     </form>
@@ -1211,9 +1205,10 @@ textarea.pf{min-height:96px;resize:vertical}
 #plCols input:focus-visible+span{outline:2px solid var(--deep);outline-offset:3px}
 .placts{display:flex;flex-wrap:wrap;gap:8px}
 .plstep{margin:0 0 10px!important}
-.plpaste{margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
-.plpaste .plmsg.ok{color:var(--deep)}
-.plpaste #plGotOpen{margin-top:10px}
+#plGo[hidden]{display:none}
+.plnext{margin:12px 0 0!important;padding:10px 12px;border-radius:14px;background:var(--paper);font-weight:700}
+.plmsg.ok{color:var(--deep)}
+.plcode.plnew{padding:14px;border:2px solid var(--deep);border-radius:18px;margin-top:14px}
 .plrem{margin:0 0 16px!important;border:2px solid #f3a59d}
 .plrem h3{display:flex;align-items:center;gap:8px}
 .plremn{font:800 13px var(--ufont);background:#ffd9d6;color:#8a1c14;border-radius:999px;padding:2px 10px}
@@ -2279,7 +2274,7 @@ async function plPut(item){
   const i=plItems.findIndex(x=>x.id===id);if(i>=0)plItems[i]=saved;else plItems.push(saved);return saved;
 }
 function plFail(e){console.warn(e);if(e&&e.message==='bad_code'){plClose();plLogout(true);plMsg('Your code is not active anymore. Please message us.',true);return ''}return plErrText(e)}
-$('plForm').addEventListener('submit',e=>{e.preventDefault();const v=$('plCode').value.trim().toUpperCase();if(v.replace(/[^A-Z0-9]/g,'').length<8){plMsg('Please type the code we gave you, like PLAN-XXXX-XXXX.',true);return}plLogin(v)});
+$('plForm').addEventListener('submit',e=>{e.preventDefault();if(plGotCode)return;clearInterval(plOpenT);const v=$('plCode').value.trim().toUpperCase();if(v.replace(/[^A-Z0-9]/g,'').length<8){plMsg('Please type the code we gave you, like PLAN-XXXX-XXXX.',true);return}plLogin(v)});
 /* Username request: lasts 1 hour, remembered on this device */
 const PLR_KEY='printella-plan-req';let plrT=0;
 function plReqState(){
@@ -2309,31 +2304,25 @@ $('plReqForm').addEventListener('submit',async e=>{e.preventDefault();
     m.textContent=c==='taken'?`Sorry, "${u}" is already taken. Please choose another username.`:c==='bad_name'?'Please use 2 to 30 characters.':c==='too_many'?'Too many requests right now. Please try again later.':"Sorry, that didn't go through. Check your internet and try again."}
   b.disabled=false;
 });
-/* New code (instant mode): step 1 copy it, step 2 paste it, then it opens after a short pause.
+/* New code (instant mode): step 1 copy it, step 2 paste it in the code box below. It opens only after the code is pasted, with a short pause.
    The code is kept as "new" (not logged in) so coming back to the page shows it again instead of opening the planner. */
 let plGotCode='',plOpenT=0;
 const plNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function plGotShow(u,code){plGotCode=code;$('plGotUser').textContent=u;$('plGotCode').textContent=code;
-  $('plReqForm').hidden=true;$('plForm').hidden=true;$('plWait').hidden=true;$('plGot').hidden=false;
-  $('plPasteBox').hidden=true;$('plGotSkip').hidden=false;$('plPasteIn').value='';$('plPasteMsg').textContent='';$('plGotOpen').hidden=true}
+  $('plReqForm').hidden=true;$('plWait').hidden=true;$('plGot').hidden=false;$('plGotNext').hidden=true;
+  $('plForm').hidden=false;$('plForm').classList.add('plnew');$('plCodeLbl').textContent='Step 2. Paste your code here';$('plCode').placeholder='Paste your code here';$('plGo').hidden=true;$('plCode').value='';plMsg('')}
+function plGotDone(){plGotCode='';$('plGot').hidden=true;$('plForm').classList.remove('plnew');$('plCodeLbl').textContent='Already have your code?';$('plCode').placeholder='PLAN-XXXX-XXXX';$('plGo').hidden=false;$('plReqForm').hidden=false;$('plUser').value=''}
 function plNewState(){if(plCode||plOpen)return;let r=null;try{r=JSON.parse(store.get(PLN_KEY)||'null')}catch(e){}if(r&&r.code&&$('plGot').hidden)plGotShow(r.u||'',r.code)}
-function plPasteStep(){$('plPasteBox').hidden=false;$('plGotSkip').hidden=true}
 const plCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
-$('plGotCopy').addEventListener('click',async()=>{const b=$('plGotCopy'),ok=await plCopy(plGotCode);b.textContent=ok?'Copied ✓':'Press and hold the code to copy';setTimeout(()=>b.textContent='📋 Copy my code',2500);if(ok)plPasteStep()});
-$('plGotSkip').addEventListener('click',()=>{plPasteStep();$('plPasteIn').focus()});
-function plPasteCheck(){
-  clearInterval(plOpenT);const m=$('plPasteMsg'),v=plNorm($('plPasteIn').value),want=plNorm(plGotCode);m.classList.remove('bad','ok');$('plGotOpen').hidden=true;
-  if(!v){m.textContent='';return}
-  if(v!==want){m.textContent=v.length>=want.length?"That's not the same code. Please copy it again and paste it here.":'';if(v.length>=want.length)m.classList.add('bad');return}
-  m.classList.add('ok');$('plGotOpen').hidden=false;$('plPasteIn').blur();let n=3;
-  const t=()=>{if(n<=0){clearInterval(plOpenT);plGotGo();return}m.textContent=`✓ Code pasted! Opening your planner in ${n}…`;n--};t();plOpenT=setInterval(t,1000)}
-$('plPasteIn').addEventListener('input',plPasteCheck);
-$('plPasteBtn').addEventListener('click',async()=>{const m=$('plPasteMsg');
-  try{const t=await navigator.clipboard.readText();$('plPasteIn').value=t.trim();plPasteCheck()}
-  catch(e){m.classList.remove('ok');m.classList.add('bad');m.textContent='Press and hold the box above, then tap Paste.';$('plPasteIn').focus()}});
-function plGotGo(){clearInterval(plOpenT);if(plNorm($('plPasteIn').value)!==plNorm(plGotCode))return;$('plGot').hidden=true;$('plForm').hidden=false;$('plReqForm').hidden=false;$('plUser').value='';plLogin(plGotCode)}
-$('plGotOpen').addEventListener('click',plGotGo);
+$('plGotCopy').addEventListener('click',async()=>{const b=$('plGotCopy'),ok=await plCopy(plGotCode);b.textContent=ok?'Copied ✓':'Press and hold the code to copy';setTimeout(()=>b.textContent='📋 Copy my code',2500);if(ok)$('plGotNext').hidden=false});
+/* Pasting a full code in the code box opens the planner after 3 seconds */
+$('plCode').addEventListener('input',()=>{
+  clearInterval(plOpenT);const v=plNorm($('plCode').value),m=$('plMsg');m.classList.remove('ok');
+  if(v.length<12){if(plGotCode||m.classList.contains('ok'))plMsg('');return}
+  if(plGotCode&&v!==plNorm(plGotCode)){plMsg("That's not the same code. Please copy it again and paste it here.",true);return}
+  plMsg('');m.classList.add('ok');$('plCode').blur();let n=3;
+  const t=()=>{if(n<=0){clearInterval(plOpenT);m.classList.remove('ok');const c=$('plCode').value.trim().toUpperCase();if(plGotCode)plGotDone();plLogin(c);return}m.textContent=`✓ Code pasted! Opening your planner in ${n}…`;n--};t();plOpenT=setInterval(t,1000)});
 $('plMyCode').addEventListener('click',()=>{const b=$('plMyCode'),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);$('plMyVal').textContent=plCode;$('plMy').hidden=!open});
 $('plMyCopy').addEventListener('click',async()=>{plNote(await plCopy(plCode)?'Code copied ✓':'Press and hold the code to copy')});
 $('plAgain').addEventListener('click',()=>{try{localStorage.removeItem(PLR_KEY)}catch(e){}$('plUser').value='';$('plReqMsg').textContent='';plReqState();$('plUser').focus()});
