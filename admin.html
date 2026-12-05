@@ -171,6 +171,18 @@ textarea.field{min-height:90px;resize:vertical}
 .grrow{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto!important}
 .grrow small{display:block;font-size:12px;color:var(--muted);margin:0 4px 2px;font-weight:700}
 @media(max-width:700px){.grrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.grrow>:first-child{grid-column:1/-1}}
+.eye{min-width:96px}
+.catrow.off .field{opacity:.55;text-decoration:line-through}
+.catrow .hidpill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#ffe1e6;color:#8a1c33;font-size:12px;font-weight:800}
+.prrow{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) auto!important}
+.bdrow{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.7fr) auto!important}
+.tprow{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto!important;align-items:start!important}
+.tprow textarea{min-height:70px}
+@media(max-width:700px){.prrow,.bdrow,.tprow{grid-template-columns:minmax(0,1fr)!important}}
+.tglist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tglist small{display:block;font-weight:600;color:var(--muted);font-size:13px}
+@media(max-width:700px){.tglist{grid-template-columns:minmax(0,1fr)}}
+.stars{color:#e0a000;letter-spacing:1px}
 .vhead{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
 .vcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .vcard{padding:14px;border-radius:18px;background:var(--soft)}
@@ -198,7 +210,12 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-notes" aria-controls="p-notes" aria-selected="false">Thank-you notes<span class="count" id="c-notes">0</span></button>
     <button role="tab" id="t-faqs" aria-controls="p-faqs" aria-selected="false">FAQ<span class="count" id="c-faqs">0</span></button>
     <button role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false">Customer photos<span class="count" id="c-photos">0</span></button>
+    <button role="tab" id="t-orders" aria-controls="p-orders" aria-selected="false">Orders<span class="count" id="c-orders">0</span></button>
+    <button role="tab" id="t-reviews" aria-controls="p-reviews" aria-selected="false">Reviews<span class="count" id="c-reviews">0</span></button>
+    <button role="tab" id="t-subs" aria-controls="p-subs" aria-selected="false">Mailing list<span class="count" id="c-subs">0</span></button>
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
+    <button role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop tools</button>
+    <button role="tab" id="t-tips" aria-controls="p-tips" aria-selected="false">Printing tips</button>
     <button role="tab" id="t-banner" aria-controls="p-banner" aria-selected="false">Moving banner<span class="count" id="c-banner">Off</span></button>
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
@@ -218,7 +235,7 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-cats" role="tabpanel" aria-labelledby="t-cats" hidden>
     <form class="setcard paper" id="catForm" novalidate style="max-width:860px">
-      <div><h2>Template categories</h2><p class="hint" style="margin:0">Add, rename, reorder or delete your categories. Changes save by themselves and show on your website's Templates page right away. They also show in the Category list when you add a template.</p></div>
+      <div><h2>Template categories</h2><p class="hint" style="margin:0">Add, rename or reorder your categories. Tap the eye to hide a category: its button and its templates disappear from the website until you show it again. Changes save by themselves and show on your website's Templates page right away. They also show in the Category list when you add a template.</p></div>
       <ul class="catrows" id="catRows"></ul>
       <div class="catadd"><label class="sr" for="catNew">New category name</label><input class="field" id="catNew" maxlength="40" placeholder="New category, like Birthday or Teachers"><button class="btn ghost" type="button" id="catAddBtn">+ Add category</button></div>
       <p class="hint" id="catDirty" aria-live="polite" style="margin:0;font-weight:700">Changes save by themselves.</p>
@@ -243,6 +260,74 @@ textarea.field{min-height:90px;resize:vertical}
         <ul class="items" id="l-photos"></ul>
       </div>
     </div>
+  </section>
+
+  <section class="panel" id="p-orders" role="tabpanel" aria-labelledby="t-orders" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-orders-title">Add an order</h2><p class="hint" style="margin:0 0 12px">When someone pays, add their order here with the username they gave you. They can type that username on the Home page ("Check my order") to see its progress. Update the status as you go.</p><form id="f-orders" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Orders</h2><label class="sr" for="s-orders">Search orders</label><input class="field" id="s-orders" type="search" placeholder="Search…"></div>
+        <ul class="items" id="l-orders"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-reviews" role="tabpanel" aria-labelledby="t-reviews" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-reviews-title">Add a review</h2><p class="hint" style="margin:0 0 12px">Reviews that buyers send from the website wait here until you tap <b>Approve</b>. You can also add a review someone sent you on Messenger.</p><form id="f-reviews" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Reviews</h2><label class="sr" for="s-reviews">Search reviews</label><input class="field" id="s-reviews" type="search" placeholder="Search…"></div>
+        <ul class="items" id="l-reviews"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-subs" role="tabpanel" aria-labelledby="t-subs" hidden>
+    <div class="setcard paper" style="max-width:860px">
+      <div class="vhead"><div><h2>Mailing list</h2><p class="hint" style="margin:0">People who joined your list on the Home page ("Join our list"). Message them when you have new templates, freebies or sales. Only use their contact for Printella news.</p></div><button class="btn ghost sm" type="button" id="subCopy">Copy all</button></div>
+      <ul class="items" id="l-subs"></ul>
+    </div>
+  </section>
+
+  <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" hidden>
+    <form class="setcard paper" id="shopForm" novalidate style="max-width:980px">
+      <div><h2>Shop status</h2><p class="hint" style="margin:0">A little colored dot under the greeting on the Home page, so buyers know how fast you'll reply. It also shows in the Buy window when you're busy or on a break.</p></div>
+      <div class="paygrid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+        <div><label class="lbl" for="shStatus">Status</label><select class="field" id="shStatus"><option value="open">🟢 Open</option><option value="busy">🟠 Busy</option><option value="break">🔴 On a break</option><option value="hide">Don't show</option></select></div>
+        <div><label class="lbl" for="shText">Message (optional)</label><input class="field" id="shText" maxlength="100" placeholder="We're open! Messages are answered quickly."></div>
+      </div>
+
+      <div style="margin-top:10px"><h2>Promo codes</h2><p class="hint" style="margin:0 0 8px">Shown on the Home page with a Copy button. Buyers add the code to their order message, and you give the discount when you check their payment.</p>
+      <label class="chk"><input type="checkbox" id="prShow"> Show promo codes on the Home page</label>
+      <ul class="catrows" id="prRows"></ul><button class="btn ghost sm" type="button" id="prAdd" style="margin-top:10px">+ Add a promo code</button></div>
+
+      <div style="margin-top:10px"><h2>Bundle deals</h2><p class="hint" style="margin:0 0 8px">Packs like "Any 3 planners for ₱99". Buyers tap "Message us to order".</p>
+      <label class="chk"><input type="checkbox" id="bdShow"> Show bundle deals on the Home page</label>
+      <ul class="catrows" id="bdRows"></ul><button class="btn ghost sm" type="button" id="bdAdd" style="margin-top:10px">+ Add a bundle</button></div>
+
+      <div style="margin-top:10px"><h2>Home page extras</h2><p class="hint" style="margin:0 0 8px">Turn each one on or off.</p>
+      <div class="tglist">
+        <label class="chk"><input type="checkbox" id="shPopular"> <span><b>"Popular" ribbon</b><small>On the 3 templates people open most (needs at least 3 visitors each).</small></span></label>
+        <label class="chk"><input type="checkbox" id="shTod"> <span><b>Template of the day</b><small>A different template is picked every day.</small></span></label>
+        <label class="chk"><input type="checkbox" id="shSteps"> <span><b>How to order</b><small>Shows your 4 buying steps (edit them in Website words).</small></span></label>
+        <label class="chk"><input type="checkbox" id="shReviews"> <span><b>Customer reviews</b><small>Approved reviews and the review form. Stars also show on template cards.</small></span></label>
+        <label class="chk"><input type="checkbox" id="shOrder"> <span><b>Check my order</b><small>Buyers type their username to see their order status (Orders tab).</small></span></label>
+        <label class="chk"><input type="checkbox" id="shJoin"> <span><b>Join our list</b><small>Collects emails or Messenger names (Mailing list tab).</small></span></label>
+      </div>
+      <div style="margin-top:10px"><label class="lbl" for="shJoinText">"Join our list" text</label><input class="field" id="shJoinText" maxlength="140"></div></div>
+      <p class="hint" style="margin:0">Sale prices are set on each template in the Templates tab. Favorites (hearts) and search are always on the Templates page.</p>
+      <div class="row"><button class="btn" type="submit">Save shop tools</button></div>
+    </form>
+  </section>
+
+  <section class="panel" id="p-tips" role="tabpanel" aria-labelledby="t-tips" hidden>
+    <form class="setcard paper" id="tipForm" novalidate style="max-width:900px">
+      <div><h2>Printing tips</h2><p class="hint" style="margin:0">A "Printing tips" page in your website's menu. Helpful for buyers, and it can bring visitors from Google.</p></div>
+      <label class="chk"><input type="checkbox" id="tpShow"> Show the Printing tips page</label>
+      <ul class="catrows" id="tpRows"></ul>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="tpAdd">+ Add a tip</button><button class="btn ghost sm" type="button" id="tpReset">Use original tips</button></div>
+      <div class="row"><button class="btn" type="submit">Save tips</button></div>
+    </form>
   </section>
 
   <section class="panel" id="p-extras" role="tabpanel" aria-labelledby="t-extras" hidden>
@@ -365,6 +450,7 @@ textarea.field{min-height:90px;resize:vertical}
         <div><h3>Where they came from (30 days)</h3><ul class="vlist" id="vSources"></ul></div>
         <div><h3>Phone or computer (30 days)</h3><ul class="vlist" id="vDevices"></ul></div>
       </div>
+      <div><h3>Most viewed templates (60 days)</h3><p class="hint" style="margin:0 0 8px">Counted when a visitor taps Download or Buy now. One count per visitor per template.</p><ul class="vlist" id="vTop"></ul></div>
       <p class="hint" style="margin:0">Tip: when you share your link, add <code>?from=TikTok</code> (or any name) to the end, for example <code>…/Printella-site/?from=TikTok</code>, and it shows up here as its own source.</p>
     </div>
   </section>
@@ -409,6 +495,7 @@ const FIELDS={
     {k:'name',label:'Template name',type:'text',req:true,ph:'Weekly Planner'},
     {k:'fmt',label:'Format / details',type:'text',ph:'Canva · 5×7 in'},
     {k:'price',label:'Price in pesos',type:'number',hint:'Type 0 for a free template.'},
+    {k:'sale_price',label:'Sale price (optional)',type:'optnum',ph:'Leave empty for no sale',hint:'Lower than the price, like 99. The website shows the old price crossed out and a "₱50 off" tag. Empty the box to end the sale.'},
     {k:'link',label:'Template link',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: this stays private to you, and buyers see your payment details instead.'},
     {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. The link above fills in by itself.'},
     {k:'image',label:'Preview image',type:'image'},
@@ -432,16 +519,30 @@ const FIELDS={
     {k:'sort',label:'Order number',type:'number',hint:'1 shows first. Questions with the same number keep their adding order.'},
     {k:'hidden',label:'Hide from website',type:'check'}
   ],
+  orders:[
+    {k:'name',label:"Buyer's username",type:'text',req:true,max:40,ph:'@juandelacruz',hint:'The username they type on your website to check their order.'},
+    {k:'item',label:'What they ordered',type:'text',max:120,ph:'Wedding Invitation Suite'},
+    {k:'status',label:'Status',type:'select',opts:[['received','Received (checking payment)'],['paid','Paid'],['making','Preparing their template'],['sent','Sent'],['done','Done']]},
+    {k:'note',label:'Note for the buyer (optional)',type:'textarea',max:300,ph:'Your file will be sent tonight! ♡'},
+    {k:'hidden',label:'Hide from "Check my order"',type:'check'}
+  ],
+  reviews:[
+    {k:'template_id',label:'Template',type:'select',opts:[['','(Pick a template)']]},
+    {k:'name',label:"Buyer's username",type:'text',max:40,ph:'@juandelacruz'},
+    {k:'stars',label:'Stars',type:'select',opts:[['5','★★★★★ 5'],['4','★★★★ 4'],['3','★★★ 3'],['2','★★ 2'],['1','★ 1']]},
+    {k:'message',label:'Review',type:'textarea',req:true,max:400,ph:'So cute and easy to edit!'},
+    {k:'hidden',label:'Hide from website (not approved)',type:'check'}
+  ],
   photos:[
     {k:'image',label:'Photo *',type:'image'},
     {k:'caption',label:'Caption (optional)',type:'text',max:120,ph:'Printed birthday invites by Ana ♡'},
     {k:'hidden',label:'Hide from website',type:'check'}
   ]
 };
-const TITLES={photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
-const LISTS=['templates','finds','faqs','photos'];
-const data={templates:[],finds:[],notes:[],faqs:[],photos:[]};
-const editing={templates:null,finds:null,faqs:null,photos:null};
+const TITLES={orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
+const LISTS=['templates','finds','faqs','photos','orders','reviews'];
+const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[]};
+const editing={templates:null,finds:null,faqs:null,photos:null,orders:null,reviews:null};
 const images={templates:'',finds:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
 
@@ -480,7 +581,7 @@ function buildForm(col){
     let input;
     if(d.type==='select')input=`<select class="field" id="${id}">${d.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
     else if(d.type==='textarea')input=`<textarea class="field" id="${id}"${ph} maxlength="${d.max||200}"></textarea>`;
-    else input=`<input class="field" id="${id}" type="${d.type==='number'?'number':d.type}"${d.type==='number'?' min="0" step="1" inputmode="numeric"':''}${d.max?` maxlength="${d.max}"`:''}${ph}${d.list?` list="${id}-dl"`:''}${d.req?' required':''}>${d.list?`<datalist id="${id}-dl">${d.list.map(v=>`<option value="${v}">`).join('')}</datalist>`:''}`;
+    else input=`<input class="field" id="${id}" type="${d.type==='number'||d.type==='optnum'?'number':d.type}"${d.type==='number'||d.type==='optnum'?' min="0" step="1" inputmode="numeric"':''}${d.max?` maxlength="${d.max}"`:''}${ph}${d.list?` list="${id}-dl"`:''}${d.req?' required':''}>${d.list?`<datalist id="${id}-dl">${d.list.map(v=>`<option value="${v}">`).join('')}</datalist>`:''}`;
     return `<div><label class="lbl" for="${id}">${d.label}${d.req?' *':''}</label>${input}${d.hint?`<p class="hint">${d.hint}</p>`:''}</div>`;
   }).join('')+`<p class="err" id="${col}-err" aria-live="polite"></p><div class="row"><button class="btn" type="submit" id="${col}-save">Add</button><button class="btn ghost" type="button" id="${col}-cancel" hidden>Cancel</button></div>`;
   if(hasImg(col)){
@@ -537,11 +638,15 @@ async function saveItem(col){
     if(d.type==='check')out[d.k]=el.checked;
     else if(d.type==='image')out[d.k]=images[col]||'';
     else if(d.type==='number')out[d.k]=Math.max(0,Math.round(Number(el.value)||0));
+    else if(d.type==='optnum')out[d.k]=el.value.trim()===''?null:Math.max(0,Math.round(Number(el.value)||0));
     else out[d.k]=el.value.trim();
     if(d.req&&!out[d.k]){err.textContent=`Please fill in "${d.label}".`;el.focus();return}
     if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'){err.textContent='Links must start with https://';el.focus();return}
   }
   if(col==='photos'&&!out.image){err.textContent='Please choose a photo.';return}
+  if(col==='templates'&&out.sale_price!==null&&out.sale_price!==undefined&&!(out.sale_price>0&&out.sale_price<out.price)){err.textContent='The sale price must be more than 0 and lower than the normal price. Leave it empty for no sale.';$('templates-sale_price').focus();return}
+  if(col==='orders'||col==='reviews')out.name=String(out.name||'').replace(/^@+/,'').replace(/\s+/g,'');
+  if(col==='reviews'){out.stars=Number(out.stars)||5;if(!out.template_id){err.textContent='Please pick the template.';$('reviews-template_id').focus();return}}
   err.textContent='';const btn=$(`${col}-save`);btn.disabled=true;
   try{
     if('image' in out)out.image=await toStored(out.image,col);
@@ -558,29 +663,44 @@ function armDelete(btn,fn){
   btn.classList.add('armed');btn.textContent='Tap again to delete';
   setTimeout(()=>{btn.classList.remove('armed');btn.textContent='Delete'},3500);
 }
-const actBtns=x=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
+const actBtns=(x,col)=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ${col==='reviews'&&x.hidden?'':'ghost '}sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?(col==='reviews'?'Approve':'Show'):'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
 function renderList(col){
   const term=$(`s-${col}`).value.trim().toLowerCase();
-  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer,x.caption]).toLowerCase().includes(term));
-  $(`c-${col}`).textContent=data[col].length;
+  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer,x.caption,x.item,x.message]).toLowerCase().includes(term));
+  $(`c-${col}`).textContent=col==='reviews'?(data.reviews.filter(r=>r.hidden).length||data.reviews.length):data[col].length;
+  const when=x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):''};
+  if(col==='orders'){
+    const ST={received:'Received',paid:'Paid',making:'Preparing',sent:'Sent',done:'Done'};
+    $('l-orders').innerHTML=list.length?list.map(x=>`<li class="item note-item${x.hidden?' off':''}"><div><h3>@${esc(x.name)} · ${esc(x.item||'(no item)')}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}<span class="pill${x.status==='done'||x.status==='sent'?'':' paid'}">${esc(ST[x.status]||x.status)}</span>${x.note?esc(x.note)+' · ':''}${esc(when(x))}</p></div>${actBtns(x,col)}</li>`).join('')
+      :`<li class="empty">${data.orders.length?'Nothing matches that search.':'No orders yet. Add one when a buyer pays.'}</li>`;
+    return;
+  }
+  if(col==='reviews'){
+    fillReviewSelect();
+    const nm=id=>(data.templates.find(t=>t.id===id)||{}).name||'(deleted template)';
+    const pend=list.filter(x=>x.hidden),done=list.filter(x=>!x.hidden);
+    $('l-reviews').innerHTML=list.length?[...pend,...done].map(x=>`<li class="item note-item${x.hidden?' off':''}"><div><h3><span class="stars" aria-label="${Number(x.stars)||5} stars">${'★'.repeat(Number(x.stars)||5)}</span> ${esc(nm(x.template_id))}</h3><blockquote>${esc(x.message)}</blockquote><p>${x.hidden?'<span class="pill hid">Waiting for approval</span>':'<span class="pill">On website</span>'}${x.name?'<b>@'+esc(x.name)+'</b> · ':''}${esc(when(x))}</p></div>${actBtns(x,col)}</li>`).join('')
+      :`<li class="empty">${data.reviews.length?'Nothing matches that search.':'No reviews yet. They show up here when buyers send them.'}</li>`;
+    return;
+  }
   if(col==='faqs'){
     $('seedWrap').hidden=data.faqs.length>0;
-    $('l-faqs').innerHTML=list.length?list.map(x=>`<li class="item note-item${x.hidden?' off':''}"><div><h3>${esc(x.question)}</h3><p class="faq-a">${x.hidden?'<span class="pill hid">Hidden</span>':''}<span class="pill">#${esc(x.sort??0)}</span>${esc(x.answer)}</p></div>${actBtns(x)}</li>`).join('')
+    $('l-faqs').innerHTML=list.length?list.map(x=>`<li class="item note-item${x.hidden?' off':''}"><div><h3>${esc(x.question)}</h3><p class="faq-a">${x.hidden?'<span class="pill hid">Hidden</span>':''}<span class="pill">#${esc(x.sort??0)}</span>${esc(x.answer)}</p></div>${actBtns(x,col)}</li>`).join('')
       :`<li class="empty">${data.faqs.length?'Nothing matches that search.':'No questions yet. Add one with the form, or tap "Add the starter questions".'}</li>`;
     return;
   }
   if(col==='photos'){
-    $('l-photos').innerHTML=list.length?list.map(x=>{const img=safeImg(x.image);return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:'No photo'}</div><div><h3>${esc(x.caption||'(no caption)')}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}</p></div>${actBtns(x)}</li>`}).join('')
+    $('l-photos').innerHTML=list.length?list.map(x=>{const img=safeImg(x.image);return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:'No photo'}</div><div><h3>${esc(x.caption||'(no caption)')}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}</p></div>${actBtns(x,col)}</li>`}).join('')
       :`<li class="empty">${data.photos.length?'Nothing matches that search.':'No photos yet. Add your first one with the form.'}</li>`;
     return;
   }
   $(`l-${col}`).innerHTML=list.length?list.map(x=>{
     const img=safeImg(x.image);
     const meta=col==='templates'
-      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc((cats.find(c=>c.id===x.kind)||{}).name||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc((cats.find(c=>c.id===x.kind)||{}).name||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(cats.find(c=>c.id===x.kind)||{}).hidden?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
       :`${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
-      <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x)}</li>`;
+      <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
   }).join(''):`<li class="empty">${data[col].length?'Nothing matches that search.':'Nothing here yet. Add your first one with the form.'}</li>`;
 }
 function renderNotes(){
@@ -592,13 +712,13 @@ function renderNotes(){
     <div class="acts"><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(n.id)}">${n.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(n.id)}">Delete</button></div></li>`;
   }).join(''):'<li class="empty">No thank-you notes yet. They show up here as soon as buyers post them.</li>';
 }
-for(const col of ['templates','finds','notes','faqs','photos']){
+for(const col of ['templates','finds','notes','faqs','photos','orders','reviews']){
   $(`l-${col}`).addEventListener('click',async e=>{
     const b=e.target.closest('[data-act]');if(!b)return;
     const id=b.dataset.id,it=data[col].find(x=>x.id===id);if(!it)return;
     try{
       if(b.dataset.act==='edit')editItem(col,id);
-      else if(b.dataset.act==='toggle'){await update(col,id,{hidden:!it.hidden});toast(it.hidden?'Now showing on your website.':'Hidden from your website.')}
+      else if(b.dataset.act==='toggle'){await update(col,id,{hidden:!it.hidden});toast(col==='reviews'&&it.hidden?'Approved! The review is on your website.':col==='orders'?(it.hidden?'The buyer can see this order again.':'Hidden from "Check my order".'):(it.hidden?'Now showing on your website.':'Hidden from your website.'))}
       else if(b.dataset.act==='del')armDelete(b,async()=>{try{await remove(col,id);if(editing[col]===id)resetForm(col);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}});
     }catch(err){console.warn(err);toast(errText(err))}
   });
@@ -703,7 +823,7 @@ let catTimer=0;
 function markCats(d){catsDirty=d;if(d){clearTimeout(catTimer);catTimer=setTimeout(saveCats,700);$('catDirty').textContent='Saving…'}}
 async function saveCats(){
   clearTimeout(catTimer);
-  const list=cats.map(c=>({id:c.id,name:String(c.name).trim(),draw:c.draw||'planner'})).filter(c=>c.name);
+  const list=cats.map(c=>({id:c.id,name:String(c.name).trim(),draw:c.draw||'planner',...(c.hidden?{hidden:true}:{})})).filter(c=>c.name);
   try{await saveSettings({categories:list});catsDirty=false;$('catDirty').textContent=getMode()==='live'?'✓ Saved. Your website is updated.':'Saved for this preview only (demo mode).';fillKindSelect()}
   catch(err){console.warn(err);$('catDirty').textContent="Couldn't save. Check your internet and try again.";toast(errText(err))}
 }
@@ -711,16 +831,16 @@ function renderCats(){
   $('c-cats').textContent=cats.length;
   $('catRows').innerHTML=cats.length?cats.map((c,i)=>{
     const n=data.templates.filter(t=>t.kind===c.id).length;
-    return `<li class="catrow"><div class="mv"><button type="button" data-up="${i}" aria-label="Move ${esc(c.name)} up"${i?'':' disabled'}>↑</button><button type="button" data-down="${i}" aria-label="Move ${esc(c.name)} down"${i<cats.length-1?'':' disabled'}>↓</button></div>
-      <div><label class="sr" for="cn${i}">Category name</label><input class="field" id="cn${i}" data-name="${i}" maxlength="40" value="${esc(c.name)}"><small>${n} template${n===1?'':'s'}</small></div>
-      <button class="btn del sm" type="button" data-cdel="${i}">Delete</button></li>`;
+    return `<li class="catrow${c.hidden?' off':''}"><div class="mv"><button type="button" data-up="${i}" aria-label="Move ${esc(c.name)} up"${i?'':' disabled'}>↑</button><button type="button" data-down="${i}" aria-label="Move ${esc(c.name)} down"${i<cats.length-1?'':' disabled'}>↓</button></div>
+      <div><label class="sr" for="cn${i}">Category name</label><input class="field" id="cn${i}" data-name="${i}" maxlength="40" value="${esc(c.name)}"><small>${n} template${n===1?'':'s'}${c.hidden?'<span class="hidpill">Hidden from website</span>':''}</small></div>
+      <button class="btn ghost sm eye" type="button" data-ceye="${i}" aria-pressed="${!c.hidden}" aria-label="${c.hidden?'Show':'Hide'} ${esc(c.name)} on the website">${c.hidden?'<span aria-hidden="true">🙈</span> Hidden':'<span aria-hidden="true">👁️</span> Showing'}</button></li>`;
   }).join(''):'<li class="empty">No categories yet. Add one below.</li>';
   fillKindSelect();
 }
 function fillKindSelect(){
   const sel=$('templates-kind');if(!sel)return;const cur=sel.value;
   const known=cats.some(c=>c.id===cur);
-  sel.innerHTML=cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+`<option value="">No category</option>`+(cur&&!known?`<option value="${esc(cur)}">(deleted category)</option>`:'');
+  sel.innerHTML=cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.hidden?' (hidden)':''}</option>`).join('')+`<option value="">No category</option>`+(cur&&!known?`<option value="${esc(cur)}">(deleted category)</option>`:'');
   sel.value=cur||(editing.templates?'':(cats[0]?cats[0].id:''));
   if(!editing.templates&&!cur&&cats[0])sel.value=cats[0].id;
 }
@@ -731,10 +851,10 @@ $('catRows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.up){const i=+b.dataset.up;[cats[i-1],cats[i]]=[cats[i],cats[i-1]];markCats(true);renderCats();$(`cn${i-1}`).focus()}
   else if(b.dataset.down){const i=+b.dataset.down;[cats[i+1],cats[i]]=[cats[i],cats[i+1]];markCats(true);renderCats();$(`cn${i+1}`).focus()}
-  else if(b.dataset.cdel){
-    const i=+b.dataset.cdel,c=cats[i],n=data.templates.filter(t=>t.kind===c.id).length;
-    armDelete(b,()=>{cats.splice(i,1);markCats(true);renderCats();toast(n?`Deleted. ${n} template${n===1?'':'s'} now ha${n===1?'s':'ve'} no category until you pick a new one.`:'Deleted.')});
-    if(n&&b.classList.contains('armed'))b.textContent=`Tap again (${n} template${n===1?'':'s'} use it)`;
+  else if(b.dataset.ceye){
+    const i=+b.dataset.ceye,c=cats[i];c.hidden=!c.hidden;if(!c.hidden)delete c.hidden;
+    renderCats();markCats(true);$(`cn${i}`).closest('li').querySelector('[data-ceye]').focus();
+    toast(cats[i].hidden?`${cats[i].name} is hidden. Its button and its templates won't show on your website.`:`${cats[i].name} is showing on your website again.`);
   }
 });
 function addCat(){
@@ -745,6 +865,63 @@ function addCat(){
 $('catAddBtn').addEventListener('click',addCat);
 $('catNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
 $('catForm').addEventListener('submit',e=>{e.preventDefault();saveCats()});
+
+/* ---- Reviews: template list ---- */
+function fillReviewSelect(){
+  const sel=$('reviews-template_id');if(!sel)return;const cur=sel.value;
+  sel.innerHTML='<option value="">(Pick a template)</option>'+data.templates.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+}
+
+/* ---- Mailing list ---- */
+function renderSubs(){
+  $('c-subs').textContent=data.subscribers.length;
+  $('l-subs').innerHTML=data.subscribers.length?data.subscribers.map(x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return `<li class="item note-item"><div><h3>${esc(x.contact)}</h3><p>Joined ${esc(ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'')}</p></div><div class="acts"><button class="btn del sm" type="button" data-sdel="${esc(x.id)}">Remove</button></div></li>`}).join('')
+    :'<li class="empty">No one has joined yet. Turn on "Join our list" in Shop tools.</li>';
+}
+$('l-subs').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(!b)return;
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to remove';setTimeout(()=>{b.classList.remove('armed');b.textContent='Remove'},3500);return}
+  remove('subscribers',b.dataset.sdel).then(()=>toast('Removed from your list.')).catch(err=>{console.warn(err);toast(errText(err))});
+});
+$('subCopy').addEventListener('click',async()=>{const t=data.subscribers.map(x=>x.contact).join('\n');if(!t){toast('Your list is empty.');return}try{await navigator.clipboard.writeText(t);toast(`Copied ${data.subscribers.length} contact${data.subscribers.length===1?'':'s'}.`)}catch(e){toast("Couldn't copy here. Select the list and copy it.")}});
+
+/* ---- Shop tools ---- */
+let prItems=[],bdItems=[],tpItems=[];
+const rowList=(id,arr,cls,cells,empty)=>{$(id).innerHTML=arr.length?arr.map((x,i)=>`<li class="catrow ${cls}">${cells(x,i)}<button class="btn del sm" type="button" data-rx="${i}">Delete</button></li>`).join(''):`<li class="empty">${empty}</li>`};
+function prRows(){rowList('prRows',prItems,'prrow',(x,i)=>`<div><label class="sr" for="pc${i}">Code</label><input class="field" id="pc${i}" data-k="code" data-i="${i}" maxlength="24" value="${esc(x.code)}" placeholder="PASKO10" style="text-transform:uppercase"></div><div><label class="sr" for="pt${i}">What it gives</label><input class="field" id="pt${i}" data-k="text" data-i="${i}" maxlength="80" value="${esc(x.text)}" placeholder="10% off paid templates until Dec 25"></div>`,'No promo codes yet.')}
+function bdRows(){rowList('bdRows',bdItems,'bdrow',(x,i)=>`<div><label class="sr" for="bt${i}">Bundle name</label><input class="field" id="bt${i}" data-k="title" data-i="${i}" maxlength="60" value="${esc(x.title)}" placeholder="Planner trio"></div><div><label class="sr" for="bx${i}">Details</label><input class="field" id="bx${i}" data-k="text" data-i="${i}" maxlength="140" value="${esc(x.text)}" placeholder="Any 3 planners of your choice"></div><div><label class="sr" for="bp${i}">Price</label><input class="field" id="bp${i}" data-k="price" data-i="${i}" maxlength="24" value="${esc(x.price)}" placeholder="₱99"></div>`,'No bundles yet.')}
+function tpRows(){rowList('tpRows',tpItems,'tprow',(x,i)=>`<div><label class="sr" for="tt${i}">Tip title</label><input class="field" id="tt${i}" data-k="title" data-i="${i}" maxlength="70" value="${esc(x.title)}" placeholder="Print at 100%"></div><div><label class="sr" for="tx${i}">Tip</label><textarea class="field" id="tx${i}" data-k="text" data-i="${i}" maxlength="500" placeholder="Explain the tip">${esc(x.text)}</textarea></div>`,'No tips yet.')}
+[['prRows',()=>prItems,prRows],['bdRows',()=>bdItems,bdRows],['tpRows',()=>tpItems,tpRows]].forEach(([id,get,draw])=>{
+  $(id).addEventListener('input',e=>{const d=e.target.dataset;if(d.k)get()[+d.i][d.k]=e.target.value});
+  $(id).addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(b){get().splice(+b.dataset.rx,1);draw()}});
+});
+$('prAdd').addEventListener('click',()=>{prItems.push({code:'',text:''});prRows();$('pc'+(prItems.length-1)).focus()});
+$('bdAdd').addEventListener('click',()=>{bdItems.push({title:'',text:'',price:''});bdRows();$('bt'+(bdItems.length-1)).focus()});
+$('tpAdd').addEventListener('click',()=>{tpItems.push({title:'',text:''});tpRows();$('tt'+(tpItems.length-1)).focus()});
+$('tpReset').addEventListener('click',()=>{tpItems=DEFAULT_SETTINGS.tips.items.map(x=>({...x}));tpRows();toast('Original tips are back. Tap Save tips to use them.')});
+function fillShop(s){
+  const sh={...DEFAULT_SETTINGS.shop,...(s.shop||{})};
+  $('shStatus').value=['open','busy','break','hide'].includes(sh.status)?sh.status:'open';$('shText').value=sh.statusText||'';
+  $('shPopular').checked=sh.popular!==false;$('shTod').checked=sh.todShow!==false;$('shSteps').checked=sh.stepsShow!==false;$('shReviews').checked=sh.reviewsShow!==false;$('shOrder').checked=sh.orderShow!==false;$('shJoin').checked=sh.joinShow!==false;$('shJoinText').value=sh.joinText||'';
+  const pr=s.promos||DEFAULT_SETTINGS.promos,bd=s.bundles||DEFAULT_SETTINGS.bundles;
+  $('prShow').checked=pr.show!==false;prItems=(pr.items||[]).map(x=>({...x}));prRows();
+  $('bdShow').checked=bd.show!==false;bdItems=(bd.items||[]).map(x=>({...x}));bdRows();
+}
+function fillTips(s){const tp=s.tips||DEFAULT_SETTINGS.tips;$('tpShow').checked=tp.show!==false;tpItems=(tp.items||[]).map(x=>({...x}));tpRows()}
+$('shopForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const shop={status:$('shStatus').value,statusText:$('shText').value.trim(),popular:$('shPopular').checked,todShow:$('shTod').checked,stepsShow:$('shSteps').checked,reviewsShow:$('shReviews').checked,orderShow:$('shOrder').checked,joinShow:$('shJoin').checked,joinText:$('shJoinText').value.trim()};
+  const promos={show:$('prShow').checked,items:prItems.map(x=>({code:String(x.code||'').trim().toUpperCase(),text:String(x.text||'').trim()})).filter(x=>x.code)};
+  const bundles={show:$('bdShow').checked,items:bdItems.map(x=>({title:String(x.title||'').trim(),text:String(x.text||'').trim(),price:String(x.price||'').trim()})).filter(x=>x.title)};
+  const btn=e.submitter||$('shopForm').querySelector('[type=submit]');btn.disabled=true;
+  try{await saveSettings({shop,promos,bundles});saved('Saved! Your shop tools are updated.')}catch(err){console.warn(err);toast(errText(err))}
+  btn.disabled=false;
+});
+$('tipForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const tips={show:$('tpShow').checked,items:tpItems.map(x=>({title:String(x.title||'').trim(),text:String(x.text||'').trim()})).filter(x=>x.title)};
+  try{await saveSettings({tips});saved('Saved! Your printing tips are updated.')}catch(err){console.warn(err);toast(errText(err))}
+});
 
 /* ---- Greeting ---- */
 let grHol=[];
@@ -790,6 +967,7 @@ async function loadVisits(){
     $('vChart').insertAdjacentHTML('afterend',`<div class="vdays" id="vDays">${st.days.map((d,i)=>`<span>${i%2===1||st.days.length<8?lbl(d.d):''}</span>`).join('')}</div>`);
     const list=(arr)=>{const tot=arr.reduce((a,b)=>a+b.n,0)||1;return arr.length?arr.map(x=>`<li><span>${esc(x.name)}</span><span>${x.n} · ${Math.round(x.n*100/tot)}%</span><i style="--w:${Math.round(x.n*100/tot)}%"></i></li>`).join(''):'<li class="hint">No visits yet.</li>'};
     $('vSources').innerHTML=list(st.sources);$('vDevices').innerHTML=list(st.devices);
+    try{const top=(await P.popularTemplates()).map(x=>({name:(data.templates.find(t=>t.id===x.id)||{}).name||'(deleted template)',n:x.views})).slice(0,10);$('vTop').innerHTML=list(top).replace('No visits yet.','No template views yet.')}catch(e){console.warn(e)}
   }catch(err){console.warn(err);$('vCards').innerHTML=`<p class="hint">${esc(errText(err))}</p>`}
   $('vRefresh').disabled=false;
 }
@@ -864,15 +1042,20 @@ function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
   try{if(getMode()==='live')localStorage.setItem('printella-is-admin','1')}catch(e){}
-  watch('templates',l=>{data.templates=l;renderList('templates');fillFreebie();renderCats()});
+  watch('templates',l=>{data.templates=l;renderList('templates');fillFreebie();renderCats();renderList('reviews')});
   watch('finds',l=>{data.finds=l;renderList('finds')});
   watch('photos',l=>{data.photos=l;renderList('photos')});
+  watch('orders',l=>{data.orders=l;renderList('orders')});
+  watch('reviews',l=>{data.reviews=l;renderList('reviews')});
+  watch('subscribers',l=>{data.subscribers=l;renderSubs()});
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
   fillExtras(s);
+  if(!$('shopForm').contains(document.activeElement))fillShop(s);
+  if(!$('tipForm').contains(document.activeElement))fillTips(s);
   if(!$('grForm').contains(document.activeElement))fillGreeting(s.greeting||DEFAULT_SETTINGS.greeting);
   if(!catsDirty&&!$('catRows').contains(document.activeElement)){cats=(s.categories||DEFAULT_SETTINGS.categories).map(c=>({...c}));renderCats()}
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});

@@ -88,6 +88,20 @@ const DEFAULT_SETTINGS = {
   countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
   freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
+  shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Be the first to know about new templates, freebies and sales.', reviewsShow: true, orderShow: true },
+  promos: { show: true, items: [] },
+  bundles: { show: true, items: [] },
+  tips: {
+    show: true,
+    items: [
+      { title: 'Print at 100% (actual size)', text: 'In the print window, pick "Actual size" or "100%", not "Fit to page". This keeps cards and planners the right size.' },
+      { title: 'Pick the right paper', text: 'Use 80 gsm paper for planners and checklists, 200 to 250 gsm cardstock for invitations and cards, and sticker paper for labels.' },
+      { title: 'Use the best quality setting', text: 'Set your printer to "High" or "Best" quality and choose the paper type you loaded (matte, glossy or cardstock) for brighter colors.' },
+      { title: 'Do a test print first', text: 'Print one page on plain paper first to check the size and colors before using your nice paper.' },
+      { title: 'Cut neatly', text: 'Use a paper cutter or a ruler and craft knife for straight edges. Cut a little inside the line so no white edge shows.' },
+      { title: 'Let the ink dry', text: 'Wait a few minutes before touching or stacking your prints, especially on glossy paper, so the ink doesn\'t smudge.' }
+    ]
+  },
   payMethods: [
     { name: 'GCash', acctName: 'Your GCash Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },
@@ -129,16 +143,22 @@ const SAMPLE = {
   ],
   notes: [],
   faqs: DEFAULT_FAQS,
-  photos: []
+  photos: [],
+  orders: [],
+  reviews: [],
+  subscribers: []
 };
-const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos'];
+const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
-  templates: ['name', 'fmt', 'kind', 'price', 'link', 'image', 'featured', 'hidden'],
+  templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
   finds: ['name', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden', 'style'],
   faqs: ['question', 'answer', 'sort', 'hidden'],
-  photos: ['image', 'caption', 'hidden']
+  photos: ['image', 'caption', 'hidden'],
+  orders: ['name', 'item', 'status', 'note', 'hidden'],
+  reviews: ['template_id', 'name', 'stars', 'message', 'hidden'],
+  subscribers: ['contact', 'hidden']
 };
 
 let mode = 'demo', sb = null, connecting = null;
@@ -243,6 +263,10 @@ function mergeSettings(s) {
     countdown: { ...DEFAULT_SETTINGS.countdown, ...(s.countdown || {}) },
     freebie: { ...DEFAULT_SETTINGS.freebie, ...(s.freebie || {}) },
     poll: { ...DEFAULT_SETTINGS.poll, ...(s.poll || {}) },
+    shop: { ...DEFAULT_SETTINGS.shop, ...(s.shop || {}) },
+    promos: { ...DEFAULT_SETTINGS.promos, ...(s.promos || {}) },
+    bundles: { ...DEFAULT_SETTINGS.bundles, ...(s.bundles || {}) },
+    tips: { ...DEFAULT_SETTINGS.tips, ...(s.tips || {}), items: (s.tips && Array.isArray(s.tips.items)) ? s.tips.items : DEFAULT_SETTINGS.tips.items },
     payMethods: (Array.isArray(s.payMethods) && s.payMethods.length) ? s.payMethods : DEFAULT_SETTINGS.payMethods,
     content: { ...DEFAULT_CONTENT, ...(s.content || {}), steps: (s.content && Array.isArray(s.content.steps) && s.content.steps.length) ? s.content.steps : DEFAULT_CONTENT.steps }
   };
@@ -358,6 +382,23 @@ async function visitStats() {
   return data;
 }
 
+/* Template views: one row each time a visitor opens a template. Totals power the "Popular" ribbons. */
+const memViews = {};
+async function viewTemplate(template_id, visitor) {
+  if (mode === 'live') { const { error } = await sb.from('template_views').insert({ template_id, visitor: String(visitor || '').slice(0, 64) }); if (error) console.warn('Printella: view not counted', error); return; }
+  memViews[template_id] = (memViews[template_id] || 0) + 1;
+}
+async function popularTemplates() {
+  if (mode === 'live') { const { data, error } = await sb.rpc('popular_templates'); if (error) throw error; return (data || []).map(r => ({ id: r.template_id, views: Number(r.views) || 0 })); }
+  return Object.entries(memViews).map(([id, views]) => ({ id, views })).sort((a, b) => b.views - a.views);
+}
+/* Order status: buyers type their @username and see only their own orders. */
+async function lookupOrder(u) {
+  if (mode === 'live') { const { data, error } = await sb.rpc('order_lookup', { u }); if (error) throw error; return data || []; }
+  const k = String(u || '').trim().replace(/^@+/, '').toLowerCase();
+  return mem.orders.filter(o => !o.hidden && String(o.name).replace(/^@+/, '').toLowerCase() === k).map(o => ({ item: o.item, status: o.status, note: o.note, updated_at: o.createdAt }));
+}
+
 /* Helpers shared by both pages */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : '#'; }
@@ -366,7 +407,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, visitStats, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, visitStats, viewTemplate, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

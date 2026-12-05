@@ -301,6 +301,7 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
         <li><a href="#templates">Templates</a></li>
         <li><a href="#how-to-buy">How to buy</a></li>
         <li><a href="#finds">Finds</a></li>
+        <li id="navTips"><a href="#tips">Printing tips</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
@@ -380,6 +381,77 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 @media(max-width:600px){.ptable thead{display:none}.ptable tr{display:grid;padding-block:8px;border-bottom:2px dashed var(--line)}.ptable td{border:0;padding:2px 0}.ptable td:first-child{font-weight:800}}
 </style>
 
+<style>
+.shopst{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px 6px;padding:6px 16px;border-radius:999px;background:var(--paper);box-shadow:0 6px 16px var(--glow);font:700 15px var(--ufont)}
+.shopst[hidden]{display:none}
+.shopst i{width:11px;height:11px;border-radius:50%;background:#3fbf7f;box-shadow:0 0 0 4px rgba(63,191,127,.2)}
+.shopst.busy i{background:#f0a23b;box-shadow:0 0 0 4px rgba(240,162,59,.2)}
+.shopst.break i{background:#e5607a;box-shadow:0 0 0 4px rgba(229,96,122,.2)}
+.paynote{margin:-6px 0 14px;padding:10px 14px;border-radius:14px;background:var(--soft);font-weight:700;font-size:15px}
+.salerib{position:absolute;right:10px;top:44px;z-index:2;padding:3px 10px;border-radius:999px;background:#ff5d8f;color:#fff;font:700 13px var(--ufont);box-shadow:0 3px 8px rgba(200,60,100,.3)}
+.poprib{position:absolute;left:-8px;bottom:52px;z-index:2;padding:4px 14px 4px 12px;background:#f5b83d;color:#4a2c00;font:700 14px var(--ufont);border-radius:4px 999px 999px 4px;box-shadow:0 3px 8px rgba(160,110,0,.3)}
+.poprib::before{content:"";position:absolute;left:0;top:100%;border:4px solid #b8862a;border-left-color:transparent;border-bottom-color:transparent}
+.price s,.todprice s{font-size:.7em;color:var(--muted);margin-right:6px;font-weight:700}
+.rate{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:800;color:var(--ink)}
+.rate b{color:#f0a500;letter-spacing:1px}
+.xpromo{padding-block:10px}
+.prbox{padding:20px clamp(18px,3vw,30px);display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;background:linear-gradient(135deg,var(--paper),var(--soft))}
+.prbox h2{font-size:22px;margin:0;display:flex;align-items:center;gap:8px}.prbox h2 svg{width:22px;height:22px;color:var(--deep)}
+.prlist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;flex:1}
+.prlist li{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:16px;background:var(--paper);border:2px dashed var(--accent)}
+.prlist code{font:800 17px var(--ufont);letter-spacing:1px}
+.prlist span{font-size:15px;color:var(--muted)}
+.prlist button{min-height:40px;padding:4px 14px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 14px var(--ufont);cursor:pointer}
+.prmsg{width:100%;margin:0;font-weight:700;min-height:0}
+.prmsg:empty{display:none}
+.tdbox{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);background:linear-gradient(135deg,var(--soft),var(--paper))}
+.tdbox .fwimg{transform:rotate(2deg)}
+.todprice{font:700 24px var(--ufont);margin:4px 0 16px}
+@media(max-width:780px){.tdbox{grid-template-columns:minmax(0,1fr)}.tdbox .fwimg{order:-1}}
+.xbund,.xsteps,.xrev,.xjoin,.xorder{position:relative;padding-block:clamp(24px,4vw,48px)}
+.bdgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:30px 22px}
+.bdgrid li{padding:28px 22px 22px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,var(--paper) 60%,var(--soft))}
+.bdgrid h3{font-size:22px;margin:0}
+.bdgrid p{margin:0;color:var(--muted)}
+.bdgrid .bdp{font:700 26px var(--ufont);color:var(--ink);margin-top:auto;padding-top:8px}
+.rwgrid{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:26px 20px}
+.rwgrid li{padding:24px 20px 18px}
+.rwgrid .st{color:#f0a500;font-size:20px;letter-spacing:2px}
+.rwgrid p{margin:8px 0;overflow-wrap:anywhere}
+.rwgrid small{color:var(--muted);font-weight:700}
+.rwform{padding:clamp(22px,3vw,32px);display:grid;gap:14px;max-width:760px}
+.rwform h3{margin:0;font-size:24px}
+.rwcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.rwcols{grid-template-columns:minmax(0,1fr)}}
+.lbl2{display:block;font:700 16px var(--ufont);margin:0 0 6px 6px;padding:0}
+.rwform textarea.field{border-radius:20px;min-height:100px;resize:vertical;padding-top:12px}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 24px) 22px,calc(100% - 18px) 22px;background-size:6px 6px;background-repeat:no-repeat;padding-right:44px}
+.rwstars{border:0;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
+.rwstars label{cursor:pointer}
+.rwstars input{position:absolute;opacity:0;width:1px;height:1px}
+.rwstars span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--bg);font-size:26px;color:#d8cbb8;border:2px solid var(--line)}
+.rwstars span.on{color:#f0a500;background:#fff6dc}
+.rwstars input:focus-visible+span{outline:3px solid var(--deep);outline-offset:2px}
+.rwfoot{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.rwfoot .nmsg{margin:0}
+.osbox,.jnbox{padding:clamp(24px,3vw,36px);max-width:760px;margin:0 auto;text-align:center}
+.osbox h2,.jnbox h2{font-size:clamp(26px,3vw,34px)}
+.osbox>p,.jnbox p{color:var(--muted);margin:0 0 16px}
+.osform{display:flex;gap:10px;max-width:520px;margin:0 auto;flex-wrap:wrap}
+.osform>.field,.osform>.uname{flex:1 1 220px}
+.oslist{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;text-align:left}
+.oslist li{padding:14px 16px;border-radius:18px;background:var(--bg);border:2px solid var(--line)}
+.oslist h3{margin:0 0 8px;font-size:18px}
+.osbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.osbar span{padding:6px 4px;border-radius:10px;background:var(--soft);font:700 13px var(--ufont);text-align:center;color:var(--muted)}
+.osbar span.on{background:var(--accent);color:var(--on-accent)}
+.oslist p{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.jnbox{background:linear-gradient(135deg,var(--soft),var(--paper))}
+.tipgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:30px 22px;counter-reset:tip}
+.tipgrid li{padding:28px 22px 22px}
+.tipgrid h3{font-size:21px;margin:6px 0}
+.tipgrid p{margin:0;color:var(--muted);white-space:pre-line}
+</style>
 <div class="page" data-route="home" data-title="Cute printable templates">
 <style>
 .hero{position:relative;padding-block:clamp(44px,6vw,88px) clamp(30px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
@@ -409,6 +481,7 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
   <svg class="deco ico" style="right:6%;bottom:4%;color:var(--soft)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-flower"/></svg>
   <div>
     <p class="greet" id="greet" hidden></p>
+    <p class="shopst" id="shopSt" hidden></p>
     <h1 id="h-hero"><span data-c="heroTitle">Cute templates made</span> <span data-c="heroHighlight">just for you</span></h1>
     <p data-c="heroText">Sweet planners, invitations, social media posts and small-business kits. Grab the free ones today, or get a paid template and pay easily with GCash, Maya or MariBank.</p>
   </div>
@@ -423,6 +496,13 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
       <a class="btn ghost" href="#" data-page target="_blank" rel="noopener">Follow us on Facebook</a>
     </div>
   </aside>
+</section>
+<section class="wrap xpromo" id="prSec" aria-labelledby="h-pr" hidden>
+  <div class="prbox paper"><span class="tape" aria-hidden="true"></span>
+    <h2 id="h-pr"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-sparkle"/></svg>Promo codes</h2>
+    <ul class="prlist" id="prList"></ul>
+    <p class="prmsg" id="prMsg" aria-live="polite"></p>
+  </div>
 </section>
 <section class="wrap xcd" id="cdSec" aria-labelledby="cdTitle" hidden>
   <div class="cdbox paper"><span class="tape" aria-hidden="true"></span>
@@ -444,6 +524,23 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
       <a class="btn" id="fwBtn" href="#" target="_blank" rel="noopener">Download free</a>
     </div>
   </div>
+</section>
+<section class="wrap xfree" id="todSec" aria-labelledby="h-tod" hidden>
+  <div class="fwbox tdbox paper"><span class="tape" aria-hidden="true"></span>
+    <div class="fwtext">
+      <p class="pin"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>Template of the day</p>
+      <h2 id="h-tod"></h2>
+      <p class="meta" id="todFmt"></p>
+      <p class="todprice" id="todPrice"></p>
+      <div id="todBtn"></div>
+    </div>
+    <div class="fwimg" id="todImg"></div>
+  </div>
+</section>
+<section class="wrap xbund" id="bdSec" aria-labelledby="h-bd" hidden>
+  <h2 class="sec-h" id="h-bd">Bundle deals</h2>
+  <p class="lead">Get more for less. Message us to order a bundle.</p>
+  <ul class="bdgrid" id="bdGrid"></ul>
 </section>
 <section class="wrap feat" aria-labelledby="h-feat">
   <svg class="deco ico hide-sm" style="right:3%;top:30px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-ribbon"/></svg>
@@ -508,6 +605,12 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 @media(max-width:780px){.nform{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.marq{overflow-x:auto}.track{animation:none}.track [aria-hidden=true]{display:none}.pause{display:none}}
 </style>
+<section class="wrap xsteps" id="hsSec" aria-labelledby="h-hs" hidden>
+  <h2 class="sec-h" id="h-hs">How to order</h2>
+  <p class="lead">Buying a paid template is easy. Here's how it works.</p>
+  <ol class="steps" id="homeSteps"></ol>
+  <div class="more"><a class="btn ghost" href="#how-to-buy">See the full guide</a></div>
+</section>
 <section class="wrap xrecent" id="rvSec" aria-labelledby="h-rv" hidden>
   <h2 class="sec-h" id="h-rv">Recently viewed</h2>
   <p class="lead">Templates you looked at on this device.</p>
@@ -519,6 +622,44 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
     <h2 id="plQ"></h2>
     <div class="plopts" id="plOpts"></div>
     <p class="plmsg" id="plMsg" aria-live="polite"></p>
+  </div>
+</section>
+<section class="wrap xrev" id="rwSec" aria-labelledby="h-rw" hidden>
+  <h2 class="sec-h" id="h-rw">Customer reviews</h2>
+  <p class="lead" id="rwLead">What buyers say about our templates.</p>
+  <ul class="rwgrid" id="rwGrid"></ul>
+  <form class="rwform paper" id="rwForm" novalidate>
+    <span class="tape" aria-hidden="true"></span>
+    <h3>Write a review</h3>
+    <div class="rwcols">
+      <div><label class="lbl2" for="rwTpl">Which template?</label><select class="field" id="rwTpl"></select></div>
+      <div><label class="lbl2" for="rwUser">Your username</label><div class="uname"><span aria-hidden="true">@</span><input class="field" id="rwUser" maxlength="30" autocomplete="off" placeholder="yourusername"></div></div>
+    </div>
+    <fieldset class="rwstars" id="rwStars"><legend class="lbl2">Your rating</legend></fieldset>
+    <div><label class="lbl2" for="rwText">Your review</label><textarea class="field" id="rwText" maxlength="400" placeholder="The colors are so cute and it was easy to edit in Canva!"></textarea></div>
+    <div class="rwfoot"><button class="btn" type="submit">Send review</button><p class="nmsg" id="rwMsg" aria-live="polite"></p></div>
+  </form>
+</section>
+<section class="wrap xorder" id="osSec" aria-labelledby="h-os" hidden>
+  <div class="osbox paper"><span class="tape" aria-hidden="true"></span>
+    <h2 id="h-os">Check my order</h2>
+    <p>Bought a paid template? Type the username you gave us to see where your order is.</p>
+    <form class="osform" id="osForm" novalidate>
+      <div class="uname"><span aria-hidden="true">@</span><label class="sr" for="osUser">Your username</label><input class="field" id="osUser" maxlength="30" autocomplete="off" placeholder="yourusername"></div>
+      <button class="btn" type="submit">Check</button>
+    </form>
+    <div id="osOut" aria-live="polite"></div>
+  </div>
+</section>
+<section class="wrap xjoin" id="jnSec" aria-labelledby="h-jn" hidden>
+  <div class="jnbox paper"><span class="tape" aria-hidden="true"></span>
+    <div><h2 id="h-jn">Join our list ♡</h2><p id="jnText"></p></div>
+    <form class="osform" id="jnForm" novalidate>
+      <label class="sr" for="jnIn">Your email, phone or Messenger name</label>
+      <input class="field" id="jnIn" maxlength="100" autocomplete="email" placeholder="Email, phone or Messenger name">
+      <button class="btn" type="submit">Join</button>
+    </form>
+    <p class="nmsg" id="jnMsg" aria-live="polite"></p>
   </div>
 </section>
 <section class="wrap xphotos" aria-labelledby="h-ph">
@@ -733,6 +874,15 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
   </div>
 </section>
 </div>
+<div class="page sub" data-route="tips" data-title="Printing tips" hidden>
+<section class="wrap feat tipsec" aria-labelledby="h-tips">
+  <svg class="deco ico hide-sm" style="right:3%;top:40px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-ribbon"/></svg>
+  <h2 class="sec-h" id="h-tips">Printing tips</h2>
+  <p class="lead">Little tricks for neat, bright and perfectly sized prints at home.</p>
+  <ol class="tipgrid" id="tipGrid"></ol>
+  <div class="more"><a class="btn ghost" href="#finds">See the supplies we love</a></div>
+</section>
+</div>
 <div class="page sub" data-route="terms" data-title="Terms & privacy" hidden>
 <section class="wrap feat" aria-labelledby="h-terms">
   <div class="terms paper">
@@ -757,6 +907,8 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
       <li><b>Your settings:</b> your chosen color, cursor and favorites are saved only on your own device. We don't collect them.</li>
       <li>We don't sell your information to anyone.</li>
         <li>We count website visits anonymously (a random number saved in your browser, where you came from, and phone or computer) to see how many people visit. No names or personal details are collected.</li>
+      <li><b>Reviews and our list:</b> reviews show your username publicly after we approve them. If you join our list, we only use your contact to tell you about new templates and sales, and you can ask us to remove it any time.</li>
+      <li><b>Order status:</b> anyone who types your username can see the status of your order (template name and progress), so give us a username you're comfortable with.</li>
       <li>Want your note or photo removed? <a href="#" data-msg target="_blank" rel="noopener">Message us</a> and we'll take it down.</li>
     </ul>
     <h3>Affiliate links</h3>
@@ -838,6 +990,7 @@ dialog::backdrop{background:rgba(40,20,30,.5)}
       <button type="button" class="x" id="payClose" aria-label="Close">×</button>
     </div>
     <p class="for"><strong id="payItem"></strong> · <span class="amt" id="payAmt"></span></p>
+    <p class="paynote" id="payNote" hidden></p>
     <ol class="dsteps">
       <li><h3 data-st="0"></h3><p data-sd="0"></p>
         <fieldset class="pick" id="pick"><legend class="sr">Payment method</legend></fieldset></li>
@@ -895,7 +1048,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heartNum=n=>`<span class="num"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><b>${n}</b></span>`;
 let settings=DEFAULT_SETTINGS;
 /* Categories come from admin > Categories. Each one has a drawing used when a template has no picture. */
-const catsList=()=>(settings.categories||DEFAULT_SETTINGS.categories).filter(c=>c&&c.id&&c.name);
+const catsList=()=>(settings.categories||DEFAULT_SETTINGS.categories).filter(c=>c&&c.id&&c.name&&!c.hidden);
 const drawFor=t=>{const c=catsList().find(x=>x.id===t.kind);return THUMBS[c?c.draw:t.kind]?(c?c.draw:t.kind):'planner'};
 const HOOKS={};
 
@@ -1163,13 +1316,20 @@ const grid=$('grid'),count=$('count'),q=$('q');
 let filter='all',cat='all',TEMPLATES=[];
 const isPaid=t=>Number(t.price)>0;
 let favs=new Set();try{favs=new Set(JSON.parse(store.get('printella-favs')||'[]'))}catch(e){}
+let ALL_TPL=[],POPULAR=new Set(),REVIEWS=[];
+const hiddenCat=t=>(settings.categories||[]).some(c=>c&&c.hidden&&c.id===t.kind);
+function setTpls(){TEMPLATES=ALL_TPL.filter(t=>!t.hidden&&!hiddenCat(t))}
+const onSale=t=>isPaid(t)&&t.sale_price!==null&&t.sale_price!==undefined&&t.sale_price!==''&&Number(t.sale_price)>0&&Number(t.sale_price)<Number(t.price);
+const priceOf=t=>onSale(t)?Number(t.sale_price):(Number(t.price)||0);
+const priceHTML=t=>onSale(t)?`<s>${CURRENCY}${esc(Number(t.price))}</s>${CURRENCY}${esc(priceOf(t))}`:(isPaid(t)?CURRENCY+esc(priceOf(t)):'Free');
+function rateOf(id){const r=REVIEWS.filter(x=>x.template_id===id);if(!r.length)return null;return{avg:r.reduce((a,b)=>a+(Number(b.stars)||0),0)/r.length,n:r.length}}
 function cardHTML(t){
-  const paid=isPaid(t),img=safeImg(t.image),price=esc(Number(t.price)||0),on=favs.has(t.id);
+  const paid=isPaid(t),img=safeImg(t.image),price=esc(priceOf(t)),on=favs.has(t.id),rt=rateOf(t.id),pop=(settings.shop||{}).popular!==false&&POPULAR.has(t.id);
   const isNew=Date.now()-(typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0)<7*864e5;
   return `<li class="card paper"><span class="tape" aria-hidden="true"></span>
-    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</div>
-    <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>
-    <div class="row"><span class="price">${paid?CURRENCY+price:'Free'}</span>
+    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}${pop?'<span class="poprib">Popular</span>':''}${onSale(t)?`<span class="salerib">${CURRENCY}${esc(Number(t.price)-priceOf(t))} off</span>`:''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</div>
+    <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>${rt?`<span class="rate" aria-label="Rated ${rt.avg.toFixed(1)} out of 5 from ${rt.n} review${rt.n===1?'':'s'}"><b aria-hidden="true">★</b>${rt.avg.toFixed(1)} <span aria-hidden="true">(${rt.n})</span></span>`:''}
+    <div class="row"><span class="price">${priceHTML(t)}</span>
     ${paid?`<button type="button" class="btn" data-buy="${esc(t.id)}" aria-label="Buy ${esc(t.name)} for ${CURRENCY}${price}">Buy now</button>`
     :`<a class="btn" href="${esc(safeUrl(t.link))}" data-view="${esc(t.id)}" target="_blank" rel="noopener" aria-label="Download ${esc(t.name)}">Download</a>`}</div></div></li>`;
 }
@@ -1358,7 +1518,7 @@ function applySettings(){
   if(dlg.open)fillMethod();
   if(typeof renderFaqs==='function')renderFaqs();
 }
-function fillMsg(){if(item)$('orderMsg').value=`Hi Printella! I paid ${CURRENCY}${Number(item.price)||0} via ${method().name} for "${item.name}".\nReference no.: \nMy name: `}
+function fillMsg(){if(item){const pr=settings.promos||{},hasPromo=pr.show&&(pr.items||[]).some(x=>x&&x.code);$('orderMsg').value=`Hi Printella! I paid ${CURRENCY}${Number(item.price)||0} via ${method().name} for "${item.name}".\nReference no.: \nMy name: \nMy username (for order status): @${hasPromo?'\nPromo code: ':''}`}}
 function fillMethod(){
   const m=method(),qr=safeImg(m.qr);
   $('dQr').innerHTML=qr?`<img src="${esc(qr)}" alt="${esc(m.name)} QR code">`:`<p class="ph">${esc(m.name)} QR code goes here</p>`;
@@ -1367,6 +1527,7 @@ function fillMethod(){
 }
 function openPay(t){
   item=t;const amt=CURRENCY+(Number(t.price)||0);
+  {const sh=settings.shop||{},st=SHOP_ST[sh.status];$('payNote').hidden=!st||sh.status==='open';if(st&&sh.status!=='open')$('payNote').textContent=(sh.statusText||st[1])+' You can still pay now and we will send your template as soon as we can.'}
   $('payItem').textContent=t.name;$('payAmt').textContent=amt;$('dAmt').textContent=amt;
   $('didPay').checked=false;$('after').hidden=true;$('copyOk').textContent='';
   fillMethod();
@@ -1374,7 +1535,7 @@ function openPay(t){
 }
 function closePay(){if(dlg.close)dlg.close();else{dlg.removeAttribute('open');if(lastBtn)lastBtn.focus()}}
 dlg.addEventListener('close',()=>{if(lastBtn)lastBtn.focus()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const t=TEMPLATES.find(x=>x.id===b.dataset.buy);if(!t)return;lastBtn=b;openPay(t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const t=TEMPLATES.find(x=>x.id===b.dataset.buy);if(!t)return;lastBtn=b;openPay({...t,price:priceOf(t)})});
 $('payClose').addEventListener('click',closePay);
 dlg.addEventListener('click',e=>{if(e.target===dlg)closePay()});
 $('pick').addEventListener('change',e=>{mIdx=+e.target.value;fillMethod()});
@@ -1496,8 +1657,127 @@ function renderPhotos(list){
     :'<li class="empty">No photos yet. Be the first to show us your print!</li>';
 }
 
-HOOKS.render=()=>{renderCats();renderFreebie();renderRecent()};
-HOOKS.settings=()=>{render();renderGreeting();renderCountdown();renderFreebie();renderPoll()};
+/* ===================== Shop tools (all edited in admin) ===================== */
+const isAdminBrowser=()=>store.get('printella-is-admin')==='1';
+function getVid(){let v=store.get('printella-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set('printella-vid',v)}return v}
+
+/* ---- Shop status ---- */
+const SHOP_ST={open:['open','We\'re open! Messages are answered quickly.'],busy:['busy','We\'re a little busy, so replies may be slower.'],break:['break','We\'re on a short break. We\'ll reply when we\'re back.']};
+function renderShopStatus(){
+  const sh=settings.shop||{},st=SHOP_ST[sh.status];
+  if(!st||sh.status==='hide'){$('shopSt').hidden=true;return}
+  $('shopSt').className='shopst '+st[0];$('shopSt').innerHTML=`<i aria-hidden="true"></i><span>${esc(sh.statusText||st[1])}</span>`;$('shopSt').hidden=false;
+}
+
+/* ---- Popular ribbons + counting template views ---- */
+let popBusy=false;
+async function loadPopular(){
+  if(popBusy||!TEMPLATES.length)return;popBusy=true;
+  try{const list=await Printella.popularTemplates();const ids=new Set(TEMPLATES.map(t=>t.id));POPULAR=new Set(list.filter(x=>ids.has(x.id)&&x.views>=3).slice(0,3).map(x=>x.id));render()}catch(e){console.warn(e)}
+  popBusy=false;
+}
+const viewedNow=new Set();
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-view],[data-buy]');if(!v)return;
+  const id=v.dataset.view||v.dataset.buy;if(!id||viewedNow.has(id)||isAdminBrowser())return;viewedNow.add(id);
+  try{Printella.viewTemplate(id,getVid())}catch(err){}
+});
+
+/* ---- Promo codes ---- */
+function renderPromos(){
+  const pr=settings.promos||{},items=(pr.items||[]).filter(x=>x&&x.code);
+  $('prSec').hidden=!pr.show||!items.length;if($('prSec').hidden)return;
+  $('prList').innerHTML=items.map((x,i)=>`<li><code>${esc(x.code)}</code>${x.text?`<span>${esc(x.text)}</span>`:''}<button type="button" data-promo="${i}" aria-label="Copy code ${esc(x.code)}">Copy</button></li>`).join('');
+}
+$('prList').addEventListener('click',async e=>{const b=e.target.closest('[data-promo]');if(!b)return;const it=((settings.promos||{}).items||[]).filter(x=>x&&x.code)[+b.dataset.promo];if(!it)return;$('prMsg').textContent=await copy(it.code)?`Copied ${it.code}! Add it to your message when you order.`:`Your code is ${it.code}. Add it to your message when you order.`});
+
+/* ---- Template of the day ---- */
+function renderTod(){
+  const sh=settings.shop||{};
+  if(sh.todShow===false||!TEMPLATES.length){$('todSec').hidden=true;return}
+  const d=new Date(),key=d.getFullYear()*372+d.getMonth()*31+d.getDate();
+  const t=TEMPLATES[(key*7919)%TEMPLATES.length];
+  $('todSec').hidden=false;const img=safeImg(t.image);
+  $('todImg').innerHTML=img?`<img src="${esc(img)}" alt="">`:miniThumb(drawFor(t));
+  $('h-tod').textContent=t.name;$('todFmt').textContent=t.fmt||'';$('todPrice').innerHTML=priceHTML(t);
+  $('todBtn').innerHTML=isPaid(t)?`<button type="button" class="btn" data-buy="${esc(t.id)}">Buy now</button>`:`<a class="btn" href="${esc(safeUrl(t.link))}" data-view="${esc(t.id)}" target="_blank" rel="noopener">Download free</a>`;
+}
+
+/* ---- Bundle deals ---- */
+function renderBundles(){
+  const b=settings.bundles||{},items=(b.items||[]).filter(x=>x&&x.title);
+  $('bdSec').hidden=!b.show||!items.length;if($('bdSec').hidden)return;
+  const ml=esc(safeUrl(settings.messageLink));
+  $('bdGrid').innerHTML=items.map(x=>`<li class="paper"><span class="tape" aria-hidden="true"></span><p class="pin" style="align-self:flex-start"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#f-gift"/></svg>Bundle</p><h3>${esc(x.title)}</h3>${x.text?`<p>${esc(x.text)}</p>`:''}${x.price?`<p class="bdp">${esc(x.price)}</p>`:''}<a class="btn" href="${ml}" target="_blank" rel="noopener">Message us to order</a></li>`).join('');
+}
+
+/* ---- How to order (Home) ---- */
+function renderHomeSteps(){
+  const on=(settings.shop||{}).stepsShow!==false;$('hsSec').hidden=!on;if(!on)return;
+  const steps=[0,1,2,3].map(i=>((settings.content||{}).steps||[])[i]||Printella.DEFAULT_CONTENT.steps[i]);
+  $('homeSteps').innerHTML=steps.map((s,i)=>`<li class="paper"><span class="tape" aria-hidden="true"></span>${heartNum(i+1)}<h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join('');
+}
+
+/* ---- Customer reviews ---- */
+let rwStar=5;
+$('rwStars').insertAdjacentHTML('beforeend',[1,2,3,4,5].map(n=>`<label><input type="radio" name="rwst" value="${n}"${n===5?' checked':''}><span aria-hidden="true">★</span><b class="sr">${n} star${n===1?'':'s'}</b></label>`).join(''));
+function paintStars(){document.querySelectorAll('#rwStars span').forEach((s,i)=>s.classList.toggle('on',i<rwStar))}
+$('rwStars').addEventListener('change',e=>{rwStar=+e.target.value;paintStars()});paintStars();
+function renderReviews(){
+  const on=(settings.shop||{}).reviewsShow!==false;$('rwSec').hidden=!on;if(!on)return;
+  const sel=$('rwTpl'),cur=sel.value;
+  sel.innerHTML='<option value="">Pick a template</option>'+TEMPLATES.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');sel.value=TEMPLATES.some(t=>t.id===cur)?cur:'';
+  const list=REVIEWS.slice(0,9),nm=id=>(TEMPLATES.find(t=>t.id===id)||{}).name;
+  $('rwGrid').innerHTML=list.length?list.map(r=>`<li class="paper"><span class="tape" aria-hidden="true"></span><span class="st" aria-label="${Number(r.stars)||5} out of 5 stars">${'★'.repeat(Number(r.stars)||5)}${'☆'.repeat(5-(Number(r.stars)||5))}</span><p>${esc(r.message)}</p><small>${r.name?'@'+esc(String(r.name).replace(/^@+/,'')):'A happy buyer'}${nm(r.template_id)?' · '+esc(nm(r.template_id)):''}</small></li>`).join('')
+    :'<li class="empty">No reviews yet. Bought or downloaded one of our templates? Be the first to review it!</li>';
+}
+$('rwForm').addEventListener('submit',async e=>{
+  e.preventDefault();const msg=$('rwMsg'),text=$('rwText').value.trim(),user=cleanUser($('rwUser').value);
+  if(!$('rwTpl').value){msg.textContent='Please pick the template you are reviewing.';$('rwTpl').focus();return}
+  if(!/^[A-Za-z0-9._]{1,30}$/.test(user)){msg.textContent='Please type your username (letters, numbers, dots or underscores).';$('rwUser').focus();return}
+  if(!text){msg.textContent='Please write a short review.';$('rwText').focus();return}
+  const btn=e.submitter||$('rwForm').querySelector('button');btn.disabled=true;msg.textContent='Sending…';
+  try{await add('reviews',{template_id:$('rwTpl').value,name:user,stars:rwStar,message:text.slice(0,400),hidden:true});$('rwText').value='';msg.textContent='Thank you! Your review shows here once we check it. ♡'}
+  catch(err){console.warn(err);msg.textContent="Sorry, your review didn't send. Please try again."}
+  btn.disabled=false;
+});
+
+/* ---- Order status ---- */
+const OS_STEPS=[['received','Received'],['paid','Paid'],['making','Preparing'],['sent','Sent']];
+function renderOrderBox(){$('osSec').hidden=(settings.shop||{}).orderShow===false}
+$('osForm').addEventListener('submit',async e=>{
+  e.preventDefault();const u=cleanUser($('osUser').value),out=$('osOut');
+  if(u.length<2){out.innerHTML='<p class="nmsg">Please type your username.</p>';$('osUser').focus();return}
+  out.innerHTML='<p class="nmsg">Checking…</p>';
+  try{
+    const rows=await Printella.lookupOrder(u);
+    if(!rows.length){out.innerHTML=`<p class="nmsg">No order found for @${esc(u)} yet. If you just paid, please give us a little time to add it, or message us.</p>`;return}
+    out.innerHTML='<ul class="oslist">'+rows.map(o=>{const st=o.status==='done'?'sent':o.status,idx=OS_STEPS.findIndex(x=>x[0]===st);const when=o.updated_at?new Date(o.updated_at).toLocaleDateString('en-PH',{month:'short',day:'numeric'}):'';
+      return `<li><h3>${esc(o.item||'Your order')}</h3><div class="osbar" role="img" aria-label="Status: ${esc((OS_STEPS[idx]||OS_STEPS[0])[1])}">${OS_STEPS.map((x,i)=>`<span class="${i<=idx?'on':''}">${x[1]}</span>`).join('')}</div>${o.status==='done'?'<p><b>All done. Enjoy your template! ♡</b></p>':''}${o.note?`<p>${esc(o.note)}</p>`:''}${when?`<p>Updated ${esc(when)}</p>`:''}</li>`}).join('')+'</ul>';
+  }catch(err){console.warn(err);out.innerHTML='<p class="nmsg">Sorry, we couldn\'t check right now. Please try again.</p>'}
+});
+
+/* ---- Join our list ---- */
+function renderJoin(){const sh=settings.shop||{};$('jnSec').hidden=sh.joinShow===false;$('jnText').textContent=sh.joinText||Printella.DEFAULT_SETTINGS.shop.joinText}
+$('jnForm').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('jnIn').value.trim(),msg=$('jnMsg');
+  if(v.length<3){msg.textContent='Please type your email, phone number or Messenger name.';$('jnIn').focus();return}
+  if(store.get('printella-joined')===v.toLowerCase()){msg.textContent="You're already on our list. Thank you! ♡";return}
+  const btn=e.submitter||$('jnForm').querySelector('button');btn.disabled=true;msg.textContent='Adding you…';
+  try{await add('subscribers',{contact:v.slice(0,100),hidden:false});store.set('printella-joined',v.toLowerCase());$('jnIn').value='';msg.textContent="Yay, you're on the list! We'll tell you about new templates and sales. ♡"}
+  catch(err){console.warn(err);msg.textContent="Sorry, that didn't go through. Please try again."}
+  btn.disabled=false;
+});
+
+/* ---- Printing tips page ---- */
+function renderTips(){
+  const tp=settings.tips||{},items=(tp.items||[]).filter(x=>x&&x.title);
+  const on=tp.show!==false&&items.length>0;$('navTips').hidden=!on;
+  $('tipGrid').innerHTML=items.length?items.map((x,i)=>`<li class="paper"><span class="tape" aria-hidden="true"></span>${heartNum(i+1)}<h3>${esc(x.title)}</h3><p>${esc(x.text||'')}</p></li>`).join(''):'<li class="empty">Printing tips are coming soon!</li>';
+}
+
+HOOKS.render=()=>{renderCats();renderFreebie();renderRecent();renderTod();renderReviews()};
+HOOKS.settings=()=>{render();renderGreeting();renderCountdown();renderFreebie();renderPoll();renderShopStatus();renderPromos();renderBundles();renderHomeSteps();renderOrderBox();renderJoin();renderTips()};
 
 /* ---- Font styles: change the headings AND the normal text (all stay easy to read) ---- */
 const FONTS=[
@@ -1641,8 +1921,9 @@ applySettings();render();
 await connect(false);
 const demo=getMode()!=='live';
 $('sampleNote').hidden=!demo;$('findSample').hidden=!demo;
-watchSettings(s=>{settings=s;if(mIdx>=settings.payMethods.length)mIdx=0;applySettings()});
-watch('templates',list=>{TEMPLATES=list.filter(t=>!t.hidden);render()},{publicOnly:true});
+watchSettings(s=>{settings=s;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings()});
+watch('templates',list=>{ALL_TPL=list;setTpls();render();loadPopular()},{publicOnly:true});
+watch('reviews',list=>{REVIEWS=list.filter(r=>!r.hidden);render()},{publicOnly:true});
 watch('finds',list=>renderFinds(list.filter(f=>!f.hidden)),{publicOnly:true});
 watch('notes',renderNotes,{publicOnly:true});
 watch('faqs',list=>{FAQS=list;renderFaqs()},{publicOnly:true});
@@ -1651,7 +1932,7 @@ watch('photos',renderPhotos,{publicOnly:true});
 try{
   if(store.get('printella-is-admin')!=='1'&&!sessionStorage.getItem('printella-counted')){
     sessionStorage.setItem('printella-counted','1');
-    let vid=store.get('printella-vid');if(!vid){vid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set('printella-vid',vid)}
+    const vid=getVid();
     const qs=new URLSearchParams(location.search),ref=document.referrer;let host='';try{host=ref?new URL(ref).hostname.replace(/^www\./,''):''}catch(e){}
     const known=[[/m\.me|messenger/,'Messenger'],[/facebook|fb\.com|fb\.me/,'Facebook'],[/instagram/,'Instagram'],[/tiktok/,'TikTok'],[/google\./,'Google'],[/shopee/,'Shopee'],[/lazada/,'Lazada'],[/youtube/,'YouTube'],[/pinterest/,'Pinterest'],[/t\.co|twitter|x\.com/,'X (Twitter)']];
     let source=(qs.get('utm_source')||qs.get('from')||'').slice(0,40);
