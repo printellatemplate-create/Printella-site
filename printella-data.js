@@ -65,6 +65,9 @@ const DEFAULT_FAQS = [
   ['Can I get a refund?', "Because templates are digital files, all sales are final. If a file is broken or missing, message us and we'll fix or replace it."]
 ].map(([question, answer], i) => ({ question, answer, sort: i + 1, hidden: false }));
 
+/* Suggested categories for Printella Finds. The admin can also type a new one. */
+const FIND_CATEGORIES = ['Photo paper', 'Bond paper', 'Sticker paper', 'Cardstock', 'Specialty paper', 'Ink & toner', 'Printers', 'Cutting tools', 'Tapes & adhesives', 'Laminating', 'Craft supplies'];
+
 const SAMPLE = {
   templates: [
     { name: 'Weekly Planner', fmt: 'PDF · A4 & Letter', kind: 'planner', price: 0, link: '#' },
@@ -77,10 +80,11 @@ const SAMPLE = {
     { name: 'Budget Planner Bundle', fmt: 'PDF · 12 pages', kind: 'planner', price: 249, link: '#' }
   ],
   finds: [
-    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Great for printing planner stickers.', link: '#', kind: 'paper' },
-    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Clean, straight cuts for cards and tags.', link: '#', kind: 'cutter' },
-    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Cute for decorating your printables.', link: '#', kind: 'tape' },
-    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Bright colors for invitations.', link: '#', kind: 'paper' }
+    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Great for printing planner stickers.', link: '#', kind: 'paper', category: 'Sticker paper' },
+    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Clean, straight cuts for cards and tags.', link: '#', kind: 'cutter', category: 'Cutting tools' },
+    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Cute for decorating your printables.', link: '#', kind: 'tape', category: 'Tapes & adhesives' },
+    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Bright colors for invitations.', link: '#', kind: 'paper', category: 'Photo paper' },
+    { name: 'Bond paper, A4 (500 sheets)', store: 'Shopee', price: '₱250', note: 'Everyday paper for planners and checklists.', link: '#', kind: 'paper', category: 'Bond paper' }
   ],
   notes: [],
   faqs: DEFAULT_FAQS
@@ -89,7 +93,7 @@ const TABLES = ['templates', 'finds', 'notes', 'faqs'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'link', 'image', 'featured', 'hidden'],
-  finds: ['name', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
+  finds: ['name', 'category', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden'],
   faqs: ['question', 'answer', 'sort', 'hidden']
 };
@@ -279,7 +283,7 @@ function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u)
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
-  ADMIN_EMAIL, DEFAULT_SETTINGS, DEFAULT_CONTENT, DEFAULT_FAQS,
+  ADMIN_EMAIL, DEFAULT_SETTINGS, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES,
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, saveSettings, upload, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg

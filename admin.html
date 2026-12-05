@@ -279,6 +279,7 @@ const FIELDS={
   ],
   finds:[
     {k:'name',label:'Product name',type:'text',req:true,ph:'Matte sticker paper, A4'},
+    {k:'category',label:'Category',type:'text',ph:'Photo paper',max:40,list:P.FIND_CATEGORIES||[],hint:'Pick one from the list or type a new one. Visitors can tap a category to see only those items.'},
     {k:'store',label:'Shop',type:'text',ph:'Shopee',list:['Shopee','Lazada','TikTok Shop','Amazon']},
     {k:'price',label:'Shop price (optional)',type:'text',ph:'₱120',hint:'Shown as "About ₱120". Prices in the shop may change.'},
     {k:'note',label:'Short note',type:'textarea',ph:'Great for printing planner stickers.'},
@@ -415,7 +416,7 @@ function armDelete(btn,fn){
 const actBtns=x=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
 function renderList(col){
   const term=$(`s-${col}`).value.trim().toLowerCase();
-  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer]).toLowerCase().includes(term));
+  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.category,x.store,x.note,x.question,x.answer]).toLowerCase().includes(term));
   $(`c-${col}`).textContent=data[col].length;
   if(col==='faqs'){
     $('seedWrap').hidden=data.faqs.length>0;
@@ -427,7 +428,7 @@ function renderList(col){
     const img=safeImg(x.image);
     const meta=col==='templates'
       ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
-      :`${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
+      :`${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x)}</li>`;
   }).join(''):`<li class="empty">${data[col].length?'Nothing matches that search.':'Nothing here yet. Add your first one with the form.'}</li>`;

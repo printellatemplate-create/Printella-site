@@ -29,8 +29,13 @@ create table if not exists public.finds (
   link text not null default '',
   image text default '',
   kind text default 'other',
+  category text default '',
   hidden boolean not null default false
 );
+-- Category for Printella Finds (Photo paper, Bond paper, ...). Added later, so add it to older databases too.
+alter table public.finds add column if not exists category text default '';
+alter table public.finds drop constraint if exists finds_category_len;
+alter table public.finds add constraint finds_category_len check (char_length(category) <= 40);
 
 create table if not exists public.notes (
   id uuid primary key default gen_random_uuid(),
