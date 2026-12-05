@@ -132,6 +132,7 @@ textarea.field{min-height:90px;resize:vertical}
 .plnnew h3,.plnwait h3{margin:0;font-size:18px}
 .plnwait{padding:16px;border-radius:18px;background:var(--soft)}
 .plnreq{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px;background:var(--paper)}
+.plnt{font-variant-numeric:tabular-nums;color:var(--ink)}.plnt.low{color:var(--danger)}
 .plnreq b{font-size:17px}.plnreq small{color:var(--muted);font-weight:700}
 .plnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:600px){.plnrow{grid-template-columns:1fr}}
@@ -1320,12 +1321,16 @@ $('plnNew').addEventListener('submit',async e=>{e.preventDefault();const b=$('pl
 function renderPlanReqs(){
   const now=Date.now(),list=(data.planner_requests||[]).filter(r=>now-(typeof r.createdAt==='number'?r.createdAt:Date.parse(r.createdAt))<36e5);
   $('c-plan').textContent=list.length;
-  $('l-planreq').innerHTML=list.length?list.map(r=>{const ms=typeof r.createdAt==='number'?r.createdAt:Date.parse(r.createdAt),left=Math.max(1,Math.round((ms+36e5-now)/6e4));
-    return `<li class="plnreq"><div><b>@${esc(r.username)}</b><br><small>Asked ${esc(new Date(ms).toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'}))} · expires in ${left} min</small></div>
+  $('l-planreq').innerHTML=list.length?list.map(r=>{const ms=typeof r.createdAt==='number'?r.createdAt:Date.parse(r.createdAt);
+    return `<li class="plnreq"><div><b>@${esc(r.username)}</b><br><small>Asked ${esc(new Date(ms).toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'}))} · <span class="plnt" data-exp="${ms+36e5}">⏳ ${plnLeft(ms+36e5)} left</span></small></div>
     <div class="acts"><button class="btn sm" type="button" data-plmake="${esc(r.username)}">✨ Make code</button><button class="btn del sm" type="button" data-plrdel="${esc(r.id)}">Delete</button></div></li>`}).join('')
     :'<li class="empty">No one is waiting right now.</li>';
 }
-setInterval(()=>{if(!$('p-plan').hidden)renderPlanReqs()},60000);
+function plnLeft(exp){const sec=Math.max(0,Math.ceil((exp-Date.now())/1000));return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`}
+/* Countdown: ticks every second; a request disappears when its hour is up */
+setInterval(()=>{if($('p-plan').hidden)return;let gone=false;
+  document.querySelectorAll('.plnt[data-exp]').forEach(el=>{const exp=+el.dataset.exp;if(exp<=Date.now())gone=true;el.textContent=`⏳ ${plnLeft(exp)} left`;el.classList.toggle('low',exp-Date.now()<=3e5)});
+  if(gone)renderPlanReqs()},1000);
 $('l-planreq').addEventListener('click',async e=>{
   const m=e.target.closest('[data-plmake]');if(m){m.disabled=true;await plnMake(m.dataset.plmake);m.disabled=false;return}
   const d=e.target.closest('[data-plrdel]');if(!d)return;

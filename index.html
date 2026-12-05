@@ -914,6 +914,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="plwait" id="plWait" hidden>
       <h3>2. Message us your username</h3>
       <p>✓ <b id="plWaitUser"></b> is saved for you. Now message us your username and we'll send you your personalized code.</p>
+      <div class="pltimer" role="timer" aria-live="off"><span class="pltl">⏳ Time left</span><span class="pltn" id="plTimer">60:00</span><span class="plbar"><i id="plBar"></i></span></div>
       <a class="btn" data-msg href="#" target="_blank" rel="noopener">💬 Message us</a>
       <p class="plexp">⏰ Valid for 1 hour only, until <b id="plWaitTime"></b>. If you don't message us by then, your request expires and you can choose a username again. Your username stays free for you to use until we give you your code.</p>
       <button type="button" class="plagain" id="plAgain">Choose a different username</button>
@@ -1084,6 +1085,13 @@ textarea.pf{min-height:96px;resize:vertical}
 .plat .field{padding-left:34px}
 .plwait{margin-top:10px;padding:16px;border-radius:18px;background:var(--soft);text-align:left}
 .plwait p{margin:0 0 12px;line-height:1.55}
+.pltimer{display:grid;justify-items:center;gap:4px;margin:0 0 14px;padding:12px;border-radius:16px;background:var(--paper);text-align:center}
+.pltl{font-size:13px;font-weight:800;color:var(--muted)}
+.pltn{font:800 34px/1 var(--ufont);letter-spacing:2px;font-variant-numeric:tabular-nums}
+.pltimer.low .pltn{color:#b3261e}
+.plbar{display:block;width:100%;max-width:260px;height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.plbar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:999px;transition:width 1s linear}
+.pltimer.low .plbar i{background:#f3a59d}
 .plwait .plexp{font-size:13px;color:var(--muted);margin:12px 0 4px}
 .plagain{border:0;background:none;padding:4px 0;color:var(--ink);text-decoration:underline;font:700 13px var(--bfont);cursor:pointer}
 .plpriv{margin:18px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
@@ -2146,8 +2154,13 @@ function plReqState(){
   const live=r&&r.u&&Date.parse(r.exp)>Date.now();
   if(r&&!live)try{localStorage.removeItem(PLR_KEY)}catch(e){}
   $('plWait').hidden=!live;$('plReqForm').hidden=!!live;
+  clearInterval(plrT);
   if(live){$('plWaitUser').textContent='@'+r.u;$('plWaitTime').textContent=new Date(r.exp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-    clearTimeout(plrT);plrT=setTimeout(plReqState,Math.min(Date.parse(r.exp)-Date.now()+500,2147483000))}
+    const tick=()=>{const left=Date.parse(r.exp)-Date.now();
+      if(left<=0){clearInterval(plrT);try{localStorage.removeItem(PLR_KEY)}catch(e){}plReqState();const m=$('plReqMsg');m.classList.add('bad');m.textContent=`Your request for @${r.u} expired. You can choose a username again.`;return}
+      const sec=Math.ceil(left/1000);$('plTimer').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+      $('plBar').style.width=Math.min(100,left/36e3)+'%';$('plTimer').parentElement.classList.toggle('low',sec<=300)};
+    tick();plrT=setInterval(tick,1000)}
 }
 $('plReqForm').addEventListener('submit',async e=>{e.preventDefault();
   const u=$('plUser').value.trim().toLowerCase().replace(/^@/,''),m=$('plReqMsg');m.classList.add('bad');
