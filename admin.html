@@ -167,6 +167,12 @@ textarea.field{min-height:90px;resize:vertical}
 .catrow small{display:block;font-size:12px;color:var(--muted);margin:2px 4px 0}
 .catadd{display:flex;gap:10px;flex-wrap:wrap}
 .catadd .field{flex:1 1 240px}
+.catadd select.field{flex:0 1 230px}
+.catrow.sub{margin-left:34px;background:#fff;border-style:dashed}
+.catrow .under{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.catrow .under select{min-height:36px;padding:4px 10px;font-size:14px;width:auto;max-width:100%}
+.catrow .grp{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:800}
+@media(max-width:600px){.catrow.sub{margin-left:16px}}
 
 .grrow{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto!important}
 .grrow small{display:block;font-size:12px;color:var(--muted);margin:0 4px 2px;font-weight:700}
@@ -235,9 +241,9 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-cats" role="tabpanel" aria-labelledby="t-cats" hidden>
     <form class="setcard paper" id="catForm" novalidate style="max-width:860px">
-      <div><h2>Template categories</h2><p class="hint" style="margin:0">Add, rename or reorder your categories. Tap the eye to hide a category: its button and its templates disappear from the website until you show it again. Changes save by themselves and show on your website's Templates page right away. They also show in the Category list when you add a template.</p></div>
+      <div><h2>Template categories</h2><p class="hint" style="margin:0">Add, rename or reorder your categories. To keep the website tidy, group them: make a <b>main category</b> like <b>Stickers</b> or <b>Notepad</b>, then put sub-categories under it (like Anime Stickers, Cartoon Stickers) with the <b>Put under</b> choice. The website shows only the main categories; tapping one opens its sub-categories. Tap the eye to hide a category: its button and its templates disappear from the website until you show it again. Changes save by themselves and show on your website's Templates page right away. They also show in the Category list when you add a template.</p></div>
       <ul class="catrows" id="catRows"></ul>
-      <div class="catadd"><label class="sr" for="catNew">New category name</label><input class="field" id="catNew" maxlength="40" placeholder="New category, like Birthday or Teachers"><button class="btn ghost" type="button" id="catAddBtn">+ Add category</button></div>
+      <div class="catadd"><label class="sr" for="catNew">New category name</label><input class="field" id="catNew" maxlength="40" placeholder="New category, like Birthday or Teachers"><label class="sr" for="catNewUnder">Put the new category under</label><select class="field" id="catNewUnder"></select><button class="btn ghost" type="button" id="catAddBtn">+ Add category</button></div>
       <p class="hint" id="catDirty" aria-live="polite" style="margin:0;font-weight:700">Changes save by themselves.</p>
     </form>
   </section>
@@ -697,7 +703,7 @@ function renderList(col){
   $(`l-${col}`).innerHTML=list.length?list.map(x=>{
     const img=safeImg(x.image);
     const meta=col==='templates'
-      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc((cats.find(c=>c.id===x.kind)||{}).name||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(cats.find(c=>c.id===x.kind)||{}).hidden?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
       :`${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
@@ -821,36 +827,67 @@ let cats=DEFAULT_SETTINGS.categories.map(c=>({...c})),catsDirty=false;
 const slug=n=>(String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'cat')+'-'+Date.now().toString(36).slice(-4);
 let catTimer=0;
 function markCats(d){catsDirty=d;if(d){clearTimeout(catTimer);catTimer=setTimeout(saveCats,700);$('catDirty').textContent='Saving…'}}
+/* Main categories and their sub-categories (one level). A sub-category has parent = the main category's id. */
+const isMain=c=>!c.parent||!cats.some(x=>x.id===c.parent&&!x.parent&&x.id!==c.id);
+function catTree(){return cats.filter(isMain).map(m=>({m,kids:cats.filter(c=>!isMain(c)&&c.parent===m.id)}))}
+function flattenTree(tree){cats=tree.flatMap(g=>[g.m,...g.kids])}
+const catLabel=c=>{const p=c&&c.parent&&cats.find(x=>x.id===c.parent);return c?(p?p.name+' › ':'')+c.name:''};
 async function saveCats(){
   clearTimeout(catTimer);
-  const list=cats.map(c=>({id:c.id,name:String(c.name).trim(),draw:c.draw||'planner',...(c.hidden?{hidden:true}:{})})).filter(c=>c.name);
+  flattenTree(catTree());
+  const list=cats.map(c=>({id:c.id,name:String(c.name).trim(),draw:c.draw||'planner',...(c.hidden?{hidden:true}:{}),...(!isMain(c)?{parent:c.parent}:{})})).filter(c=>c.name);
   try{await saveSettings({categories:list});catsDirty=false;$('catDirty').textContent=getMode()==='live'?'✓ Saved. Your website is updated.':'Saved for this preview only (demo mode).';fillKindSelect()}
   catch(err){console.warn(err);$('catDirty').textContent="Couldn't save. Check your internet and try again.";toast(errText(err))}
 }
+function underOpts(c){
+  const hasKids=c&&cats.some(x=>x.parent===c.id&&x.id!==c.id);
+  const mains=cats.filter(x=>isMain(x)&&(!c||x.id!==c.id));
+  return `<option value="">Nothing (main category)</option>`+(hasKids?'':mains.map(m=>`<option value="${esc(m.id)}"${c&&c.parent===m.id?' selected':''}>${esc(m.name)}</option>`).join(''));
+}
 function renderCats(){
+  flattenTree(catTree());
   $('c-cats').textContent=cats.length;
-  $('catRows').innerHTML=cats.length?cats.map((c,i)=>{
-    const n=data.templates.filter(t=>t.kind===c.id).length;
-    return `<li class="catrow${c.hidden?' off':''}"><div class="mv"><button type="button" data-up="${i}" aria-label="Move ${esc(c.name)} up"${i?'':' disabled'}>↑</button><button type="button" data-down="${i}" aria-label="Move ${esc(c.name)} down"${i<cats.length-1?'':' disabled'}>↓</button></div>
-      <div><label class="sr" for="cn${i}">Category name</label><input class="field" id="cn${i}" data-name="${i}" maxlength="40" value="${esc(c.name)}"><small>${n} template${n===1?'':'s'}${c.hidden?'<span class="hidpill">Hidden from website</span>':''}</small></div>
+  const tree=catTree();
+  const row=(c,i,sibs,sub)=>{
+    const n=data.templates.filter(t=>t.kind===c.id).length,kids=sub?[]:cats.filter(x=>x.parent===c.id&&x.id!==c.id);
+    const j=sibs.indexOf(c),hasKids=kids.length>0;
+    return `<li class="catrow${sub?' sub':''}${c.hidden?' off':''}"><div class="mv"><button type="button" data-up="${i}" aria-label="Move ${esc(c.name)} up"${j?'':' disabled'}>↑</button><button type="button" data-down="${i}" aria-label="Move ${esc(c.name)} down"${j<sibs.length-1?'':' disabled'}>↓</button></div>
+      <div><label class="sr" for="cn${i}">Category name</label><input class="field" id="cn${i}" data-name="${i}" maxlength="40" value="${esc(c.name)}"><small>${n} template${n===1?'':'s'}${hasKids?`<span class="grp">Main category · ${kids.length} sub-categor${kids.length===1?'y':'ies'}</span>`:''}${c.hidden?`<span class="hidpill">Hidden from website${hasKids?' (with its sub-categories)':''}</span>`:''}</small>
+      <div class="under">${hasKids?'<span>Put under — it has sub-categories, so it stays a main category</span>':`<label for="cu${i}">Put under</label><select class="field" id="cu${i}" data-under="${i}">${underOpts(c)}</select>`}</div></div>
       <button class="btn ghost sm eye" type="button" data-ceye="${i}" aria-pressed="${!c.hidden}" aria-label="${c.hidden?'Show':'Hide'} ${esc(c.name)} on the website">${c.hidden?'<span aria-hidden="true">🙈</span> Hidden':'<span aria-hidden="true">👁️</span> Showing'}</button></li>`;
-  }).join(''):'<li class="empty">No categories yet. Add one below.</li>';
+  };
+  const mains=tree.map(g=>g.m);
+  $('catRows').innerHTML=cats.length?tree.map(g=>row(g.m,cats.indexOf(g.m),mains,false)+g.kids.map(k=>row(k,cats.indexOf(k),g.kids,true)).join('')).join(''):'<li class="empty">No categories yet. Add one below.</li>';
+  const nu=$('catNewUnder'),cur=nu.value;nu.innerHTML=`<option value="">As a main category</option>`+mains.map(m=>`<option value="${esc(m.id)}">Under ${esc(m.name)}</option>`).join('');nu.value=mains.some(m=>m.id===cur)?cur:'';
   fillKindSelect();
 }
 function fillKindSelect(){
   const sel=$('templates-kind');if(!sel)return;const cur=sel.value;
   const known=cats.some(c=>c.id===cur);
-  sel.innerHTML=cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.hidden?' (hidden)':''}</option>`).join('')+`<option value="">No category</option>`+(cur&&!known?`<option value="${esc(cur)}">(deleted category)</option>`:'');
+  const opt=(c,pre)=>`<option value="${esc(c.id)}">${pre}${esc(c.name)}${c.hidden?' (hidden)':''}</option>`;
+  sel.innerHTML=catTree().map(g=>g.kids.length?`<optgroup label="${esc(g.m.name)}">${opt(g.m,'')}${g.kids.map(k=>opt(k,'↳ ')).join('')}</optgroup>`:opt(g.m,'')).join('')+`<option value="">No category</option>`+(cur&&!known?`<option value="${esc(cur)}">(deleted category)</option>`:'');
   sel.value=cur||(editing.templates?'':(cats[0]?cats[0].id:''));
   if(!editing.templates&&!cur&&cats[0])sel.value=cats[0].id;
 }
 $('catRows').addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined){cats[+i].name=e.target.value;markCats(true)}});
 $('catRows').addEventListener('focusout',e=>{if(e.target.dataset.name!==undefined&&catsDirty)saveCats()});
+$('catRows').addEventListener('change',e=>{
+  const i=e.target.dataset.under;if(i===undefined)return;
+  const c=cats[+i];if(e.target.value)c.parent=e.target.value;else delete c.parent;
+  const id=c.id;renderCats();markCats(true);const k=cats.findIndex(x=>x.id===id);const el=$(`cu${k}`);if(el)el.focus();
+  const p=cats.find(x=>x.id===c.parent);toast(p?`${c.name} is now under ${p.name}.`:`${c.name} is now a main category.`);
+});
 
+function moveCat(i,d){
+  const c=cats[i],tree=catTree();
+  if(isMain(c)){const j=tree.findIndex(g=>g.m===c),k=j+d;if(k<0||k>=tree.length)return;[tree[j],tree[k]]=[tree[k],tree[j]]}
+  else{const g=tree.find(g=>g.kids.includes(c)),j=g.kids.indexOf(c),k=j+d;if(k<0||k>=g.kids.length)return;[g.kids[j],g.kids[k]]=[g.kids[k],g.kids[j]]}
+  flattenTree(tree);markCats(true);renderCats();const n=cats.indexOf(c);const b=$('catRows').querySelector(`[data-${d<0?'up':'down'}="${n}"]`);(b&&!b.disabled?b:$(`cn${n}`)).focus();
+}
 $('catRows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.up){const i=+b.dataset.up;[cats[i-1],cats[i]]=[cats[i],cats[i-1]];markCats(true);renderCats();$(`cn${i-1}`).focus()}
-  else if(b.dataset.down){const i=+b.dataset.down;[cats[i+1],cats[i]]=[cats[i],cats[i+1]];markCats(true);renderCats();$(`cn${i+1}`).focus()}
+  if(b.dataset.up)moveCat(+b.dataset.up,-1);
+  else if(b.dataset.down)moveCat(+b.dataset.down,1);
   else if(b.dataset.ceye){
     const i=+b.dataset.ceye,c=cats[i];c.hidden=!c.hidden;if(!c.hidden)delete c.hidden;
     renderCats();markCats(true);$(`cn${i}`).closest('li').querySelector('[data-ceye]').focus();
@@ -860,7 +897,9 @@ $('catRows').addEventListener('click',e=>{
 function addCat(){
   const name=$('catNew').value.trim();if(!name){$('catNew').focus();return}
   if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('You already have that category.');return}
-  cats.push({id:slug(name),name,draw:'planner'});$('catNew').value='';renderCats();catsDirty=true;$('catDirty').textContent='Saving…';saveCats().then(()=>toast('Added '+name+'.'));
+  const under=$('catNewUnder').value,c={id:slug(name),name,draw:'planner'};if(under)c.parent=under;
+  cats.push(c);$('catNew').value='';renderCats();catsDirty=true;$('catDirty').textContent='Saving…';
+  const p=cats.find(x=>x.id===under);saveCats().then(()=>toast('Added '+name+(p?' under '+p.name:'')+'.'));
 }
 $('catAddBtn').addEventListener('click',addCat);
 $('catNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});

@@ -47,6 +47,7 @@ Facebook links, payment accounts and QR codes.
 - **Mailing list:** `subscribers` (visitors insert only), admin → Mailing list (Copy all / Remove).
 - **Shop tools tab:** shop status (open/busy/break), promo codes, bundle deals, and on/off switches for Popular, Template of the day, How to order, Reviews, Check my order and Join our list. Saved in `settings.data.shop`, `promos` and `bundles`.
 - **Printing tips:** admin → Printing tips (`settings.data.tips`), shown at `#tips` in the menu.
+- **Category groups (added 2026-12-05):** a category can have `parent` = the id of a main category (one level only). Admin → Categories: "Put under" on each row, and "As a main category / Under …" when adding. The website's Templates page shows only main categories (with ▾ when they have sub-categories); tapping one opens a second row with "All <main>" and its sub-categories. A main category shows its own templates plus its sub-categories' templates. Hiding a main category also hides its sub-categories and their templates. The template Category list groups sub-categories under their main category.
 - **Categories:** no delete button. The eye button hides a category (`hidden: true` in `settings.data.categories`); its button and its templates disappear from the website.
 
 ## Status (checked 2026-12-05)
