@@ -221,6 +221,18 @@ textarea.field{min-height:90px;resize:vertical}
         <div><label class="lbl" for="aLink">Button goes to</label><select class="field" id="aLink"><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
       </div>
       <div id="aCustomWrap" hidden><label class="lbl" for="aCustom">Link</label><input class="field" id="aCustom" type="url" placeholder="https://…"></div>
+      <h3>Moving banner (top of the website)</h3>
+      <label class="chk"><input type="checkbox" id="bShow"> Show the moving banner</label>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="bLabel">Little tag (optional)</label><input class="field" id="bLabel" maxlength="24" placeholder="Coming soon"><p class="hint">Shows at the start of the banner, like "Coming soon", "Abangan" or "New".</p></div>
+        <div><label class="lbl" for="bLink">Tapping the banner goes to</label><select class="field" id="bLink"><option value="">Nowhere (just text)</option><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
+      </div>
+      <div id="bCustomWrap" hidden><label class="lbl" for="bCustom">Link</label><input class="field" id="bCustom" type="url" placeholder="https://…"></div>
+      <div><label class="lbl" for="bItems">Messages (one per line)</label><textarea class="field" id="bItems" maxlength="1200" placeholder="Christmas planner, abangan this December!&#10;New wedding invitation set coming soon&#10;Free calendar 2027 next week"></textarea><p class="hint">Each line is one message. Up to 12 lines.</p></div>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="bStyle">How it moves</label><select class="field" id="bStyle"><option value="scroll">Scrolls across (ticker)</option><option value="slide">Slides in one at a time</option></select></div>
+        <div><label class="lbl" for="bSpeed">Speed</label><select class="field" id="bSpeed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></div>
+      </div>
       <h3>Links</h3>
       <div><label class="lbl" for="sMsgLink">Messenger link</label><input class="field" id="sMsgLink" type="url" placeholder="https://m.me/printellaprints"><p class="hint">Buyers tap "Message us" to open this.</p></div>
       <div><label class="lbl" for="sPageLink">Facebook page link</label><input class="field" id="sPageLink" type="url" placeholder="https://www.facebook.com/printellaprints"></div>
@@ -505,18 +517,22 @@ function buildPay(s){
 function showQr(i){const u=safeImg(payQr[i]);$(`pm${i}q-pv`).innerHTML=u?`<img src="${esc(u)}" alt="QR preview" style="object-fit:contain">`:'No QR yet'}
 $('payGrid').addEventListener('click',e=>{const b=e.target.closest('[data-qx]');if(b){payQr[+b.dataset.qx]='';showQr(+b.dataset.qx)}});
 $('aLink').addEventListener('change',()=>{$('aCustomWrap').hidden=$('aLink').value!=='custom'});
+$('bLink').addEventListener('change',()=>{$('bCustomWrap').hidden=$('bLink').value!=='custom'});
 $('setForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=$('sMsgLink').value.trim(),page=$('sPageLink').value.trim();
   if((msg&&safeUrl(msg)==='#')||(page&&safeUrl(page)==='#')){toast('Links must start with https://');return}
   const sel=$('aLink').value,custom=$('aCustom').value.trim();
   if(sel==='custom'&&custom&&safeUrl(custom)==='#'){toast('Links must start with https://');return}
+  const bsel=$('bLink').value,bcustom=$('bCustom').value.trim();
+  if(bsel==='custom'&&bcustom&&safeUrl(bcustom)==='#'){toast('Banner link must start with https://');return}
   const btn=e.submitter||$('setForm').querySelector('[type=submit]');btn.disabled=true;
   try{
     const qrs=await Promise.all(payQr.map(q=>toStored(q,'qr')));payQr=qrs;
     const payMethods=[0,1,2].map(i=>({name:$(`pm${i}n`).value.trim()||DEFAULT_SETTINGS.payMethods[i].name,acctName:$(`pm${i}a`).value.trim(),number:$(`pm${i}u`).value.trim(),qr:qrs[i]||''}));
     const announce={title:$('aTitle').value.trim(),text:$('aText').value.trim(),btnText:$('aBtn').value.trim(),btnLink:sel==='custom'?custom:sel};
-    await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods});
+    const banner={show:$('bShow').checked,label:$('bLabel').value.trim(),items:$('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),style:$('bStyle').value,speed:$('bSpeed').value,link:bsel==='custom'?bcustom:bsel};
+    await saveSettings({banner,announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods});
     toast(getMode()==='live'?'Saved! Your website is updated.':'Saved for this preview only (demo mode).');
   }catch(err){console.warn(err);toast(errText(err))}
   btn.disabled=false;
@@ -545,6 +561,7 @@ function startDash(){
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
+  const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
 }
