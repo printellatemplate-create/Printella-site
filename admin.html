@@ -759,6 +759,7 @@ addEventListener('beforeunload',e=>{if(contentDirty||catsDirty){e.preventDefault
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
+renderCats();resetForm('templates');
 let started=false;
 function startDash(){
   if(started)return;started=true;
