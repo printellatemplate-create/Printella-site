@@ -767,10 +767,6 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
         <button type="button" data-f="paid" aria-pressed="false">Paid</button>
         <button type="button" data-f="fav" aria-pressed="false"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Favorites <span id="favN">0</span></button>
       </div>
-      <div class="search">
-        <label class="sr" for="q">Search templates</label>
-        <input class="field" id="q" type="search" placeholder="Search planners, invites…" autocomplete="off">
-      </div>
     </div>
     <div class="seg cats" role="group" aria-label="Filter by category" id="catSeg"></div>
     <div class="seg cats subcats" role="group" aria-label="More kinds" id="subSeg" hidden></div>
@@ -1396,7 +1392,7 @@ const FIND_ICONS={
 };
 
 /* ---- Templates + favorites ---- */
-const grid=$('grid'),count=$('count'),q=$('q');
+const grid=$('grid'),count=$('count');
 let filter='all',cat='all',TEMPLATES=[];
 const isPaid=t=>Number(t.price)>0;
 let favs=new Set();try{favs=new Set(JSON.parse(store.get('printella-favs')||'[]'))}catch(e){}
@@ -1418,9 +1414,9 @@ function cardHTML(t){
     :`<a class="btn" href="${esc(safeUrl(t.link))}" data-view="${esc(t.id)}" target="_blank" rel="noopener" aria-label="Download ${esc(t.name)}">Download</a>`}</div></div></li>`;
 }
 function render(){
-  const term=q.value.trim().toLowerCase();
+  const term='';
   const list=TEMPLATES.filter(t=>(cat==='all'||inCat(t,cat))&&(filter==='all'||(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
-  const empty=cat!=='all'&&!term&&filter==='all'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates match that search.':'New templates are coming soon!');
+  const empty=cat!=='all'&&!term&&filter==='all'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates here yet. Abangan, coming soon!':'New templates are coming soon!');
   grid.innerHTML=list.length?list.map(cardHTML).join(''):`<li class="empty">${empty}</li>`;
   count.textContent=`Showing ${list.length} of ${TEMPLATES.length}`;
   $('favN').textContent=TEMPLATES.filter(t=>favs.has(t.id)).length;
@@ -1433,7 +1429,6 @@ function render(){
 function setFilter(f){filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));render()}
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.f)));
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.go)));
-q.addEventListener('input',render);
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-fav]');if(!f)return;
   const id=f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);
