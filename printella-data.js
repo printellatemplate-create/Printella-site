@@ -61,6 +61,13 @@ const DEFAULT_SETTINGS = {
   pageLink: 'https://www.facebook.com/printellaprints',
   announce: { title: 'Welcome to Printella!', text: 'Cute free and paid templates you can print, cut and create with. Follow our Facebook page so you never miss a new template.', btnText: 'See templates', btnLink: '#templates' },
   banner: { show: true, label: 'Coming soon', items: ['New templates are on the way, abangan!', 'Follow our Facebook page so you never miss a new template'], style: 'scroll', speed: 'normal', link: '', design: 'stripes' },
+  categories: [
+    { id: 'planner', name: 'Planners', draw: 'planner' },
+    { id: 'card', name: 'Invitations & cards', draw: 'card' },
+    { id: 'social', name: 'Social media', draw: 'social' },
+    { id: 'list', name: 'Checklists', draw: 'list' },
+    { id: 'kit', name: 'Business kits', draw: 'kit' }
+  ],
   countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
   freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
@@ -214,6 +221,7 @@ function mergeSettings(s) {
     ...DEFAULT_SETTINGS, ...s,
     announce: { ...DEFAULT_SETTINGS.announce, ...(s.announce || {}) },
     banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) },
+    categories: (Array.isArray(s.categories) && s.categories.length) ? s.categories : DEFAULT_SETTINGS.categories,
     countdown: { ...DEFAULT_SETTINGS.countdown, ...(s.countdown || {}) },
     freebie: { ...DEFAULT_SETTINGS.freebie, ...(s.freebie || {}) },
     poll: { ...DEFAULT_SETTINGS.poll, ...(s.poll || {}) },

@@ -33,6 +33,7 @@ Facebook links, payment accounts and QR codes.
 - Poll votes go to `poll_votes` (visitors can only insert); totals come from the `poll_counts(p)` function. "Start a new poll" gives the poll a new id, so votes restart at 0.
 - Customize: font style (10 sets, changes headings and normal text), 16 background patterns, buddy mascot, night mode, music (all saved in the visitor's browser). Cursor shapes, click sounds, sticker mode and the Home category bubbles were removed on request; the Templates page still has category buttons.
 - Thank-you notes ask for an @username (letters, numbers, dots, underscores), saved in `notes.name`.
+- Categories: edited in admin → Categories tab (add, rename, reorder, delete, pick a drawing). Saved in `settings.data.categories`; a template's `kind` holds the category id. The Templates page shows buttons only for categories that have templates.
 - Banner designs: the `BANNER_DESIGNS` list in `printella-data.js`, picked in admin (saved as `banner.design`).
 
 ## Status (checked 2026-12-05)
