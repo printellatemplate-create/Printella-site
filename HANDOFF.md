@@ -20,7 +20,11 @@ Templates (link, file upload, preview image, price, featured, hidden), Printella
 FAQ, website words (titles, intros, the 4 buying steps, footer tagline), announcement, Messenger and
 Facebook links, payment accounts and QR codes.
 
+## Status (checked 2026-12-05)
+- Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
+- Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.
+- Leaked password protection needs a paid Supabase plan, so it is off.
+- Hosting: `.github/workflows/pages.yml` publishes the site to GitHub Pages on every push.
+
 ## Still to do
-- Host the folder (for example Netlify: drag the folder onto app.netlify.com/drop while logged in).
-- In Supabase → Authentication → URL Configuration, set Site URL to the hosted address.
-- Test logging in at `your-address/admin.html`, and test saving a change.
+- Turn on GitHub Pages once (GitHub only lets the repo owner do this): repo Settings → Pages → Source: **GitHub Actions**. Then re-run the "Publish website" workflow from the Actions tab. The site will be at https://printellatemplate-create.github.io/Printella-site/
