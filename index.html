@@ -1013,6 +1013,7 @@ dialog::backdrop{background:rgba(40,20,30,.5)}
 .perinfo .pih{display:block;font:700 17px var(--ufont);margin-bottom:4px}
 .perinfo p{margin:0 0 6px}.perinfo p:last-child{margin:0;color:var(--muted)}
 .perform{display:grid;gap:12px}
+.perform[hidden],.perinfo[hidden]{display:none}
 .perform label{display:block;margin:0 0 4px;font:700 15px var(--ufont)}
 .perform small{display:block;margin:4px 4px 0;font-size:13px;color:var(--muted)}
 .pf{width:100%;min-height:46px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px}
@@ -1026,7 +1027,10 @@ textarea.pf{min-height:96px;resize:vertical}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .perdone{display:grid;gap:12px}
 .perdone[hidden]{display:none}
-.perdone p{margin:0}
+.perdone{text-align:center}
+.perdone p{margin:0 auto;max-width:30em;font-size:14px;line-height:1.5;color:var(--muted)}
+.perdone p b{display:block;font:700 18px var(--ufont);color:var(--ink);margin-bottom:2px}
+.perdone .btns{justify-content:center}
 .ok{font-size:14px;color:var(--muted);min-height:1.2em;margin:0}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
 .fx svg{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px}
@@ -1071,7 +1075,7 @@ textarea.pf{min-height:96px;resize:vertical}
       <h2 id="perTitle">✨ Personalize</h2>
       <button type="button" class="x" id="perClose" aria-label="Close">×</button>
     </div>
-    <div class="perinfo"><b class="pih">For physical products 📦</b><p>This form is for customers who want to <b>order or customize physical products</b>, like mug wraps, stickers, notepads, ref magnets and bookmarks, made just for them. It's not for digital templates.</p><p>Tell us what you'd like and we'll message you to talk about the design, price and delivery.</p></div>
+    <div class="perinfo" id="perInfo"><b class="pih">For physical products 📦</b><p>This form is for customers who want to <b>order or customize physical products</b>, like mug wraps, stickers, notepads, ref magnets and bookmarks, made just for them. It's not for digital templates.</p><p>Tell us what you'd like and we'll message you to talk about the design, price and delivery.</p></div>
     <form id="perForm" class="perform" novalidate>
       <div><label for="perProd">Product</label>
         <input class="pf" id="perProd" maxlength="80" required placeholder="Mug wrap, stickers, notepad, ref magnet…"></div>
@@ -1628,7 +1632,7 @@ $('didPay').addEventListener('change',e=>{$('after').hidden=!e.target.checked});
 /* ---- Personalize requests (admin > Personalize) ---- */
 const per=$('per');let perBtn=null;
 function openPer(btn){
-  perBtn=btn||null;$('perErr').textContent='';$('perForm').hidden=false;$('perDone').hidden=true;
+  perBtn=btn||null;$('perErr').textContent='';$('perForm').hidden=false;$('perInfo').hidden=false;$('perDone').hidden=true;
   const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('perDate').min=d.toISOString().slice(0,10);
   if(per.showModal)per.showModal();else per.setAttribute('open','');
   $('perProd').focus();
@@ -1661,7 +1665,7 @@ $('perForm').addEventListener('submit',async e=>{
   try{
     await add('custom_requests',{product:prod.slice(0,80),message:msg.slice(0,1000),pieces:qty,needed_by:date||null,contact:contact.slice(0,200),status:'new',hidden:false});
     store.set('printella-per-sent',String(Date.now()));
-    $('perForm').reset();$('perForm').hidden=true;$('perDone').hidden=false;$('perOk').focus();
+    $('perForm').reset();$('perForm').hidden=true;$('perInfo').hidden=true;$('perDone').hidden=false;per.scrollTop=0;$('perOk').focus();
   }catch(x){console.warn(x);err.textContent="Sorry, we couldn't send it. Check your internet and try again, or message us on Messenger."}
   finally{btn.disabled=false;btn.textContent='Send request'}
 });
