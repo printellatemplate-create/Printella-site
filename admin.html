@@ -160,14 +160,14 @@ textarea.field{min-height:90px;resize:vertical}
 .bprev{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 14px;border-radius:14px;font:700 16px Quicksand,Nunito,sans-serif;overflow:hidden;white-space:nowrap}
 .bpb{flex:none;padding:4px 12px;border-radius:999px;background:#fff;color:#3a2a33;font-size:14px}
 .catrows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.catrow{display:grid;grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:2px solid var(--line);border-radius:18px;background:#fbfefd}
+.catrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:2px solid var(--line);border-radius:18px;background:#fbfefd}
 .catrow .mv{display:flex;flex-direction:column;gap:2px}
 .catrow .mv button{width:34px;height:26px;border:0;border-radius:8px;background:var(--soft);cursor:pointer;font-weight:800;color:var(--ink)}
 .catrow .mv button:disabled{opacity:.35;cursor:default}
 .catrow small{display:block;font-size:12px;color:var(--muted);margin:2px 4px 0}
 .catadd{display:flex;gap:10px;flex-wrap:wrap}
 .catadd .field{flex:1 1 240px}
-@media(max-width:700px){.catrow{grid-template-columns:auto minmax(0,1fr)}.catrow>:nth-child(n+3){grid-column:2}}
+
 </style>
 <main id="dash" class="wrap" hidden>
   <div class="tabs" role="tablist" aria-label="Admin sections">
@@ -196,10 +196,10 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-cats" role="tabpanel" aria-labelledby="t-cats" hidden>
     <form class="setcard paper" id="catForm" novalidate style="max-width:860px">
-      <div><h2>Template categories</h2><p class="hint" style="margin:0">Add, rename, reorder or delete your categories. They show in the Category list when you add a template, and as filter buttons on your Templates page (only categories with templates show there).</p></div>
+      <div><h2>Template categories</h2><p class="hint" style="margin:0">Add, rename, reorder or delete your categories. Changes save by themselves and show on your website's Templates page right away. They also show in the Category list when you add a template.</p></div>
       <ul class="catrows" id="catRows"></ul>
       <div class="catadd"><label class="sr" for="catNew">New category name</label><input class="field" id="catNew" maxlength="40" placeholder="New category, like Birthday or Teachers"><button class="btn ghost" type="button" id="catAddBtn">+ Add category</button></div>
-      <div class="savebar" style="position:static"><button class="btn" type="submit">Save categories</button><span class="hint" style="margin:0" id="catDirty"></span></div>
+      <p class="hint" id="catDirty" aria-live="polite" style="margin:0;font-weight:700">Changes save by themselves.</p>
     </form>
   </section>
 
@@ -650,14 +650,20 @@ $('setForm').addEventListener('submit',async e=>{
 const DRAWINGS=[['planner','Planner drawing'],['card','Card drawing'],['social','Social post drawing'],['list','Checklist drawing'],['kit','Bundle drawing']];
 let cats=DEFAULT_SETTINGS.categories.map(c=>({...c})),catsDirty=false;
 const slug=n=>(String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'cat')+'-'+Date.now().toString(36).slice(-4);
-function markCats(d){catsDirty=d;$('catDirty').textContent=d?'You have changes. Tap Save categories to keep them.':''}
+let catTimer=0;
+function markCats(d){catsDirty=d;if(d){clearTimeout(catTimer);catTimer=setTimeout(saveCats,700);$('catDirty').textContent='Saving…'}}
+async function saveCats(){
+  clearTimeout(catTimer);
+  const list=cats.map(c=>({id:c.id,name:String(c.name).trim(),draw:c.draw||'planner'})).filter(c=>c.name);
+  try{await saveSettings({categories:list});catsDirty=false;$('catDirty').textContent=getMode()==='live'?'✓ Saved. Your website is updated.':'Saved for this preview only (demo mode).';fillKindSelect()}
+  catch(err){console.warn(err);$('catDirty').textContent="Couldn't save. Check your internet and try again.";toast(errText(err))}
+}
 function renderCats(){
   $('c-cats').textContent=cats.length;
   $('catRows').innerHTML=cats.length?cats.map((c,i)=>{
     const n=data.templates.filter(t=>t.kind===c.id).length;
     return `<li class="catrow"><div class="mv"><button type="button" data-up="${i}" aria-label="Move ${esc(c.name)} up"${i?'':' disabled'}>↑</button><button type="button" data-down="${i}" aria-label="Move ${esc(c.name)} down"${i<cats.length-1?'':' disabled'}>↓</button></div>
       <div><label class="sr" for="cn${i}">Category name</label><input class="field" id="cn${i}" data-name="${i}" maxlength="40" value="${esc(c.name)}"><small>${n} template${n===1?'':'s'}</small></div>
-      <div><label class="sr" for="cd${i}">Drawing</label><select class="field" id="cd${i}" data-draw="${i}">${DRAWINGS.map(([v,l])=>`<option value="${v}"${c.draw===v?' selected':''}>${l}</option>`).join('')}</select></div>
       <button class="btn del sm" type="button" data-cdel="${i}">Delete</button></li>`;
   }).join(''):'<li class="empty">No categories yet. Add one below.</li>';
   fillKindSelect();
@@ -670,32 +676,26 @@ function fillKindSelect(){
   if(!editing.templates&&!cur&&cats[0])sel.value=cats[0].id;
 }
 $('catRows').addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined){cats[+i].name=e.target.value;markCats(true)}});
-$('catRows').addEventListener('change',e=>{const i=e.target.dataset.draw;if(i!==undefined){cats[+i].draw=e.target.value;markCats(true)}});
+$('catRows').addEventListener('focusout',e=>{if(e.target.dataset.name!==undefined&&catsDirty)saveCats()});
+
 $('catRows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.up){const i=+b.dataset.up;[cats[i-1],cats[i]]=[cats[i],cats[i-1]];markCats(true);renderCats();$(`cn${i-1}`).focus()}
   else if(b.dataset.down){const i=+b.dataset.down;[cats[i+1],cats[i]]=[cats[i],cats[i+1]];markCats(true);renderCats();$(`cn${i+1}`).focus()}
   else if(b.dataset.cdel){
     const i=+b.dataset.cdel,c=cats[i],n=data.templates.filter(t=>t.kind===c.id).length;
-    armDelete(b,()=>{cats.splice(i,1);markCats(true);renderCats();toast(n?`Deleted. ${n} template${n===1?'':'s'} now ha${n===1?'s':'ve'} no category until you pick a new one.`:'Deleted. Tap Save categories to keep this change.')});
+    armDelete(b,()=>{cats.splice(i,1);markCats(true);renderCats();toast(n?`Deleted. ${n} template${n===1?'':'s'} now ha${n===1?'s':'ve'} no category until you pick a new one.`:'Deleted.')});
     if(n&&b.classList.contains('armed'))b.textContent=`Tap again (${n} template${n===1?'':'s'} use it)`;
   }
 });
 function addCat(){
   const name=$('catNew').value.trim();if(!name){$('catNew').focus();return}
   if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('You already have that category.');return}
-  cats.push({id:slug(name),name,draw:'planner'});$('catNew').value='';markCats(true);renderCats();toast('Added. Tap Save categories to keep it.');
+  cats.push({id:slug(name),name,draw:'planner'});$('catNew').value='';renderCats();catsDirty=true;$('catDirty').textContent='Saving…';saveCats().then(()=>toast('Added '+name+'.'));
 }
 $('catAddBtn').addEventListener('click',addCat);
 $('catNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
-$('catForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(cats.some(c=>!String(c.name).trim())){toast('Every category needs a name.');return}
-  const btn=e.submitter||$('catForm').querySelector('[type=submit]');btn.disabled=true;
-  try{await saveSettings({categories:cats.map(c=>({id:c.id,name:String(c.name).trim(),draw:c.draw||'planner'}))});markCats(false);toast(getMode()==='live'?'Saved! Your categories are updated.':'Saved for this preview only (demo mode).')}
-  catch(err){console.warn(err);toast(errText(err))}
-  btn.disabled=false;
-});
+$('catForm').addEventListener('submit',e=>{e.preventDefault();saveCats()});
 
 /* ---- Home extras: countdown, freebie, poll ---- */
 let extras={countdown:DEFAULT_SETTINGS.countdown,freebie:DEFAULT_SETTINGS.freebie,poll:DEFAULT_SETTINGS.poll};
@@ -773,7 +773,7 @@ function startDash(){
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
   fillExtras(s);
-  if(!catsDirty){cats=(s.categories||DEFAULT_SETTINGS.categories).map(c=>({...c}));renderCats()}
+  if(!catsDirty&&!$('catRows').contains(document.activeElement)){cats=(s.categories||DEFAULT_SETTINGS.categories).map(c=>({...c}));renderCats()}
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
 }
 await connect();

@@ -1174,7 +1174,7 @@ function cardHTML(t){
 function render(){
   const term=q.value.trim().toLowerCase();
   const list=TEMPLATES.filter(t=>(cat==='all'||kindOf(t)===cat)&&(filter==='all'||(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
-  const empty=filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates match that search.':'New templates are coming soon!');
+  const empty=cat!=='all'&&!term&&filter==='all'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates match that search.':'New templates are coming soon!');
   grid.innerHTML=list.length?list.map(cardHTML).join(''):`<li class="empty">${empty}</li>`;
   count.textContent=`Showing ${list.length} of ${TEMPLATES.length}`;
   $('favN').textContent=TEMPLATES.filter(t=>favs.has(t.id)).length;
@@ -1431,8 +1431,8 @@ function renderCountdown(){
 
 /* ---- Category filter (Templates page) ---- */
 function renderCats(){
-  const used=catsList().filter(c=>TEMPLATES.some(t=>t.kind===c.id));
-  if(cat!=='all'&&!used.some(c=>c.id===cat)){cat='all'}
+  const used=catsList();
+  if(cat!=='all'&&!used.some(c=>c.id===cat)){cat='all';render();return}
   $('catSeg').hidden=!used.length;
   $('catSeg').innerHTML=[{id:'all',name:'All kinds'},...used].map(c=>`<button type="button" data-catf="${esc(c.id)}" aria-pressed="${cat===c.id}">${esc(c.name)}</button>`).join('');
 }
@@ -1577,18 +1577,42 @@ $('bgList').addEventListener('change',e=>setBg(e.target.value,true));
 const BUDDIES={
   bunny:{c:'#fff',ears:'<ellipse cx="29" cy="14" rx="6" ry="15" fill="#fff"/><ellipse cx="51" cy="14" rx="6" ry="15" fill="#fff"/><ellipse cx="29" cy="15" rx="2.6" ry="10" fill="#f8c8dc" stroke="none"/><ellipse cx="51" cy="15" rx="2.6" ry="10" fill="#f8c8dc" stroke="none"/>',extra:''},
   cat:{c:'#ffd9a8',ears:'<path d="M22 30L24 8l14 12zM58 30L56 8 42 20z" fill="#ffd9a8"/><path d="M26 24l1-10 7 6zM54 24l-1-10-7 6z" fill="#f8b4c8" stroke="none"/>',extra:'<path d="M14 40l10 2M14 46l10-1M66 40l-10 2M66 46l-10-1" stroke-width="1.4" fill="none"/>'},
-  bear:{c:'#d9ad86',ears:'<circle cx="24" cy="22" r="8" fill="#d9ad86"/><circle cx="56" cy="22" r="8" fill="#d9ad86"/><circle cx="24" cy="22" r="4" fill="#f3d3b8" stroke="none"/><circle cx="56" cy="22" r="4" fill="#f3d3b8" stroke="none"/>',extra:'<ellipse cx="40" cy="45" rx="8" ry="6" fill="#f3d3b8" stroke="none"/>'}
+  bear:{c:'#d9ad86',ears:'<circle cx="24" cy="22" r="8" fill="#d9ad86"/><circle cx="56" cy="22" r="8" fill="#d9ad86"/><circle cx="24" cy="22" r="4" fill="#f3d3b8" stroke="none"/><circle cx="56" cy="22" r="4" fill="#f3d3b8" stroke="none"/>',extra:'<ellipse cx="40" cy="45" rx="8" ry="6" fill="#f3d3b8" stroke="none"/>'},
+  panda:{c:'#fff',ears:'<circle cx="24" cy="22" r="8" fill="#3d3a4a"/><circle cx="56" cy="22" r="8" fill="#3d3a4a"/>',extra:'<ellipse cx="32" cy="37" rx="5.5" ry="6.5" fill="#3d3a4a" stroke="none" transform="rotate(-20 32 37)"/><ellipse cx="48" cy="37" rx="5.5" ry="6.5" fill="#3d3a4a" stroke="none" transform="rotate(20 48 37)"/>',eye:'#fff'},
+  chick:{c:'#ffe27a',ears:'<path d="M38 20q-2-8 2-10q0 6 3 9" fill="#ffe27a"/>',extra:'<path d="M36 43l4 4 4-4z" fill="#ffb347"/>',noMouth:1},
+  frog:{c:'#a8dcae',ears:'<circle cx="28" cy="22" r="8" fill="#a8dcae"/><circle cx="52" cy="22" r="8" fill="#a8dcae"/><circle cx="28" cy="22" r="4.5" fill="#fff" stroke="none"/><circle cx="52" cy="22" r="4.5" fill="#fff" stroke="none"/><circle cx="28" cy="22.5" r="2.2" fill="#4a2a33" stroke="none"/><circle cx="52" cy="22.5" r="2.2" fill="#4a2a33" stroke="none"/>',extra:'',eye:'#a8dcae',smile:1},
+  puppy:{c:'#f5dcc0',ears:'',extra:'<ellipse cx="21" cy="36" rx="6" ry="12" fill="#c89a7a" transform="rotate(15 21 36)"/><ellipse cx="59" cy="36" rx="6" ry="12" fill="#c89a7a" transform="rotate(-15 59 36)"/><ellipse cx="40" cy="42" rx="3" ry="2.2" fill="#4a2a33" stroke="none"/>'},
+  hamster:{c:'#f9cf9f',ears:'<circle cx="25" cy="23" r="6" fill="#f9cf9f"/><circle cx="55" cy="23" r="6" fill="#f9cf9f"/><circle cx="25" cy="23" r="3" fill="#f8b4c8" stroke="none"/><circle cx="55" cy="23" r="3" fill="#f8b4c8" stroke="none"/>',extra:'<ellipse cx="40" cy="47" rx="11" ry="7" fill="#fff6ea" stroke="none"/>'},
+  penguin:{c:'#5a6080',ears:'',extra:'<path d="M40 24c-9 0-14 7-14 15s6 13 14 13 14-5 14-13-5-15-14-15z" fill="#fff" stroke="none"/><ellipse cx="40" cy="67" rx="11" ry="9" fill="#fff" stroke="none"/><path d="M36 43l4 4 4-4z" fill="#ffb347"/>',noMouth:1},
+  fox:{c:'#ffb27a',ears:'<path d="M21 30L22 6l16 14zM59 30L58 6 42 20z" fill="#ffb27a"/><path d="M25 24l0-11 8 7zM55 24l0-11-8 7z" fill="#fff" stroke="none"/>',extra:'<path d="M22 42q10 12 18 4q8 8 18-4q-2 12-18 14q-16-2-18-14z" fill="#fff" stroke="none"/><ellipse cx="40" cy="45" rx="2.6" ry="2" fill="#4a2a33" stroke="none"/>'},
+  unicorn:{c:'#fff',ears:'<path d="M37 21l3-17 3 17z" fill="#ffe27a"/><path d="M25 26l2-12 8 8zM55 26l-2-12-8 8z" fill="#fff"/><path d="M50 21q10 2 9 16q-4-6-9-8M54 24q8 6 5 18" fill="#f8b4c8" stroke-width="1.6"/>',extra:''},
+  duck:{c:'#fff7d6',ears:'',extra:'<ellipse cx="40" cy="45" rx="8" ry="4.5" fill="#ffb347"/>',noMouth:1}
 };
-const BUD_NAMES=[['none','No buddy'],['bunny','Bunny'],['cat','Kitty'],['bear','Bear']];
+const BUD_NAMES=[['none','No buddy'],['bunny','Bunny'],['cat','Kitty'],['bear','Bear'],['panda','Panda'],['chick','Chick'],['frog','Froggy'],['puppy','Puppy'],['hamster','Hamster'],['penguin','Penguin'],['fox','Fox'],['unicorn','Unicorn'],['duck','Duckling']];
 function budSvg(id){
-  const b=BUDDIES[id];if(!b)return '';
+  const b=BUDDIES[id];if(!b)return '';const ec=b.eye||'#4a2a33';
   return `<g stroke="#6b4a55" stroke-width="2" stroke-linejoin="round">${b.ears}<ellipse cx="40" cy="64" rx="19" ry="14" fill="${b.c}"/><ellipse class="arm" cx="22" cy="60" rx="5" ry="8" fill="${b.c}"/><ellipse class="arm" cx="58" cy="58" rx="5" ry="8" fill="${b.c}" transform="rotate(-20 58 58)"/><circle cx="40" cy="38" r="19" fill="${b.c}"/>${b.extra}
-  <ellipse class="eye" cx="33" cy="37" rx="2.2" ry="3" fill="#4a2a33" stroke="none"/><ellipse class="eye" cx="47" cy="37" rx="2.2" ry="3" fill="#4a2a33" stroke="none"/>
+  ${ec===b.c?'':`<ellipse class="eye" cx="33" cy="37" rx="2.2" ry="3" fill="${ec}" stroke="none"/><ellipse class="eye" cx="47" cy="37" rx="2.2" ry="3" fill="${ec}" stroke="none"/>`}
   <ellipse cx="28" cy="44" rx="3.4" ry="2" fill="#f8a5c2" stroke="none" opacity=".8"/><ellipse cx="52" cy="44" rx="3.4" ry="2" fill="#f8a5c2" stroke="none" opacity=".8"/>
-  <path d="M37 44q3 3 6 0" fill="none" stroke-width="1.6"/></g>`;
+  ${b.noMouth?'':b.smile?'<path d="M32 44q8 7 16 0" fill="none" stroke-width="1.8"/>':'<path d="M37 44q3 3 6 0" fill="none" stroke-width="1.6"/>'}</g>`;
 }
 $('budList').insertAdjacentHTML('beforeend',BUD_NAMES.map(([id,l])=>`<label class="opt" title="${l}"><input type="radio" name="buddy" value="${id}" aria-label="${l}"><span class="fi">${id==='none'?`<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#f-off"/></svg>`:`<svg viewBox="0 0 80 80" aria-hidden="true" style="width:34px;height:34px">${budSvg(id)}</svg>`}</span></label>`).join(''));
-const BUB_MSGS=['Hi there! ♡','Have a cute day!','Psst… try the freebie of the week!','You can change my look in Customize!','Print, cut, create! ✂️','Tap a heart to save a template ♡','Drink water and take a break! 💧','Leave us a thank-you note? ✉️','Yay, you clicked me! ✨'];
+/* What the buddy says when tapped: affirmations, encouragement for small printing businesses, and self-care reminders. */
+const BUB_MSGS=[
+  'Your small business is a big dream in progress. ✨','Every order counts. Proud of you! 🎀','Slow sales days are part of the journey. Keep going! 🌱',
+  'Your designs make someone\'s day extra special. 💌','You\'re not just printing paper, you\'re printing memories. 🖨️','Small steps still move your shop forward. 👣',
+  'Kaya mo \'yan! Laban lang, small biz owner! 💪','Your creativity is your superpower. 🌈','Done is better than perfect. Hit print! 🖨️',
+  'Every big brand started with one first customer. 🌟','Rest is productive too. Your business needs you healthy. 🛌','Celebrate every sale, even the small ones! 🎉',
+  'Mistakes are just test prints. Try again! 📄','You turned a hobby into a business. That\'s amazing! 🏆','Believe in your work. Your customers already do. 🤍',
+  'Comparison steals joy. Your shop, your pace. 🐢','Today is a good day to make something cute. 🌸','Your hard work is planting seeds. Harvest is coming. 🌻',
+  '💧 Drink some water! Hydrated creators make the best designs.','💧 Hydration check! Sip sip sip.','🥤 Have you had water lately? Take a few sips now!',
+  '🍵 Tea or water break? You deserve it.','👀 Rest your eyes: look 20 feet away for 20 seconds.','🙆 Stretch your shoulders and neck. Ahh, better!',
+  '🍙 Did you eat already? Kain ka muna!','🌬️ Take a deep breath in… and out. You\'re doing great.','🪑 Fix your posture and relax your shoulders. 😊',
+  '☀️ Step outside for a little sunshine break.','😴 Late night? Remember to sleep. Orders can wait till morning.','✂️ Careful with the cutter! Safety first, cutie.',
+  '🖨️ Tip: do a test print before the big batch!','🧾 Tip: save every receipt and reference number.','📦 Tip: a cute thank-you card makes buyers come back!'
+];
+let bubDeck=[];
+const nextMsg=()=>{if(!bubDeck.length)bubDeck=BUB_MSGS.map((m,i)=>i).sort(()=>Math.random()-.5);return BUB_MSGS[bubDeck.pop()]};
 let budId='none',bubT=0;
 function setBuddy(id,save){
   budId=BUDDIES[id]?id:'none';
@@ -1598,10 +1622,10 @@ function setBuddy(id,save){
   if(save&&budId!=='none')say('Hi, I\'m your new buddy! ♡');
 }
 function say(msg){
-  const b=$('bub');b.textContent=msg;b.hidden=false;clearTimeout(bubT);bubT=setTimeout(()=>b.hidden=true,3200);
+  const b=$('bub');b.textContent=msg;b.hidden=false;clearTimeout(bubT);bubT=setTimeout(()=>b.hidden=true,5000);
   const bd=$('buddy');bd.classList.remove('wave');void bd.offsetWidth;bd.classList.add('wave');
 }
-$('bbtn').addEventListener('click',()=>say(BUB_MSGS[Math.floor(Math.random()*BUB_MSGS.length)]));
+$('bbtn').addEventListener('click',()=>say(nextMsg()));
 document.addEventListener('pointerdown',e=>{
   if(budId==='none'||reduce||e.target.closest('#buddy'))return;
   const bd=$('buddy');bd.classList.remove('hop');void bd.offsetWidth;bd.classList.add('hop');
