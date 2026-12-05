@@ -852,12 +852,22 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .fbody{padding:14px 18px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
 .fbody h3{font-size:19px;margin:0}
 .fbody p{margin:0;color:var(--muted);font-size:15px}
-.ffor{margin-top:8px;padding:10px 12px 12px;border-radius:16px;background:var(--soft)}
-.ffor b{display:flex;align-items:center;gap:5px;font:700 13px Quicksand,sans-serif;color:var(--ink);margin-bottom:6px}
-.ffor b svg{width:15px;height:15px;color:var(--accent);flex:none}
-.ffor ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.ffor li{padding:3px 11px;border-radius:999px;background:var(--paper);font:700 13px/1.4 Quicksand,sans-serif;color:var(--ink)}
-.ffor p{color:var(--ink);font-size:14px}
+.ffor{margin-top:8px}
+.ffor summary{list-style:none;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 12px;border-radius:999px;background:var(--soft);font:700 13px Quicksand,sans-serif;color:var(--ink);cursor:pointer;user-select:none;transition:background .15s}
+.ffor summary::-webkit-details-marker{display:none}
+.ffor summary::marker{content:''}
+.ffor summary:hover{background:var(--accent)}
+.ffor summary:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.ffor summary svg{width:14px;height:14px;color:var(--accent);flex:none;transition:transform .2s}
+.ffor summary:hover svg,.ffor[open] summary svg{color:var(--paper)}
+.ffor[open] summary{background:var(--accent)}
+.ffor[open] summary svg{transform:scale(1.15)}
+.ffor-in{margin-top:6px;padding:8px 10px;border-radius:14px;background:var(--soft);animation:fforIn .2s ease-out}
+@keyframes fforIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ffor-in{animation:none}}
+.ffor ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.ffor li{padding:2px 9px;border-radius:999px;background:var(--paper);font:700 12px/1.45 Quicksand,sans-serif;color:var(--ink)}
+.ffor p{margin:0;color:var(--ink);font-size:13px}
 .fbody .row{padding-top:12px}
 .fcats{margin:0 0 30px;border-radius:28px;width:fit-content;max-width:100%}
 .fcats.pics{background:none;padding:0;gap:14px;width:auto}
@@ -1469,7 +1479,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206e"></script>
+<script src="printella-data.js?v=20261206f"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */

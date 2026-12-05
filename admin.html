@@ -196,12 +196,22 @@ textarea.field{min-height:90px;resize:vertical}
 #fc-icons label:has(input:checked){border-color:var(--deep);background:var(--soft)}
 #fc-icons label:has(input:focus-visible){outline:3px dashed var(--deep);outline-offset:2px}
 .thumb svg{width:80%;height:80%}
-.ffor{margin-top:10px;padding:10px 12px 12px;border-radius:16px;background:var(--soft)}
-.ffor b{display:flex;align-items:center;gap:5px;font:700 13px Quicksand,sans-serif;margin-bottom:6px}
-.ffor b svg{width:15px;height:15px;color:var(--deep);flex:none}
-.ffor ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.ffor li{padding:3px 11px;border-radius:999px;background:var(--paper);font:700 13px/1.4 Quicksand,sans-serif}
-.ffor p{margin:0;font-size:14px}
+.ffor{margin-top:8px}
+.ffor summary{list-style:none;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 12px;border-radius:999px;background:var(--soft);font:700 13px Quicksand,sans-serif;color:var(--ink);cursor:pointer;user-select:none;transition:background .15s}
+.ffor summary::-webkit-details-marker{display:none}
+.ffor summary::marker{content:''}
+.ffor summary:hover{background:var(--accent)}
+.ffor summary:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.ffor summary svg{width:14px;height:14px;color:var(--accent);flex:none;transition:transform .2s}
+.ffor summary:hover svg,.ffor[open] summary svg{color:var(--paper)}
+.ffor[open] summary{background:var(--accent)}
+.ffor[open] summary svg{transform:scale(1.15)}
+.ffor-in{margin-top:6px;padding:8px 10px;border-radius:14px;background:var(--soft);animation:fforIn .2s ease-out}
+@keyframes fforIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ffor-in{animation:none}}
+.ffor ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.ffor li{padding:2px 9px;border-radius:999px;background:var(--paper);font:700 12px/1.45 Quicksand,sans-serif;color:var(--ink)}
+.ffor p{margin:0;color:var(--ink);font-size:13px}
 .pfprev{margin-top:8px}
 .pfprev>span{font:700 12px Quicksand,sans-serif;color:var(--muted)}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
@@ -735,7 +745,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206e"></script>
+<script src="printella-data.js?v=20261206f"></script>
 <script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
@@ -1739,7 +1749,7 @@ for(const col of LISTS){buildForm(col);resetForm(col)}
 {
   const ta=$('finds-note'),box=document.createElement('div');box.className='pfprev';box.setAttribute('aria-live','polite');
   ta.parentNode.appendChild(box);
-  window.showPerfectFor=()=>{const h=P.perfectForHtml(ta.value);box.innerHTML=h?`<span>Preview on your website:</span>${h}`:''};
+  window.showPerfectFor=()=>{const h=P.perfectForHtml(ta.value,true);box.innerHTML=h?`<span>Preview on your website:</span>${h}`:''};
   ta.addEventListener('input',showPerfectFor);
 }
 showPerfectFor();

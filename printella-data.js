@@ -624,11 +624,12 @@ function perfectForParts(note) {
     : parts.length === 1 && parts[0].length <= 30 && !/[.!?]$/.test(note);
   return isTags ? { tags: parts } : { text: note };
 }
-function perfectForHtml(note) {
+/* A small "♡ Perfect for" that opens when tapped (no arrow). open = start opened (admin preview). */
+function perfectForHtml(note, open) {
   const p = perfectForParts(note);
   if (!p) return '';
   const heart = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z"/></svg>';
-  return `<div class="ffor"><b>${heart}Perfect for</b>${p.tags ? `<ul>${p.tags.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(p.text)}</p>`}</div>`;
+  return `<details class="ffor"${open ? ' open' : ''}><summary>${heart}Perfect for</summary><div class="ffor-in">${p.tags ? `<ul>${p.tags.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(p.text)}</p>`}</div></details>`;
 }
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
