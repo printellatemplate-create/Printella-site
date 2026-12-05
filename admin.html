@@ -136,6 +136,8 @@ textarea.field{min-height:90px;resize:vertical}
 .plnreq b{font-size:17px}.plnreq small{color:var(--muted);font-weight:700}
 .plnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:600px){.plnrow{grid-template-columns:1fr}}
+.plnmode{border:0;padding:0;margin:0}
+.plnmode .chk{align-items:flex-start;min-height:36px}.plnmode .chk input{margin-top:2px;flex:none}
 .plnacts{display:flex;flex-wrap:wrap;gap:8px}
 .plnnote{margin:-6px 2px 0;font-size:13px;font-weight:700}
 .plnnote.off{color:#8a5a00}.plnnote.on{color:var(--deep)}
@@ -394,6 +396,10 @@ textarea.field{min-height:90px;resize:vertical}
       <form class="plnset" id="plnSet" novalidate>
         <label class="chk"><input type="checkbox" id="plnShow"> Show the Planner on my website</label>
         <p class="plnnote" id="plnState"></p>
+        <fieldset class="plnmode"><legend class="lbl">How do people get their code?</legend>
+          <label class="chk"><input type="radio" name="plnMode" value="message" checked> They message me first, then I make their code (Waiting for a code)</label>
+          <label class="chk"><input type="radio" name="plnMode" value="instant"> Instant: their code shows on the website right away, with a Copy button (no message needed)</label>
+        </fieldset>
         <div><label class="lbl" for="plnTitle">Page title</label><input class="field" id="plnTitle" maxlength="60"></div>
         <div><label class="lbl" for="plnText">Message for people without a code</label><textarea class="field" id="plnText" maxlength="400" rows="3"></textarea></div>
         <div class="plnacts"><button class="btn" type="submit">Save</button><a class="btn ghost" href="./#planner" target="_blank" rel="noopener">👀 Open the Planner page</a></div>
@@ -680,8 +686,8 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261205b"></script>
-<script src="printella-email.js?v=20261205b"></script>
+<script src="printella-data.js?v=20261205c"></script>
+<script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -1275,7 +1281,7 @@ const plnMsgFor=u=>`Hi${u.name?' '+u.name:''}! ♡ Here's your own Printella Pla
 function plnLoadCounts(){clearTimeout(plnCountT);plnCountT=setTimeout(async()=>{try{plnCounts=await P.plannerCounts()||{};renderPlan()}catch(e){console.warn(e)}},300)}
 function plnFillSettings(s){
   const p=Object.assign({},DEFAULT_SETTINGS.planner,(s&&s.planner)||{});plnSettings=p;
-  if(!$('plnSet').contains(document.activeElement)){$('plnShow').checked=p.show===true;$('plnTitle').value=p.title||'';$('plnText').value=p.text||''}
+  if(!$('plnSet').contains(document.activeElement)){$('plnShow').checked=p.show===true;document.querySelectorAll('[name=plnMode]').forEach(r=>r.checked=r.value===(p.mode==='instant'?'instant':'message'));$('plnTitle').value=p.title||'';$('plnText').value=p.text||''}
   plnState();
 }
 function plnState(){const on=$('plnShow').checked,n=$('plnState');
@@ -1283,8 +1289,8 @@ function plnState(){const on=$('plnShow').checked,n=$('plnState');
   n.textContent=on?'✓ On: everyone can see the Planner tab on your website.':'Off: customers can\'t see it yet. Only you can preview it on your own devices. Turn it on before you give out codes.'}
 $('plnShow').addEventListener('change',plnState);
 $('plnSet').addEventListener('submit',async e=>{e.preventDefault();
-  const planner={show:$('plnShow').checked,title:$('plnTitle').value.trim()||DEFAULT_SETTINGS.planner.title,text:$('plnText').value.trim()||DEFAULT_SETTINGS.planner.text};
-  try{await saveSettings({planner});toast(getMode()==='live'?(planner.show?'Saved! The Planner is now on your website.':'Saved! The Planner is hidden from customers.'):'Saved for this preview only (demo mode).')}catch(err){console.warn(err);toast(errText(err))}
+  const planner={show:$('plnShow').checked,mode:(document.querySelector('[name=plnMode]:checked')||{}).value==='instant'?'instant':'message',title:$('plnTitle').value.trim()||DEFAULT_SETTINGS.planner.title,text:$('plnText').value.trim()||DEFAULT_SETTINGS.planner.text};
+  try{await saveSettings({planner});toast(getMode()==='live'?((planner.show?'Saved! The Planner is now on your website.':'Saved! The Planner is hidden from customers.')+(planner.mode==='instant'?' Codes now show right away.':' People message you for their code.')):'Saved for this preview only (demo mode).')}catch(err){console.warn(err);toast(errText(err))}
 });
 function renderPlan(){
   const all=data.planner_users||[],q=$('plnFind').value.trim().toLowerCase();

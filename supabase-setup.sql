@@ -549,3 +549,56 @@ begin
 end $$;
 revoke all on function public.planner_request(text) from public;
 grant execute on function public.planner_request(text) to anon, authenticated;
+
+-- Planner instant mode (Dec 2026): admin > Planner codes > "Instant". A visitor gets a code right away.
+-- Only works while settings.data.planner.mode = 'instant'. Limits: 3 new planners per connection a day, 60 an hour overall.
+create table if not exists private.planner_claims (who text not null, at timestamptz not null default now());
+create index if not exists planner_claims_idx on private.planner_claims(who, at);
+create or replace function private.planner_new_code() returns text
+language plpgsql volatile set search_path = '' as $$
+declare abc text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; b bytea := uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid()); s text := ''; i int := 0; n int;
+begin
+  while char_length(s) < 8 and i < 32 loop
+    n := get_byte(b, i); i := i + 1;
+    if n < 248 then s := s || substr(abc, (n % 31) + 1, 1); end if;
+  end loop;
+  return 'PLAN-' || substr(s, 1, 4) || '-' || substr(s, 5, 4);
+end $$;
+create or replace function public.planner_claim(p_username text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  w text := private.planner_who();
+  u text := regexp_replace(trim(coalesce(p_username, '')), '\s+', ' ', 'g');
+  c text; tries int := 0;
+begin
+  if coalesce((select s.data -> 'planner' ->> 'mode' from public.settings s where s.id = 'site'), 'message') <> 'instant' then
+    return jsonb_build_object('error', 'not_instant');
+  end if;
+  if char_length(u) < 2 or char_length(u) > 30 or u ~ '[[:cntrl:]]' then return jsonb_build_object('error', 'bad_name'); end if;
+  delete from public.planner_requests where created_at < now() - interval '1 hour';
+  if exists (select 1 from public.planner_users p where lower(p.name) = lower(u))
+     or exists (select 1 from public.planner_requests q where lower(q.username) = lower(u) and q.who <> w) then
+    return jsonb_build_object('error', 'taken');
+  end if;
+  if (select count(*) from private.planner_claims a where a.who = w and a.at > now() - interval '1 day') >= 3
+     or (select count(*) from private.planner_claims a where a.at > now() - interval '1 hour') >= 60 then
+    return jsonb_build_object('error', 'too_many');
+  end if;
+  loop
+    c := private.planner_new_code(); tries := tries + 1;
+    begin
+      insert into public.planner_users(name, email, code, active) values (u, '', c, true);
+      exit;
+    exception when unique_violation then
+      if exists (select 1 from public.planner_users p where lower(p.name) = lower(u)) then return jsonb_build_object('error', 'taken'); end if;
+      if tries >= 5 then return jsonb_build_object('error', 'failed'); end if;
+    end;
+  end loop;
+  delete from public.planner_requests q where lower(q.username) = lower(u);
+  insert into private.planner_claims(who) values (w);
+  delete from private.planner_claims where at < now() - interval '2 days';
+  return jsonb_build_object('ok', true, 'username', u, 'code', c);
+end $$;
+revoke all on function private.planner_new_code() from public, anon, authenticated;
+revoke all on function public.planner_claim(text) from public;
+grant execute on function public.planner_claim(text) to anon, authenticated;

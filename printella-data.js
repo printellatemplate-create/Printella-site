@@ -90,7 +90,7 @@ const DEFAULT_SETTINGS = {
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
   shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Get an email when we add new templates, products, freebies and sales.', reviewsShow: true, orderShow: true },
   promos: { show: true, items: [] },
-  planner: { show: false, title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. It\'s all free, and it\'s just for you.' },
+  planner: { show: false, mode: 'message', title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. It\'s all free, and it\'s just for you.' },
   bundles: { show: true, items: [] },
   tips: {
     show: true,
@@ -436,6 +436,21 @@ async function plannerRequest(username) {
   mem.planner_requests.push({ id: 'req' + idn++, username: u, hidden: false, createdAt: now }); emit('planner_requests');
   return { ok: true, username: u, expires_at: new Date(now + hour).toISOString() };
 }
+/* Instant mode: the code is made right away and shown on the website (only while admin picked instant). */
+async function plannerClaim(username) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_claim', { p_username: String(username || '') });
+    if (error) throw planErr(error); if (data && data.error) throw new Error(data.error); return data;
+  }
+  const u = String(username || '').trim().replace(/\s+/g, ' ');
+  if (((mem.settings.planner || {}).mode || 'message') !== 'instant') throw new Error('not_instant');
+  if ([...u].length < 2 || [...u].length > 30) throw new Error('bad_name');
+  if (mem.planner_users.some(x => String(x.name).toLowerCase() === u.toLowerCase())) throw new Error('taken');
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(8); crypto.getRandomValues(r);
+  const k = [...r].map(n => abc[n % abc.length]).join(''), code = `PLAN-${k.slice(0, 4)}-${k.slice(4)}`;
+  mem.planner_users.push({ id: 'pu' + idn++, name: u, email: '', code, active: true, hidden: false, createdAt: Date.now() }); emit('planner_users');
+  return { ok: true, username: u, code };
+}
 /* Admin: how many plans each person saved (not what they wrote). */
 async function plannerCounts() {
   if (mode !== 'live') { const o = {}; for (const k in memPlans) o[k] = memPlans[k].length; return o; }
@@ -505,7 +520,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerCounts, plannerRequest, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

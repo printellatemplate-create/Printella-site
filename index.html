@@ -906,7 +906,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="plbig" aria-hidden="true">🗓️</div>
     <p id="plIntro"></p>
     <form class="plcode plreq" id="plReqForm" novalidate>
-      <h3>1. Choose your own username</h3>
+      <h3 id="plStep1">1. Choose your own username</h3>
       <div class="plrow"><input class="field" id="plUser" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Any name you like" aria-describedby="plUserHint"><button class="btn" type="submit" id="plReqGo">Save my username</button></div>
       <small id="plUserHint">Make it your own! You can use capital or small letters, numbers, spaces and symbols, with or without @. 2 to 30 characters.</small>
       <p class="plmsg" id="plReqMsg" role="status"></p>
@@ -919,6 +919,13 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       <p class="plexp">⏰ Valid for 1 hour only, until <b id="plWaitTime"></b>. If you don't message us by then, your request expires and you can choose a username again. Your username stays free for you to use until we give you your code.</p>
       <button type="button" class="plagain" id="plAgain">Choose a different username</button>
     </div>
+    <div class="plwait plgot" id="plGot" hidden>
+      <h3>🎉 Your code is ready, <span id="plGotUser"></span>!</h3>
+      <div class="pltimer"><span class="pltl">🔑 Your personalized code</span><span class="pltn plgc" id="plGotCode"></span>
+        <button type="button" class="btn ghost plsm" id="plGotCopy">Copy my code</button></div>
+      <p class="plexp">Save your code somewhere safe, like a screenshot or your notes. You'll need it to open your planner on another phone or computer. Please don't share it: anyone with your code can open your planner.</p>
+      <button type="button" class="btn" id="plGotOpen">Open my planner ♡</button>
+    </div>
     <form class="plcode" id="plForm" novalidate>
       <label for="plCode">Already have your code?</label>
       <div class="plrow"><input class="field plcodein" id="plCode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PLAN-XXXX-XXXX"><button class="btn" type="submit" id="plGo">Open my planner</button></div>
@@ -929,8 +936,9 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   <div class="plapp" id="plApp" hidden>
     <div class="pltop">
       <p class="plhi" id="plHi"></p>
-      <div class="plbtns"><button type="button" class="btn" id="plAdd">+ Add a plan</button><button type="button" class="btn ghost" id="plOut">Log out</button></div>
+      <div class="plbtns"><button type="button" class="btn" id="plAdd">+ Add a plan</button><button type="button" class="btn ghost" id="plMyCode" aria-expanded="false">🔑 My code</button><button type="button" class="btn ghost" id="plOut">Log out</button></div>
     </div>
+    <div class="plmy" id="plMy" hidden><span>Your code: <b id="plMyVal"></b></span><button type="button" class="btn ghost plsm" id="plMyCopy">Copy</button></div>
     <p class="plnote" id="plNote" role="status"></p>
     <div class="plgrid">
       <div class="plcal paper">
@@ -1094,6 +1102,9 @@ textarea.pf{min-height:96px;resize:vertical}
 .pltimer.low .plbar i{background:#f3a59d}
 .plwait .plexp{font-size:13px;color:var(--muted);margin:12px 0 4px}
 .plagain{border:0;background:none;padding:4px 0;color:var(--ink);text-decoration:underline;font:700 13px var(--bfont);cursor:pointer}
+.plgc{font-size:clamp(20px,7vw,30px);white-space:nowrap;user-select:all}
+.plmy{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:-4px 0 10px}
+.plmy b{font:800 18px var(--ufont);letter-spacing:1px;user-select:all}
 .plpriv{margin:18px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
 .plmsg{min-height:1.3em;margin:8px 0 0;font-weight:700;font-size:14px}
 .plmsg.bad{color:#b3261e}
@@ -1268,7 +1279,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261205b"></script>
+<script src="printella-data.js?v=20261205c"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2087,6 +2098,10 @@ function plGate(){
   $('plPrev').hidden=!(ok&&p.show!==true);
   $('h-plan').textContent=p.title||'My Printella Planner';
   $('plIntro').textContent=p.text||DEFAULT_SETTINGS.planner.text;
+  const inst=p.mode==='instant';
+  $('plStep1').textContent=inst?'Choose your own username':'1. Choose your own username';
+  $('plReqGo').textContent=inst?'Get my code ✨':'Save my username';
+  if(inst){$('plWait').hidden=true;if(!$('plGot').hidden)$('plReqForm').hidden=true;else $('plReqForm').hidden=false}else if($('plGot').hidden)plReqState();
   if(location.hash==='#planner'){curRoute=null;route(true)}
 }
 let plNT=0;function plNote(t){const n=$("plNote");n.textContent=t;clearTimeout(plNT);plNT=setTimeout(()=>n.textContent="",3000)}
@@ -2102,7 +2117,7 @@ async function plLogin(code,quiet){
   catch(e){console.warn(e);if(e.message==='bad_code'){plLogout(true)}plMsg(plErrText(e),true)}
   finally{plLoading=false;$('plGo').disabled=false}
 }
-function plLogout(keepMsg){plCode='';plItems=[];plName='';plOpen=false;try{localStorage.removeItem(PL_KEY)}catch(e){}$('plCode').value='';if(!keepMsg)plMsg('');plShow()}
+function plLogout(keepMsg){$('plMy').hidden=true;$('plMyCode').setAttribute('aria-expanded','false');plCode='';plItems=[];plName='';plOpen=false;try{localStorage.removeItem(PL_KEY)}catch(e){}$('plCode').value='';if(!keepMsg)plMsg('');plShow()}
 function plDayItems(day){return plItems.filter(it=>it.day===day||(it.due===day&&it.day!==day))}
 function plItemHtml(it,day){
   const late=plLate(it),meta=[it.customer,it.qty?it.qty+' pcs':'',it.price,it.paid?'Paid ✓':'',
@@ -2166,11 +2181,23 @@ $('plReqForm').addEventListener('submit',async e=>{e.preventDefault();
   const u=$('plUser').value.trim().replace(/\s+/g,' '),m=$('plReqMsg');m.classList.add('bad');
   if(u.length<2){m.textContent='Please type a username (at least 2 characters).';$('plUser').focus();return}
   const b=$('plReqGo');b.disabled=true;m.classList.remove('bad');m.textContent='Saving…';
+  if((settings.planner||{}).mode==='instant'){
+    try{const r=await Printella.plannerClaim(u);m.textContent='';plGotCode=r.code;$('plGotUser').textContent=r.username||u;$('plGotCode').textContent=r.code;
+      store.set(PL_KEY,r.code);$('plReqForm').hidden=true;$('plForm').hidden=true;$('plGot').hidden=false;$('plGotCopy').focus()}
+    catch(err){console.warn(err);m.classList.add('bad');const c=err&&err.message;
+      m.textContent=c==='taken'?`Sorry, "${u}" is already taken. Please choose another username.`:c==='bad_name'?'Please use 2 to 30 characters.':c==='too_many'?'Too many new planners right now. Please try again later.':c==='not_instant'?'Please message us to get your code.':"Sorry, that didn't go through. Check your internet and try again."}
+    b.disabled=false;return}
   try{const r=await Printella.plannerRequest(u);store.set(PLR_KEY,JSON.stringify({u:r.username||u,exp:r.expires_at}));m.textContent='';plReqState();$('plWait').querySelector('a').focus()}
   catch(err){console.warn(err);m.classList.add('bad');const c=err&&err.message;
     m.textContent=c==='taken'?`Sorry, "${u}" is already taken. Please choose another username.`:c==='bad_name'?'Please use 2 to 30 characters.':c==='too_many'?'Too many requests right now. Please try again later.':"Sorry, that didn't go through. Check your internet and try again."}
   b.disabled=false;
 });
+let plGotCode='';
+const plCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+$('plGotCopy').addEventListener('click',async()=>{const b=$('plGotCopy');b.textContent=await plCopy(plGotCode)?'Copied ✓':'Press and hold the code to copy';setTimeout(()=>b.textContent='Copy my code',2500)});
+$('plGotOpen').addEventListener('click',()=>{$('plGot').hidden=true;$('plForm').hidden=false;$('plReqForm').hidden=false;$('plUser').value='';plLogin(plGotCode)});
+$('plMyCode').addEventListener('click',()=>{const b=$('plMyCode'),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);$('plMyVal').textContent=plCode;$('plMy').hidden=!open});
+$('plMyCopy').addEventListener('click',async()=>{plNote(await plCopy(plCode)?'Code copied ✓':'Press and hold the code to copy')});
 $('plAgain').addEventListener('click',()=>{try{localStorage.removeItem(PLR_KEY)}catch(e){}$('plUser').value='';$('plReqMsg').textContent='';plReqState();$('plUser').focus()});
 plReqState();
 $('plOut').addEventListener('click',()=>plLogout());
