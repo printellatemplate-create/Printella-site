@@ -198,6 +198,9 @@ textarea.field{min-height:90px;resize:vertical}
 .cgadd .field{flex:1 1 200px;min-height:40px}
 .catrow .under{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
 .catrow .under select{min-height:36px;padding:4px 10px;font-size:14px;width:auto;max-width:100%}
+.cacts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.cacts .btn.del.armed{white-space:normal;max-width:150px;line-height:1.2}
+@media(max-width:600px){.catrow{grid-template-columns:auto minmax(0,1fr)}.cacts{grid-column:1/-1;flex-direction:row;justify-content:end}}
 .catnew{display:grid;gap:8px;padding:12px;border-radius:18px;border:2px dashed var(--deep)}
 .catnew h3{margin:0;font-size:16px}
 @media(max-width:600px){.cgsubs{margin-left:8px}}
@@ -271,7 +274,7 @@ textarea.field{min-height:90px;resize:vertical}
   <section class="panel" id="p-cats" role="tabpanel" aria-labelledby="t-cats" hidden>
     <form class="setcard paper" id="catForm" novalidate style="max-width:860px">
       <div><h2>Template categories</h2><p class="hint" style="margin:0 0 6px">Each box is one <span class="cgtag main">Main category</span> (shown on your website's Templates page). Inside each box are its <span class="cgtag sub">Sub-categories</span> (they show when a visitor taps the main category). Example: main <b>Stickers</b> → subs <b>Anime Stickers</b>, <b>Cartoon Stickers</b>.</p>
-      <p class="hint" style="margin:0">✏️ Tap any name to rename it · ↑↓ to reorder · 👁️ to hide or show · changes save by themselves.</p></div>
+      <p class="hint" style="margin:0">✏️ Tap any name to rename it · ↑↓ to reorder · 👁️ to hide or show · 🗑️ to delete (tap twice) · changes save by themselves.</p></div>
       <ul class="catrows" id="catRows"></ul>
       <div class="catnew"><h3>Add a new <span class="cgtag main">Main category</span></h3><p class="hint" style="margin:0">To add a sub-category, use the "+ Add sub-category" box inside its main category above.</p><div class="catadd"><label class="sr" for="catNew">New main category name</label><input class="field" id="catNew" maxlength="40" placeholder="Like Stickers, Notepad or Magnets"><button class="btn ghost" type="button" id="catAddBtn">+ Add main category</button></div></div>
       <p class="hint" id="catDirty" aria-live="polite" style="margin:0;font-weight:700">Changes save by themselves.</p>
@@ -883,7 +886,7 @@ function renderCats(){
   const tree=catTree(),mains=tree.map(g=>g.m);
   const count=c=>{const n=data.templates.filter(t=>t.kind===c.id).length;return `${n} template${n===1?'':'s'}`};
   const mv=(c,i,sibs)=>{const j=sibs.indexOf(c);return `<div class="mv"><button type="button" data-up="${i}" aria-label="Move ${esc(c.name)} up"${j?'':' disabled'}>↑</button><button type="button" data-down="${i}" aria-label="Move ${esc(c.name)} down"${j<sibs.length-1?'':' disabled'}>↓</button></div>`};
-  const eye=(c,i)=>`<button class="btn ghost sm eye" type="button" data-ceye="${i}" aria-pressed="${!c.hidden}" aria-label="${c.hidden?'Show':'Hide'} ${esc(c.name)} on the website">${c.hidden?'<span aria-hidden="true">🙈</span> Hidden':'<span aria-hidden="true">👁️</span> Showing'}</button>`;
+  const eye=(c,i)=>`<div class="cacts">`+`<button class="btn ghost sm eye" type="button" data-ceye="${i}" aria-pressed="${!c.hidden}" aria-label="${c.hidden?'Show':'Hide'} ${esc(c.name)} on the website">${c.hidden?'<span aria-hidden="true">🙈</span> Hidden':'<span aria-hidden="true">👁️</span> Showing'}</button><button class="btn del sm" type="button" data-cdel="${i}" aria-label="Delete ${esc(c.name)}">🗑️ Delete</button></div>`;
   $('catRows').innerHTML=cats.length?tree.map((g,gi)=>{
     const m=g.m,i=cats.indexOf(m),others=mains.filter(x=>x!==m);
     const subs=g.kids.map(k=>{const ki=cats.indexOf(k);return `<li class="catrow${k.hidden?' off':''}">${mv(k,ki,g.kids)}
@@ -927,6 +930,7 @@ function moveCat(i,d){
 $('catRows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.addsub){addCat(b.dataset.addsub);return}
+  if(b.dataset.cdel){delCat(b,+b.dataset.cdel);return}
   if(b.dataset.up)moveCat(+b.dataset.up,-1);
   else if(b.dataset.down)moveCat(+b.dataset.down,1);
   else if(b.dataset.ceye){
@@ -935,6 +939,30 @@ $('catRows').addEventListener('click',e=>{
     toast(c.hidden?`${c.name} is hidden. Its button and its templates won't show on your website.`:`${c.name} is showing on your website again.`);
   }
 });
+/* Delete a category. A sub-category's templates move to its main category.
+   A main category's sub-categories become main categories, and its own templates get no category (they still show under All kinds). */
+async function delCat(b,i){
+  const c=cats[i];if(!c)return;
+  const main=isMain(c),parent=main?null:cats.find(x=>x.id===c.parent);
+  const kids=main?cats.filter(x=>x.parent===c.id&&x.id!==c.id):[];
+  const tpls=data.templates.filter(t=>t.kind===c.id);
+  if(!b.classList.contains('armed')){
+    b.classList.add('armed');
+    const bits=[];
+    if(tpls.length)bits.push(parent?`its ${tpls.length} template${tpls.length===1?'':'s'} move to ${parent.name}`:`its ${tpls.length} template${tpls.length===1?'':'s'} will have no category`);
+    if(kids.length)bits.push(`its ${kids.length} sub-categor${kids.length===1?'y':'ies'} become main`);
+    b.textContent='Tap again to delete';
+    toast(`Delete ${c.name}?${bits.length?' '+bits.join(' and ')+'.':''} Tap Delete again to confirm.`);
+    setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent='🗑️ Delete'}},4000);return;
+  }
+  b.disabled=true;b.textContent='Deleting…';
+  try{
+    for(const t of tpls)await update('templates',t.id,{kind:parent?parent.id:''});
+    kids.forEach(k=>delete k.parent);
+    cats=cats.filter(x=>x!==c);renderCats();catsDirty=true;await saveCats();
+    toast(`Deleted ${c.name}.${tpls.length?(parent?` Its templates are now in ${parent.name}.`:' Its templates now have no category.'):''}`);
+  }catch(err){console.warn(err);toast(errText(err));renderCats()}
+}
 function addCat(under){
   under=typeof under==='string'?under:'';
   const inp=under?$('catRows').querySelector(`[data-subnew="${CSS.escape(under)}"]`):$('catNew');
