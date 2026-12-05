@@ -347,3 +347,8 @@ end $$;
 -- (Resend; secret RESEND_API_KEY). Full SQL was applied as migration "email_campaigns":
 -- subscribers.unsub_token / unsubscribed, unique lower(contact), email-only insert rule,
 -- tables campaigns (admin only) and campaign_recipients (who already got each campaign).
+
+-- ===== Downloads (admin > Visitors): template_views.action = 'download' or 'buy' (old rows 'view').
+-- download_stats() (admin only) returns 30-day totals, top downloads, top Buy now taps and the latest 25
+-- taps with the visitor's approximate place and device. Applied as migration "template_download_stats".
+alter table public.template_views add column if not exists action text not null default 'view' check (action in ('view','download','buy'));

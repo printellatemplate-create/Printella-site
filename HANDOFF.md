@@ -73,6 +73,10 @@ Facebook links, payment accounts and QR codes.
 - Home "Join our list" now takes emails only (no duplicates). It is turned on/off in Shop tools (`shop.joinShow`).
 - Resend free plan limits apply (about 100 emails a day); a bigger send stops at the limit and can be finished later with "Send to the rest".
 
+## Downloads in Visitors (added 2026-12-05)
+- Tapping Download or Buy now saves a `template_views` row with `action` = `download` or `buy` (once per template per page load; the owner's devices are skipped).
+- Admin → Visitors → "What customers download": totals, most downloaded, most Buy now taps, and the latest 25 taps with place and device (`download_stats()`, admin only, last 30 days, owner devices left out).
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.

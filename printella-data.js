@@ -413,9 +413,16 @@ async function visitStats() {
 
 /* Template views: one row each time a visitor opens a template. Totals power the "Popular" ribbons. */
 const memViews = {};
-async function viewTemplate(template_id, visitor) {
-  if (mode === 'live') { const { error } = await sb.from('template_views').insert({ template_id, visitor: String(visitor || '').slice(0, 64) }); if (error) console.warn('Printella: view not counted', error); return; }
+async function viewTemplate(template_id, visitor, action) {
+  if (mode === 'live') { const { error } = await sb.from('template_views').insert({ template_id, visitor: String(visitor || '').slice(0, 64), action: action === 'buy' ? 'buy' : 'download' }); if (error) console.warn('Printella: view not counted', error); return; }
   memViews[template_id] = (memViews[template_id] || 0) + 1;
+}
+/* Downloads and Buy now taps for admin > Visitors (customers only, last 30 days). */
+async function downloadStats() {
+  if (mode !== 'live') return null;
+  const { data, error } = await sb.rpc('download_stats');
+  if (error) throw error;
+  return data;
 }
 async function popularTemplates() {
   if (mode === 'live') { const { data, error } = await sb.rpc('popular_templates'); if (error) throw error; return (data || []).map(r => ({ id: r.template_id, views: Number(r.views) || 0 })); }
@@ -436,7 +443,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, addReturning, visitStats, viewTemplate, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

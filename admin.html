@@ -234,6 +234,12 @@ textarea.field{min-height:90px;resize:vertical}
 .stpill.sent{background:#d7f5df;color:#1b5e2c}.stpill.partial{background:#fff1c9;color:#7a5a14}.stpill.draft{background:var(--soft)}
 @media(max-width:1000px){.emsplit{grid-template-columns:minmax(0,1fr)}.emside{position:static}}
 @media(max-width:520px){.emrow{grid-template-columns:1fr}}
+.dlbox{display:grid;gap:12px;padding:16px;border-radius:20px;background:#fbfefd;border:2px dashed var(--line)}
+.dlbox h3{margin:0 0 4px}
+.dfeed{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:340px;overflow:auto}
+.dfeed li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg);font-size:14px}
+.dfeed b{overflow-wrap:anywhere}.dfeed small{margin-left:auto;color:var(--muted);text-align:right;white-space:nowrap}
+.dfeed .ic{flex:none;font-size:18px}
 .catnew{display:grid;gap:8px;padding:12px;border-radius:18px;border:2px dashed var(--deep)}
 .catnew h3{margin:0;font-size:16px}
 @media(max-width:600px){.cgsubs{margin-left:8px}}
@@ -594,6 +600,15 @@ textarea.field{min-height:90px;resize:vertical}
         <div><h3>📍 Cities &amp; provinces (30 days)</h3><ul class="vlist" id="vPlaces"></ul></div>
       </div>
       <p class="hint" style="margin:0" id="vLocNote">Location is an estimate from the visitor's internet connection. The country is almost always right. The city is often wrong on mobile data (Globe, Smart, DITO): many people show up as Manila or Quezon City even if they live in a province. It's more accurate on WiFi. Counted per visitor, and only for visits after Dec 5, 2026.</p>
+      <div class="dlbox"><h3>⬇️ What customers download (last 30 days)</h3>
+        <p class="hint" style="margin:0 0 10px">Counted when a customer taps <b>Download</b> or <b>Buy now</b> on a template. Your own devices are not counted. (We can see the tap, not whether the file finished downloading from Canva or Drive.)</p>
+        <div class="vcards" id="dCards"></div>
+        <div class="vtwo">
+          <div><h3>Most downloaded</h3><p class="hint" style="margin:0 0 6px">People who tapped Download</p><ul class="vlist" id="dTop"></ul></div>
+          <div><h3>Most "Buy now" taps</h3><p class="hint" style="margin:0 0 6px">People who wanted to buy</p><ul class="vlist" id="dBuy"></ul></div>
+        </div>
+        <div><h3>Latest downloads</h3><ul class="dfeed" id="dFeed"></ul></div>
+      </div>
       <div><h3>Most viewed templates (60 days)</h3><p class="hint" style="margin:0 0 8px">Counted when a visitor taps Download or Buy now. One count per visitor per template.</p><ul class="vlist" id="vTop"></ul></div>
       <p class="hint" style="margin:0">Tip: when you share your link, add <code>?from=TikTok</code> (or any name) to the end, for example <code>…/Printella-site/?from=TikTok</code>, and it shows up here as its own source.</p>
     </div>
@@ -1306,6 +1321,15 @@ async function loadVisits(){
     const list=(arr)=>{const tot=arr.reduce((a,b)=>a+b.n,0)||1;return arr.length?arr.map(x=>`<li><span>${esc(x.name)}</span><span>${x.n} · ${Math.round(x.n*100/tot)}%</span><i style="--w:${Math.round(x.n*100/tot)}%"></i></li>`).join(''):'<li class="hint">No visits yet.</li>'};
     $('vSources').innerHTML=list(st.sources);$('vDevices').innerHTML=list(st.devices);
     $('vCountries').innerHTML=list(st.countries||[]).replace('No visits yet.','No locations yet. New visits will show here.');$('vPlaces').innerHTML=list(st.places||[]).replace('No visits yet.','No locations yet. New visits will show here.');
+    try{const ds=await P.downloadStats();if(ds){
+      const tn=id=>(data.templates.find(t=>t.id===id)||{}).name||'(deleted template)';
+      const card2=(l,n,s)=>`<div class="vcard"><span>${l}</span><b>${n}</b><small>${s}</small></div>`;
+      $('dCards').innerHTML=card2('Downloads',ds.downloads,'taps on Download')+card2('People',ds.downloaders,'who downloaded')+card2('Buy now',ds.buys,'taps on Buy now');
+      $('dTop').innerHTML=list((ds.topDownloads||[]).map(x=>({name:tn(x.id),n:x.n}))).replace('No visits yet.','No downloads yet.');
+      $('dBuy').innerHTML=list((ds.topBuys||[]).map(x=>({name:tn(x.id),n:x.n}))).replace('No visits yet.','No Buy now taps yet.');
+      const ago=t=>{const m=Math.round((Date.now()-Date.parse(t))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':new Date(t).toLocaleDateString('en-PH',{month:'short',day:'numeric'})};
+      $('dFeed').innerHTML=(ds.recent||[]).length?ds.recent.map(r=>`<li><span class="ic" aria-hidden="true">${r.action==='buy'?'🛒':'⬇️'}</span><span><b>${esc(tn(r.id))}</b><br><span class="hint" style="margin:0">${r.action==='buy'?'Tapped Buy now':'Downloaded'}${r.device?' · '+esc(r.device):''}${r.place?' · 📍 '+esc(r.place):''}</span></span><small>${esc(ago(r.at))}</small></li>`).join(''):'<li class="hint">No downloads yet. They show here as customers tap Download.</li>';
+    }}catch(e){console.warn(e);$('dCards').innerHTML='<p class="hint">Couldn\'t load downloads.</p>'}
     try{const top=(await P.popularTemplates()).map(x=>({name:(data.templates.find(t=>t.id===x.id)||{}).name||'(deleted template)',n:x.views})).slice(0,10);$('vTop').innerHTML=list(top).replace('No visits yet.','No template views yet.')}catch(e){console.warn(e)}
   }catch(err){console.warn(err);$('vCards').innerHTML=`<p class="hint">${esc(errText(err))}</p>`}
   $('vRefresh').disabled=false;

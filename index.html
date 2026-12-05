@@ -1807,7 +1807,7 @@ const viewedNow=new Set();
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-view],[data-buy]');if(!v)return;
   const id=v.dataset.view||v.dataset.buy;if(!id||viewedNow.has(id)||isAdminBrowser())return;viewedNow.add(id);
-  try{Printella.viewTemplate(id,getVid())}catch(err){}
+  try{Printella.viewTemplate(id,getVid(),v.dataset.view?'download':'buy')}catch(err){}
 });
 
 /* ---- Promo codes ---- */
