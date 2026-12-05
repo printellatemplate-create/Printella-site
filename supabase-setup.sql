@@ -580,8 +580,10 @@ begin
      or exists (select 1 from public.planner_requests q where lower(q.username) = lower(u) and q.who <> w) then
     return jsonb_build_object('error', 'taken');
   end if;
-  if (select count(*) from private.planner_claims a where a.who = w and a.at > now() - interval '1 day') >= 3
-     or (select count(*) from private.planner_claims a where a.at > now() - interval '1 hour') >= 60 then
+  -- The shop owner (logged in as admin on this browser) can practice without a limit.
+  if not private.is_admin() and (
+     (select count(*) from private.planner_claims a where a.who = w and a.at > now() - interval '1 day') >= 3
+     or (select count(*) from private.planner_claims a where a.at > now() - interval '1 hour') >= 60) then
     return jsonb_build_object('error', 'too_many');
   end if;
   loop
@@ -595,7 +597,7 @@ begin
     end;
   end loop;
   delete from public.planner_requests q where lower(q.username) = lower(u);
-  insert into private.planner_claims(who) values (w);
+  if not private.is_admin() then insert into private.planner_claims(who) values (w); end if;
   delete from private.planner_claims where at < now() - interval '2 days';
   return jsonb_build_object('ok', true, 'username', u, 'code', c);
 end $$;
