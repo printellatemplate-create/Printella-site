@@ -55,6 +55,11 @@ Facebook links, payment accounts and QR codes.
 - Saved to `custom_requests` (visitors can only insert, always as status `new`; they can't read). One request per minute per browser, plus a hidden honeypot field.
 - Admin → **Personalize** tab: "Message them" opens their link, status New / Talking / Done, delete. The tab number counts New ones.
 
+## Visitor location (added 2026-12-05)
+- Each visit looks up an approximate location in the visitor's browser (get.geojs.io, then ipapi.co if that fails, 3 s limit each) and saves `country`, `region`, `city` in `visits`. The IP is never saved. If both fail, the visit is still counted without a location.
+- Admin → Visitors shows "📍 Countries" and "📍 Cities & provinces" for the last 30 days (per visitor). The Terms & privacy page says this.
+- The ✨ Personalize button was removed from the menu and the footer; the form opens from the Templates page link only.
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.

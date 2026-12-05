@@ -229,6 +229,11 @@ create policy "visitors are counted" on public.visits for insert to anon, authen
 drop policy if exists "admin reads visits" on public.visits;
 create policy "admin reads visits" on public.visits for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
 -- visit_stats(): totals for the admin Visitors tab (admin only). See the live database for the full function body.
+-- Approximate visitor location (country, province, city; never the IP). visit_stats() also returns
+-- 'countries', 'places' and 'located' (last 30 days, counted per visitor).
+alter table public.visits add column if not exists country text not null default '' check (char_length(country) <= 60);
+alter table public.visits add column if not exists region text not null default '' check (char_length(region) <= 60);
+alter table public.visits add column if not exists city text not null default '' check (char_length(city) <= 60);
 
 -- ===== Shop tools (sale price, popular, orders, reviews, mailing list) =====
 -- Sale price on templates (empty = no sale)

@@ -157,9 +157,6 @@ nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
 nav li{flex:none}
 nav a{display:block;padding:9px 14px;border-radius:999px;text-decoration:none;font:700 16px var(--ufont)}
 nav a:hover{background:var(--soft)}
-.navper{display:flex;align-items:center;margin-left:4px}
-.perbtn{min-height:36px;padding:4px 12px;border-radius:999px;border:2px dashed var(--accent);background:transparent;color:var(--ink);font:700 14px var(--ufont);white-space:nowrap;cursor:pointer}
-.perbtn:hover{background:var(--soft)}
 .cz{position:relative}
 .cz summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:999px;background:var(--soft);font:700 16px var(--ufont);cursor:pointer}
 .cz summary::-webkit-details-marker{display:none}
@@ -328,7 +325,6 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
         <li><a href="#finds">Finds</a></li>
         <li id="navTips"><a href="#tips">Printing tips</a></li>
         <li><a href="#faq">FAQ</a></li>
-        <li class="navper"><button type="button" class="perbtn" data-per aria-haspopup="dialog">✨ Personalize</button></li>
       </ul>
     </nav>
     <details class="cz" id="cz">
@@ -936,7 +932,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       <li><b>Payments:</b> the receipt and details you send us on Messenger are used only to confirm your order.</li>
       <li><b>Your settings:</b> your chosen color, cursor and favorites are saved only on your own device. We don't collect them.</li>
       <li>We don't sell your information to anyone.</li>
-        <li>We count website visits anonymously (a random number saved in your browser, where you came from, and phone or computer) to see how many people visit. No names or personal details are collected.</li>
+        <li>We count website visits anonymously (a random number saved in your browser, where you came from, phone or computer, and your approximate country, province and city) to see how many people visit and where they're from. The approximate location comes from your internet connection through a free location service (geojs.io, or ipapi.co if that one is down). We don't save your IP address or your exact location. No names or personal details are collected.</li>
       <li><b>Reviews and our list:</b> reviews show your username publicly after we approve them. If you join our list, we only use your contact to tell you about new templates and sales, and you can ask us to remove it any time.</li>
       <li><b>Order status:</b> anyone who types your username can see the status of your order (template name and progress), so give us a username you're comfortable with.</li>
       <li>Want your note or photo removed? <a href="#" data-msg target="_blank" rel="noopener">Message us</a> and we'll take it down.</li>
@@ -970,7 +966,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       <li><a href="#" data-msg target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Message us on Messenger</a></li>
       <li><a href="#" data-page target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>Visit our Facebook page</a></li>
     </ul>
-    <div><ul class="flinks2"><li><a href="#faq" data-per>✨ Personalize</a></li><li><a href="#faq">FAQ</a></li><li><a href="#terms">Terms &amp; privacy</a></li></ul><p style="margin-top:6px">© <span id="yr"></span> Printella</p></div>
+    <div><ul class="flinks2"><li><a href="#faq">FAQ</a></li><li><a href="#terms">Terms &amp; privacy</a></li></ul><p style="margin-top:6px">© <span id="yr"></span> Printella</p></div>
   </div>
 </footer>
 
@@ -2074,7 +2070,16 @@ try{
     let source=(qs.get('utm_source')||qs.get('from')||'').slice(0,40);
     if(!source&&host&&host!==location.hostname){const k=known.find(([re])=>re.test(host));source=k?k[1]:host.slice(0,40)}
     const ua=navigator.userAgent,device=/iPad|Tablet/i.test(ua)?'Tablet':/Mobi|Android|iPhone/i.test(ua)?'Phone':'Computer';
-    Printella.trackVisit({visitor:vid.slice(0,40),source,device});
+    /* Approximate location (country, province, city) from the visitor's internet connection. Never the IP or exact location. */
+    const geo=async()=>{
+      const get=async(u,map)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),3000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return map(await r.json())}finally{clearTimeout(t)}};
+      const clean=v=>String(v||'').replace(/[<>]/g,'').trim().slice(0,60);
+      const fix=o=>({country:clean(o.country),region:clean(o.region),city:clean(o.city)});
+      try{return fix(await get('https://get.geojs.io/v1/ip/geo.json',j=>({country:j.country,region:j.region,city:j.city})))}catch(e){}
+      try{return fix(await get('https://ipapi.co/json/',j=>({country:j.country_name,region:j.region,city:j.city})))}catch(e){}
+      return {};
+    };
+    geo().then(loc=>Printella.trackVisit({visitor:vid.slice(0,40),source,device,...loc}));
   }
 }catch(e){}
 })();

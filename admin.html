@@ -497,6 +497,11 @@ textarea.field{min-height:90px;resize:vertical}
         <div><h3>Where they came from (30 days)</h3><ul class="vlist" id="vSources"></ul></div>
         <div><h3>Phone or computer (30 days)</h3><ul class="vlist" id="vDevices"></ul></div>
       </div>
+      <div class="vtwo">
+        <div><h3>📍 Countries (30 days)</h3><ul class="vlist" id="vCountries"></ul></div>
+        <div><h3>📍 Cities &amp; provinces (30 days)</h3><ul class="vlist" id="vPlaces"></ul></div>
+      </div>
+      <p class="hint" style="margin:0" id="vLocNote">Location is an estimate from the visitor's internet connection. The country is almost always right. The city is often wrong on mobile data (Globe, Smart, DITO): many people show up as Manila or Quezon City even if they live in a province. It's more accurate on WiFi. Counted per visitor, and only for visits after Dec 5, 2026.</p>
       <div><h3>Most viewed templates (60 days)</h3><p class="hint" style="margin:0 0 8px">Counted when a visitor taps Download or Buy now. One count per visitor per template.</p><ul class="vlist" id="vTop"></ul></div>
       <p class="hint" style="margin:0">Tip: when you share your link, add <code>?from=TikTok</code> (or any name) to the end, for example <code>…/Printella-site/?from=TikTok</code>, and it shows up here as its own source.</p>
     </div>
@@ -1113,6 +1118,7 @@ async function loadVisits(){
     $('vChart').insertAdjacentHTML('afterend',`<div class="vdays" id="vDays">${st.days.map((d,i)=>`<span>${i%2===1||st.days.length<8?lbl(d.d):''}</span>`).join('')}</div>`);
     const list=(arr)=>{const tot=arr.reduce((a,b)=>a+b.n,0)||1;return arr.length?arr.map(x=>`<li><span>${esc(x.name)}</span><span>${x.n} · ${Math.round(x.n*100/tot)}%</span><i style="--w:${Math.round(x.n*100/tot)}%"></i></li>`).join(''):'<li class="hint">No visits yet.</li>'};
     $('vSources').innerHTML=list(st.sources);$('vDevices').innerHTML=list(st.devices);
+    $('vCountries').innerHTML=list(st.countries||[]).replace('No visits yet.','No locations yet. New visits will show here.');$('vPlaces').innerHTML=list(st.places||[]).replace('No visits yet.','No locations yet. New visits will show here.');
     try{const top=(await P.popularTemplates()).map(x=>({name:(data.templates.find(t=>t.id===x.id)||{}).name||'(deleted template)',n:x.views})).slice(0,10);$('vTop').innerHTML=list(top).replace('No visits yet.','No template views yet.')}catch(e){console.warn(e)}
   }catch(err){console.warn(err);$('vCards').innerHTML=`<p class="hint">${esc(errText(err))}</p>`}
   $('vRefresh').disabled=false;
