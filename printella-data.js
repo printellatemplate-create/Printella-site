@@ -90,7 +90,7 @@ const DEFAULT_SETTINGS = {
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
   shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Get an email when we add new templates, products, freebies and sales.', reviewsShow: true, orderShow: true },
   promos: { show: true, items: [] },
-  planner: { show: false, title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. Kindly message us so we can give you a code. It\'s all free, and it\'s just for you.' },
+  planner: { show: false, title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. It\'s all free, and it\'s just for you.' },
   bundles: { show: true, items: [] },
   tips: {
     show: true,
@@ -150,9 +150,10 @@ const SAMPLE = {
   subscribers: [],
   custom_requests: [],
   campaigns: [],
-  planner_users: []
+  planner_users: [],
+  planner_requests: []
 };
-const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users'];
+const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users', 'planner_requests'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
@@ -165,6 +166,7 @@ const COLS = {
   subscribers: ['contact', 'hidden', 'unsubscribed'],
   campaigns: ['subject', 'data', 'html', 'status', 'hidden'],
   planner_users: ['name', 'email', 'code', 'active', 'hidden'],
+  planner_requests: ['username', 'hidden'],
   custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden']
 };
 
@@ -420,6 +422,20 @@ async function plannerDelete(code, id) {
   const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
   memPlans[u.id] = (memPlans[u.id] || []).filter(x => x.id !== id);
 }
+/* A visitor picks a username, then messages the shop for their code. The request lasts 1 hour. */
+async function plannerRequest(username) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_request', { p_username: String(username || '') });
+    if (error) throw planErr(error); if (data && data.error) throw new Error(data.error); return data;
+  }
+  const u = String(username || '').trim().toLowerCase().replace(/^@/, '');
+  if (!/^[a-z0-9._]{3,20}$/.test(u)) throw new Error('bad_name');
+  const hour = 36e5, now = Date.now();
+  mem.planner_requests = mem.planner_requests.filter(r => now - toMs(r.createdAt) < hour);
+  if (mem.planner_users.some(x => String(x.name).toLowerCase() === u) || mem.planner_requests.some(r => r.username === u)) throw new Error('taken');
+  mem.planner_requests.push({ id: 'req' + idn++, username: u, hidden: false, createdAt: now }); emit('planner_requests');
+  return { ok: true, username: u, expires_at: new Date(now + hour).toISOString() };
+}
 /* Admin: how many plans each person saved (not what they wrote). */
 async function plannerCounts() {
   if (mode !== 'live') { const o = {}; for (const k in memPlans) o[k] = memPlans[k].length; return o; }
@@ -489,7 +505,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerCounts, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerCounts, plannerRequest, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

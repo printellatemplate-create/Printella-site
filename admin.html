@@ -129,7 +129,10 @@ textarea.field{min-height:90px;resize:vertical}
 .reqf button{min-height:38px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
 .reqf button[aria-pressed=true]{background:var(--soft);border-color:var(--deep)}
 .plnset,.plnnew{display:grid;gap:12px;padding:16px;border-radius:18px;background:var(--bg)}
-.plnnew h3{margin:0;font-size:18px}
+.plnnew h3,.plnwait h3{margin:0;font-size:18px}
+.plnwait{padding:16px;border-radius:18px;background:var(--soft)}
+.plnreq{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px;background:var(--paper)}
+.plnreq b{font-size:17px}.plnreq small{color:var(--muted);font-weight:700}
 .plnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:600px){.plnrow{grid-template-columns:1fr}}
 .plnacts{display:flex;flex-wrap:wrap;gap:8px}
@@ -386,7 +389,7 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
     <div class="setcard paper" style="max-width:900px">
-      <div><h2>🗓️ Planner codes</h2><p class="hint" style="margin:0">A free, private planner for small-business printers. Each person gets their own code to save their plans, projects and orders. You only see their name and how many plans they saved here, not what they wrote.</p></div>
+      <div><h2>🗓️ Planner codes</h2><p class="hint" style="margin:0">A free, private planner for small-business printers. On your website they choose a username, then message you. Find their username under <b>Waiting for a code</b>, tap <b>✨ Make code</b>, then copy the message and send it to them. Requests expire after 1 hour. You only see usernames and how many plans they saved, not what they wrote.</p></div>
       <form class="plnset" id="plnSet" novalidate>
         <label class="chk"><input type="checkbox" id="plnShow"> Show the Planner on my website</label>
         <p class="plnnote" id="plnState"></p>
@@ -394,16 +397,14 @@ textarea.field{min-height:90px;resize:vertical}
         <div><label class="lbl" for="plnText">Message for people without a code</label><textarea class="field" id="plnText" maxlength="400" rows="3"></textarea></div>
         <div class="plnacts"><button class="btn" type="submit">Save</button><a class="btn ghost" href="./#planner" target="_blank" rel="noopener">👀 Open the Planner page</a></div>
       </form>
+      <div class="plnwait"><h3>⏳ Waiting for a code</h3><p class="hint" style="margin:0 0 10px">People who chose a username in the last hour. Make their code when they message you.</p><ul class="items" id="l-planreq"></ul></div>
       <form class="plnnew" id="plnNew" novalidate>
-        <h3>Give someone a code</h3>
-        <div class="plnrow">
-          <div><label class="lbl" for="plnName">Name or shop name</label><input class="field" id="plnName" maxlength="60" placeholder="Ana's Prints"></div>
-          <div><label class="lbl" for="plnEmail">Email (optional, one code per email)</label><input class="field" id="plnEmail" type="email" maxlength="120" placeholder="ana@email.com"></div>
-        </div>
+        <h3>Make a code yourself</h3>
+        <div><label class="lbl" for="plnName">Username</label><input class="field" id="plnName" maxlength="21" autocomplete="off" autocapitalize="none" placeholder="ana.prints"></div>
         <button class="btn" type="submit" id="plnCreate">✨ Create code</button>
         <p class="hint" id="plnMsg" role="status"></p>
       </form>
-      <div><label class="lbl" for="plnFind">Find a person</label><input class="field" id="plnFind" type="search" placeholder="Type a name, email or code"></div>
+      <div><label class="lbl" for="plnFind">Find a person</label><input class="field" id="plnFind" type="search" placeholder="Type a username or code"></div>
       <ul class="items" id="l-plan"></ul>
     </div>
   </section>
@@ -740,7 +741,7 @@ const FIELDS={
 };
 const TITLES={orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews'];
-const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[]};
+const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[],planner_requests:[]};
 const editing={templates:null,finds:null,faqs:null,photos:null,orders:null,reviews:null};
 const images={templates:'',finds:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
@@ -1286,11 +1287,10 @@ $('plnSet').addEventListener('submit',async e=>{e.preventDefault();
 });
 function renderPlan(){
   const all=data.planner_users||[],q=$('plnFind').value.trim().toLowerCase();
-  $('c-plan').textContent=all.filter(u=>u.active!==false).length;
   const list=all.filter(u=>!q||[u.name,u.email,u.code].some(v=>String(v||'').toLowerCase().includes(q)));
   $('l-plan').innerHTML=list.length?list.map(u=>{
     const on=u.active!==false,n=plnCounts[u.id]||0,used=u.last_used_at?new Date(u.last_used_at).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric'}):'';
-    return `<li class="pln${on?'':' off'}"><h3>${esc(u.name||'No name')}</h3>
+    return `<li class="pln${on?'':' off'}"><h3>@${esc(u.name||'')}</h3>
       <div class="plncode">${esc(u.code)}</div>
       <div class="meta"><span>${on?'✓ Active':'⏸ Turned off'}</span>${u.email?`<span>${esc(u.email)}</span>`:''}<span>${n} plan${n===1?'':'s'} saved</span><span>${used?'Last opened '+esc(used):'Not opened yet'}</span></div>
       <div class="acts"><button class="btn sm" type="button" data-plcopy="${esc(u.id)}">Copy code</button><button class="btn ghost sm" type="button" data-plmsg="${esc(u.id)}">Copy message for Messenger</button>
@@ -1298,26 +1298,45 @@ function renderPlan(){
         <button class="btn ghost sm" type="button" data-pltog="${esc(u.id)}">${on?'Turn off':'Turn on'}</button>
         <button class="btn ghost sm" type="button" data-plreset="${esc(u.id)}">New code</button>
         <button class="btn del sm" type="button" data-pldel="${esc(u.id)}">Delete</button></div></li>`;
-  }).join(''):`<li class="empty">${all.length?'No one matches your search.':'No codes yet. Create one above when someone messages you for a planner.'}</li>`;
+  }).join(''):`<li class="empty">${all.length?'No one matches your search.':'No codes yet. They show here after you make one.'}</li>`;
 }
 $('plnFind').addEventListener('input',renderPlan);
-$('plnNew').addEventListener('submit',async e=>{e.preventDefault();
-  const name=$('plnName').value.trim(),email=$('plnEmail').value.trim().toLowerCase(),msg=$('plnMsg');
-  if(!name){msg.textContent='Please type their name or shop name.';$('plnName').focus();return}
-  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent='That email doesn\'t look right.';$('plnEmail').focus();return}
-  const dup=email&&(data.planner_users||[]).find(u=>String(u.email||'').toLowerCase()===email);
-  if(dup){msg.textContent=`This email already has a code: ${dup.code}. Use "New code" on it if they lost it.`;return}
-  const b=$('plnCreate');b.disabled=true;
+const plnUserOk=u=>/^[a-z0-9._]{3,20}$/.test(u);
+async function plnMake(username,msgEl){
+  const u=String(username||'').trim().toLowerCase().replace(/^@/,'');
+  if(!plnUserOk(u)){msgEl&&(msgEl.textContent='Usernames are 3 to 20 letters, numbers, dots or underscores.');return false}
+  const dup=(data.planner_users||[]).find(x=>String(x.name||'').toLowerCase()===u);
+  if(dup){toast(`@${u} already has a code: ${dup.code}`);msgEl&&(msgEl.textContent=`@${u} already has a code: ${dup.code}`);return false}
   for(let tries=0;tries<3;tries++){const code=plnNewCode();
-    try{await add('planner_users',{name,email,code,active:true,hidden:false});msg.textContent=`✓ Code created for ${name}: ${code}. Copy it or email it below.`;$('plnName').value='';$('plnEmail').value='';break}
-    catch(err){console.warn(err);if(err&&err.code==='23505'&&!/email/i.test(err.message||'')&&tries<2)continue;msg.textContent=err&&err.code==='23505'?'This email already has a code.':errText(err);break}}
-  b.disabled=false;
+    try{await add('planner_users',{name:u,email:'',code,active:true,hidden:false});
+      const req=(data.planner_requests||[]).filter(r=>String(r.username).toLowerCase()===u);for(const r of req)await remove('planner_requests',r.id).catch(()=>{});
+      const ok=await navigator.clipboard.writeText(plnMsgFor({name:'@'+u,code})).then(()=>true,()=>false);
+      toast(`✓ Code for @${u}: ${code}.${ok?' Message copied, paste it in Messenger.':''}`);msgEl&&(msgEl.textContent=`✓ Code for @${u}: ${code}`);return true}
+    catch(err){console.warn(err);if(err&&err.code==='23505'&&/code/i.test(err.message||'')&&tries<2)continue;
+      const t=err&&err.code==='23505'?`@${u} already has a code.`:errText(err);toast(t);msgEl&&(msgEl.textContent=t);return false}}
+  return false;
+}
+$('plnNew').addEventListener('submit',async e=>{e.preventDefault();const b=$('plnCreate');b.disabled=true;if(await plnMake($('plnName').value,$('plnMsg')))$('plnName').value='';b.disabled=false});
+function renderPlanReqs(){
+  const now=Date.now(),list=(data.planner_requests||[]).filter(r=>now-(typeof r.createdAt==='number'?r.createdAt:Date.parse(r.createdAt))<36e5);
+  $('c-plan').textContent=list.length;
+  $('l-planreq').innerHTML=list.length?list.map(r=>{const ms=typeof r.createdAt==='number'?r.createdAt:Date.parse(r.createdAt),left=Math.max(1,Math.round((ms+36e5-now)/6e4));
+    return `<li class="plnreq"><div><b>@${esc(r.username)}</b><br><small>Asked ${esc(new Date(ms).toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'}))} · expires in ${left} min</small></div>
+    <div class="acts"><button class="btn sm" type="button" data-plmake="${esc(r.username)}">✨ Make code</button><button class="btn del sm" type="button" data-plrdel="${esc(r.id)}">Delete</button></div></li>`}).join('')
+    :'<li class="empty">No one is waiting right now.</li>';
+}
+setInterval(()=>{if(!$('p-plan').hidden)renderPlanReqs()},60000);
+$('l-planreq').addEventListener('click',async e=>{
+  const m=e.target.closest('[data-plmake]');if(m){m.disabled=true;await plnMake(m.dataset.plmake);m.disabled=false;return}
+  const d=e.target.closest('[data-plrdel]');if(!d)return;
+  if(!d.classList.contains('armed')){d.classList.add('armed');d.textContent='Tap again';setTimeout(()=>{d.classList.remove('armed');d.textContent='Delete'},3500);return}
+  remove('planner_requests',d.dataset.plrdel).then(()=>toast('Request deleted.')).catch(err=>{console.warn(err);toast(errText(err))});
 });
 $('l-plan').addEventListener('click',async e=>{
   const get=k=>{const b=e.target.closest(`[data-${k}]`);return b?[b,(data.planner_users||[]).find(u=>u.id===b.dataset[k])]:[null,null]};
   const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){return false}};
   let [b,u]=get('plcopy');if(b&&u){toast(await copy(u.code)?'Code copied.':"Couldn't copy here.");return}
-  [b,u]=get('plmsg');if(b&&u){toast(await copy(plnMsgFor(u))?'Message copied. Paste it in Messenger.':"Couldn't copy here.");return}
+  [b,u]=get('plmsg');if(b&&u){toast(await copy(plnMsgFor({...u,name:'@'+u.name}))?'Message copied. Paste it in Messenger.':"Couldn't copy here.");return}
   [b,u]=get('plmail');if(b&&u){
     if(plnSettings.show!==true&&!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Planner is hidden. Tap again to send anyway';setTimeout(()=>{b.classList.remove('armed');b.textContent='📧 Email the code'},5000);return}
     b.disabled=true;b.textContent='Sending…';
@@ -1537,6 +1556,7 @@ function startDash(){
   watch('custom_requests',l=>{data.custom_requests=l;renderReqs()});
   watch('campaigns',l=>{data.campaigns=l;renderEmails()});
   watch('planner_users',l=>{data.planner_users=l;renderPlan();plnLoadCounts()});
+  watch('planner_requests',l=>{data.planner_requests=l;renderPlanReqs()});
   emLoadCount();
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});

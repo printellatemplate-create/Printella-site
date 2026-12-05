@@ -86,7 +86,7 @@ Facebook links, payment accounts and QR codes.
 ## Planner (December 2026)
 - Free private planner for small-business printers at `#planner` (calendar, plans with customer, pieces, work day, deadline, status, price, paid, notes, color, "Add to my phone calendar" .ics download).
 - Hidden from customers until admin > 🗓️ Planner codes > "Show the Planner on my website" is on (`settings.planner.show`). The owner's own devices (`printella-is-admin`) can always preview it.
-- Admin creates one code per person/email (`PLAN-XXXX-XXXX`, random, no look-alike letters), can copy it, copy a Messenger message, email it (send-email action `planner_code`), turn it off, make a new code, or delete (deletes their plans).
+- Visitors choose a username on the Planner page (`planner_request`), then message the shop. Requests show in admin > Planner codes > Waiting for a code for 1 hour; after that the username is free again. Admin taps ✨ Make code (`PLAN-XXXX-XXXX`, random, no look-alike letters; the Messenger message is copied). Admin can also make a code directly, copy it, email it if an email is stored (send-email action `planner_code`), turn it off, make a new code, or delete (deletes their plans).
 - Plans live in `planner_items`, which nobody reads directly: only `planner_open/save/delete(code, ...)` functions. Admin only sees counts (`planner_counts`). Wrong codes are rate limited (`private.planner_attempts`).
 - The email function source is kept in `supabase/functions/send-email/index.ts` (the Resend key is only in Supabase secrets).
 

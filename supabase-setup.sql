@@ -474,3 +474,52 @@ do $$ begin
     alter publication supabase_realtime add table public.planner_users;
   end if;
 end $$;
+
+-- Planner usernames (Dec 2026): visitors choose a username on the website, then message the shop.
+-- A request lasts 1 hour; after that the username is free again unless the admin already made its code.
+create unique index if not exists planner_users_name_key on public.planner_users (lower(name)) where name <> '';
+create table if not exists public.planner_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  username text not null,
+  who text not null default '',
+  hidden boolean not null default false
+);
+create index if not exists planner_requests_user_idx on public.planner_requests (lower(username));
+alter table public.planner_requests enable row level security;
+drop policy if exists "admin manages planner requests" on public.planner_requests;
+create policy "admin manages planner requests" on public.planner_requests for all to authenticated
+  using ((select private.is_admin())) with check ((select private.is_admin()));
+revoke all on public.planner_requests from anon;
+grant select, delete on public.planner_requests to authenticated;
+
+create or replace function public.planner_request(p_username text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  w text := private.planner_who();
+  u text := lower(trim(coalesce(p_username, '')));
+  r record;
+begin
+  u := regexp_replace(u, '^@', '');
+  if u !~ '^[a-z0-9._]{3,20}$' then return jsonb_build_object('error', 'bad_name'); end if;
+  delete from public.planner_requests where created_at < now() - interval '1 hour';
+  if exists (select 1 from public.planner_users p where lower(p.name) = u) then return jsonb_build_object('error', 'taken'); end if;
+  select * into r from public.planner_requests q where lower(q.username) = u limit 1;
+  if found then
+    if r.who = w then return jsonb_build_object('ok', true, 'username', u, 'expires_at', r.created_at + interval '1 hour'); end if;
+    return jsonb_build_object('error', 'taken');
+  end if;
+  if (select count(*) from public.planner_requests q where q.who = w) >= 3
+     or (select count(*) from public.planner_requests) >= 100 then
+    return jsonb_build_object('error', 'too_many');
+  end if;
+  insert into public.planner_requests(username, who) values (u, w) returning * into r;
+  return jsonb_build_object('ok', true, 'username', u, 'expires_at', r.created_at + interval '1 hour');
+end $$;
+revoke all on function public.planner_request(text) from public;
+grant execute on function public.planner_request(text) to anon, authenticated;
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'planner_requests') then
+    alter publication supabase_realtime add table public.planner_requests;
+  end if;
+end $$;
