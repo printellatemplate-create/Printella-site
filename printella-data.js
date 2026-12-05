@@ -338,13 +338,27 @@ async function upload(fileOrDataUrl, folder = 'images', name = '') {
 }
 
 /* Admin login */
+/* Stays logged in after a refresh or when the device wakes up: a short network hiccup while the login is
+   renewed is not treated as a log out. Only a real log out (or a login that can no longer be renewed) shows the login screen. */
 function onUser(cb) {
-  if (mode === 'live') {
-    sb.auth.getSession().then(({ data }) => cb(data.session ? data.session.user : null));
-    const { data } = sb.auth.onAuthStateChange((_e, session) => cb(session ? session.user : null));
-    return () => data.subscription.unsubscribe();
-  }
-  cb(null); return () => {};
+  if (mode !== 'live') { cb(null); return () => {}; }
+  let last, timer = 0, stopped = false;
+  const send = u => { const id = u ? u.id : null; if (id === last) return; last = id; cb(u); };
+  const check = async (tries = 0) => {
+    clearTimeout(timer); if (stopped) return;
+    let res; try { res = await sb.auth.getSession(); } catch (e) { res = { data: {}, error: e }; }
+    const session = res && res.data && res.data.session;
+    if (session) { send(session.user); return; }
+    if (res && res.error && tries < 8 && last !== null) { timer = setTimeout(() => check(tries + 1), Math.min(10000, 1500 * (tries + 1))); return; }
+    send(null);
+  };
+  check();
+  const { data } = sb.auth.onAuthStateChange((event, session) => {
+    if (session) send(session.user); else if (event === 'SIGNED_OUT') send(null);
+  });
+  const wake = () => { if (document.visibilityState === 'visible') { try { sb.auth.startAutoRefresh(); } catch (e) {} check(); } };
+  document.addEventListener('visibilitychange', wake); addEventListener('online', wake);
+  return () => { stopped = true; clearTimeout(timer); data.subscription.unsubscribe(); document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); };
 }
 async function login(email, password) {
   const { error } = await sb.auth.signInWithPassword({ email, password });
