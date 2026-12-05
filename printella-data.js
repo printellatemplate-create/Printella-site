@@ -56,6 +56,131 @@ const BANNER_DESIGNS = {
   christmas: ['Christmas', 'repeating-linear-gradient(-45deg,#f9c9cd 0 12px,#fff6f6 12px 24px)', '#7a1520'],
   holly: ['Holly green', 'radial-gradient(circle,#e8505b 2.5px,transparent 3px) 0 0/24px 24px,#2f7d5b', '#fffaf0']
 };
+/* ---------- Christmas themes (admin > 🎄 Christmas themes) ----------
+   Each theme is a full set: website colors, buttons, the big Christmas banner on Home,
+   the moving banner, the string of lights under the menu, little heading icons and falling snow.
+   c = website colors, btn = button background, hero = Christmas banner background,
+   tick = moving banner [background, text], lights = bulb colors, balls = hanging ornament colors,
+   mark = small icon beside headings, deco = drawings on the banner card, fall = falling pack. */
+const MARKS = {
+  holly: `<path d="M16 17C12 9 5 9 3 12c3 0 4 3 3 5 3-1 6 1 6 4 2-2 4-3 4-4z" fill="#2f7d5b"/><path d="M16 17c4-8 11-8 13-5-3 0-4 3-3 5-3-1-6 1-6 4-2-2-4-3-4-4z" fill="#3f9670"/><circle cx="13" cy="19" r="3.2" fill="#d6334a"/><circle cx="19" cy="19" r="3.2" fill="#d6334a"/><circle cx="16" cy="15" r="3.2" fill="#e8475a"/>`,
+  cane: `<path d="M12 29V11a6 6 0 0 1 12 0v2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M12 29V11a6 6 0 0 1 12 0v2" fill="none" stroke="#d6334a" stroke-width="6" stroke-dasharray="3.2 3.2"/>`,
+  snow: `<g fill="none" stroke="#5aa6dc" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13"/><path d="M12.5 5.5L16 8.5l3.5-3M12.5 26.5L16 23.5l3.5 3"/></g>`,
+  star: `<polygon points="16,2 19.8,11.6 30,12.2 22.1,18.7 24.7,28.6 16,23 7.3,28.6 9.9,18.7 2,12.2 12.2,11.6" fill="#e9bd4c"/><circle cx="13" cy="15" r="1.6" fill="#fff"/>`,
+  bauble: `<rect x="13" y="3" width="6" height="5" rx="1.5" fill="#d9b45a"/><circle cx="16" cy="18" r="11" fill="#f7a1c0"/><path d="M6 16q10 5 20 0" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="12" cy="14" rx="2.5" ry="3.5" fill="#fff" opacity=".7"/>`,
+  ginger: `<circle cx="16" cy="8" r="6" fill="#c98a55"/><path d="M10 14h12l6 5-2 3-5-3 3 10h-5l-3-6-3 6H8l3-10-5 3-2-3z" fill="#c98a55"/><path d="M12 22q4 2 8 0" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="14" cy="7" r="1" fill="#3d2414"/><circle cx="18" cy="7" r="1" fill="#3d2414"/><circle cx="16" cy="17" r="1.3" fill="#d6334a"/>`,
+  parol: `<path d="M13 22l-2 9M19 22l2 9M16 23v8" fill="none" stroke="#d6334a" stroke-width="1.6"/><polygon points="16,2 19.2,10.2 28,10.6 21.2,16.2 23.4,24.6 16,19.9 8.6,24.6 10.8,16.2 4,10.6 12.8,10.2" fill="#ffc93c"/><circle cx="16" cy="14" r="3.4" fill="#d6334a"/>`,
+  moon: `<path d="M20 4a12 12 0 1 0 8 18A10 10 0 0 1 20 4z" fill="#f2cf6b"/><circle cx="8" cy="7" r="1.5" fill="#f2cf6b"/>`,
+  tree: `<rect x="14" y="24" width="4" height="5" rx="1" fill="#8a5530"/><path d="M16 3l9 10h-4l7 11H4l7-11H7z" fill="#2f7d5b"/><circle cx="12" cy="19" r="1.6" fill="#d6334a"/><circle cx="20" cy="20" r="1.6" fill="#ffd34d"/><circle cx="16" cy="13" r="1.5" fill="#fff"/>`,
+  hat: `<path d="M5 22C6 11 13 5 22 7l4 9z" fill="#cf3f35"/><rect x="3" y="20" width="24" height="7" rx="3.5" fill="#fff" stroke="#e8d9d6"/><circle cx="26.5" cy="16" r="3.5" fill="#fff" stroke="#e8d9d6"/>`
+};
+const markUrl = k => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>${(MARKS[k] || MARKS.star).replace(/"/g, "'")}</svg>`)}")`;
+const XMAS_THEMES = {
+  classic: {
+    name: 'Classic Christmas', desc: 'Red and green on warm cream, like a cozy Noche Buena.',
+    c: { bg: '#fbf6ee', paper: '#ffffff', ink: '#3b1414', muted: '#6b4040', accent: '#c8303f', onAccent: '#ffffff', soft: '#f6e3df', line: '#ecc9c4', stroke: '#8a2a33', deep: '#8e1f2a', check: 'rgba(47,125,91,.07)', glow: 'rgba(120,30,40,.18)', accentL: '#e45a67', tape: 'rgba(47,125,91,.75)' },
+    btn: 'linear-gradient(180deg,#e45a67,#c8303f)', btnInk: '#ffffff', btnDeep: '#8e1f2a',
+    hero: 'radial-gradient(circle,rgba(255,255,255,.22) 2px,transparent 2.5px) 0 0/26px 26px,linear-gradient(135deg,#2f7d5b,#1f5e43)',
+    tick: ['radial-gradient(circle,#e8505b 2.5px,transparent 3px) 0 0/24px 24px,#2f7d5b', '#fffaf0'],
+    lights: ['#e23b4e', '#ffd34d', '#3fae72', '#ffffff'], balls: ['#c8303f', '#e0b54a', '#ffffff'],
+    mark: 'holly', deco: ['f-tree', 'f-gift', 'f-cane'], fall: 'christmas'
+  },
+  candycane: {
+    name: 'Candy Cane', desc: 'Sweet red and white stripes. Buttons look like candy canes.',
+    c: { bg: '#fff7f7', paper: '#ffffff', ink: '#4a0f18', muted: '#7a3a44', accent: '#d6334a', onAccent: '#ffffff', soft: '#ffe1e5', line: '#f8c3ca', stroke: '#b3263a', deep: '#a81d30', check: 'rgba(214,51,74,.07)', glow: 'rgba(168,29,48,.18)', accentL: '#ef5d70', tape: 'rgba(214,51,74,.7)' },
+    btn: 'repeating-linear-gradient(-45deg,#d6334a 0 10px,#e4566a 10px 20px)', btnInk: '#ffffff', btnDeep: '#8f1727',
+    hero: 'repeating-linear-gradient(-45deg,#d6334a 0 22px,#fff5f6 22px 44px)',
+    tick: ['repeating-linear-gradient(-45deg,#ffd9de 0 12px,#fff6f7 12px 24px)', '#7a1520'],
+    lights: ['#d6334a', '#ffffff', '#ff9aa8', '#ffffff'], balls: ['#d6334a', '#ffffff', '#ff9aa8'],
+    mark: 'cane', deco: ['f-cane', 'f-gift', 'f-candy'], fall: 'christmas'
+  },
+  winter: {
+    name: 'Winter Wonderland', desc: 'Icy blue and snowy white with soft falling snow.',
+    c: { bg: '#f1f7fc', paper: '#ffffff', ink: '#13314a', muted: '#3f5e78', accent: '#9fd0f2', onAccent: '#0f2a40', soft: '#dcedfa', line: '#bfdcf2', stroke: '#3f79a6', deep: '#4f8dbd', check: 'rgba(90,166,220,.08)', glow: 'rgba(40,90,130,.16)', accentL: '#c9e6fa', tape: 'rgba(159,208,242,.85)' },
+    btn: 'linear-gradient(180deg,#d6eefc,#9fd0f2)', btnInk: '#0f2a40', btnDeep: '#5f9cc6',
+    hero: 'radial-gradient(circle,#fff 2.5px,transparent 3px) 0 0/30px 30px,radial-gradient(circle,rgba(255,255,255,.85) 1.5px,transparent 2px) 15px 15px/30px 30px,linear-gradient(180deg,#9fcdef,#dff0fc)',
+    tick: ['linear-gradient(90deg,#cfe8fa,#eaf6fe,#cfe8fa)', '#13314a'],
+    lights: ['#ffffff', '#9fd0f2', '#d0d8e2', '#c9b8f0'], balls: ['#ffffff', '#9fd0f2', '#c0cad6'],
+    mark: 'snow', deco: ['f-snow', 'f-tree', 'f-snow'], fall: 'snow'
+  },
+  gold: {
+    name: 'Gold & Ivory', desc: 'Elegant gold and soft ivory. Fancy, classy and calm.',
+    c: { bg: '#fbf7ee', paper: '#fffdf8', ink: '#3a2c12', muted: '#6b5a3a', accent: '#d9b45a', onAccent: '#3a2c12', soft: '#f4ead2', line: '#e9d8ad', stroke: '#9a7a2e', deep: '#a8852f', check: 'rgba(217,180,90,.09)', glow: 'rgba(110,85,30,.16)', accentL: '#f0d58c', tape: 'rgba(217,180,90,.75)' },
+    btn: 'linear-gradient(180deg,#f3dc98,#d4a943)', btnInk: '#3a2c12', btnDeep: '#9a7a2e',
+    hero: 'radial-gradient(circle,#f0d58c 1.5px,transparent 2px) 0 0/22px 22px,linear-gradient(135deg,#3a2c12,#614a1f)',
+    tick: ['linear-gradient(90deg,#3a2c12,#5a4520,#3a2c12)', '#f7e3a6'],
+    lights: ['#ffd77a', '#fff3cf', '#e9bd4c', '#fffaf0'], balls: ['#d9b45a', '#fff3cf', '#b8913a'],
+    mark: 'star', deco: ['s-star', 'f-gift', 's-sparkle'], fall: 'christmas'
+  },
+  pink: {
+    name: 'Pink Christmas', desc: 'Pastel pink and mint. The cutest, most Printella Christmas.',
+    c: { bg: '#fff3f7', paper: '#ffffff', ink: '#4a1830', muted: '#7a4a60', accent: '#f7a1c0', onAccent: '#4a1830', soft: '#ffdce8', line: '#f6bfd2', stroke: '#b05a7d', deep: '#cc7e9b', check: 'rgba(247,161,192,.1)', glow: 'rgba(204,126,155,.22)', accentL: '#ffc1d6', tape: 'rgba(159,220,196,.85)' },
+    btn: 'linear-gradient(180deg,#ffc8db,#f7a1c0)', btnInk: '#4a1830', btnDeep: '#cc7e9b',
+    hero: 'radial-gradient(circle,rgba(255,255,255,.75) 3px,transparent 3.5px) 0 0/28px 28px,linear-gradient(135deg,#ffc9dc,#c9f0df)',
+    tick: ['repeating-linear-gradient(90deg,#ffd6e5 0 18px,#d9f5e8 18px 36px)', '#4a1830'],
+    lights: ['#f7a1c0', '#9fdcc4', '#ffffff', '#d6c4f5'], balls: ['#f7a1c0', '#9fdcc4', '#ffffff'],
+    mark: 'bauble', deco: ['f-gift', 'f-tree', 's-heart'], fall: 'christmas'
+  },
+  gingerbread: {
+    name: 'Gingerbread House', desc: 'Warm cookie brown with white icing, like fresh baking.',
+    c: { bg: '#fbf3ea', paper: '#fffaf4', ink: '#3d2414', muted: '#6e4c36', accent: '#e7b88b', onAccent: '#3d2414', soft: '#f5e2cf', line: '#ecd0b4', stroke: '#8a5530', deep: '#a66a3b', check: 'rgba(201,138,85,.08)', glow: 'rgba(110,60,25,.16)', accentL: '#f0cba5', tape: 'rgba(214,51,74,.6)' },
+    btn: 'linear-gradient(180deg,#f2d0ad,#e2ad7b)', btnInk: '#3d2414', btnDeep: '#a66a3b',
+    hero: 'radial-gradient(circle at 50% 0,#fffaf4 11px,transparent 11.5px) 0 0/28px 22px repeat-x,radial-gradient(circle,rgba(255,255,255,.45) 2px,transparent 2.5px) 0 0/24px 24px,linear-gradient(180deg,#b0733f,#8a5530)',
+    tick: ['radial-gradient(circle,#fff 2px,transparent 2.5px) 0 0/18px 18px,#9a6036', '#fffaf0'],
+    lights: ['#ffffff', '#d6334a', '#9fdcc4', '#ffd34d'], balls: ['#c98a55', '#ffffff', '#d6334a'],
+    mark: 'ginger', deco: ['f-cookie', 'f-cane', 'f-cookie'], fall: 'christmas'
+  },
+  parol: {
+    name: 'Paskong Pinoy', desc: 'Bright parol colors: yellow, red and blue. Maligayang Pasko!',
+    c: { bg: '#fffaeb', paper: '#ffffff', ink: '#33220a', muted: '#6b5428', accent: '#ffd34d', onAccent: '#33220a', soft: '#fff0bf', line: '#f9df8f', stroke: '#b2832a', deep: '#c98d12', check: 'rgba(49,80,184,.06)', glow: 'rgba(120,90,20,.18)', accentL: '#ffe27a', tape: 'rgba(214,51,74,.7)' },
+    btn: 'linear-gradient(180deg,#ffe58a,#ffc93c)', btnInk: '#33220a', btnDeep: '#c98d12',
+    hero: 'radial-gradient(circle,#ffd34d 1.6px,transparent 2px) 0 0/34px 34px,radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.5px) 17px 11px/34px 34px,linear-gradient(135deg,#1f3a8a,#3150b8)',
+    tick: ['linear-gradient(90deg,#ffd34d,#ffb347,#ffd34d)', '#33220a'],
+    lights: ['#ffd34d', '#d6334a', '#3a6bd6', '#3fae72', '#ffffff'], balls: ['#ffd34d', '#d6334a', '#3a6bd6'],
+    mark: 'parol', deco: ['f-parol', 's-star', 'f-parol'], fall: 'christmas'
+  },
+  silentnight: {
+    name: 'Silent Night', desc: 'Dark navy sky with gold stars. Cozy and magical.', dark: true,
+    c: { bg: '#141a33', paper: '#1e2647', ink: '#f7f3e6', muted: '#cfcce0', accent: '#f2cf6b', onAccent: '#2a2105', soft: '#2a3360', line: '#3d4880', stroke: '#f2cf6b', deep: '#d9b04a', check: 'rgba(255,255,255,.03)', glow: 'rgba(0,0,0,.45)', accentL: '#f7de92', tape: 'rgba(242,207,107,.75)' },
+    btn: 'linear-gradient(180deg,#f7de92,#f2cf6b)', btnInk: '#2a2105', btnDeep: '#a8842a',
+    hero: 'radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/26px 26px,radial-gradient(circle,#f2cf6b 1.5px,transparent 2px) 13px 9px/40px 40px,linear-gradient(180deg,#0e1430,#2a3576)',
+    tick: ['radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/26px 26px,linear-gradient(90deg,#1b2250,#2a3576,#1b2250)', '#fff6dc'],
+    lights: ['#f2cf6b', '#fff3cf', '#f2cf6b', '#ffffff'], balls: ['#f2cf6b', '#c9d2ff', '#ffffff'],
+    mark: 'moon', deco: ['f-moon', 's-star', 'f-tree'], fall: 'snow'
+  },
+  evergreen: {
+    name: 'Evergreen Plaid', desc: 'Pine green with red buffalo plaid, like a cabin in the woods.',
+    c: { bg: '#f3f7f2', paper: '#ffffff', ink: '#143222', muted: '#3f5c4b', accent: '#2f7d5b', onAccent: '#ffffff', soft: '#dcebe1', line: '#bcd8c6', stroke: '#2f6b4e', deep: '#1f5a40', check: 'rgba(184,50,63,.06)', glow: 'rgba(20,60,40,.16)', accentL: '#3f9670', tape: 'rgba(184,50,63,.7)' },
+    btn: 'linear-gradient(180deg,#3f9670,#2f7d5b)', btnInk: '#ffffff', btnDeep: '#1a4a35',
+    hero: 'linear-gradient(90deg,rgba(20,20,20,.38) 50%,transparent 50%) 0 0/44px 44px,linear-gradient(rgba(20,20,20,.38) 50%,transparent 50%) 0 0/44px 44px,#b8323f',
+    tick: ['linear-gradient(90deg,rgba(0,0,0,.3) 50%,transparent 50%) 0 0/22px 22px,linear-gradient(rgba(0,0,0,.3) 50%,transparent 50%) 0 0/22px 22px,#b8323f', '#ffffff'],
+    lights: ['#e23b4e', '#ffffff', '#ffd34d', '#e23b4e'], balls: ['#b8323f', '#2f7d5b', '#ffffff'],
+    mark: 'tree', deco: ['f-tree', 'f-tree', 'f-gift'], fall: 'snow'
+  },
+  santa: {
+    name: "Santa's Workshop", desc: 'Santa red with fluffy white trim, toys and cookies.',
+    c: { bg: '#fff8f3', paper: '#ffffff', ink: '#40140f', muted: '#74413a', accent: '#cf3f35', onAccent: '#ffffff', soft: '#fde3dc', line: '#f6c7bd', stroke: '#a3302a', deep: '#962a23', check: 'rgba(207,63,53,.06)', glow: 'rgba(130,40,30,.18)', accentL: '#e2574c', tape: 'rgba(47,125,91,.7)' },
+    btn: 'linear-gradient(180deg,#e2574c,#c73a30)', btnInk: '#ffffff', btnDeep: '#8a231d',
+    hero: 'radial-gradient(circle at 50% 100%,#fff 13px,transparent 13.5px) 0 100%/30px 22px repeat-x,radial-gradient(circle,rgba(255,255,255,.25) 2px,transparent 2.5px) 0 0/24px 24px,linear-gradient(180deg,#d8443a,#b8322a)',
+    tick: ['radial-gradient(circle,rgba(255,255,255,.3) 2px,transparent 2.5px) 0 0/20px 20px,#c73a30', '#ffffff'],
+    lights: ['#e23b4e', '#ffffff', '#3fae72', '#ffd34d'], balls: ['#cf3f35', '#ffffff', '#3fae72'],
+    mark: 'hat', deco: ['f-santa', 'f-gift', 'f-cookie'], fall: 'christmas'
+  }
+};
+/* CSS for one theme: every color the website uses, plus the theme's own button, banner and icon. */
+function themeCss(id, sel) {
+  const t = XMAS_THEMES[id]; if (!t) return '';
+  const c = t.c;
+  return `${sel || `html[data-theme=${id}]`}{--bg:${c.bg};--paper:${c.paper};--ink:${c.ink};--muted:${c.muted};--accent:${c.accent};--on-accent:${c.onAccent};--soft:${c.soft};--line:${c.line};--stroke:${c.stroke};--deep:${c.deep};--check:${c.check};--glow:${c.glow};--accent-l:${c.accentL};--tape:${c.tape};--t-btn:${t.btn};--t-btn-ink:${t.btnInk};--t-btn-deep:${t.btnDeep};--t-hero:${t.hero};--t-mark:${markUrl(t.mark)};color-scheme:${t.dark ? 'dark' : 'light'}}`;
+}
+/* Is the Christmas theme on right now? (Turns itself off after the "until" date, by the visitor's own calendar.) */
+function themeActive(th, now) {
+  th = th || {};
+  if (!th.on || !XMAS_THEMES[th.id]) return '';
+  if (th.until) { const d = now || new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (today > th.until) return ''; }
+  return th.id;
+}
+
 /* Starting categories for Printella Finds. The admin edits the real list in admin > Printella Finds > Categories
    (saved in settings as findCats: [{ name, image }]). */
 const FIND_CATEGORIES = ['Photo paper', 'Bond paper', 'Sticker paper', 'Cardstock', 'Specialty paper', 'Ink & toner', 'Printers', 'Cutting tools', 'Tapes & adhesives', 'Laminating', 'Craft supplies'];
@@ -125,6 +250,7 @@ const DEFAULT_SETTINGS = {
       { text: '🍂 Ber months na!', from: '11-03', to: '11-30' }
     ]
   },
+  theme: { on: false, id: 'classic', until: '', tickMatch: true, snow: true, hero: { show: true, tag: 'Merry Christmas', title: 'Merry Christmas from Printella!', text: 'Cute Christmas templates for your gifts, parties and small business. Print, cut and celebrate with us!', btnText: 'See Christmas templates', btnLink: '#templates' } },
   countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
   freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
@@ -312,6 +438,7 @@ function mergeSettings(s) {
     banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) },
     categories: (Array.isArray(s.categories) && s.categories.length) ? s.categories : DEFAULT_SETTINGS.categories,
     greeting: { ...DEFAULT_SETTINGS.greeting, ...(s.greeting || {}), holidays: (s.greeting && Array.isArray(s.greeting.holidays)) ? s.greeting.holidays : DEFAULT_SETTINGS.greeting.holidays },
+    theme: { ...DEFAULT_SETTINGS.theme, ...(s.theme || {}), hero: { ...DEFAULT_SETTINGS.theme.hero, ...((s.theme && s.theme.hero) || {}) } },
     countdown: { ...DEFAULT_SETTINGS.countdown, ...(s.countdown || {}) },
     freebie: { ...DEFAULT_SETTINGS.freebie, ...(s.freebie || {}) },
     poll: { ...DEFAULT_SETTINGS.poll, ...(s.poll || {}) },
@@ -635,7 +762,7 @@ function perfectForHtml(note, open) {
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
-  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
+  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml

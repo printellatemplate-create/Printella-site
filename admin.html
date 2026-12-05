@@ -225,6 +225,30 @@ textarea.field{min-height:90px;resize:vertical}
 .pfprev>span{font:700 12px Quicksand,sans-serif;color:var(--muted)}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
 .bdz{border:0;margin:0;padding:0}
+/* Christmas themes */
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.thc{position:relative;cursor:pointer}
+.thc input{position:absolute;opacity:0}
+.thbox{display:grid;gap:6px;padding:8px 8px 10px;border-radius:18px;border:2px solid var(--line);background:#fff;height:100%}
+.thc input:checked+.thbox{border-color:var(--deep);box-shadow:0 0 0 3px var(--deep)}
+.thc input:focus-visible+.thbox{outline:3px dashed var(--deep);outline-offset:3px}
+.thc input:checked+.thbox .thname::after{content:" ✓";color:var(--deep)}
+.thm{display:block;position:relative;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.thm-top{display:flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:var(--paper);font:400 11px "Cherry Bomb One",Quicksand,sans-serif}
+.thm-top i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.thm-lights{display:flex;justify-content:space-around;height:12px;padding:0 4px;background:var(--paper)}
+.thm-lights b{width:7px;height:10px;border-radius:50%;margin-top:1px}
+.thm-hero{display:block;padding:12px 14px;background:var(--t-hero)}
+.thm-card{display:grid;justify-items:center;gap:5px;padding:8px 6px;border-radius:10px;background:var(--paper);text-align:center}
+.thm-card b{font:400 14px/1.1 "Cherry Bomb One",Quicksand,sans-serif;color:var(--ink)}
+.thm-card b::after{content:"";display:inline-block;width:13px;height:13px;margin-left:3px;vertical-align:-2px;background:var(--t-mark) center/contain no-repeat}
+.thm-btn{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--t-btn);color:var(--t-btn-ink);font:700 11px Quicksand,sans-serif;font-style:normal;box-shadow:0 2px 0 var(--t-btn-deep)}
+.thm-body{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+.thm-body i{display:block;height:26px;border-radius:7px;background:var(--paper);box-shadow:0 2px 5px var(--glow);border-top:8px solid var(--soft)}
+.thname{font:700 15px Quicksand,Nunito,sans-serif;padding:0 2px;color:#17332f}
+.thbox small{color:#456a64;font-size:12.5px;line-height:1.35;padding:0 2px}
+.thstate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:#f3fbf9;font-weight:700}
+.thstate.on{background:#e6f6ec}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .bdgrid label{position:relative;cursor:pointer}
 .bdgrid input{position:absolute;opacity:0}
@@ -354,6 +378,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-email" aria-controls="p-email" aria-selected="false">📧 Email<span class="count" id="c-email">0</span></button>
     <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false">🗓️ Planner codes<span class="count" id="c-plan">0</span></button>
     <button role="tab" id="t-subs" aria-controls="p-subs" aria-selected="false">Mailing list<span class="count" id="c-subs">0</span></button>
+    <button role="tab" id="t-theme" aria-controls="p-theme" aria-selected="false">🎄 Christmas themes<span class="count" id="c-theme">Off</span></button>
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
     <button role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop tools</button>
     <button role="tab" id="t-tips" aria-controls="p-tips" aria-selected="false">Printing tips</button>
@@ -656,6 +681,32 @@ textarea.field{min-height:90px;resize:vertical}
     </form>
   </section>
 
+  <section class="panel" id="p-theme" role="tabpanel" aria-labelledby="t-theme" hidden>
+    <form class="setcard paper" id="thForm" novalidate style="max-width:980px">
+      <div><h2>🎄 Christmas themes</h2><p class="hint" style="margin:0">Pick one of 10 Christmas looks for your whole website. Each one is a complete set: website colors, buttons, a big Christmas banner on Home, the moving banner, twinkling lights under the menu, little icons beside the titles, and falling snow. Turn it off anytime and your website goes back to normal.</p></div>
+      <div class="thstate" id="thState"><label class="chk" style="min-height:0"><input type="checkbox" id="thOn"> Turn on the Christmas theme</label><span class="hint" id="thStateText" style="margin:0"></span></div>
+      <fieldset class="bdz"><legend class="lbl">Choose a theme</legend><div class="thgrid" id="thGrid"></div></fieldset>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn ghost" id="thPrevBtn" href="index.html?theme=classic" target="_blank" rel="noopener">👀 Preview this theme on my website</a><span class="hint" style="margin:0">Opens your website with this theme so you can look around. Only you see it, until you save with the theme turned on.</span></div>
+      <h3 style="margin-top:6px">Christmas banner on Home</h3>
+      <label class="chk"><input type="checkbox" id="thHeroShow"> Show the big Christmas banner at the top of Home</label>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="thTag">Little tag</label><input class="field" id="thTag" maxlength="30" placeholder="Merry Christmas"></div>
+        <div><label class="lbl" for="thTitle">Big title</label><input class="field" id="thTitle" maxlength="70" placeholder="Merry Christmas from Printella!"></div>
+      </div>
+      <div><label class="lbl" for="thText">Message</label><textarea class="field" id="thText" maxlength="300" placeholder="Cute Christmas templates for your gifts, parties and small business."></textarea></div>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="thBtn">Button text (optional)</label><input class="field" id="thBtn" maxlength="30" placeholder="See Christmas templates"></div>
+        <div><label class="lbl" for="thLink">Button goes to</label><select class="field" id="thLink"><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
+      </div>
+      <div id="thCustomWrap" hidden><label class="lbl" for="thCustom">Link</label><input class="field" id="thCustom" type="url" placeholder="https://…"></div>
+      <h3 style="margin-top:6px">Extras</h3>
+      <label class="chk"><input type="checkbox" id="thTick"> The moving banner uses the theme colors</label>
+      <label class="chk"><input type="checkbox" id="thSnow"> Falling snow or Christmas drawings (only for visitors who haven't picked their own in Customize)</label>
+      <div style="max-width:320px"><label class="lbl" for="thUntil">Turn the theme off by itself on (optional)</label><input class="field" id="thUntil" type="date"><p class="hint">Example: January 7. After this day your website goes back to normal colors by itself. Leave empty to keep it on until you turn it off.</p></div>
+      <div><button class="btn" type="submit">Save Christmas theme</button></div>
+    </form>
+  </section>
+
   <section class="panel" id="p-banner" role="tabpanel" aria-labelledby="t-banner" hidden>
     <form class="setcard paper" id="banForm" novalidate>
       <div><h2>Moving banner</h2><p class="hint" style="margin:0">The colorful strip at the very top of your website. Use it for "Coming soon" news and templates people should look forward to (abangan).</p></div>
@@ -759,7 +810,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206g"></script>
+<script src="printella-data.js?v=20261207xmas"></script>
 <script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
@@ -1752,6 +1803,42 @@ $('l-fcats').addEventListener('click',async e=>{
   }catch(er){console.warn(er);toast(errText(er))}
 });
 
+/* ---- Christmas themes ---- */
+{const st=document.createElement('style');st.textContent=Object.keys(P.XMAS_THEMES).map(id=>P.themeCss(id,'.thc-'+id)).join('\n');document.head.appendChild(st)}
+$('thGrid').innerHTML=Object.entries(P.XMAS_THEMES).map(([id,t])=>`<label class="thc thc-${id}"><input type="radio" name="xtheme" value="${id}"><span class="thbox"><span class="thm" aria-hidden="true"><span class="thm-top"><i></i>Printella</span><span class="thm-lights">${t.lights.concat(t.lights,t.lights).slice(0,10).map(c=>`<b style="background:${c};box-shadow:0 0 4px ${c}"></b>`).join('')}</span><span class="thm-hero"><span class="thm-card"><b>Merry Christmas!</b><em class="thm-btn">See templates</em></span></span><span class="thm-body"><i></i><i></i><i></i></span></span><span class="thname">${esc(t.name)}</span><small>${esc(t.desc)}</small></span></label>`).join('');
+const thSel=()=>(document.querySelector('input[name=xtheme]:checked')||{}).value||'classic';
+function thStatus(){
+  const on=$('thOn').checked,t=P.XMAS_THEMES[thSel()];
+  $('thState').classList.toggle('on',on);
+  $('thStateText').textContent=on?`Showing "${t.name}" after you save.`:'Off: your website uses its normal colors.';
+  $('thPrevBtn').href='index.html?theme='+thSel();
+}
+$('thGrid').addEventListener('change',thStatus);$('thOn').addEventListener('change',thStatus);
+$('thLink').addEventListener('change',()=>{$('thCustomWrap').hidden=$('thLink').value!=='custom'});
+function fillTheme(th){
+  th=Object.assign({},DEFAULT_SETTINGS.theme,th||{});const h=Object.assign({},DEFAULT_SETTINGS.theme.hero,th.hero||{});
+  $('thOn').checked=!!th.on;
+  const r=document.querySelector(`input[name=xtheme][value="${P.XMAS_THEMES[th.id]?th.id:'classic'}"]`);if(r)r.checked=true;
+  $('thHeroShow').checked=h.show!==false;$('thTag').value=h.tag||'';$('thTitle').value=h.title||'';$('thText').value=h.text||'';$('thBtn').value=h.btnText||'';
+  const isHash=/^#[a-z-]+$/.test(h.btnLink||'');$('thLink').value=isHash&&[...$('thLink').options].some(o=>o.value===h.btnLink)?h.btnLink:(h.btnLink?'custom':'#templates');$('thCustom').value=isHash?'':(h.btnLink||'');$('thCustomWrap').hidden=$('thLink').value!=='custom';
+  $('thTick').checked=th.tickMatch!==false;$('thSnow').checked=th.snow!==false;$('thUntil').value=th.until||'';
+  const live=P.themeActive(th);$('c-theme').textContent=live?'On':(th.on?'Ended':'Off');
+  thStatus();
+}
+$('thForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const sel=$('thLink').value,custom=$('thCustom').value.trim();
+  if(sel==='custom'&&custom&&safeUrl(custom)==='#'){toast('Banner link must start with https://');return}
+  const until=$('thUntil').value;
+  const theme={on:$('thOn').checked,id:thSel(),until,tickMatch:$('thTick').checked,snow:$('thSnow').checked,
+    hero:{show:$('thHeroShow').checked,tag:$('thTag').value.trim(),title:$('thTitle').value.trim(),text:$('thText').value.trim(),btnText:$('thBtn').value.trim(),btnLink:sel==='custom'?custom:sel}};
+  if(theme.on&&!P.themeActive(theme)){toast('The "turn off by itself" date has already passed. Pick a later date or clear it.');$('thUntil').focus();return}
+  const btn=e.submitter||$('thForm').querySelector('[type=submit]');btn.disabled=true;
+  try{await saveSettings({theme});$('c-theme').textContent=theme.on?'On':'Off';saved(theme.on?`Saved! "${P.XMAS_THEMES[theme.id].name}" is now on your website. 🎄`:'Saved! The Christmas theme is off.')}
+  catch(err){console.warn(err);toast(errText(err))}
+  btn.disabled=false;
+});
+
 /* ---- Tabs ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function selectTab(name){
@@ -1806,6 +1893,7 @@ function startDash(){
   $('pfAll').checked=s.perfectForShow!==false;$('pfAllState').textContent=$('pfAll').checked?'On':'Off';
   fcats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),icon:catIconKey(c),image:c.image||''}));renderFcats();
   fillExtras(s);
+  if(!$('thForm').contains(document.activeElement))fillTheme(s.theme);
   plnFillSettings(s);
   if(!$('shopForm').contains(document.activeElement))fillShop(s);
   if(!$('tipForm').contains(document.activeElement))fillTips(s);

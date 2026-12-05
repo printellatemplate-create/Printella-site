@@ -310,6 +310,42 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
 @media(max-width:600px){.bbtn{width:60px;height:60px}.greet{border-radius:20px}}
 .bub{pointer-events:auto;position:relative;max-width:210px;margin:0 6px 8px 0;padding:10px 14px;border-radius:18px 18px 4px 18px;background:var(--paper);color:var(--ink);box-shadow:0 8px 18px var(--glow);font:700 15px/1.35 var(--ufont)}
 </style>
+<style>
+/* ===== Christmas themes (admin > 🎄 Christmas themes). Colors come from Printella.themeCss(). ===== */
+html[data-theme] .btn:not(.ghost){background:var(--t-btn);color:var(--t-btn-ink);box-shadow:0 4px 0 var(--t-btn-deep),0 8px 18px var(--glow)}
+html[data-theme] .btn:not(.ghost):hover{box-shadow:0 6px 0 var(--t-btn-deep),0 12px 22px var(--glow)}
+html[data-theme] .btn:not(.ghost):active{box-shadow:0 1px 0 var(--t-btn-deep),0 4px 10px var(--glow)}
+html[data-theme] .sec-h::after,html[data-theme] .xh-tag::before{content:"";display:inline-block;width:.78em;height:.78em;margin-left:.3em;vertical-align:-.04em;background:var(--t-mark) center/contain no-repeat}
+html[data-theme] .xh-tag::before{width:20px;height:20px;margin:0}
+html[data-theme] #palList{display:none}
+.thnote{display:none;margin:0 0 12px;padding:8px 12px;border-radius:14px;background:var(--soft);font-weight:700;font-size:14px}
+html[data-theme] .thnote{display:block}
+.xlights{position:absolute;left:0;right:0;bottom:-24px;height:30px;overflow:hidden;pointer-events:none;z-index:2;display:none}
+html[data-theme] .xlights{display:block}
+.xlights svg{display:block;width:100%;height:30px}
+.xlights .b{animation:bulb 2.4s ease-in-out infinite}
+@keyframes bulb{0%,100%{opacity:1}50%{opacity:.5}}
+.xh-tag[hidden]{display:none}
+.xh-deco{color:var(--accent)}
+.thprev{position:fixed;left:12px;bottom:12px;z-index:60;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 14px var(--ufont);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.xlights .b:nth-child(3n){animation-delay:-.8s}.xlights .b:nth-child(3n+1){animation-delay:-1.6s}
+.xhero{position:relative;background:var(--t-hero,var(--accent));padding:clamp(54px,7vw,84px) 0 clamp(40px,5vw,60px);overflow:hidden}
+.xhero[hidden]{display:none}
+.xh-orn{position:absolute;inset:0 0 auto 0;height:150px;pointer-events:none}
+.xh-orn i{position:absolute;top:0;display:block;transform-origin:50% 0;animation:swing 3.6s ease-in-out infinite alternate}
+.xh-orn i:nth-child(even){animation-duration:4.4s;animation-delay:-1.3s}
+.xh-orn i::before{content:"";display:block;width:2px;margin:0 auto;height:var(--h,40px);background:rgba(255,255,255,.75)}
+.xh-orn svg{display:block;width:var(--s,34px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.xh-card{position:relative;max-width:720px;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(22px,4vw,52px);text-align:center}
+.xh-tag{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:5px 16px;border-radius:999px;background:var(--soft);font:700 15px var(--ufont);color:var(--ink)}
+.xh-card h2{font-size:clamp(30px,4.4vw,50px);margin:0 0 10px}
+.xh-card p.xh-text{color:var(--muted);font-size:18px;margin:0 auto 22px;max-width:34em;white-space:pre-line;overflow-wrap:anywhere}
+.xh-deco{position:absolute;width:58px;height:58px;pointer-events:none;animation:bob 3.6s ease-in-out infinite}
+.xh-deco.d1{left:-18px;bottom:-14px;--r:-10deg}.xh-deco.d2{right:-16px;top:-20px;--r:8deg;animation-delay:-1.2s}.xh-deco.d3{right:22px;bottom:-22px;width:44px;height:44px;animation-delay:-2.1s}
+@media(max-width:600px){.xh-deco{width:42px;height:42px}.xh-deco.d1{left:-8px}.xh-deco.d2{right:-6px}.xh-orn i:nth-child(n+6){display:none}}
+@media (prefers-reduced-motion:reduce){.xh-orn i,.xlights .b{animation:none}}
+</style>
 <div class="ticker" id="ticker" role="region" aria-label="News" hidden>
   <div class="wrap tk-in">
     <span class="tk-badge" id="tkBadge"></span>
@@ -318,6 +354,7 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
   </div>
 </div>
 <header>
+  <div class="xlights" id="xLights" aria-hidden="true"></div>
   <div class="wrap bar">
     <a class="logo" href="#home"><img src="logo.png" alt="" width="52" height="52">Printella</a>
     <nav aria-label="Main">
@@ -334,6 +371,7 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
     <details class="cz" id="cz">
       <summary><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Customize</summary>
       <div class="panel paper">
+        <p class="thnote">🎄 Christmas colors are on, so the Color choices are hidden for now.</p>
         <fieldset id="palList"><legend>Color</legend></fieldset>
         <fieldset id="fallList" class="falls"><legend>Falling</legend></fieldset>
         <fieldset id="fontList" class="pills"><legend>Font style</legend></fieldset>
@@ -499,6 +537,21 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .art .sheet{filter:drop-shadow(0 10px 16px var(--glow))}
 @media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}.art{max-width:440px;margin:0 auto}.board{transform:none}}
 </style>
+<section class="xhero" id="xHero" aria-labelledby="xhTitle" hidden>
+  <div class="xh-orn" id="xhOrn" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="xh-card paper">
+      <span class="tape" aria-hidden="true"></span>
+      <svg class="xh-deco d1 ico" viewBox="0 0 32 32" aria-hidden="true"><use id="xhD1" href="#f-tree"/></svg>
+      <svg class="xh-deco d2 ico" viewBox="0 0 32 32" aria-hidden="true"><use id="xhD2" href="#f-gift"/></svg>
+      <svg class="xh-deco d3 ico" viewBox="0 0 32 32" aria-hidden="true"><use id="xhD3" href="#f-cane"/></svg>
+      <p class="xh-tag" id="xhTag">Merry Christmas</p>
+      <h2 id="xhTitle">Merry Christmas from Printella!</h2>
+      <p class="xh-text" id="xhText"></p>
+      <a class="btn" id="xhBtn" href="#templates">See Christmas templates</a>
+    </div>
+  </div>
+</section>
 <section class="wrap hero" id="top" aria-labelledby="h-hero">
   <svg class="deco ico" style="left:1%;top:14%;color:var(--accent);--r:-12deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>
   <svg class="deco ico hide-sm" style="left:44%;top:8%;color:var(--soft)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-cloud"/></svg>
@@ -1485,7 +1538,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206g"></script>
+<script src="printella-data.js?v=20261207xmas"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -1545,6 +1598,58 @@ function setFall(id,save){
 }
 setFall(store.get('printella-fall')||'off');
 $('fallList').addEventListener('change',e=>setFall(e.target.value,true));
+
+/* ---- Christmas themes (admin > 🎄 Christmas themes) ----
+   A theme changes the website colors, buttons, the Christmas banner on Home, the moving banner,
+   the string of lights under the menu and the little icons beside headings.
+   Open the website with ?theme=classic (or any theme id) to preview one without turning it on; ?theme=off previews no theme. */
+const TH=Printella.XMAS_THEMES;
+const thPreview=(new URLSearchParams(location.search).get('theme')||'').toLowerCase();
+let themeId='';
+{const st=document.createElement('style');st.id='themeCss';st.textContent=Object.keys(TH).map(id=>Printella.themeCss(id)).join('\n');document.head.appendChild(st)}
+function buildLights(){
+  const box=$('xLights');if(!themeId){box.innerHTML='';return}
+  const cols=TH[themeId].lights,gap=40,n=Math.ceil(Math.max(innerWidth,320)/gap)+1,W=n*gap;
+  let wire='M0 4',b='';
+  for(let i=0;i<n;i++){
+    const x=i*gap,bx=x+gap/2,c=cols[i%cols.length];wire+=` Q${bx} 16 ${x+gap} 4`;
+    b+=`<g class="b"><rect x="${bx-3}" y="8" width="6" height="5" rx="1.2" fill="#4d5a52"/><ellipse cx="${bx}" cy="19.5" rx="5" ry="7.5" fill="${c}" stroke="rgba(0,0,0,.18)" style="filter:drop-shadow(0 0 4px ${c})"/><ellipse cx="${bx-1.6}" cy="17" rx="1.4" ry="2.4" fill="#fff" opacity=".7"/></g>`;
+  }
+  box.innerHTML=`<svg viewBox="0 0 ${W} 30" style="width:${W}px" aria-hidden="true"><path d="${wire}" fill="none" stroke="#4d5a52" stroke-width="1.6"/>${b}</svg>`;
+}
+const BALL_SPOTS=[[2,30,30],[8,64,38],[15,22,28],[23,48,34],[77,40,32],[85,18,28],[91,66,38],[97,34,30]];
+function renderXHero(){
+  const box=$('xHero'),th=settings.theme||{},h=Object.assign({},DEFAULT_SETTINGS.theme.hero,th.hero||{});
+  const show=!!themeId&&h.show!==false;box.hidden=!show;if(!show)return;
+  const t=TH[themeId];
+  $('xhTag').textContent=h.tag||'';$('xhTag').hidden=!h.tag;
+  $('xhTitle').textContent=h.title||'Merry Christmas!';
+  $('xhText').textContent=h.text||'';$('xhText').hidden=!h.text;
+  const bl=String(h.btnLink||'').trim(),ok=h.btnText&&(/^#[a-z-]+$/.test(bl)||safeUrl(bl)!=='#'),btn=$('xhBtn');
+  btn.hidden=!ok;if(ok){btn.textContent=h.btnText;btn.href=bl.startsWith('#')?bl:safeUrl(bl);if(bl.startsWith('#')){btn.removeAttribute('target');btn.removeAttribute('rel')}else{btn.target='_blank';btn.rel='noopener'}}
+  ['xhD1','xhD2','xhD3'].forEach((id,i)=>$(id).setAttribute('href','#'+t.deco[i]));
+  $('xhOrn').innerHTML=BALL_SPOTS.map(([l,hgt,sz],i)=>{const c=t.balls[i%t.balls.length];return `<i style="left:${l}%;--h:${hgt}px;--s:${sz}px"><svg viewBox="0 0 40 48"><rect x="15" y="0" width="10" height="7" rx="2" fill="#d9b45a"/><circle cx="20" cy="27" r="18" fill="${c}" stroke="rgba(0,0,0,.12)"/><path d="M4 24q16 8 32 0" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2.5"/><ellipse cx="13" cy="20" rx="4" ry="6" fill="#fff" opacity=".5"/></svg></i>`}).join('');
+}
+function setTheme(id){
+  id=TH[id]?id:'';
+  if(id!==themeId){
+    themeId=id;
+    if(id)root.dataset.theme=id;else delete root.dataset.theme;
+    buildLights();
+    if(HOOKS.pal)HOOKS.pal();
+  }
+  /* Falling snow: only for visitors who haven't picked their own falling design. */
+  if(store.get('printella-fall')===null)setFall(themeId&&(settings.theme||{}).snow!==false?TH[themeId].fall:'off');
+  renderXHero();
+}
+function applyTheme(){
+  const id=thPreview?(thPreview==='off'?'':thPreview):Printella.themeActive(settings.theme);
+  if(!thPreview)store.set('printella-theme',id);
+  setTheme(id);
+}
+if(thPreview&&(TH[thPreview]||thPreview==='off'))document.body.insertAdjacentHTML('beforeend',`<p class="thprev">👀 Preview: ${thPreview==='off'?'no Christmas theme':esc(TH[thPreview].name)} (only you see this)</p>`);
+setTheme(thPreview?(thPreview==='off'?'':thPreview):(store.get('printella-theme')||''));
+let thW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==thW){thW=innerWidth;buildLights()}});
 
 /* ---- Cozy background music ----
    Every song is played live by the browser (Web Audio), so there are no music files to load.
@@ -1989,11 +2094,12 @@ const tkStar='<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href=
 function renderTicker(b){
   const items=(Array.isArray(b.items)?b.items:String(b.items||'').split('\n')).map(x=>String(x).trim()).filter(Boolean).slice(0,12);
   const show=!!b.show&&items.length>0;
-  const key=JSON.stringify([show,items,b.label,b.style,b.speed,b.link,b.design]);
+  const thTick=themeId&&(settings.theme||{}).tickMatch!==false?Printella.XMAS_THEMES[themeId].tick:null;
+  const key=JSON.stringify([show,items,b.label,b.style,b.speed,b.link,b.design,thTick]);
   if(key===tkKey)return;tkKey=key;
   if(tkTimer){clearInterval(tkTimer);tkTimer=null}
   ticker.hidden=!show;if(!show){tkTrack.innerHTML='';return}
-  const dz=Printella.BANNER_DESIGNS[b.design]||Printella.BANNER_DESIGNS.stripes;ticker.style.background=dz[1];ticker.style.color=dz[2];ticker.dataset.design=b.design||'stripes';
+  const dz=thTick?['',thTick[0],thTick[1]]:(Printella.BANNER_DESIGNS[b.design]||Printella.BANNER_DESIGNS.stripes);ticker.style.background=dz[1];ticker.style.color=dz[2];ticker.dataset.design=b.design||'stripes';
   $('tkBadge').textContent=b.label||'';$('tkBadge').hidden=!b.label;
   ticker.setAttribute('aria-label',b.label||'News');
   const ln=String(b.link||'').trim(),href=/^#[a-z-]+$/.test(ln)?ln:(ln&&safeUrl(ln)!=='#'?safeUrl(ln):'');
@@ -2030,6 +2136,7 @@ const method=()=>settings.payMethods[mIdx]||settings.payMethods[0];
 function applySettings(){
   applyContent(settings.content||Printella.DEFAULT_CONTENT);
   if(HOOKS.settings)HOOKS.settings();
+  applyTheme();
   renderTicker(settings.banner||{});
   const an=Object.assign({},DEFAULT_SETTINGS.announce,settings.announce||{});
   $('annTitle').textContent=an.title||'Welcome to Printella!';$('annText').textContent=an.text||'';$('annText').hidden=!an.text;
