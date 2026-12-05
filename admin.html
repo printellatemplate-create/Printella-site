@@ -989,7 +989,9 @@ function addCat(under){
   under=typeof under==='string'?under:'';
   const inp=under?$('catRows').querySelector(`[data-subnew="${CSS.escape(under)}"]`):$('catNew');
   const name=inp.value.trim();if(!name){inp.focus();return}
-  if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('You already have that category.');inp.focus();return}
+  /* The same name is fine under different main categories (Notepad › Anime and Stickers › Anime). Only block it within the same group. */
+  const same=cats.find(c=>c.name.trim().toLowerCase()===name.toLowerCase()&&(under?(!isMain(c)&&c.parent===under):isMain(c)));
+  if(same){const p=cats.find(x=>x.id===under);toast(p?`${p.name} already has a sub-category called ${same.name}.`:`You already have a main category called ${same.name}.`);inp.focus();return}
   const c={id:slug(name),name,draw:'planner'};if(under)c.parent=under;
   cats.push(c);inp.value='';renderCats();catsDirty=true;$('catDirty').textContent='Saving…';
   const p=cats.find(x=>x.id===under);
