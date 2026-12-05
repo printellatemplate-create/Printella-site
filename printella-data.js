@@ -44,6 +44,9 @@ const DEFAULT_SETTINGS = {
   pageLink: 'https://www.facebook.com/printellaprints',
   announce: { title: 'Welcome to Printella!', text: 'Cute free and paid templates you can print, cut and create with. Follow our Facebook page so you never miss a new template.', btnText: 'See templates', btnLink: '#templates' },
   banner: { show: true, label: 'Coming soon', items: ['New templates are on the way, abangan!', 'Follow our Facebook page so you never miss a new template'], style: 'scroll', speed: 'normal', link: '' },
+  countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
+  freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
+  poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
   payMethods: [
     { name: 'GCash', acctName: 'Your GCash Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },
@@ -84,15 +87,17 @@ const SAMPLE = {
     { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Bright colors for invitations.', link: '#', kind: 'paper' }
   ],
   notes: [],
-  faqs: DEFAULT_FAQS
+  faqs: DEFAULT_FAQS,
+  photos: []
 };
-const TABLES = ['templates', 'finds', 'notes', 'faqs'];
+const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'link', 'image', 'featured', 'hidden'],
   finds: ['name', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden', 'style'],
-  faqs: ['question', 'answer', 'sort', 'hidden']
+  faqs: ['question', 'answer', 'sort', 'hidden'],
+  photos: ['image', 'caption', 'hidden']
 };
 
 let mode = 'demo', sb = null, connecting = null;
@@ -192,6 +197,9 @@ function mergeSettings(s) {
     ...DEFAULT_SETTINGS, ...s,
     announce: { ...DEFAULT_SETTINGS.announce, ...(s.announce || {}) },
     banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) },
+    countdown: { ...DEFAULT_SETTINGS.countdown, ...(s.countdown || {}) },
+    freebie: { ...DEFAULT_SETTINGS.freebie, ...(s.freebie || {}) },
+    poll: { ...DEFAULT_SETTINGS.poll, ...(s.poll || {}) },
     payMethods: (Array.isArray(s.payMethods) && s.payMethods.length) ? s.payMethods : DEFAULT_SETTINGS.payMethods,
     content: { ...DEFAULT_CONTENT, ...(s.content || {}), steps: (s.content && Array.isArray(s.content.steps) && s.content.steps.length) ? s.content.steps : DEFAULT_CONTENT.steps }
   };
@@ -275,6 +283,25 @@ async function setPassword(password) {
   if (error) throw error;
 }
 
+/* Template poll: anyone can vote; totals come back as {choiceIndex: votes}. */
+const memVotes = {};
+async function vote(poll, choice) {
+  if (mode === 'live') { const { error } = await sb.from('poll_votes').insert({ poll, choice }); if (error) throw error; return; }
+  memVotes[poll] = memVotes[poll] || {}; memVotes[poll][choice] = (memVotes[poll][choice] || 0) + 1;
+}
+async function pollCounts(poll) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('poll_counts', { p: poll });
+    if (error) throw error;
+    const o = {}; (data || []).forEach(r => { o[r.choice] = Number(r.votes) || 0; }); return o;
+  }
+  return { ...(memVotes[poll] || {}) };
+}
+async function resetPoll(poll) {
+  if (mode === 'live') { const { error } = await sb.from('poll_votes').delete().eq('poll', poll); if (error) throw error; return; }
+  delete memVotes[poll];
+}
+
 /* Helpers shared by both pages */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : '#'; }
@@ -283,7 +310,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();
