@@ -208,6 +208,32 @@ textarea.field{min-height:90px;resize:vertical}
 .mdev p{margin:0;font-size:14px}
 .mine summary{cursor:pointer;font-weight:700;font-size:14px}
 .mlink{display:flex;gap:8px;flex-wrap:wrap}.mlink .field{flex:1 1 260px;min-height:40px;font-size:14px}
+.emsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;max-width:1200px}
+.emside{display:grid;gap:22px;position:sticky;top:96px}
+.emform{gap:14px}
+.emset{border:2px dashed var(--line);border-radius:18px;padding:12px 14px 14px;margin:0;display:grid;gap:12px}
+.emset legend{font:700 15px Quicksand,Nunito,sans-serif;padding:0 6px}
+.emrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.emrow2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.emimg{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.emimg img{width:120px;height:60px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.empicks{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.empicks label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--bg);cursor:pointer;font-weight:700;font-size:14px}
+.empicks img,.empicks .ph{width:40px;height:40px;object-fit:cover;border-radius:8px;background:var(--soft);flex:none}
+.empicks small{margin-left:auto;color:var(--muted);font-weight:700}
+.empicks input{width:20px;height:20px;accent-color:var(--deep)}
+.embtns{display:flex;gap:10px;flex-wrap:wrap}.embtns .btn{flex:1 1 170px}
+.emframe{background:#e3f4f2;border-radius:18px;padding:10px;display:flex;justify-content:center;overflow:hidden}
+.emframe iframe{width:390px;max-width:100%;height:760px;border:0;border-radius:14px;background:#fff}
+.emframe.pc iframe{width:100%}
+.emitem{display:grid;gap:4px;padding:12px;border-radius:16px;background:var(--bg)}
+.emitem h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.emitem p{margin:0;font-size:13px;color:var(--muted)}
+.emitem .acts{justify-content:start;margin-top:4px}
+.stpill{display:inline-block;padding:1px 10px;border-radius:999px;font:800 12px Quicksand,sans-serif;background:var(--paper)}
+.stpill.sent{background:#d7f5df;color:#1b5e2c}.stpill.partial{background:#fff1c9;color:#7a5a14}.stpill.draft{background:var(--soft)}
+@media(max-width:1000px){.emsplit{grid-template-columns:minmax(0,1fr)}.emside{position:static}}
+@media(max-width:520px){.emrow{grid-template-columns:1fr}}
 .catnew{display:grid;gap:8px;padding:12px;border-radius:18px;border:2px dashed var(--deep)}
 .catnew h3{margin:0;font-size:16px}
 @media(max-width:600px){.cgsubs{margin-left:8px}}
@@ -257,6 +283,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-orders" aria-controls="p-orders" aria-selected="false">Orders<span class="count" id="c-orders">0</span></button>
     <button role="tab" id="t-reqs" aria-controls="p-reqs" aria-selected="false">Personalize<span class="count" id="c-reqs">0</span></button>
     <button role="tab" id="t-reviews" aria-controls="p-reviews" aria-selected="false">Reviews<span class="count" id="c-reviews">0</span></button>
+    <button role="tab" id="t-email" aria-controls="p-email" aria-selected="false">📧 Email<span class="count" id="c-email">0</span></button>
     <button role="tab" id="t-subs" aria-controls="p-subs" aria-selected="false">Mailing list<span class="count" id="c-subs">0</span></button>
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
     <button role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop tools</button>
@@ -336,9 +363,57 @@ textarea.field{min-height:90px;resize:vertical}
     </div>
   </section>
 
+  <section class="panel" id="p-email" role="tabpanel" aria-labelledby="t-email" hidden>
+    <div class="emsplit">
+      <form class="setcard paper emform" id="emForm" novalidate>
+        <div><h2 id="emTitle">New email</h2><p class="hint" style="margin:0" id="emCount">Checking your subscribers…</p></div>
+        <div><label class="lbl" for="emSubject">Subject (the title people see in their inbox)</label><input class="field" id="emSubject" maxlength="150"></div>
+        <div><label class="lbl" for="emPre">Preview text (the short line under the subject)</label><input class="field" id="emPre" maxlength="150"></div>
+        <fieldset class="emset"><legend>Top</legend>
+          <div><label class="lbl" for="emTag">Little tag</label><input class="field" id="emTag" maxlength="40" placeholder="✨ NEW THIS WEEK"></div>
+          <div><label class="lbl" for="emH">Big title</label><input class="field" id="emH" maxlength="80"></div>
+          <div><label class="lbl" for="emMsg">Message</label><textarea class="field" id="emMsg" maxlength="1200"></textarea></div>
+          <div><span class="lbl">Big picture (optional)</span>
+            <div class="emimg"><img id="emHeroImg" alt="" hidden><div class="row"><label class="btn ghost sm" for="emHeroFile">Upload picture</label><input id="emHeroFile" type="file" accept="image/*" class="sr"><button class="btn ghost sm" type="button" id="emHeroDel" hidden>Remove</button></div></div>
+            <p class="hint" id="emHeroHint">Wide pictures look best (about 1200 × 600).</p></div>
+          <div class="emrow"><div><label class="lbl" for="emBtn">Button text</label><input class="field" id="emBtn" maxlength="40"></div>
+            <div><label class="lbl" for="emBtnLink">Button goes to</label><select class="field" id="emBtnLink"><option value="#templates">Templates</option><option value="#home">Home</option><option value="#finds">Printella Finds</option><option value="#how-to-buy">How to buy</option><option value="#faq">FAQ</option></select></div></div>
+        </fieldset>
+        <fieldset class="emset"><legend>Templates to show</legend>
+          <label class="chk"><input type="checkbox" id="emShowNew"> Show templates in the email</label>
+          <div><label class="lbl" for="emNewTitle">Section title</label><input class="field" id="emNewTitle" maxlength="40"></div>
+          <div class="emrow2"><span class="hint" id="emPickN" style="margin:0">Pick up to 6.</span><button class="btn ghost sm" type="button" id="emNewest">Pick the 4 newest</button></div>
+          <ul class="empicks" id="emPicks"></ul>
+        </fieldset>
+        <fieldset class="emset"><legend>Extras</legend>
+          <label class="chk"><input type="checkbox" id="emPromoOn"> Show a promo code</label>
+          <div class="emrow" id="emPromoBox"><div><label class="lbl" for="emPromo">Code</label><input class="field" id="emPromo" maxlength="20"></div><div><label class="lbl" for="emPromoText">Text under the code</label><input class="field" id="emPromoText" maxlength="80"></div></div>
+          <label class="chk"><input type="checkbox" id="emPersOn"> Show "Want it made just for you?" (Personalize)</label>
+          <div><label class="lbl" for="emAddr">Footer address</label><input class="field" id="emAddr" maxlength="120"><p class="hint">For US subscribers, US law asks for a mailing address here (a P.O. box is fine).</p></div>
+        </fieldset>
+        <div class="embtns">
+          <button class="btn ghost" type="button" id="emSave">💾 Save draft</button>
+          <button class="btn ghost" type="button" id="emTest">📨 Send me a test</button>
+          <button class="btn" type="button" id="emSend">🚀 Send to all subscribers</button>
+        </div>
+        <p class="hint" id="emStatus" aria-live="polite" style="font-weight:700;margin:0"></p>
+      </form>
+      <div class="emside">
+        <div class="setcard paper empv">
+          <div class="vhead"><h2 style="margin:0">Preview</h2><div class="reqf" role="group" aria-label="Preview size"><button type="button" data-emv="phone" aria-pressed="true">📱 Phone</button><button type="button" data-emv="pc" aria-pressed="false">💻 Computer</button></div></div>
+          <div class="emframe" id="emFrameBox"><iframe id="emFrame" title="Email preview"></iframe></div>
+        </div>
+        <div class="setcard paper">
+          <div class="vhead"><h2 style="margin:0">Your emails</h2><button class="btn ghost sm" type="button" id="emNew">+ New email</button></div>
+          <ul class="items" id="l-email"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="p-subs" role="tabpanel" aria-labelledby="t-subs" hidden>
     <div class="setcard paper" style="max-width:860px">
-      <div class="vhead"><div><h2>Mailing list</h2><p class="hint" style="margin:0">People who joined your list on the Home page ("Join our list"). Message them when you have new templates, freebies or sales. Only use their contact for Printella news.</p></div><button class="btn ghost sm" type="button" id="subCopy">Copy all</button></div>
+      <div class="vhead"><div><h2>Mailing list</h2><p class="hint" style="margin:0">Emails of people who joined your list on the Home page ("Join our list"). Send them an email from the <b>📧 Email</b> tab. People who tapped Unsubscribe in an email are marked and won't get emails anymore.</p></div><button class="btn ghost sm" type="button" id="subCopy">Copy all</button></div>
       <ul class="items" id="l-subs"></ul>
     </div>
   </section>
@@ -550,6 +625,7 @@ textarea.field{min-height:90px;resize:vertical}
 
 <script src="supabase-config.js"></script>
 <script src="printella-data.js"></script>
+<script src="printella-email.js"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -610,7 +686,7 @@ const FIELDS={
 };
 const TITLES={orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews'];
-const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[]};
+const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[]};
 const editing={templates:null,finds:null,faqs:null,photos:null,orders:null,reviews:null};
 const images={templates:'',finds:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
@@ -1011,6 +1087,97 @@ function fillReviewSelect(){
 }
 
 /* ---- Mailing list ---- */
+/* ---- Email campaigns (layout: printella-email.js, sending: Supabase function send-email + Resend) ---- */
+const EM=window.PrintellaEmail;let emId=null,emD={...EM.DEFAULT_EMAIL},emSubs=null,emTimer=0;
+const EMF={subject:'emSubject',preheader:'emPre',tag:'emTag',title:'emH',message:'emMsg',btnText:'emBtn',btnLink:'emBtnLink',newTitle:'emNewTitle',promoCode:'emPromo',promoText:'emPromoText',address:'emAddr'};
+const EMC={showNew:'emShowNew',promoOn:'emPromoOn',persOn:'emPersOn'};
+const emTpls=()=>data.templates.filter(t=>!t.hidden);
+function emFill(){
+  for(const[k,id]of Object.entries(EMF))$(id).value=emD[k]??'';
+  for(const[k,id]of Object.entries(EMC))$(id).checked=!!emD[k];
+  $('emHeroImg').hidden=!emD.hero;if(emD.hero)$('emHeroImg').src=emD.hero;$('emHeroDel').hidden=!emD.hero;
+  $('emTitle').textContent=emId?'Edit email (draft)':'New email';
+  emPicks();emPreview();
+}
+function emRead(){
+  for(const[k,id]of Object.entries(EMF))emD[k]=$(id).value;
+  for(const[k,id]of Object.entries(EMC))emD[k]=$(id).checked;
+  emD.picks=[...$('emPicks').querySelectorAll('input:checked')].map(x=>x.value);
+  $('emPromoBox').hidden=!emD.promoOn;
+}
+function emPicks(){
+  const list=emTpls(),sel=new Set(emD.picks||[]);
+  $('emPicks').innerHTML=list.length?list.map(t=>{const img=safeImg(t.image);const p=Number(t.price)>0?'₱'+esc(t.sale_price&&Number(t.sale_price)>0?t.sale_price:t.price):'Free';
+    return `<li><label><input type="checkbox" value="${esc(t.id)}"${sel.has(t.id)?' checked':''}>${img?`<img src="${esc(img)}" alt="">`:'<span class="ph"></span>'}<span>${esc(t.name)}</span><small>${p}</small></label></li>`}).join(''):'<li class="hint">No templates yet.</li>';
+  $('emPickN').textContent=`${sel.size} of 6 picked.`;$('emPromoBox').hidden=!emD.promoOn;
+}
+function emPreview(){clearTimeout(emTimer);emTimer=setTimeout(()=>{$('emFrame').srcdoc=EM.buildEmail(emD,emTpls()).split('{{UNSUB_URL}}').join('#')},150)}
+async function emLoadCount(){
+  if(getMode()!=='live'){$('emCount').textContent='Sending works once your site is connected to Supabase.';return}
+  try{const r=await P.emailAction('status');emSubs=r.subscribers;$('emCount').innerHTML=`📬 <b>${r.subscribers}</b> subscriber${r.subscribers===1?'':'s'} will get this email. Tests go to <b>${esc(r.adminEmail)}</b>.`;$('c-email').textContent=r.subscribers}
+  catch(e){console.warn(e);$('emCount').textContent="Couldn't check your subscribers: "+e.message}
+}
+$('emForm').addEventListener('input',e=>{if(e.target.id==='emHeroFile')return;emRead();if(e.target.closest('#emPicks')){const n=emD.picks.length;if(n>6){e.target.checked=false;emRead();toast('You can pick up to 6.')}$('emPickN').textContent=`${emD.picks.length} of 6 picked.`}emPreview()});
+$('emForm').addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]')){emRead();emPreview()}});
+$('emNewest').addEventListener('click',()=>{emD.picks=emTpls().slice(0,4).map(t=>t.id);emD.showNew=true;$('emShowNew').checked=true;emPicks();emPreview()});
+$('emHeroFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(getMode()!=='live'){emD.hero='';toast('Uploading works once your site is connected to Supabase.');return}
+  $('emHeroHint').textContent='Uploading…';
+  try{emD.hero=await upload(f,'email');$('emHeroHint').textContent='Uploaded. Wide pictures look best (about 1200 × 600).';emFill()}
+  catch(err){console.warn(err);$('emHeroHint').textContent=errText(err)}
+});
+$('emHeroDel').addEventListener('click',()=>{emD.hero='';emFill()});
+document.querySelectorAll('[data-emv]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-emv]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('emFrameBox').classList.toggle('pc',b.dataset.emv==='pc')}));
+async function emSave(quiet){
+  emRead();if(!emD.subject.trim()){$('emSubject').focus();throw new Error('Please add a subject first.')}
+  const row={subject:emD.subject.trim().slice(0,150),data:{...emD},html:EM.buildEmail(emD,emTpls()),status:'draft',hidden:false};
+  if(emId)await update('campaigns',emId,row);else emId=await P.addReturning('campaigns',row);
+  $('emTitle').textContent='Edit email (draft)';if(!quiet)toast('Draft saved.');return emId;
+}
+$('emSave').addEventListener('click',()=>emSave().catch(e=>{console.warn(e);toast(e.message||errText(e))}));
+$('emTest').addEventListener('click',async()=>{
+  emRead();if(!emD.subject.trim()){toast('Please add a subject first.');$('emSubject').focus();return}
+  const b=$('emTest');b.disabled=true;$('emStatus').textContent='Sending a test…';
+  try{const r=await P.emailAction('test',{subject:emD.subject.trim(),html:EM.buildEmail(emD,emTpls())});$('emStatus').textContent=`✓ Test sent to ${r.to}. Check your inbox (and Spam, the first time).`}
+  catch(e){console.warn(e);$('emStatus').textContent="Couldn't send the test: "+e.message}
+  b.disabled=false;
+});
+$('emSend').addEventListener('click',async()=>{
+  const b=$('emSend');
+  if(!b.classList.contains('armed')){
+    if(!emD.subject||!String(emD.subject).trim()){toast('Please add a subject first.');$('emSubject').focus();return}
+    b.classList.add('armed');b.textContent=`Tap again to send to ${emSubs??'all'} subscriber${emSubs===1?'':'s'}`;
+    setTimeout(()=>{if(!b.disabled){b.classList.remove('armed');b.textContent='🚀 Send to all subscribers'}},5000);return;
+  }
+  b.disabled=true;b.textContent='Sending…';$('emStatus').textContent='Sending… please keep this page open.';
+  try{
+    const id=await emSave(true);const r=await P.emailAction('send',{campaignId:id});
+    $('emStatus').textContent=r.left?`Sent to ${r.sent}. ${r.left} not sent yet (${r.error||'daily limit'}). Open it in "Your emails" and tap "Send to the rest" later.`:`🎉 Sent to ${r.total} subscriber${r.total===1?'':'s'}!`;
+    if(!r.left){emId=null;emD={...EM.DEFAULT_EMAIL,address:emD.address};emFill()}
+  }catch(e){console.warn(e);$('emStatus').textContent="Couldn't send: "+(e.message||errText(e))}
+  b.disabled=false;b.classList.remove('armed');b.textContent='🚀 Send to all subscribers';
+});
+$('emNew').addEventListener('click',()=>{emId=null;emD={...EM.DEFAULT_EMAIL,address:emD.address};emFill();$('emStatus').textContent='';$('emSubject').focus()});
+function renderEmails(){
+  const L=data.campaigns.filter(c=>!c.hidden);
+  $('l-email').innerHTML=L.length?L.map(c=>{const ms=c.sent_at?Date.parse(c.sent_at):(typeof c.createdAt==='number'?c.createdAt:Date.parse(c.createdAt))||0,when=ms?new Date(ms).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    const st=c.status==='sent'?`<span class="stpill sent">Sent to ${c.sent_count}</span>`:c.status==='partial'?`<span class="stpill partial">Sent to ${c.sent_count} · ${c.failed_count} left</span>`:c.status==='sending'?'<span class="stpill partial">Sending…</span>':'<span class="stpill draft">Draft</span>';
+    return `<li class="emitem"><h3>${esc(c.subject||'(no subject)')}</h3><p>${st} · ${esc(when)}</p><div class="acts">
+      ${c.status==='draft'?`<button class="btn ghost sm" type="button" data-emopen="${esc(c.id)}">Open</button>`:`<button class="btn ghost sm" type="button" data-emcopy="${esc(c.id)}">Use again</button>`}
+      ${c.status==='partial'?`<button class="btn sm" type="button" data-emrest="${esc(c.id)}">Send to the rest</button>`:''}
+      <button class="btn del sm" type="button" data-emdel="${esc(c.id)}">Delete</button></div></li>`}).join(''):'<li class="hint">No emails yet. Your drafts and sent emails show here.</li>';
+}
+$('l-email').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const c=data.campaigns.find(x=>x.id===(b.dataset.emopen||b.dataset.emcopy||b.dataset.emrest||b.dataset.emdel));if(!c)return;
+  if(b.dataset.emopen||b.dataset.emcopy){emId=b.dataset.emopen?c.id:null;emD={...EM.DEFAULT_EMAIL,...(c.data||{})};emFill();$('emStatus').textContent=b.dataset.emcopy?'Copied into a new draft. Change what you like, then send.':'';$('emSubject').focus();return}
+  if(b.dataset.emrest){b.disabled=true;b.textContent='Sending…';try{const r=await P.emailAction('send',{campaignId:c.id});toast(r.left?`Sent ${r.sent} more. ${r.left} still left (${r.error||'daily limit'}).`:`Done! Everyone got it (${r.total}).`)}catch(err){toast("Couldn't send: "+err.message)}b.disabled=false;b.textContent='Send to the rest';return}
+  if(b.dataset.emdel){if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete';setTimeout(()=>{b.classList.remove('armed');b.textContent='Delete'},3500);return}
+    remove('campaigns',c.id).then(()=>{if(emId===c.id){emId=null;$('emTitle').textContent='New email'}toast('Email deleted.')}).catch(err=>toast(errText(err)))}
+});
+emFill();
+
 /* ---- Personalize requests ---- */
 const REQ_ST={new:'🆕 New',talking:'💬 Talking',done:'✅ Done'};let reqView='open';
 const reqLink=c=>{c=String(c||'').trim();if(/^https?:\/\//i.test(c)){const u=safeUrl(c);return u==='#'?'':u}if(/^(www\.|m\.|web\.)?(facebook\.com|fb\.com|fb\.me|m\.me|messenger\.com)\//i.test(c))return 'https://'+c;return ''};
@@ -1045,15 +1212,15 @@ $('l-reqs').addEventListener('click',async e=>{
 });
 
 function renderSubs(){
-  $('c-subs').textContent=data.subscribers.length;
-  $('l-subs').innerHTML=data.subscribers.length?data.subscribers.map(x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return `<li class="item note-item"><div><h3>${esc(x.contact)}</h3><p>Joined ${esc(ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'')}</p></div><div class="acts"><button class="btn del sm" type="button" data-sdel="${esc(x.id)}">Remove</button></div></li>`}).join('')
+  $('c-subs').textContent=data.subscribers.filter(x=>!x.unsubscribed).length;
+  $('l-subs').innerHTML=data.subscribers.length?data.subscribers.map(x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return `<li class="item note-item"><div><h3>${esc(x.contact)}${x.unsubscribed?' <span class="pill hid">Unsubscribed</span>':''}</h3><p>Joined ${esc(ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'')}</p></div><div class="acts"><button class="btn del sm" type="button" data-sdel="${esc(x.id)}">Remove</button></div></li>`}).join('')
     :'<li class="empty">No one has joined yet. Turn on "Join our list" in Shop tools.</li>';
 }
 $('l-subs').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(!b)return;
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to remove';setTimeout(()=>{b.classList.remove('armed');b.textContent='Remove'},3500);return}
   remove('subscribers',b.dataset.sdel).then(()=>toast('Removed from your list.')).catch(err=>{console.warn(err);toast(errText(err))});
 });
-$('subCopy').addEventListener('click',async()=>{const t=data.subscribers.map(x=>x.contact).join('\n');if(!t){toast('Your list is empty.');return}try{await navigator.clipboard.writeText(t);toast(`Copied ${data.subscribers.length} contact${data.subscribers.length===1?'':'s'}.`)}catch(e){toast("Couldn't copy here. Select the list and copy it.")}});
+$('subCopy').addEventListener('click',async()=>{const t=data.subscribers.filter(x=>!x.unsubscribed).map(x=>x.contact).join('\n');if(!t){toast('Your list is empty.');return}try{await navigator.clipboard.writeText(t);toast(`Copied ${data.subscribers.length} contact${data.subscribers.length===1?'':'s'}.`)}catch(e){toast("Couldn't copy here. Select the list and copy it.")}});
 
 /* ---- Shop tools ---- */
 let prItems=[],bdItems=[],tpItems=[];
@@ -1231,13 +1398,15 @@ function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
   try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
-  watch('templates',l=>{data.templates=l;renderList('templates');fillFreebie();renderCats();renderList('reviews')});
+  watch('templates',l=>{data.templates=l;emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews')});
   watch('finds',l=>{data.finds=l;renderList('finds')});
   watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('orders',l=>{data.orders=l;renderList('orders')});
   watch('reviews',l=>{data.reviews=l;renderList('reviews')});
   watch('subscribers',l=>{data.subscribers=l;renderSubs()});
   watch('custom_requests',l=>{data.custom_requests=l;renderReqs()});
+  watch('campaigns',l=>{data.campaigns=l;renderEmails()});
+  emLoadCount();
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';

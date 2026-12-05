@@ -342,3 +342,8 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ===== Email campaigns (admin > Email). Sending is done by the Supabase function send-email
+-- (Resend; secret RESEND_API_KEY). Full SQL was applied as migration "email_campaigns":
+-- subscribers.unsub_token / unsubscribed, unique lower(contact), email-only insert rule,
+-- tables campaigns (admin only) and campaign_recipients (who already got each campaign).

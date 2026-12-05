@@ -88,7 +88,7 @@ const DEFAULT_SETTINGS = {
   countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
   freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
-  shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Be the first to know about new templates, freebies and sales.', reviewsShow: true, orderShow: true },
+  shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Get an email when we add new templates, products, freebies and sales.', reviewsShow: true, orderShow: true },
   promos: { show: true, items: [] },
   bundles: { show: true, items: [] },
   tips: {
@@ -147,9 +147,10 @@ const SAMPLE = {
   orders: [],
   reviews: [],
   subscribers: [],
-  custom_requests: []
+  custom_requests: [],
+  campaigns: []
 };
-const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests'];
+const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
@@ -159,7 +160,8 @@ const COLS = {
   photos: ['image', 'caption', 'hidden'],
   orders: ['name', 'item', 'status', 'note', 'hidden'],
   reviews: ['template_id', 'name', 'stars', 'message', 'hidden'],
-  subscribers: ['contact', 'hidden'],
+  subscribers: ['contact', 'hidden', 'unsubscribed'],
+  campaigns: ['subject', 'data', 'html', 'status', 'hidden'],
   custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden']
 };
 
@@ -377,6 +379,25 @@ async function trackVisit(row) {
   const { error } = await sb.from('visits').insert(row);
   if (error) console.warn('Printella: visit not counted', error);
 }
+/* Email campaigns: talks to the send-email function (Resend). Admin only. */
+async function emailAction(action, body) {
+  if (mode !== 'live') throw new Error('Sending emails works once your site is connected to Supabase.');
+  const { data, error } = await sb.functions.invoke('send-email', { body: { action, ...(body || {}) } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  return data;
+}
+async function addReturning(table, data) {
+  if (mode === 'live') {
+    const { data: row, error } = await sb.from(table).insert(pickCols(table, data)).select('id').single();
+    if (error) throw error;
+    refresh(table); return row.id;
+  }
+  return add(table, data);
+}
 /* Move this device's past visits to (or out of) "Your own visits". Admin only. */
 async function markMyVisits(visitor, on) {
   if (mode !== 'live' || !visitor) return;
@@ -415,7 +436,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, visitStats, viewTemplate, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, addReturning, visitStats, viewTemplate, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

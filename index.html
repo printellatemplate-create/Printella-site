@@ -675,10 +675,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 </section>
 <section class="wrap xjoin" id="jnSec" aria-labelledby="h-jn" hidden>
   <div class="jnbox paper"><span class="tape" aria-hidden="true"></span>
-    <div><h2 id="h-jn">Join our list ♡</h2><p id="jnText"></p></div>
+    <div><h2 id="h-jn">📧 Join our list ♡</h2><p id="jnText"></p></div>
     <form class="osform" id="jnForm" novalidate>
-      <label class="sr" for="jnIn">Your email, phone or Messenger name</label>
-      <input class="field" id="jnIn" maxlength="100" autocomplete="email" placeholder="Email, phone or Messenger name">
+      <label class="sr" for="jnIn">Your email</label>
+      <input class="field" id="jnIn" type="email" inputmode="email" maxlength="100" autocomplete="email" placeholder="you@email.com">
       <button class="btn" type="submit">Join</button>
     </form>
     <p class="nmsg" id="jnMsg" aria-live="polite"></p>
@@ -929,7 +929,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       <li><b>Your settings:</b> your chosen color, cursor and favorites are saved only on your own device. We don't collect them.</li>
       <li>We don't sell your information to anyone.</li>
         <li>We count website visits anonymously (a random number saved in your browser, where you came from, phone or computer, and your approximate country, province and city) to see how many people visit and where they're from. The approximate location comes from your internet connection through a free location service (geojs.io, or ipapi.co if that one is down). We don't save your IP address or your exact location. No names or personal details are collected.</li>
-      <li><b>Reviews and our list:</b> reviews show your username publicly after we approve them. If you join our list, we only use your contact to tell you about new templates and sales, and you can ask us to remove it any time.</li>
+      <li><b>Reviews and our list:</b> reviews show your username publicly after we approve them. If you join our list, we only use your email to tell you about new templates, products and sales. Every email has an Unsubscribe link, and you can also ask us to remove you any time.</li>
       <li><b>Order status:</b> anyone who types your username can see the status of your order (template name and progress), so give us a username you're comfortable with.</li>
       <li>Want your note or photo removed? <a href="#" data-msg target="_blank" rel="noopener">Message us</a> and we'll take it down.</li>
     </ul>
@@ -1888,11 +1888,11 @@ $('osForm').addEventListener('submit',async e=>{
 function renderJoin(){const sh=settings.shop||{};$('jnSec').hidden=sh.joinShow===false;$('jnText').textContent=sh.joinText||Printella.DEFAULT_SETTINGS.shop.joinText}
 $('jnForm').addEventListener('submit',async e=>{
   e.preventDefault();const v=$('jnIn').value.trim(),msg=$('jnMsg');
-  if(v.length<3){msg.textContent='Please type your email, phone number or Messenger name.';$('jnIn').focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.textContent='Please type a valid email, like you@email.com.';$('jnIn').focus();return}
   if(store.get('printella-joined')===v.toLowerCase()){msg.textContent="You're already on our list. Thank you! ♡";return}
   const btn=e.submitter||$('jnForm').querySelector('button');btn.disabled=true;msg.textContent='Adding you…';
-  try{await add('subscribers',{contact:v.slice(0,100),hidden:false});store.set('printella-joined',v.toLowerCase());$('jnIn').value='';msg.textContent="Yay, you're on the list! We'll tell you about new templates and sales. ♡"}
-  catch(err){console.warn(err);msg.textContent="Sorry, that didn't go through. Please try again."}
+  try{await add('subscribers',{contact:v.slice(0,100).toLowerCase(),hidden:false,unsubscribed:false});store.set('printella-joined',v.toLowerCase());$('jnIn').value='';msg.textContent="Yay, you're on the list! We'll email you about new templates, products and sales. You can unsubscribe anytime. ♡"}
+  catch(err){console.warn(err);if(err&&err.code==='23505'){store.set('printella-joined',v.toLowerCase());msg.textContent="You're already on our list. Thank you! ♡"}else msg.textContent="Sorry, that didn't go through. Please try again."}
   btn.disabled=false;
 });
 

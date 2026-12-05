@@ -65,6 +65,14 @@ Facebook links, payment accounts and QR codes.
 - A browser is the owner's when localStorage `printella-is-admin` is `1`: set when logging in to admin (unless "Unmark this device" was used, which sets `printella-not-mine`), by the admin "Mark this device as mine" button, or by opening the website with `?thisisme=printella` (for the Facebook/Messenger in-app browsers).
 - Marking a device from admin also moves that browser's past visits (same `printella-vid`) to "Your own visits".
 
+## Email campaigns (added 2026-12-05)
+- Resend: domain `printellatemplate.site` verified (Tokyo region, DNS added automatically in Vercel). Sender: `Printella <hello@printellatemplate.site>`; replies go to the admin's email. The API key is the Supabase secret `RESEND_API_KEY` (never in the repo).
+- Supabase Edge Function `send-email` (verify_jwt off; it checks the admin login itself): actions `status`, `test` (to the admin's email), `send` (campaign id; batches of 50, skips people who already got it, marks the campaign `sent` or `partial`). `?u=<unsub_token>` unsubscribes (link in every email plus List-Unsubscribe headers). Get its code with the Supabase dashboard or `get_edge_function`.
+- Layout: `printella-email.js` (`buildEmail(data, templates)`), the 3D mint design. `{{UNSUB_URL}}` is filled per subscriber.
+- Admin → 📧 Email: editor, phone/computer preview, Save draft, Send me a test, Send to all (tap twice), list of drafts/sent with "Use again" and "Send to the rest". Admin → Mailing list shows unsubscribed people.
+- Home "Join our list" now takes emails only (no duplicates). It is turned on/off in Shop tools (`shop.joinShow`).
+- Resend free plan limits apply (about 100 emails a day); a bigger send stops at the limit and can be finished later with "Send to the rest".
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.
