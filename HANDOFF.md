@@ -28,10 +28,12 @@ Facebook links, payment accounts and QR codes.
 - Music: each song plays through its own channel, so switching songs cuts the old one at once.
 
 ## Home extras (added 2026-12-05)
-- Home page: seasonal greeting, countdown, category bubbles, freebie of the week, "New!" ribbons (templates added in the last 7 days), recently viewed, template poll, customer photo wall.
+- Home page: seasonal greeting, countdown, freebie of the week, "New!" ribbons (templates added in the last 7 days), recently viewed, template poll, customer photo wall.
 - Admin: **Home extras** tab (countdown, freebie, poll; settings keys `countdown`, `freebie`, `poll`) and **Customer photos** tab (`photos` table). The template "Category" field drives the category bubbles.
 - Poll votes go to `poll_votes` (visitors can only insert); totals come from the `poll_counts(p)` function. "Start a new poll" gives the poll a new id, so votes restart at 0.
-- Customize: heading font, background pattern, cursor shape, buddy mascot, night mode, click sounds, sticker mode (all saved in the visitor's browser).
+- Customize: font style (10 sets, changes headings and normal text), 16 background patterns, buddy mascot, night mode, music (all saved in the visitor's browser). Cursor shapes, click sounds, sticker mode and the Home category bubbles were removed on request; the Templates page still has category buttons.
+- Thank-you notes ask for an @username (letters, numbers, dots, underscores), saved in `notes.name`.
+- Banner designs: the `BANNER_DESIGNS` list in `printella-data.js`, picked in admin (saved as `banner.design`).
 
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
