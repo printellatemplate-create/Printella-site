@@ -77,6 +77,11 @@ Facebook links, payment accounts and QR codes.
 - Tapping Download or Buy now saves a `template_views` row with `action` = `download` or `buy` (once per template per page load; the owner's devices are skipped).
 - Admin → Visitors → "What customers download": totals, most downloaded, most Buy now taps, and the latest 25 taps with place and device (`download_stats()`, admin only, last 30 days, owner devices left out).
 
+## Printella Finds categories (added 2026-12-05)
+- Each find has a `finds.category` (text, the category name). Admin → Printella Finds → **Finds categories** box: add, rename, reorder (↑ ↓), delete, and pick an icon or upload a picture. Renaming moves its items to the new name; deleting leaves them with no category.
+- Saved in `settings.data.findCats` as `[{name, icon, image}]` (separate from the template `categories`). Icons are `CAT_ICONS` in `printella-data.js` and use the theme colors.
+- Website Finds page: a button with an icon (or picture) for each category that has items, plus All and Others.
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.

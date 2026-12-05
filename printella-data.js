@@ -56,6 +56,45 @@ const BANNER_DESIGNS = {
   christmas: ['Christmas', 'repeating-linear-gradient(-45deg,#f9c9cd 0 12px,#fff6f6 12px 24px)', '#7a1520'],
   holly: ['Holly green', 'radial-gradient(circle,#e8505b 2.5px,transparent 3px) 0 0/24px 24px,#2f7d5b', '#fffaf0']
 };
+/* Starting categories for Printella Finds. The admin edits the real list in admin > Printella Finds > Categories
+   (saved in settings as findCats: [{ name, image }]). */
+const FIND_CATEGORIES = ['Photo paper', 'Bond paper', 'Sticker paper', 'Cardstock', 'Specialty paper', 'Ink & toner', 'Printers', 'Cutting tools', 'Tapes & adhesives', 'Laminating', 'Craft supplies'];
+
+/* Category icons (72×72). They use the site's theme colors, so they match whatever theme a visitor picks. */
+const A = 'var(--accent,#a6dcd6)', W = 'var(--paper,#fff)', SO = 'var(--soft,#cbebe7)', Y = '#ffe27a', R = '#ef6b7b';
+const HEART = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s / 32})" fill="${c}" stroke="none" d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z"/>`;
+const SPARK = (x, y, r, c) => `<path fill="${c}" stroke-width="1.6" d="M${x} ${y - r}Q${x + r * .2} ${y - r * .2} ${x + r} ${y}Q${x + r * .2} ${y + r * .2} ${x} ${y + r}Q${x - r * .2} ${y + r * .2} ${x - r} ${y}Q${x - r * .2} ${y - r * .2} ${x} ${y - r}z"/>`;
+const CAT_ICONS = {
+  photo: { label: 'Photo paper', svg: `<rect x="10" y="14" width="52" height="46" rx="8" fill="${W}" stroke-width="2.5"/><rect x="16" y="20" width="40" height="28" rx="4" fill="${SO}" stroke-width="2"/><path d="M16 46l12-13 8 8 6-5 14 11v1H16z" fill="${A}" stroke-width="2"/><circle cx="46" cy="28" r="4.5" fill="${Y}" stroke-width="2"/>` },
+  bond: { label: 'Bond paper', svg: `<rect x="20" y="8" width="38" height="50" rx="6" fill="${SO}" stroke-width="2.5"/><rect x="14" y="14" width="38" height="50" rx="6" fill="${W}" stroke-width="2.5"/><path d="M22 28h22M22 36h22M22 44h14" stroke-width="2.5"/><rect x="22" y="19" width="12" height="4" rx="2" fill="${A}" stroke="none"/>` },
+  sticker: { label: 'Sticker paper', svg: `<path d="M12 12h48v32L44 60H12z" fill="${W}" stroke-width="2.5"/><path d="M60 44H48a4 4 0 0 0-4 4v12z" fill="${A}" stroke-width="2.5"/><circle cx="25" cy="25" r="7" fill="${A}" stroke-width="2"/>${HEART(34, 30, 16, R)}${SPARK(22, 46, 5, Y)}` },
+  cardstock: { label: 'Cardstock', svg: `<rect x="18" y="10" width="34" height="48" rx="6" fill="${Y}" stroke-width="2.5" transform="rotate(14 35 34)"/><rect x="18" y="12" width="34" height="48" rx="6" fill="${A}" stroke-width="2.5" transform="rotate(-6 35 36)"/><rect x="20" y="16" width="34" height="48" rx="6" fill="${W}" stroke-width="2.5"/>${HEART(29, 32, 16, R)}` },
+  specialty: { label: 'Specialty / glitter paper', svg: `<rect x="14" y="12" width="44" height="52" rx="8" fill="${A}" stroke-width="2.5"/><path d="M14 30l44-12M14 48l44-12" stroke="${W}" stroke-width="3" opacity=".7"/>${SPARK(30, 30, 8, Y)}${SPARK(46, 48, 6, W)}${SPARK(54, 10, 5, Y)}` },
+  ink: { label: 'Ink & toner', svg: `<rect x="34" y="26" width="26" height="36" rx="6" fill="${W}" stroke-width="2.5"/><rect x="40" y="18" width="14" height="9" rx="2" fill="${A}" stroke-width="2.5"/><rect x="34" y="40" width="26" height="12" fill="${A}" stroke="none"/><rect x="34" y="26" width="26" height="36" rx="6" fill="none" stroke-width="2.5"/><path d="M20 14c6 9 10 14 10 20a10 10 0 0 1-20 0c0-6 4-11 10-20z" fill="${A}" stroke-width="2.5"/><path d="M16 34a4 4 0 0 0 4 4" fill="none" stroke="${W}" stroke-width="2.5"/>` },
+  printer: { label: 'Printer', svg: `<rect x="20" y="8" width="32" height="20" rx="3" fill="${W}" stroke-width="2.5"/><rect x="8" y="24" width="56" height="26" rx="8" fill="${A}" stroke-width="2.5"/><circle cx="54" cy="33" r="2.5" fill="${Y}" stroke-width="1.5"/><rect x="18" y="42" width="36" height="22" rx="3" fill="${W}" stroke-width="2.5"/>${HEART(29, 46, 14, R)}` },
+  cutter: { label: 'Scissors / cutter', svg: `<circle cx="22" cy="54" r="9" fill="${W}" stroke-width="2.5"/><circle cx="50" cy="54" r="9" fill="${W}" stroke-width="2.5"/><path d="M28 47L52 10M44 47L20 10" fill="none" stroke-width="3.5"/><circle cx="36" cy="30" r="2.5" fill="${A}"/>` },
+  tape: { label: 'Tape & glue', svg: `<circle cx="34" cy="36" r="24" fill="${A}" stroke-width="2.5"/><circle cx="34" cy="36" r="10" fill="${W}" stroke-width="2.5"/><path d="M56 44l10 16-14-4z" fill="${A}" stroke-width="2"/>` },
+  laminate: { label: 'Laminating', svg: `<rect x="10" y="10" width="52" height="54" rx="10" fill="${SO}" stroke-width="2.5"/><rect x="18" y="18" width="36" height="38" rx="5" fill="${W}" stroke-width="2.5"/><path d="M24 30h24M24 38h18" stroke="${A}" stroke-width="3"/><path d="M15 50L44 12M24 58L56 18" stroke="${W}" stroke-width="3" opacity=".8"/>` },
+  craft: { label: 'Craft supplies', svg: `<path d="M44 10l12 12-26 26-14 2 2-14z" fill="${Y}" stroke-width="2.5"/><path d="M40 14l12 12" stroke-width="2.5"/><path d="M18 36l12 12" stroke-width="2"/>${HEART(36, 40, 24, R)}` },
+  heart: { label: 'Heart', svg: `<circle cx="36" cy="36" r="26" fill="${SO}" stroke-width="2.5"/>${HEART(20, 20, 32, R)}${SPARK(56, 14, 6, Y)}` },
+  other: { label: 'Shopping bag', svg: `<path d="M14 26h44l-4 36H18z" fill="${A}" stroke-width="2.5"/><path d="M26 26c0-10 4-14 10-14s10 4 10 14" fill="none" stroke-width="2.5"/>${HEART(28, 34, 16, W)}` },
+  all: { label: 'All', svg: `<rect x="12" y="12" width="21" height="21" rx="6" fill="${A}" stroke-width="2.5"/><rect x="39" y="12" width="21" height="21" rx="6" fill="${W}" stroke-width="2.5"/><rect x="12" y="39" width="21" height="21" rx="6" fill="${W}" stroke-width="2.5"/><rect x="39" y="39" width="21" height="21" rx="6" fill="${Y}" stroke-width="2.5"/>` }
+};
+/* The icon that fits a category name best (used when no icon was chosen). */
+function guessCatIcon(name) {
+  const n = String(name || '').toLowerCase();
+  const rules = [[/photo/, 'photo'], [/bond|copy|a4|letter/, 'bond'], [/sticker|label|vinyl/, 'sticker'], [/card/, 'cardstock'],
+    [/special|glitter|metal|pearl|holo|textur/, 'specialty'], [/ink|toner|refill/, 'ink'], [/printer/, 'printer'], [/cut|scissor|punch|blade/, 'cutter'],
+    [/tape|adhesive|glue/, 'tape'], [/lamin/, 'laminate'], [/craft|pen|marker|brush|paint/, 'craft']];
+  for (const [re, k] of rules) if (re.test(n)) return k;
+  return 'other';
+}
+const catIconKey = c => (c && CAT_ICONS[c.icon] && c.icon !== 'all') ? c.icon : guessCatIcon(c && c.name);
+function catIconSvg(key, cls = '') {
+  const ic = CAT_ICONS[key] || CAT_ICONS.other;
+  return `<svg class="${cls}" viewBox="0 0 72 72" aria-hidden="true" fill="none" stroke="var(--stroke,#517b76)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="overflow:visible">${ic.svg}</svg>`;
+}
+
 const DEFAULT_SETTINGS = {
   messageLink: 'https://m.me/printellaprints',
   pageLink: 'https://www.facebook.com/printellaprints',
@@ -109,6 +148,7 @@ const DEFAULT_SETTINGS = {
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'MariBank', acctName: 'Your MariBank Name', number: 'XXXX XXXX XXXX', qr: '' }
   ],
+  findCats: FIND_CATEGORIES.map(name => ({ name, icon: guessCatIcon(name), image: '' })),
   content: DEFAULT_CONTENT
 };
 
@@ -138,10 +178,11 @@ const SAMPLE = {
     { name: 'Budget Planner Bundle', fmt: 'PDF · 12 pages', kind: 'planner', price: 249, link: '#' }
   ],
   finds: [
-    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Great for printing planner stickers.', link: '#', kind: 'paper' },
-    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Clean, straight cuts for cards and tags.', link: '#', kind: 'cutter' },
-    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Cute for decorating your printables.', link: '#', kind: 'tape' },
-    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Bright colors for invitations.', link: '#', kind: 'paper' }
+    { name: 'Matte sticker paper, A4', store: 'Shopee', price: '₱120', note: 'Great for printing planner stickers.', link: '#', kind: 'paper', category: 'Sticker paper' },
+    { name: 'Mini paper cutter', store: 'Lazada', price: '₱350', note: 'Clean, straight cuts for cards and tags.', link: '#', kind: 'cutter', category: 'Cutting tools' },
+    { name: 'Pastel washi tape set', store: 'Shopee', price: '₱99', note: 'Cute for decorating your printables.', link: '#', kind: 'tape', category: 'Tapes & adhesives' },
+    { name: 'Glossy photo paper', store: 'TikTok Shop', price: '₱180', note: 'Bright colors for invitations.', link: '#', kind: 'paper', category: 'Photo paper' },
+    { name: 'Bond paper, A4 (500 sheets)', store: 'Shopee', price: '₱250', note: 'Everyday paper for planners and checklists.', link: '#', kind: 'paper', category: 'Bond paper' }
   ],
   notes: [],
   faqs: DEFAULT_FAQS,
@@ -158,7 +199,7 @@ const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'revi
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
-  finds: ['name', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
+  finds: ['name', 'category', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden', 'style'],
   faqs: ['question', 'answer', 'sort', 'hidden'],
   photos: ['image', 'caption', 'hidden'],
@@ -278,6 +319,7 @@ function mergeSettings(s) {
     planner: { ...DEFAULT_SETTINGS.planner, ...(s.planner || {}) },
     bundles: { ...DEFAULT_SETTINGS.bundles, ...(s.bundles || {}) },
     tips: { ...DEFAULT_SETTINGS.tips, ...(s.tips || {}), items: (s.tips && Array.isArray(s.tips.items)) ? s.tips.items : DEFAULT_SETTINGS.tips.items },
+    findCats: Array.isArray(s.findCats) ? s.findCats.filter(c => c && String(c.name || '').trim()) : DEFAULT_SETTINGS.findCats,
     payMethods: (Array.isArray(s.payMethods) && s.payMethods.length) ? s.payMethods : DEFAULT_SETTINGS.payMethods,
     content: { ...DEFAULT_CONTENT, ...(s.content || {}), steps: (s.content && Array.isArray(s.content.steps) && s.content.steps.length) ? s.content.steps : DEFAULT_CONTENT.steps }
   };
@@ -571,7 +613,7 @@ function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u)
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
-  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
+  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg

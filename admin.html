@@ -187,6 +187,15 @@ textarea.field{min-height:90px;resize:vertical}
 .upl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .upl .row:has(input:focus-visible) label{outline:3px dashed var(--deep);outline-offset:3px}
 .faq-a{white-space:pre-line}
+.icopick{border:0;margin:0;padding:0}
+#fc-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+#fc-icons label{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:var(--bg);cursor:pointer;border:2px solid transparent}
+#fc-icons label svg{width:78%;height:78%}
+#fc-icons input{position:absolute;opacity:0;pointer-events:none}
+#fc-icons input:checked+svg{transform:scale(1.05)}
+#fc-icons label:has(input:checked){border-color:var(--deep);background:var(--soft)}
+#fc-icons label:has(input:focus-visible){outline:3px dashed var(--deep);outline-offset:2px}
+.thumb svg{width:80%;height:80%}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
 .bdz{border:0;margin:0;padding:0}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -349,6 +358,22 @@ textarea.field{min-height:90px;resize:vertical}
   </section>
 
   <section class="panel" id="p-finds" role="tabpanel" aria-labelledby="t-finds" hidden>
+    <div class="split" style="margin-bottom:24px">
+      <div class="formcard paper"><h2 id="f-fcats-title">Add a category</h2>
+        <form id="f-fcats" novalidate>
+          <div><label class="lbl" for="fc-name">Category name *</label><input class="field" id="fc-name" maxlength="40" placeholder="Photo paper" required></div>
+          <fieldset class="icopick"><legend class="lbl">Icon</legend><div id="fc-icons"></div><p class="hint" style="margin:6px 0 0">Shown on the category button on your website.</p></fieldset>
+          <div><span class="lbl" id="fc-img-l">Or use your own picture (optional)</span><div class="imgbox"><div class="pv" id="fc-img-pv">No image</div><div class="row"><label class="btn ghost sm" for="fc-img">Choose image</label><input class="sr" id="fc-img" type="file" accept="image/*" aria-labelledby="fc-img-l"><button class="btn ghost sm" type="button" id="fc-img-x">Remove</button></div></div><p class="hint" id="fc-img-h">If you add a picture, it shows instead of the icon. JPG or PNG.</p></div>
+          <p class="err" id="fc-err" aria-live="polite"></p>
+          <div class="row"><button class="btn" type="submit" id="fc-save">Add category</button><button class="btn ghost" type="button" id="fc-cancel" hidden>Cancel</button></div>
+        </form>
+      </div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Finds categories</h2></div>
+        <p class="hint" style="margin:0 0 12px">Visitors tap a category on the Printella Finds page to see only those items. A category shows on your website once it has at least one item. Use the arrows to change the order.</p>
+        <ul class="items" id="l-fcats"></ul>
+      </div>
+    </div>
     <div class="split">
       <div class="formcard paper"><h2 id="f-finds-title">Add an affiliate link</h2><form id="f-finds" novalidate></form></div>
       <div class="listcard paper">
@@ -728,6 +753,7 @@ const FIELDS={
   ],
   finds:[
     {k:'name',label:'Product name',type:'text',req:true,ph:'Matte sticker paper, A4'},
+    {k:'category',label:'Category',type:'select',opts:[['','No category']],hint:'Add, rename or add pictures to categories in the Finds categories box above.'},
     {k:'store',label:'Shop',type:'text',ph:'Shopee',list:['Shopee','Lazada','TikTok Shop','Amazon']},
     {k:'price',label:'Shop price (optional)',type:'text',ph:'₱120',hint:'Shown as "About ₱120". Prices in the shop may change.'},
     {k:'note',label:'Short note',type:'textarea',ph:'Great for printing planner stickers.'},
@@ -847,7 +873,7 @@ function editItem(col,id){
   const it=data[col].find(x=>x.id===id);if(!it)return;
   editing[col]=id;if(hasImg(col))images[col]=it.image||'';
   if(col==='templates'){const sel=$('templates-kind');if(it.kind&&![...sel.options].some(o=>o.value===it.kind))sel.insertAdjacentHTML('beforeend',`<option value="${esc(it.kind)}">(deleted category)</option>`)}
-  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type!=='image'&&d.type!=='file')el.value=it[d.k]??''});
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type!=='image'&&d.type!=='file'){const v=String(it[d.k]??'');if(d.type==='select'&&v&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v}});
   if(hasImg(col))showImg(col);
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
@@ -889,7 +915,7 @@ function armDelete(btn,fn){
 const actBtns=(x,col)=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ${col==='reviews'&&x.hidden?'':'ghost '}sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?(col==='reviews'?'Approve':'Show'):'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
 function renderList(col){
   const term=$(`s-${col}`).value.trim().toLowerCase();
-  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer,x.caption,x.item,x.message]).toLowerCase().includes(term));
+  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.category,x.store,x.note,x.question,x.answer,x.caption,x.item,x.message]).toLowerCase().includes(term));
   $(`c-${col}`).textContent=col==='reviews'?(data.reviews.filter(r=>r.hidden).length||data.reviews.length):data[col].length;
   const when=x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):''};
   if(col==='orders'){
@@ -921,7 +947,7 @@ function renderList(col){
     const img=safeImg(x.image);
     const meta=col==='templates'
       ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
-      :`${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
+      :`${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
   }).join(''):`<li class="empty">${data[col].length?'Nothing matches that search.':'Nothing here yet. Add your first one with the form.'}</li>`;
@@ -1598,6 +1624,93 @@ $('plNew').addEventListener('click',async e=>{
   try{await saveSettings({poll:pl});saved('New poll started. Votes are back to 0.')}catch(err){console.warn(err);toast(errText(err))}
 });
 
+/* ---- Printella Finds categories (saved in settings as findCats) ---- */
+let fcats=[],fcEdit=-1,fcImg='',fcIcon='';
+const {CAT_ICONS,catIconKey,catIconSvg}=P;
+$('fc-icons').innerHTML=Object.keys(CAT_ICONS).filter(k=>k!=='all').map(k=>`<label title="${esc(CAT_ICONS[k].label)}"><input type="radio" name="fc-icon" value="${k}" aria-label="${esc(CAT_ICONS[k].label)}">${catIconSvg(k)}</label>`).join('');
+/* '' = no choice yet: the icon follows the category name. */
+function pickFcIcon(k){const key=k||catIconKey({name:$('fc-name').value});$('fc-icons').querySelectorAll('input').forEach(i=>i.checked=i.value===key)}
+$('fc-icons').addEventListener('change',e=>{fcIcon=e.target.value});
+$('fc-name').addEventListener('input',()=>{if(!fcIcon)pickFcIcon('')});
+const fcKey=s=>String(s||'').trim().toLowerCase();
+const fcCount=name=>data.finds.filter(f=>fcKey(f.category)===fcKey(name)).length;
+function fillFcSelect(){
+  const sel=$('finds-category'),cur=sel.value;
+  const names=fcats.map(c=>c.name);
+  data.finds.forEach(f=>{const c=String(f.category||'').trim();if(c&&!names.some(n=>fcKey(n)===fcKey(c)))names.push(c)});
+  sel.innerHTML='<option value="">No category</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(cur&&![...sel.options].some(o=>o.value===cur))sel.add(new Option(cur,cur));
+  sel.value=cur;
+}
+function renderFcats(){
+  $('l-fcats').innerHTML=fcats.length?fcats.map((c,i)=>{
+    const img=safeImg(c.image),n=fcCount(c.name);
+    return `<li class="item"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:catIconSvg(catIconKey(c))}</div>
+      <div><h3>${esc(c.name)}</h3><p><span class="pill">${n} item${n===1?'':'s'}</span>${n?'':'Not shown until it has an item'}</p></div>
+      <div class="acts"><button class="btn ghost sm" type="button" data-fcat="up" data-i="${i}" aria-label="Move ${esc(c.name)} up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-fcat="down" data-i="${i}" aria-label="Move ${esc(c.name)} down"${i<fcats.length-1?'':' disabled'}>↓</button><button class="btn ghost sm" type="button" data-fcat="edit" data-i="${i}">Edit</button><button class="btn del sm" type="button" data-fcat="del" data-i="${i}">Delete</button></div></li>`;
+  }).join(''):'<li class="empty">No categories yet. Add your first one with the form.</li>';
+  fillFcSelect();
+}
+function showFcImg(){const u=safeImg(fcImg);$('fc-img-pv').innerHTML=u?`<img src="${esc(u)}" alt="Preview">`:'No image'}
+function resetFc(){fcEdit=-1;fcImg='';$('fc-name').value='';showFcImg();$('fc-err').textContent='';$('fc-save').textContent='Add category';$('fc-cancel').hidden=true;$('f-fcats-title').textContent='Add a category';$('fc-img-h').textContent='If you add a picture, it shows instead of the icon. JPG or PNG.';fcIcon='';pickFcIcon('')}
+async function saveFcats(next,msg){
+  await saveSettings({findCats:next});fcats=next;renderFcats();
+  toast(getMode()==='live'?msg:'Saved for this preview only (demo mode).');
+}
+/* Give every item in one category a new category name ('' = no category). */
+async function moveFinds(from,to){for(const f of data.finds.filter(f=>fcKey(f.category)===fcKey(from)))await update('finds',f.id,{category:to})}
+$('fc-img').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('fc-img-h').textContent='Resizing…';
+  try{fcImg=await shrink(f,600);showFcImg();$('fc-img-h').textContent='Image ready. Tap Add or Save to keep it.'}catch(err){$('fc-img-h').textContent=err.message}
+  e.target.value='';
+});
+$('fc-img-x').addEventListener('click',()=>{fcImg='';showFcImg()});
+$('fc-cancel').addEventListener('click',resetFc);
+$('f-fcats').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('fc-name').value.trim().replace(/\s+/g,' ').slice(0,40),err=$('fc-err');
+  if(!name){err.textContent='Please type a category name.';$('fc-name').focus();return}
+  if(fcats.some((c,i)=>i!==fcEdit&&fcKey(c.name)===fcKey(name))){err.textContent='You already have a category with that name.';$('fc-name').focus();return}
+  err.textContent='';const btn=$('fc-save');btn.disabled=true;
+  try{
+    const image=await toStored(fcImg,'categories');
+    const icon=fcIcon||catIconKey({name});
+    const next=fcats.map(c=>({...c}));
+    if(fcEdit>=0){
+      const old=next[fcEdit].name;next[fcEdit]={name,icon,image};
+      await saveFcats(next,'Category saved!');
+      if(old!==name)await moveFinds(old,name);
+    }else{next.push({name,icon,image});await saveFcats(next,'Category added!')}
+    resetFc();
+  }catch(er){console.warn(er);err.textContent=errText(er)}
+  btn.disabled=false;
+});
+$('l-fcats').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-fcat]');if(!b)return;
+  const i=+b.dataset.i,c=fcats[i];if(!c)return;
+  try{
+    if(b.dataset.fcat==='edit'){
+      fcEdit=i;fcImg=c.image||'';$('fc-name').value=c.name;showFcImg();fcIcon=catIconKey(c);pickFcIcon(fcIcon);
+      $('fc-save').textContent='Save changes';$('fc-cancel').hidden=false;$('f-fcats-title').textContent='Edit category';
+      $('fc-name').focus();$('f-fcats').scrollIntoView({behavior:'smooth',block:'start'});
+    }else if(b.dataset.fcat==='up'||b.dataset.fcat==='down'){
+      const j=b.dataset.fcat==='up'?i-1:i+1;if(j<0||j>=fcats.length)return;
+      const next=fcats.map(x=>({...x}));[next[i],next[j]]=[next[j],next[i]];
+      await saveFcats(next,'Order saved!');
+      const nb=$('l-fcats').querySelector(`[data-fcat="${b.dataset.fcat}"][data-i="${j}"]`);if(nb&&!nb.disabled)nb.focus();
+    }else if(b.dataset.fcat==='del'){
+      const n=fcCount(c.name);
+      armDelete(b,async()=>{
+        try{
+          await saveFcats(fcats.filter((_,k)=>k!==i),n?`Deleted. Its ${n} item${n===1?' is':'s are'} now under "No category".`:'Deleted.');
+          await moveFinds(c.name,'');
+          if(fcEdit===i)resetFc();
+        }catch(er){console.warn(er);toast(errText(er))}
+      });
+    }
+  }catch(er){console.warn(er);toast(errText(er))}
+});
+
 /* ---- Tabs ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function selectTab(name){
@@ -1612,6 +1725,7 @@ addEventListener('beforeunload',e=>{if(contentDirty||catsDirty){e.preventDefault
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
+resetFc();
 renderCats();resetForm('templates');
 let started=false;
 function startDash(){
@@ -1619,7 +1733,7 @@ function startDash(){
   $('dash').hidden=false;
   try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
   watch('templates',l=>{data.templates=l;emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews')});
-  watch('finds',l=>{data.finds=l;renderList('finds')});
+  watch('finds',l=>{data.finds=l;renderList('finds');renderFcats()});
   watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('orders',l=>{data.orders=l;renderList('orders')});
   watch('reviews',l=>{data.reviews=l;renderList('reviews')});
@@ -1634,6 +1748,7 @@ function startDash(){
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
+  fcats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),icon:catIconKey(c),image:c.image||''}));renderFcats();
   fillExtras(s);
   plnFillSettings(s);
   if(!$('shopForm').contains(document.activeElement))fillShop(s);

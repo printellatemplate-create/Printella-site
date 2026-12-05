@@ -853,6 +853,15 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .fbody h3{font-size:19px;margin:0}
 .fbody p{margin:0;color:var(--muted);font-size:15px}
 .fbody .row{padding-top:12px}
+.fcats{margin:0 0 30px;border-radius:28px;width:fit-content;max-width:100%}
+.fcats.pics{background:none;padding:0;gap:14px;width:auto}
+.fcats.pics button{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;min-height:0;padding:8px 6px 10px;border-radius:20px;background:var(--paper);box-shadow:0 2px 8px var(--glow);font-size:14px;line-height:1.2;text-align:center}
+.fcats.pics button[aria-pressed=true]{background:var(--accent);box-shadow:0 3px 0 var(--deep)}
+.fcats .cimg{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;flex:none}
+.fcats .cimg img{width:100%;height:100%;object-fit:cover}
+.fcats .cimg svg{width:72%;height:72%;margin:0}
+.fcats.pics button[aria-pressed=true] .cimg{background:var(--paper)}
+.fcat{font:700 13px Quicksand,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 </style>
 <section class="wrap finds" id="sec-finds" aria-labelledby="h-finds">
   <svg class="deco ico" style="right:2%;top:40px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-ribbon"/></svg>
@@ -860,6 +869,8 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   <h2 class="sec-h" id="h-finds" data-c="findsTitle">Printella Finds</h2>
   <p class="lead" data-c="findsLead">Printing and crafting supplies we love and recommend. Tap a find to check it out in the online shop where it's sold.</p>
   <p class="disc"><span data-c="findsDisc">Printella doesn't sell these items. These are affiliate links: when you buy through them, Printella may earn a small commission at no extra cost to you. Your order, payment, shipping and returns are all handled by the shop.</span><span id="findSample" hidden> Sample items shown.</span></p>
+  <div class="seg fcats pics" id="fcats" role="group" aria-label="Filter finds by category" hidden></div>
+  <p class="sr" id="fcount" aria-live="polite"></p>
   <ul class="fgrid" id="fgrid"></ul>
 </section>
 </div>
@@ -1811,15 +1822,38 @@ addEventListener('hashchange',()=>route(false));
 route(true);
 
 /* ---- Finds ---- */
-function renderFinds(list){
+let FINDS=[],findCat='all';
+const catOf=f=>String(f.category||'').trim();
+function renderFinds(){
+  /* Category buttons, in the order set in the admin panel. Only categories that have items show. */
+  const defs=(settings.findCats||[]).filter(c=>c&&c.name);
+  const ORDER=defs.map(c=>c.name.trim());
+  const defOf=n=>defs.find(c=>c.name.trim()===n)||{name:n};
+  const cats=[...new Set(FINDS.map(catOf).filter(Boolean))].sort((a,b)=>{
+    const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);
+    return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b);
+  });
+  const hasOther=cats.length&&FINDS.some(f=>!catOf(f));
+  if(findCat!=='all'&&!(findCat==='other'?hasOther:cats.includes(findCat)))findCat='all';
+  const btns=[['all','All'],...cats.map(c=>[c,c]),...(hasOther?[['other','Others']]:[])];
+  const bar=$('fcats');bar.hidden=!cats.length;
+  /* Each button shows the category's uploaded picture, or else its icon. */
+  const icon=v=>{
+    const d=v==='all'||v==='other'?null:defOf(v),u=d?safeImg(d.image):'';
+    return `<span class="cimg" aria-hidden="true">${u?`<img src="${esc(u)}" alt="">`:Printella.catIconSvg(d?Printella.catIconKey(d):v)}</span>`;
+  };
+  bar.innerHTML=cats.length?btns.map(([v,l])=>`<button type="button" data-fcat="${esc(v)}" aria-pressed="${v===findCat}">${icon(v)}${esc(l)}</button>`).join(''):'';
+  const list=FINDS.filter(f=>findCat==='all'||(findCat==='other'?!catOf(f):catOf(f)===findCat));
+  $('fcount').textContent=cats.length?`Showing ${list.length} of ${FINDS.length} finds`:'';
   $('fgrid').innerHTML=list.length?list.map(f=>{
     const img=safeImg(f.image);
     return `<li class="fcard paper"><span class="tape" aria-hidden="true"></span>
     <div class="fimg">${f.store?`<span class="store">${esc(f.store)}</span>`:''}${img?`<img src="${esc(img)}" alt="">`:`<svg class="ico" viewBox="0 0 72 72" aria-hidden="true">${FIND_ICONS[f.kind]||FIND_ICONS.other}</svg>`}</div>
-    <div class="fbody"><h3>${esc(f.name)}</h3>${f.note?`<p>${esc(f.note)}</p>`:''}
+    <div class="fbody">${catOf(f)?`<span class="fcat">${esc(catOf(f))}</span>`:''}<h3>${esc(f.name)}</h3>${f.note?`<p>${esc(f.note)}</p>`:''}
     <div class="row"><span class="meta">${f.price?`About ${esc(f.price)}`:''}</span><a class="btn" href="${esc(safeUrl(f.link))}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Check out ${esc(f.name)}${f.store?' on '+esc(f.store):''}">${f.store?`View on ${esc(f.store)}`:'View item'}</a></div></div></li>`;
   }).join(''):'<li class="empty">Our favorite finds are coming soon!</li>';
 }
+$('fcats').addEventListener('click',e=>{const b=e.target.closest('[data-fcat]');if(!b)return;findCat=b.dataset.fcat;renderFinds();const nb=$('fcats').querySelector(`[data-fcat="${CSS.escape(findCat)}"]`);if(nb)nb.focus()});
 
 /* ---- Thank-you notes ---- */
 const marq=$('marq'),track=$('track'),pauseBtn=$('pauseBtn');
@@ -1966,6 +2000,7 @@ function applySettings(){
   $('pick').innerHTML='<legend class="sr">Payment method</legend>'+settings.payMethods.map((m,i)=>`<label><input type="radio" name="pm" value="${i}"${i===mIdx?' checked':''}><span>${esc(m.name)}</span></label>`).join('');
   if(dlg.open)fillMethod();
   if(typeof renderFaqs==='function')renderFaqs();
+  if(typeof renderFinds==='function')renderFinds();
 }
 function fillMsg(){if(item){const pr=settings.promos||{},hasPromo=pr.show&&(pr.items||[]).some(x=>x&&x.code);$('orderMsg').value=`Hi Printella! I paid ${CURRENCY}${Number(item.price)||0} via ${method().name} for "${item.name}".\nReference no.: \nMy name: \nMy username (for order status): @${hasPromo?'\nPromo code: ':''}`}}
 function fillMethod(){
@@ -2961,7 +2996,7 @@ $('sampleNote').hidden=!demo;$('findSample').hidden=!demo;
 watchSettings(s=>{settings=s;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings()});
 watch('templates',list=>{ALL_TPL=list;setTpls();render();loadPopular()},{publicOnly:true});
 watch('reviews',list=>{REVIEWS=list.filter(r=>!r.hidden);render()},{publicOnly:true});
-watch('finds',list=>renderFinds(list.filter(f=>!f.hidden)),{publicOnly:true});
+watch('finds',list=>{FINDS=list.filter(f=>!f.hidden);renderFinds()},{publicOnly:true});
 watch('notes',renderNotes,{publicOnly:true});
 watch('faqs',list=>{FAQS=list;renderFaqs()},{publicOnly:true});
 watch('photos',renderPhotos,{publicOnly:true});
