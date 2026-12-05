@@ -1452,7 +1452,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206c"></script>
+<script src="printella-data.js?v=20261206d"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2060,9 +2060,10 @@ function renderGreeting(){
   if(g.show===false){$('greet').hidden=true;return}
   const now=new Date(),h=now.getHours(),md=String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   const t=h<5?g.night:h<12?g.morning:h<18?g.afternoon:g.evening;
+  const hi=g.auto?(h<5?g.hiNight:h<12?g.hiMorning:h<18?g.hiAfternoon:g.hiEvening):'';
   const inRange=x=>x&&x.text&&/^\d\d-\d\d$/.test(x.from)&&/^\d\d-\d\d$/.test(x.to)&&(x.from<=x.to?md>=x.from&&md<=x.to:md>=x.from||md<=x.to);
   const hol=(g.holidays||[]).find(inRange);
-  const parts=[t,hol&&hol.text,g.extra].map(x=>String(x||'').trim()).filter(Boolean);
+  const parts=[[hi,t].map(x=>String(x||'').trim()).filter(Boolean).join(' '),hol&&hol.text,g.extra].map(x=>String(x||'').trim()).filter(Boolean);
   $('greet').innerHTML=parts.map(x=>`<span>${esc(x)}</span>`).join('');$('greet').hidden=!parts.length;
 }
 

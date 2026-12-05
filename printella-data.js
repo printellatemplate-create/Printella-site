@@ -71,6 +71,7 @@ const DEFAULT_SETTINGS = {
   greeting: {
     show: true,
     morning: '☀️ Good morning!', afternoon: '🌤️ Good afternoon!', evening: '🌙 Good evening!', night: '🌙 Hello, night owl!',
+    auto: false, hiMorning: '☀️ Good morning!', hiAfternoon: '🌤️ Good afternoon!', hiEvening: '🌙 Good evening!', hiNight: '🦉 Hi, night owl!',
     extra: '',
     holidays: [
       { text: '🎄 Maligayang Pasko!', from: '12-01', to: '12-25' },
