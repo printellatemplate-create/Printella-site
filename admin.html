@@ -34,6 +34,9 @@ a{color:inherit}
 .field{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fbfefd;color:var(--ink);font:16px Nunito,sans-serif}
 .field:focus-visible{border-color:var(--deep);outline-offset:2px}
 textarea.field{min-height:90px;resize:vertical}
+.grpick{display:flex;gap:6px;margin-top:6px}
+.grpick select{flex:1;min-width:0;min-height:38px;padding:6px 10px;font-size:14px}
+.grpick .btn{flex:none}
 .lbl{display:block;font:700 15px Quicksand,Nunito,sans-serif;margin-bottom:5px}
 .hint{font-size:13px;color:var(--muted);margin:4px 2px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -516,6 +519,7 @@ textarea.field{min-height:90px;resize:vertical}
     <form class="setcard paper" id="grForm" novalidate>
       <div><h2>Greeting</h2><p class="hint" style="margin:0">The little bubble above your big title on the Home page, like "🌤️ Good afternoon! 🎄 Maligayang Pasko!". It changes with the time of day and the date.</p></div>
       <label class="chk"><input type="checkbox" id="grShow"> Show the greeting</label>
+      <p class="hint" style="margin:0">💡 Under each box: pick a cute line from the list, or tap ✨ Generate for a new one. You can still type or edit your own. Tap Save greeting when you like it.</p>
       <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div><label class="lbl" for="grMorning">Morning (5 AM to 12 noon)</label><input class="field" id="grMorning" maxlength="60"></div>
         <div><label class="lbl" for="grAfternoon">Afternoon (12 noon to 6 PM)</label><input class="field" id="grAfternoon" maxlength="60"></div>
@@ -1430,6 +1434,33 @@ $('grRows').addEventListener('change',e=>{const d=e.target.dataset,md=String(e.t
 $('grRows').addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(b){grHol.splice(+b.dataset.gx,1);grRows()}});
 $('grAdd').addEventListener('click',()=>{const t=new Date(),md=String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');grHol.push({text:'',from:md,to:md});grRows();$('grt'+(grHol.length-1)).focus()});
 $('grReset').addEventListener('click',()=>{fillGreeting(DEFAULT_SETTINGS.greeting);toast('Original greetings are back in the boxes. Tap Save greeting to use them.')});
+
+/* Cute greeting choices + generator under each greeting box (the box stays editable) */
+const GR_LINES={
+  morning:['☀️ Good morning, sunshine!','🌞 Rise and print!','☕ Kape muna, then print!','🌼 Magandang umaga, bes!','🥐 Fresh ideas, fresh prints!','🌤️ Hello, early bird!','🐣 Good morning, cutie!','🌸 Bloom where you print!','☀️ Umaga na! Tara, print tayo!','🍓 Sweet morning to you!','🌷 Good vibes this morning!','🧁 Morning treats and cute prints!'],
+  afternoon:['🌤️ Good afternoon!','🧋 Merienda break? Shop muna!','🍰 Hello, sweet afternoon!','🌈 Have a happy hapon!','🍪 Snack and shop time!','💖 Magandang hapon, bes!','🌻 Sunny vibes lang!','✂️ Cut, print, create!','🎀 Afternoon delight!','🍡 Hapon na, shopping na!','🍑 Peachy afternoon to you!','🌼 Hapon vibes, cute prints!'],
+  evening:['🌙 Good evening!','✨ Magandang gabi, bes!','🌆 Relax and browse!','🍵 Chill night, cute prints!','⭐ Hello, starshine!','🕯️ Cozy night vibes!','🌙 Gabi na, pero cute pa rin!','💫 Evening sparkles!','🍜 Dinner done? Shop na!','🌃 Night shopping, anyone?','🧸 Cozy evening, bes!','🌙 Good evening, cutie!'],
+  night:['🦉 Hi, night owl!','🌙 Hello, night owl!','😴 Puyat ka na naman, bes?','🌌 Late night, big dreams!','🦉 Up late? Same here!','⭐ Midnight crafter!','🌙 Tulog na, bes! Shop muna?','🧸 Sweet dreams soon!','💤 Night owl mode: ON','🌠 Make a wish, then print!','🦉 Hoot hoot! Hello, puyat squad!','🌙 Shhh… late night shopping!'],
+  extra:['🎀 New templates every week!','💌 Message us for custom orders!','🖨️ Print-ready, cute and easy!','✨ Free templates, grab na!','🛍️ Pay via GCash, Maya or MariBank!','💖 Salamat sa suporta!','🧁 Small shop, big love!','📦 Custom orders are open!',"🌷 Made with love, para sa'yo!",'🎁 Bundle deals available!','🌟 Cute prints for every occasion!','📌 Save your faves, bes!']
+};
+const GR_GEN={
+  morning:{a:['☀️','🌞','🌼','🐣','🌸','☕','🍓','🌷'],b:['Good morning','Magandang umaga','Rise and shine','Hello, early bird','Morning','Umaga na'],c:[', bes!',', sunshine!',', cutie!',', ka-Printella!','! Tara, print tayo!','! Kape muna!','! Have a sweet day!']},
+  afternoon:{a:['🌤️','🧋','🍰','🌈','🌻','🎀','🍪','🍑'],b:['Good afternoon','Magandang hapon','Hello, sweet hapon','Happy afternoon','Hapon na'],c:[', bes!',', cutie!',', ka-Printella!','! Merienda muna!','! Shop tayo!','! Stay cute!']},
+  evening:{a:['🌙','✨','⭐','🕯️','💫','🌆','🧸','🍵'],b:['Good evening','Magandang gabi','Hello, starshine','Cozy evening','Gabi na'],c:[', bes!',', cutie!',', ka-Printella!','! Relax ka muna!','! Browse lang!','! Chill lang!']},
+  night:{a:['🦉','🌙','🌌','⭐','💤','🌠','🧸','😴'],b:['Hi, night owl','Hello, puyat squad','Up late','Midnight hello','Late night vibes','Puyat ka na naman'],c:[', bes!','? Same here!','! Shop muna bago matulog!',', cutie!','! Sweet dreams soon!','! Hoot hoot!']},
+  extra:{a:['🎀','💌','✨','🛍️','💖','🧁','📦','🎁','🌟'],b:['New templates every week','Custom orders are open','Free templates for you','Small shop, big love','Cute prints for every occasion','Salamat sa suporta','Print-ready and easy'],c:['!',', bes!',' ♡','! Grab na!','! Message us!']}
+};
+const GR_IDS={morning:'grMorning',afternoon:'grAfternoon',evening:'grEvening',night:'grNight',extra:'grExtra'};
+const grPick=a=>a[Math.floor(Math.random()*a.length)];
+function grGenerate(k){const cur=$(GR_IDS[k]).value,max=k==='extra'?80:60;
+  for(let i=0;i<30;i++){const g=GR_GEN[k],t=Math.random()<.4?grPick(GR_LINES[k]):`${grPick(g.a)} ${grPick(g.b)}${grPick(g.c)}`;if(t!==cur&&t.length<=max)return t}
+  return grPick(GR_LINES[k])}
+Object.entries(GR_IDS).forEach(([k,id])=>{const inp=$(id),box=document.createElement('div');box.className='grpick';
+  box.innerHTML=`<label class="sr" for="${id}Pick">Choices</label><select class="field" id="${id}Pick"><option value="">💡 Pick a cute line…</option>${GR_LINES[k].map(t=>`<option>${esc(t)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-grgen="${k}">✨ Generate</button>`;
+  inp.after(box);
+  box.querySelector('select').addEventListener('change',e=>{if(e.target.value){inp.value=e.target.value;inp.dispatchEvent(new Event('input',{bubbles:true}));e.target.value='';inp.focus()}});
+  box.querySelector('button').addEventListener('click',()=>{inp.value=grGenerate(k);inp.dispatchEvent(new Event('input',{bubbles:true}))});
+});
 $('grForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const holidays=grHol.map(h=>({text:String(h.text||'').trim(),from:h.from,to:h.to})).filter(h=>h.text);
