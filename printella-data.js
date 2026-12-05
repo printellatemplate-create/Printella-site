@@ -377,6 +377,12 @@ async function trackVisit(row) {
   const { error } = await sb.from('visits').insert(row);
   if (error) console.warn('Printella: visit not counted', error);
 }
+/* Move this device's past visits to (or out of) "Your own visits". Admin only. */
+async function markMyVisits(visitor, on) {
+  if (mode !== 'live' || !visitor) return;
+  const { error } = await sb.from('visits').update({ is_owner: !!on }).eq('visitor', String(visitor).slice(0, 40));
+  if (error) throw error;
+}
 async function visitStats() {
   if (mode !== 'live') return null;
   const { data, error } = await sb.rpc('visit_stats');
@@ -409,7 +415,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, visitStats, viewTemplate, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, visitStats, viewTemplate, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

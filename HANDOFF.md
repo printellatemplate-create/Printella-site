@@ -60,6 +60,11 @@ Facebook links, payment accounts and QR codes.
 - Admin → Visitors shows "📍 Countries" and "📍 Cities & provinces" for the last 30 days (per visitor). The Terms & privacy page says this.
 - The ✨ Personalize button was removed from the menu and the footer; the form opens from the Templates page link only.
 
+## Your own visits (added 2026-12-05)
+- Visits from the owner's devices are saved with `visits.is_owner = true` and shown in admin → Visitors → "Your own visits". All other numbers (cards, chart, sources, devices, locations) are customers only.
+- A browser is the owner's when localStorage `printella-is-admin` is `1`: set when logging in to admin (unless "Unmark this device" was used, which sets `printella-not-mine`), by the admin "Mark this device as mine" button, or by opening the website with `?thisisme=printella` (for the Facebook/Messenger in-app browsers).
+- Marking a device from admin also moves that browser's past visits (same `printella-vid`) to "Your own visits".
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.

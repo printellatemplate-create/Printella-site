@@ -201,6 +201,13 @@ textarea.field{min-height:90px;resize:vertical}
 .cacts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .cacts .btn.del.armed{white-space:normal;max-width:150px;line-height:1.2}
 @media(max-width:600px){.catrow{grid-template-columns:auto minmax(0,1fr)}.cacts{grid-column:1/-1;flex-direction:row;justify-content:end}}
+.mine{display:grid;gap:8px;padding:14px;border-radius:18px;background:#fbfefd;border:2px dashed var(--line)}
+.mine h3{margin:0;font-size:17px}.mine h3 small{font-weight:600;color:var(--muted);font-size:13px}
+.mstats{margin:0;font-weight:700}
+.mdev{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.mdev p{margin:0;font-size:14px}
+.mine summary{cursor:pointer;font-weight:700;font-size:14px}
+.mlink{display:flex;gap:8px;flex-wrap:wrap}.mlink .field{flex:1 1 260px;min-height:40px;font-size:14px}
 .catnew{display:grid;gap:8px;padding:12px;border-radius:18px;border:2px dashed var(--deep)}
 .catnew h3{margin:0;font-size:16px}
 @media(max-width:600px){.cgsubs{margin-left:8px}}
@@ -490,8 +497,18 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-visits" role="tabpanel" aria-labelledby="t-visits" hidden>
     <div class="setcard paper" style="max-width:980px">
-      <div class="vhead"><div><h2>Visitors</h2><p class="hint" style="margin:0">How many people opened your website. Counted anonymously: no names or personal details. Your own visits on this browser aren't counted.</p></div><button class="btn ghost sm" type="button" id="vRefresh">Refresh</button></div>
+      <div class="vhead"><div><h2>Visitors</h2><p class="hint" style="margin:0">How many people opened your website. Counted anonymously: no names or personal details. These numbers are <b>customers and viewers only</b>. Your own visits are counted separately below.</p></div><button class="btn ghost sm" type="button" id="vRefresh">Refresh</button></div>
       <div class="vcards" id="vCards"></div>
+      <div class="mine paper" id="vMine">
+        <h3>🙋 Your own visits <small>(not included in the numbers above)</small></h3>
+        <p class="mstats" id="vMineStats">…</p>
+        <div class="mdev"><p id="vDevNote"></p><button class="btn ghost sm" type="button" id="vMark"></button></div>
+        <details><summary>Use the site in Facebook or Messenger too?</summary>
+          <p class="hint">Facebook and Messenger open links in their own browser, so they don't know this device is yours. Copy this link, send it to yourself on Messenger, and open it there once. Do the same on each phone or tablet you use.</p>
+          <div class="mlink"><input class="field" id="vMeLink" readonly aria-label="Your mark-as-mine link"><button class="btn ghost sm" type="button" id="vMeCopy">Copy link</button></div>
+          <p class="hint">Private (incognito) tabs forget this when you close them, so use a normal tab, or open the link again.</p>
+        </details>
+      </div>
       <div><h3>Visitors per day (last 14 days)</h3><div class="vchart" id="vChart" role="img"></div></div>
       <div class="vtwo">
         <div><h3>Where they came from (30 days)</h3><ul class="vlist" id="vSources"></ul></div>
@@ -1109,6 +1126,7 @@ async function loadVisits(){
     const st=await P.visitStats();
     const card=(l,x)=>`<div class="vcard"><span>${l}</span><b>${x.visitors}</b><small>visitor${x.visitors===1?'':'s'} · ${x.visits} visit${x.visits===1?'':'s'}</small></div>`;
     $('vCards').innerHTML=card('Today',st.today)+card('Last 7 days',st.week)+card('Last 30 days',st.month)+card('All time',st.all);
+    {const m=st.mine||{};$('vMineStats').textContent=`Today ${m.today||0} · Last 7 days ${m.week||0} · Last 30 days ${m.month||0} · All time ${m.all||0} visit${m.all===1?'':'s'} · from ${m.devices||0} device${m.devices===1?'':'s'}`}
     const max=Math.max(1,...st.days.map(d=>d.visitors));
     const lbl=d=>new Date(String(d).slice(0,10)+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric'});
     $('vChart').innerHTML=st.days.map(d=>`<div class="vbar" title="${lbl(d.d)}: ${d.visitors} visitors, ${d.visits} visits"><b>${d.visitors||''}</b><i style="height:${Math.round(d.visitors/max*100)}%"></i></div>`).join('');
@@ -1124,6 +1142,23 @@ async function loadVisits(){
   $('vRefresh').disabled=false;
 }
 $('vRefresh').addEventListener('click',loadVisits);
+/* This device: is it marked as the owner's? (same flag the website reads) */
+const myVid=()=>{try{return localStorage.getItem('printella-vid')||''}catch(e){return ''}};
+const isMine=()=>{try{return localStorage.getItem('printella-is-admin')==='1'}catch(e){return false}};
+function showMine(){
+  $('vDevNote').innerHTML=isMine()?'✅ <b>This device is marked as yours.</b> Your visits from this browser are counted here, not as a customer.':'⚠️ <b>This device is not marked as yours,</b> so your visits from it count as a customer.';
+  $('vMark').textContent=isMine()?'Unmark this device':'Mark this device as mine';
+  $('vMeLink').value=new URL('./?thisisme=printella',location.href).href;
+}
+$('vMark').addEventListener('click',async()=>{
+  const on=!isMine();
+  try{if(on){localStorage.setItem('printella-is-admin','1');localStorage.removeItem('printella-not-mine')}else{localStorage.removeItem('printella-is-admin');localStorage.setItem('printella-not-mine','1')}}catch(e){}
+  showMine();
+  try{await P.markMyVisits(myVid(),on);toast(on?'Done! This device and its past visits are now counted as yours.':'This device now counts as a customer again.');loadVisits()}
+  catch(err){console.warn(err);toast(errText(err))}
+});
+$('vMeCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('vMeLink').value);toast('Link copied. Open it in Facebook or Messenger once.')}catch(e){$('vMeLink').select();toast('Select the link and copy it.')}});
+showMine();
 $('t-visits').addEventListener('click',loadVisits);
 
 /* ---- Home extras: countdown, freebie, poll ---- */
@@ -1193,7 +1228,7 @@ let started=false;
 function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
-  try{if(getMode()==='live')localStorage.setItem('printella-is-admin','1')}catch(e){}
+  try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
   watch('templates',l=>{data.templates=l;renderList('templates');fillFreebie();renderCats();renderList('reviews')});
   watch('finds',l=>{data.finds=l;renderList('finds')});
   watch('photos',l=>{data.photos=l;renderList('photos')});

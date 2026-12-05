@@ -234,6 +234,8 @@ create policy "admin reads visits" on public.visits for all to authenticated usi
 alter table public.visits add column if not exists country text not null default '' check (char_length(country) <= 60);
 alter table public.visits add column if not exists region text not null default '' check (char_length(region) <= 60);
 alter table public.visits add column if not exists city text not null default '' check (char_length(city) <= 60);
+-- Owner's own visits (counted separately as 'mine' in visit_stats(); customer numbers leave them out)
+alter table public.visits add column if not exists is_owner boolean not null default false;
 
 -- ===== Shop tools (sale price, popular, orders, reviews, mailing list) =====
 -- Sale price on templates (empty = no sale)
