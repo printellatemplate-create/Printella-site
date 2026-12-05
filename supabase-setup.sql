@@ -35,6 +35,8 @@ create table if not exists public.finds (
 alter table public.finds add column if not exists category text default '';
 alter table public.finds drop constraint if exists finds_category_len;
 alter table public.finds add constraint finds_category_len check (char_length(category) <= 40);
+-- On/off for the "Perfect for" button of each find.
+alter table public.finds add column if not exists show_for boolean not null default true;
 
 create table if not exists public.notes (
   id uuid primary key default gen_random_uuid(),

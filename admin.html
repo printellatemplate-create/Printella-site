@@ -213,6 +213,15 @@ textarea.field{min-height:90px;resize:vertical}
 .ffor li{padding:2px 9px;border-radius:999px;background:var(--paper);font:700 12px/1.45 Quicksand,sans-serif;color:var(--ink)}
 .ffor p{margin:0;color:var(--ink);font-size:13px}
 .pfprev{margin-top:8px}
+.tgl{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:50px!important;height:30px!important;margin:0;border-radius:999px;background:#cdd3d2;cursor:pointer;transition:background .2s}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.tgl:checked{background:var(--deep)}
+.tgl:checked::after{transform:translateX(20px)}
+.tgl:focus-visible{outline:3px dashed var(--deep);outline-offset:3px}
+.pfmaster{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;margin-bottom:24px}
+.pfmaster .chk{flex:1;min-width:240px}
+.pfmaster small{display:block;font-weight:600;color:var(--muted);font-size:13px}
+.pfstate{font:700 13px Quicksand,sans-serif;padding:2px 12px;border-radius:999px;background:var(--soft)}
 .pfprev>span{font:700 12px Quicksand,sans-serif;color:var(--muted)}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
 .bdz{border:0;margin:0;padding:0}
@@ -376,6 +385,10 @@ textarea.field{min-height:90px;resize:vertical}
   </section>
 
   <section class="panel" id="p-finds" role="tabpanel" aria-labelledby="t-finds" hidden>
+    <div class="pfmaster paper">
+      <label class="chk"><input type="checkbox" class="tgl" role="switch" id="pfAll"> <span><b>"Perfect for" on the website</b><small>One switch for all items. Off hides every "Perfect for" button; what you typed stays saved.</small></span></label>
+      <span class="pfstate" id="pfAllState" aria-hidden="true"></span>
+    </div>
     <div class="split" style="margin-bottom:24px">
       <div class="formcard paper"><h2 id="f-fcats-title">Add a category</h2>
         <form id="f-fcats" novalidate>
@@ -745,7 +758,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206f"></script>
+<script src="printella-data.js?v=20261206g"></script>
 <script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
@@ -775,6 +788,7 @@ const FIELDS={
     {k:'store',label:'Shop',type:'text',ph:'Shopee',list:['Shopee','Lazada','TikTok Shop','Amazon']},
     {k:'price',label:'Shop price (optional)',type:'text',ph:'₱120',hint:'Shown as "About ₱120". Prices in the shop may change.'},
     {k:'note',label:'Perfect for (what it\'s used for)',type:'textarea',max:500,ph:'Planner stickers, labels, journaling',hint:'Type the uses any way you like: commas, • bullets, / slashes or one per line. Each one becomes a cute little tag on your website. Tip: add an emoji in front, like 📸 Photo prints.'},
+    {k:'show_for',label:'Show "Perfect for" for this item',type:'check',toggle:true,def:true,hint:'Turn off to hide it for this item only. What you typed stays saved.'},
     {k:'link',label:'Your affiliate link',type:'url',req:true,ph:'https://s.shopee.ph/…'},
     {k:'image',label:'Product photo',type:'image'},
     {k:'kind',label:'Drawing to show if there is no photo',type:'select',opts:[['paper','Paper'],['cutter','Scissors / cutter'],['tape','Tape'],['other','Shopping bag']]},
@@ -841,7 +855,7 @@ function buildForm(col){
   const f=$('f-'+col);
   f.innerHTML=FIELDS[col].map(d=>{
     const id=`${col}-${d.k}`;
-    if(d.type==='check')return `<label class="chk"><input type="checkbox" id="${id}"> ${d.label}</label>`;
+    if(d.type==='check')return `<label class="chk"><input type="checkbox" id="${id}"${d.toggle?' class="tgl" role="switch"':''}> <span>${d.label}${d.hint?`<small class="hint" style="display:block;margin:0;font-weight:600">${d.hint}</small>`:''}</span></label>`;
     if(d.type==='image')return `<div><span class="lbl" id="${id}-l">${d.label}</span><div class="imgbox"><div class="pv" id="${id}-pv">No image</div><div class="row"><label class="btn ghost sm" for="${id}">Choose image</label><input class="sr" id="${id}" type="file" accept="image/*" aria-labelledby="${id}-l"><button class="btn ghost sm" type="button" id="${id}-x">Remove</button></div></div><p class="hint" id="${id}-h">JPG or PNG. It's resized automatically.</p></div>`;
     if(d.type==='file')return `<div><span class="lbl" id="${id}-l">${d.label}</span><div class="upl"><div class="row"><label class="btn ghost sm" for="${id}">Choose file</label><input class="sr" id="${id}" type="file" accept="${d.accept}" aria-labelledby="${id}-l ${id}-h"></div></div><p class="hint" id="${id}-h">${d.hint}</p></div>`;
     const ph=d.ph?` placeholder="${esc(d.ph)}"`:'';
@@ -881,7 +895,7 @@ function buildForm(col){
 function showImg(col){const pv=$(`${col}-image-pv`),u=safeImg(images[col]);pv.innerHTML=u?`<img src="${esc(u)}" alt="Preview">`:'No image'}
 function resetForm(col){
   editing[col]=null;if(hasImg(col))images[col]='';
-  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=false;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):'0'):''});
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!d.def;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):'0'):''});
   if(hasImg(col)){showImg(col);$(`${col}-image-h`).textContent="JPG or PNG. It's resized automatically."}
   $(`${col}-err`).textContent='';$(`${col}-save`).textContent='Add';$(`${col}-cancel`).hidden=true;
   $(`f-${col}-title`).textContent=TITLES[col][0];
@@ -892,7 +906,7 @@ function editItem(col,id){
   const it=data[col].find(x=>x.id===id);if(!it)return;
   editing[col]=id;if(hasImg(col))images[col]=it.image||'';
   if(col==='templates'){const sel=$('templates-kind');if(it.kind&&![...sel.options].some(o=>o.value===it.kind))sel.insertAdjacentHTML('beforeend',`<option value="${esc(it.kind)}">(deleted category)</option>`)}
-  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type!=='image'&&d.type!=='file'){const v=String(it[d.k]??'');if(d.type==='select'&&v&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v}});
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!(it[d.k]??d.def);else if(d.type!=='image'&&d.type!=='file'){const v=String(it[d.k]??'');if(d.type==='select'&&v&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v}});
   if(hasImg(col))showImg(col);
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
@@ -967,7 +981,7 @@ function renderList(col){
     const img=safeImg(x.image);
     const meta=col==='templates'
       ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
-      :`${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
+      :`${x.show_for===false&&x.note?'<span class="pill hid">Perfect for: off</span>':''}${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
   }).join(''):`<li class="empty">${data[col].length?'Nothing matches that search.':'Nothing here yet. Add your first one with the form.'}</li>`;
@@ -1745,6 +1759,12 @@ addEventListener('beforeunload',e=>{if(contentDirty||catsDirty){e.preventDefault
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
+$('pfAll').addEventListener('change',async e=>{
+  const on=e.target.checked;$('pfAllState').textContent=on?'On':'Off';e.target.disabled=true;
+  try{await saveSettings({perfectForShow:on});toast(getMode()!=='live'?'Saved for this preview only (demo mode).':on?'"Perfect for" is on for your website.':'"Perfect for" is hidden on your website.')}
+  catch(err){console.warn(err);e.target.checked=!on;$('pfAllState').textContent=!on?'On':'Off';toast(errText(err))}
+  e.target.disabled=false;
+});
 /* Live preview of "Perfect for" while typing */
 {
   const ta=$('finds-note'),box=document.createElement('div');box.className='pfprev';box.setAttribute('aria-live','polite');
@@ -1776,6 +1796,7 @@ function startDash(){
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
+  $('pfAll').checked=s.perfectForShow!==false;$('pfAllState').textContent=$('pfAll').checked?'On':'Off';
   fcats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),icon:catIconKey(c),image:c.image||''}));renderFcats();
   fillExtras(s);
   plnFillSettings(s);

@@ -148,6 +148,7 @@ const DEFAULT_SETTINGS = {
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'MariBank', acctName: 'Your MariBank Name', number: 'XXXX XXXX XXXX', qr: '' }
   ],
+  perfectForShow: true,
   findCats: FIND_CATEGORIES.map(name => ({ name, icon: guessCatIcon(name), image: '' })),
   content: DEFAULT_CONTENT
 };
@@ -199,7 +200,7 @@ const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'revi
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
-  finds: ['name', 'category', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
+  finds: ['name', 'category', 'show_for', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden', 'style'],
   faqs: ['question', 'answer', 'sort', 'hidden'],
   photos: ['image', 'caption', 'hidden'],

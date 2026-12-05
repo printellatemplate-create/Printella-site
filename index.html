@@ -1479,7 +1479,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206f"></script>
+<script src="printella-data.js?v=20261206g"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -1867,7 +1867,7 @@ function renderFinds(){
     const img=safeImg(f.image);
     return `<li class="fcard paper"><span class="tape" aria-hidden="true"></span>
     <div class="fimg">${f.store?`<span class="store">${esc(f.store)}</span>`:''}${img?`<img src="${esc(img)}" alt="">`:`<svg class="ico" viewBox="0 0 72 72" aria-hidden="true">${FIND_ICONS[f.kind]||FIND_ICONS.other}</svg>`}</div>
-    <div class="fbody">${catOf(f)?`<span class="fcat">${esc(catOf(f))}</span>`:''}<h3>${esc(f.name)}</h3>${perfectFor(f.note)}
+    <div class="fbody">${catOf(f)?`<span class="fcat">${esc(catOf(f))}</span>`:''}<h3>${esc(f.name)}</h3>${settings.perfectForShow!==false&&f.show_for!==false?perfectFor(f.note):''}
     <div class="row"><span class="meta">${f.price?`About ${esc(f.price)}`:''}</span><a class="btn" href="${esc(safeUrl(f.link))}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Check out ${esc(f.name)}${f.store?' on '+esc(f.store):''}">${f.store?`View on ${esc(f.store)}`:'View item'}</a></div></div></li>`;
   }).join(''):'<li class="empty">Our favorite finds are coming soon!</li>';
 }
