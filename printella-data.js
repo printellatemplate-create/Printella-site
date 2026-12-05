@@ -422,6 +422,36 @@ async function plannerDelete(code, id) {
   const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
   memPlans[u.id] = (memPlans[u.id] || []).filter(x => x.id !== id);
 }
+/* Receipts saved by a planner user (history and weekly totals). The number is given by the server. */
+const memReceipts = {};
+async function plannerReceipts(code) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_receipts_list', { p_code: String(code || '') });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data.items || [];
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  return clone((memReceipts[u.id] || []).slice().sort((a, b) => b.no - a.no));
+}
+async function plannerReceiptSave(code, item) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_receipt_save', { p_code: String(code || ''), p_item: item });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  const list = memReceipts[u.id] = memReceipts[u.id] || [];
+  const i = item.id ? list.findIndex(x => x.id === item.id) : -1;
+  if (i >= 0) { list[i] = { ...clone(item), no: list[i].no }; return { id: item.id, no: list[i].no }; }
+  const no = list.reduce((m, x) => Math.max(m, x.no), 0) + 1, id = 'rc' + idn++;
+  list.push({ ...clone(item), id, no }); return { id, no };
+}
+async function plannerReceiptDelete(code, id) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_receipt_delete', { p_code: String(code || ''), p_id: id });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  memReceipts[u.id] = (memReceipts[u.id] || []).filter(x => x.id !== id);
+}
 /* A visitor picks a username, then messages the shop for their code. The request lasts 1 hour. */
 async function plannerRequest(username) {
   if (mode === 'live') {
@@ -520,7 +550,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

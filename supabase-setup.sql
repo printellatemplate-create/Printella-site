@@ -608,3 +608,58 @@ grant execute on function public.planner_claim(text) to anon, authenticated;
 -- More thank-you note card styles (Dec 2026)
 alter table public.notes drop constraint if exists notes_style_check;
 alter table public.notes add constraint notes_style_check check (style in ('paper','sticky','letter','cloud','heart','star','grid','kraft','polaroid','gingham','berry','chalk','bubble','ticket'));
+
+-- Planner receipts (Dec 2026): each planner user's saved receipts, for history and weekly totals.
+create table if not exists public.planner_receipts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.planner_users(id) on delete cascade,
+  no int not null,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, no)
+);
+create index if not exists planner_receipts_user_idx on public.planner_receipts(user_id);
+alter table public.planner_receipts enable row level security;
+revoke all on public.planner_receipts from anon, authenticated;
+
+create or replace function public.planner_receipts_list(p_code text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare uid uuid := private.planner_check(p_code);
+begin
+  if uid is null then return jsonb_build_object('error', 'bad_code'); end if;
+  return jsonb_build_object('items', coalesce((
+    select jsonb_agg(r.data || jsonb_build_object('id', r.id, 'no', r.no) order by r.no desc)
+    from public.planner_receipts r where r.user_id = uid), '[]'::jsonb));
+end $$;
+
+create or replace function public.planner_receipt_save(p_code text, p_item jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare uid uuid := private.planner_check(p_code); rid uuid; d jsonb; n int;
+begin
+  if uid is null then return jsonb_build_object('error', 'bad_code'); end if;
+  if jsonb_typeof(p_item) is distinct from 'object' or length(p_item::text) > 8000 then return jsonb_build_object('error', 'too_big'); end if;
+  d := p_item - 'id' - 'no';
+  begin rid := nullif(p_item ->> 'id', '')::uuid; exception when others then rid := null; end;
+  if rid is not null then
+    update public.planner_receipts set data = d, updated_at = now() where id = rid and user_id = uid returning no into n;
+    if found then return jsonb_build_object('id', rid, 'no', n); end if;
+  end if;
+  if (select count(*) from public.planner_receipts where user_id = uid) >= 5000 then return jsonb_build_object('error', 'too_many_items'); end if;
+  perform pg_advisory_xact_lock(hashtext(uid::text));
+  select coalesce(max(r.no), 0) + 1 into n from public.planner_receipts r where r.user_id = uid;
+  insert into public.planner_receipts(user_id, no, data) values (uid, n, d) returning id into rid;
+  return jsonb_build_object('id', rid, 'no', n);
+end $$;
+
+create or replace function public.planner_receipt_delete(p_code text, p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare uid uuid := private.planner_check(p_code);
+begin
+  if uid is null then return jsonb_build_object('error', 'bad_code'); end if;
+  delete from public.planner_receipts where id = p_id and user_id = uid;
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke all on function public.planner_receipts_list(text), public.planner_receipt_save(text, jsonb), public.planner_receipt_delete(text, uuid) from public;
+grant execute on function public.planner_receipts_list(text), public.planner_receipt_save(text, jsonb), public.planner_receipt_delete(text, uuid) to anon, authenticated;

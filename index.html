@@ -997,7 +997,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     </div>
     <section class="paper plrcpt" aria-labelledby="rcT">
       <h3 id="rcT">🧾 Receipt maker</h3>
-      <p class="rchint">Make a receipt for any customer, then download it as a PDF and print it. Your shop details are saved on this phone or computer for next time.</p>
+      <p class="rchint">Make a receipt for any customer. Save it to keep it in your history and weekly inventory, then save the picture to send or print. Your shop details and logo stay on this phone or computer.</p>
       <div class="rcwrap">
         <div class="rcform perform">
           <h4>Your shop</h4>
@@ -1022,9 +1022,24 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
           <div><label for="rcNotes">Notes (optional)</label><textarea class="pf" id="rcNotes" maxlength="300" placeholder="Downpayment ₱200, balance on pickup"></textarea></div>
         </div>
         <div class="rcprev">
+          <p class="rcedit" id="rcEditing" hidden>✏️ Editing Receipt No. <b id="rcEditNo"></b></p>
           <img class="rcimg" id="rcImg" alt="Receipt preview">
-          <div class="placts"><button type="button" class="btn" id="rcPdf">⬇️ Download PDF</button><button type="button" class="btn ghost" id="rcNew">New receipt</button></div>
+          <div class="placts"><button type="button" class="btn" id="rcSave">💾 Save receipt</button><button type="button" class="btn ghost" id="rcImgSave">🖼️ Save image</button><button type="button" class="btn ghost" id="rcNew">+ New receipt</button></div>
           <p class="plcalm" id="rcMsg" role="status"></p>
+        </div>
+      </div>
+      <div class="rcbottom">
+        <div class="paper plbox rcinv">
+          <h3>📦 Weekly inventory</h3>
+          <div class="plmon"><button type="button" class="plnav" id="rcWkPrev" aria-label="Previous week">‹</button><b id="rcWk" aria-live="polite"></b><button type="button" class="plnav" id="rcWkNext" aria-label="Next week">›</button></div>
+          <div class="rcstats" id="rcStats"></div>
+          <div class="rcdays" id="rcDays" aria-hidden="true"></div>
+          <table class="rctab"><tbody id="rcInvList"></tbody></table>
+        </div>
+        <div class="paper plbox">
+          <h3>🗂️ Receipt history <span id="rcHistN"></span></h3>
+          <input class="pf" id="rcFind" type="search" placeholder="Search customer, item or number" aria-label="Search receipts">
+          <ul class="pllist rchist" id="rcHist"></ul>
         </div>
       </div>
     </section>
@@ -1270,6 +1285,31 @@ textarea.pf{min-height:96px;resize:vertical}
 .rcprev{position:sticky;top:90px;display:grid;gap:10px}
 .rcimg{display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid var(--line);background:#fff}
 .rcprev .placts{justify-content:center}
+.rcedit{margin:0;text-align:center;font-weight:700;color:var(--deep)}
+.rcedit[hidden]{display:none}
+.rcbottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
+@media (max-width:760px){.rcbottom{grid-template-columns:1fr}}
+.rcstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.rcstats div{padding:10px;border-radius:14px;background:var(--bg);text-align:center}
+.rcstats small{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+.rcstats b{font:800 18px var(--ufont)}
+.rcdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px;text-align:center}
+.rcbar{display:flex;align-items:flex-end;height:60px;border-radius:8px;background:var(--bg);overflow:hidden}
+.rcbar i{display:block;width:100%;background:var(--accent);border-radius:8px 8px 0 0}
+.rcdays small{font-size:11px;font-weight:700;color:var(--muted)}
+.rctab{width:100%;border-collapse:collapse;font-size:14px}
+.rctab th{text-align:left;font-size:12px;color:var(--muted);padding:6px 4px;border-bottom:2px solid var(--line)}
+.rctab td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+.rctab th:not(:first-child),.rctab td:not(:first-child){text-align:right;white-space:nowrap}
+.rctab .empty{color:var(--muted);text-align:left!important}
+#rcFind{margin-bottom:10px}
+.rchist{max-height:520px;overflow:auto}
+.rchist li{align-items:center}
+.rchit{flex:1;min-width:0;text-align:left;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;padding:8px 10px;cursor:pointer;display:grid;gap:2px}
+.rchit b{font-size:14px;overflow-wrap:anywhere}.rchit small{color:var(--muted);font-size:12px}
+.rcamt{display:grid;justify-items:end;gap:3px;font-weight:800;font-size:14px;white-space:nowrap}
+.rcx{flex:none;min-width:40px;height:40px;border:2px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;font-size:15px}
+.rcx.armed{background:#b3261e;color:#fff;border-color:#b3261e;font-size:12px;font-weight:800}
 .pldel.armed{background:#b3261e;color:#fff;border-color:#b3261e}
 .plcal,.plbox{width:100%;max-width:none;box-sizing:border-box;margin:0}
 .plnote{min-height:1.3em;margin:-6px 0 8px;font-weight:700;color:var(--deep);text-align:right}
@@ -1400,7 +1440,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261205d"></script>
+<script src="printella-data.js?v=20261206a"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2254,7 +2294,7 @@ function plErrText(e){const m=(e&&e.message)||'';
 function plShow(){$('plLock').hidden=plOpen;$('plApp').hidden=!plOpen;if(plOpen){plRender();rcDraw()}}
 async function plLogin(code,quiet){
   if(plLoading)return;plLoading=true;$('plGo').disabled=true;if(!quiet)plMsg('Opening your planner…');
-  try{const r=await Printella.plannerOpen(code);plCode=code;store.set(PL_KEY,code);try{localStorage.removeItem('printella-plan-req');localStorage.removeItem(PLN_KEY)}catch(e){}plName=r.name||'';plItems=r.items||[];plOpen=true;plSel=plSel||plToday();plMsg('');plShow();const nd=plItems.filter(it=>it.status!=='done'&&(plLate(it)||it.day===plToday())).length;if(nd)plNote(`⏰ You have ${nd} plan${nd>1?'s':''} to finish today or that ${nd>1?'are':'is'} late.`)}
+  try{const r=await Printella.plannerOpen(code);plCode=code;store.set(PL_KEY,code);try{localStorage.removeItem('printella-plan-req');localStorage.removeItem(PLN_KEY)}catch(e){}plName=r.name||'';plItems=r.items||[];plOpen=true;plSel=plSel||plToday();plMsg('');plShow();rcLoad();const nd=plItems.filter(it=>it.status!=='done'&&(plLate(it)||it.day===plToday())).length;if(nd)plNote(`⏰ You have ${nd} plan${nd>1?'s':''} to finish today or that ${nd>1?'are':'is'} late.`)}
   catch(e){console.warn(e);if(e.message==='bad_code'){plLogout(true)}plMsg(plErrText(e),true)}
   finally{plLoading=false;$('plGo').disabled=false}
 }
@@ -2419,34 +2459,43 @@ $('plIcs').addEventListener('click',()=>{
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=(it.title.replace(/[^\w -]+/g,'').trim().slice(0,40)||'plan')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
   m.textContent=plInApp?'If nothing opens, tap ⋯ and open this page in Safari or Chrome, or use Google Calendar.':(plIOS?'Tap "Add to Calendar" ✓':'Downloaded. Open the file to add it to your calendar ✓');
 });
-/* Receipt maker: its own section in the planner (not tied to a plan). Flat receipt drawn on a canvas, downloaded as a PDF. */
+/* Receipt maker: its own section in the planner (not tied to a plan). Receipts are saved to the planner (history + weekly inventory).
+   The receipt is drawn sharp on a canvas and saved as a picture. */
 const RC_F={rcShop:'printella-plan-shop',rcAddr:'printella-plan-addr',rcContact:'printella-plan-contact',rcFb:'printella-plan-fb'};
-const RC_COLORS=[['#d1477a','Pink'],['#3a9e8f','Mint'],['#3b7dd8','Blue'],['#8b5cf6','Purple'],['#e07a2e','Orange'],['#b8860b','Gold'],['#c0392b','Red'],['#2b2230','Black']];
-const RC_DRAFT='printella-plan-rcdraft',RC_NO='printella-plan-rcno';
-let rcCanvas=null,rcLogo=null,rcT=0;
+const RC_COLORS=[['#f6b8cf','Pink'],['#a8e0d6','Mint'],['#b5d5f5','Blue'],['#d5c6f2','Lavender'],['#ffd2ad','Peach'],['#fbe69a','Lemon'],['#c3e8b8','Green'],['#e8d3c3','Latte']];
+const RC_DRAFT='printella-plan-rcdraft',RC_S=2.5;
+let rcCanvas=null,rcLogo=null,rcT=0,rcList=[],rcWeek=null,rcBusy=false;
 const rcBlank=()=>({customer:'',date:plToday(),items:[{d:'',q:'1',p:''}],paid:false,notes:''});
 let rc=(()=>{try{const d=JSON.parse(store.get(RC_DRAFT)||'null');if(d&&Array.isArray(d.items)&&d.items.length)return d}catch(e){}return rcBlank()})();
 const rcSave=()=>store.set(RC_DRAFT,JSON.stringify(rc));
-const rcColor=()=>store.get('printella-plan-rcolor')||RC_COLORS[0][0];
+const rcColor=()=>{const c=store.get('printella-plan-rcolor');return RC_COLORS.some(x=>x[0]===c)?c:RC_COLORS[0][0]};
 const rcNum=v=>parseFloat(String(v||'').replace(/[^\d.]/g,''))||0;
 const rcPeso=n=>'₱'+n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
-const rcNoTxt=()=>'No. '+String(parseInt(store.get(RC_NO)||'1',10)||1).padStart(4,'0');
-const rcRgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const rcPad=n=>String(n).padStart(4,'0');
+const rcNextNo=()=>rcList.reduce((m,r)=>Math.max(m,r.no||0),0)+1;
+const rcRows=r=>(r.items||[]).filter(it=>String(it.d||'').trim()||rcNum(it.p));
+const rcTotal=r=>rcRows(r).reduce((t,it)=>t+(rcNum(it.q)||1)*rcNum(it.p),0);
+/* a darker shade of the pastel for text, so it stays easy to read */
+const rcDark=h=>{const n=parseInt(h.slice(1),16),m=v=>Math.round(v*.5);return `rgb(${m(n>>16&255)},${m(n>>8&255)},${m(n&255)})`};
 function rcLater(){clearTimeout(rcT);rcT=setTimeout(rcDraw,120)}
-/* Shop details */
+function rcSay(t){$('rcMsg').textContent=t}
+/* Shop details (saved on this device) */
 Object.keys(RC_F).forEach(id=>{$(id).value=store.get(RC_F[id])||'';$(id).addEventListener('input',()=>{store.set(RC_F[id],$(id).value.trim());rcLater()})});
 $('rcCols').innerHTML=RC_COLORS.map(([c,n])=>`<label><input type="radio" name="rcc" value="${c}" aria-label="${n}"${c===rcColor()?' checked':''}><span style="--c:${c}"></span></label>`).join('');
 $('rcCols').addEventListener('change',e=>{if(e.target.name==='rcc'){store.set('printella-plan-rcolor',e.target.value);rcDraw()}});
 function rcLoadLogo(cb){const d=store.get('printella-plan-logo');$('rcLogoDel').hidden=!d;$('rcLogoPrev').hidden=!d;$('rcLogoTxt').textContent=d?'Change logo':'Upload my logo';
   if(!d){rcLogo=null;$('rcLogoPrev').removeAttribute('src');cb&&cb();return}$('rcLogoPrev').src=d;const im=new Image();im.onload=()=>{rcLogo=im;cb&&cb()};im.onerror=()=>{rcLogo=null;cb&&cb()};im.src=d}
 $('rcLogoIn').addEventListener('change',()=>{const f=$('rcLogoIn').files[0];$('rcLogoIn').value='';if(!f)return;
-  const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    store.set('printella-plan-logo',c.toDataURL('image/jpeg',.9));$('rcMsg').textContent='';rcLoadLogo(rcDraw)};
-  im.onerror=()=>{URL.revokeObjectURL(u);$('rcMsg').textContent="Sorry, that picture didn't open. Please try a JPG or PNG."};im.src=u});
+  const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let d=c.toDataURL('image/jpeg',.92);if(d.length>1.4e6)d=c.toDataURL('image/jpeg',.75);
+    store.set('printella-plan-logo',d);if(store.get('printella-plan-logo')!==d){rcSay('That picture is too big to keep. Please try a smaller one.');return}
+    rcSay('');rcLoadLogo(rcDraw)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rcSay("Sorry, that picture didn't open. Please try a JPG or PNG.")};im.src=u});
 $('rcLogoDel').addEventListener('click',()=>{try{localStorage.removeItem('printella-plan-logo')}catch(e){}rcLoadLogo(rcDraw)});
 /* This receipt */
-function rcFill(){$('rcCust').value=rc.customer||'';$('rcDate').value=rc.date||plToday();$('rcPaid').checked=!!rc.paid;$('rcNotes').value=rc.notes||'';rcItemsRender()}
+function rcFill(){$('rcCust').value=rc.customer||'';$('rcDate').value=rc.date||plToday();$('rcPaid').checked=!!rc.paid;$('rcNotes').value=rc.notes||'';rcItemsRender();
+  $('rcEditing').hidden=!rc.id;if(rc.id)$('rcEditNo').textContent=rcPad(rc.no);$('rcSave').textContent=rc.id?'💾 Save changes':'💾 Save receipt'}
 function rcItemsRender(){
   $('rcItems').innerHTML=rc.items.map((it,i)=>`<div class="rcrow">
     <input class="pf" data-i="${i}" data-k="d" maxlength="60" placeholder="Calling cards" aria-label="Item ${i+1}" value="${esc(it.d)}">
@@ -2455,73 +2504,110 @@ function rcItemsRender(){
     <button type="button" class="rcdel" data-rcdel="${i}" aria-label="Remove item ${i+1}">×</button></div>`).join('')}
 $('rcItems').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!rc.items[i])return;rc.items[i][t.dataset.k]=t.value;rcSave();rcLater()});
 $('rcItems').addEventListener('click',e=>{const b=e.target.closest('[data-rcdel]');if(!b)return;rc.items.splice(+b.dataset.rcdel,1);if(!rc.items.length)rc.items.push({d:'',q:'1',p:''});rcSave();rcItemsRender();rcDraw()});
-$('rcAdd').addEventListener('click',()=>{if(rc.items.length>=15){$('rcMsg').textContent='You can add up to 15 items.';return}rc.items.push({d:'',q:'1',p:''});rcSave();rcItemsRender();$('rcItems').lastElementChild.querySelector('input').focus();rcDraw()});
+$('rcAdd').addEventListener('click',()=>{if(rc.items.length>=15){rcSay('You can add up to 15 items.');return}rc.items.push({d:'',q:'1',p:''});rcSave();rcItemsRender();$('rcItems').lastElementChild.querySelector('input').focus();rcDraw()});
 [['rcCust','customer'],['rcDate','date'],['rcNotes','notes']].forEach(([id,k])=>$(id).addEventListener('input',()=>{rc[k]=$(id).value;rcSave();rcLater()}));
 $('rcPaid').addEventListener('change',()=>{rc.paid=$('rcPaid').checked;rcSave();rcDraw()});
-$('rcNew').addEventListener('click',()=>{if(rc.done)store.set(RC_NO,String((parseInt(store.get(RC_NO)||'1',10)||1)+1));rc=rcBlank();rcSave();rcFill();$('rcMsg').textContent='';rcDraw();$('rcCust').focus()});
-/* Flat receipt picture */
+function rcNew(){rc=rcBlank();rcSave();rcFill();rcSay('');rcDraw()}
+$('rcNew').addEventListener('click',()=>{rcNew();$('rcCust').focus()});
+/* Sharp, flat receipt picture */
 function rcDraw(){
-  const W=816,P=56,C=rcColor(),font=getComputedStyle(document.body).fontFamily||'sans-serif',ink='#2b2230',mute='#7a6b76';
-  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=4000;x.fillStyle='#fff';x.fillRect(0,0,W,4000);
+  const W=816,P=56,S=RC_S,C=rcColor(),D=rcDark(C),font=getComputedStyle(document.body).fontFamily||'sans-serif',ink='#2b2230',mute='#6f6070';
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W*S;c.height=4000*S;x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,W,4000);x.imageSmoothingQuality='high';
   let y=0;
   const fnt=(sz,wt)=>x.font=`${wt||400} ${sz}px ${font}`;
   const txt=(t,X,sz,wt,al,col)=>{fnt(sz,wt);x.fillStyle=col||ink;x.textAlign=al||'left';x.fillText(t,X,y)};
   const lines=(t,maxW,sz,wt)=>{fnt(sz,wt);const out=[];String(t).split('\n').forEach(par=>{let ln='';par.split(' ').forEach(w=>{const tr=ln?ln+' '+w:w;if(x.measureText(tr).width>maxW&&ln){out.push(ln);ln=w}else ln=tr});out.push(ln)});return out};
   const hr=(col,w)=>{x.fillStyle=col;x.fillRect(P,y,W-2*P,w||2)};
-  x.fillStyle=C;x.fillRect(0,0,W,16);y=16;
-  /* header */
+  x.fillStyle=C;x.fillRect(0,0,W,22);y=22;
   const shop=$('rcShop').value.trim(),ad=$('rcAddr').value.trim(),ct=$('rcContact').value.trim(),fb=$('rcFb').value.trim();
   y+=44;
-  if(rcLogo){const k=Math.min(220/rcLogo.width,130/rcLogo.height),lw=rcLogo.width*k,lh=rcLogo.height*k;x.drawImage(rcLogo,(W-lw)/2,y,lw,lh);y+=lh+8}
+  if(rcLogo){const k=Math.min(240/rcLogo.width,140/rcLogo.height),lw=rcLogo.width*k,lh=rcLogo.height*k;x.drawImage(rcLogo,(W-lw)/2,y,lw,lh);y+=lh+8}
   if(shop||!rcLogo){y+=42;txt(shop||'Your business name',W/2,40,800,'center',shop?ink:'#c4b6c0')}
   if(ad)lines(ad,W-2*P,22).forEach(l=>{y+=32;txt(l,W/2,22,400,'center',mute)});
   const cl=[ct&&'Tel. '+ct,fb&&'FB: '+fb].filter(Boolean);
   if(cl.length){fnt(22);const one=cl.join('     ');if(x.measureText(one).width<W-2*P)cl.splice(0,cl.length,one);cl.forEach(l=>{y+=32;txt(l,W/2,22,400,'center',mute)})}
-  y+=30;hr(C,3);
-  /* title row */
-  y+=52;txt('RECEIPT',P,32,800,'left',C);txt(rcNoTxt(),W-P,24,700,'right',ink);
+  y+=30;hr(C,5);
+  const no=rc.id?rc.no:rcNextNo();
+  y+=54;txt('RECEIPT',P,32,800,'left',D);txt('No. '+rcPad(no),W-P,24,700,'right',ink);
   y+=38;const dt=plDate(rc.date);txt('Date: '+(dt?dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''),P,22,400,'left',mute);
   if(rc.customer&&rc.customer.trim()){y+=34;txt('Customer: '+rc.customer.trim(),P,22,600,'left',ink)}
-  /* table */
   const cQ=W-P-330,cPr=W-P-170,cA=W-P;
-  y+=28;x.fillStyle=rcRgba(C,.12);x.fillRect(P,y,W-2*P,46);y+=31;
-  txt('ITEM',P+14,19,800,'left',C);txt('QTY',cQ,19,800,'center',C);txt('PRICE',cPr,19,800,'right',C);txt('AMOUNT',cA-14,19,800,'right',C);y+=15;
-  let total=0;const rows=rc.items.filter(it=>String(it.d).trim()||rcNum(it.p));
-  rows.forEach(it=>{const q=rcNum(it.q)||1,pr=rcNum(it.p),am=q*pr;total+=am;
+  y+=28;x.fillStyle=C;x.fillRect(P,y,W-2*P,46);y+=31;
+  txt('ITEM',P+14,19,800,'left',D);txt('QTY',cQ,19,800,'center',D);txt('PRICE',cPr,19,800,'right',D);txt('AMOUNT',cA-14,19,800,'right',D);y+=15;
+  const rows=rcRows(rc);
+  rows.forEach(it=>{const q=rcNum(it.q)||1,pr=rcNum(it.p),am=q*pr;
     const ls=lines(String(it.d).trim()||'Item',cQ-P-60,24,600);
     y+=36;txt(ls[0],P+14,24,600,'left',ink);txt(String(q),cQ,24,400,'center',ink);txt(rcPeso(pr),cPr,24,400,'right',ink);txt(rcPeso(am),cA-14,24,600,'right',ink);
     ls.slice(1).forEach(l=>{y+=30;txt(l,P+14,24,600,'left',ink)});y+=16;x.fillStyle='#eee6ec';x.fillRect(P,y,W-2*P,2)});
   if(!rows.length){y+=40;txt('Add your items on the left',W/2,22,400,'center','#c4b6c0');y+=16}
-  /* total */
-  y+=12;hr(C,3);y+=50;txt('TOTAL',P+14,30,800,'left',ink);txt(rcPeso(total),cA-14,34,800,'right',C);
+  y+=12;hr(C,5);y+=52;txt('TOTAL',P+14,30,800,'left',ink);txt(rcPeso(rcTotal(rc)),cA-14,34,800,'right',D);
   y+=64;const st=rc.paid?'PAID':'NOT YET PAID',sc=rc.paid?'#2e8b57':'#b3261e';fnt(26,800);const sw=x.measureText(st).width+50;
   x.strokeStyle=sc;x.lineWidth=3;x.strokeRect(W-P-sw,y-34,sw,48);txt(st,W-P-sw/2,26,800,'center',sc);
-  if(rc.notes&&rc.notes.trim()){y+=56;txt('Notes',P,20,800,'left',C);lines(rc.notes.trim(),W-2*P,22).forEach(l=>{y+=32;txt(l,P,22,400,'left',ink)})}
-  y+=60;hr('#eee6ec',2);y+=50;txt('Thank you for your order! ♡',W/2,26,700,'center',ink);y+=30;
-  y+=26;const H=y+16;x.fillStyle=C;x.fillRect(0,H-16,W,16);
-  const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(c,0,0);rcCanvas=o;$('rcImg').src=o.toDataURL('image/png');
+  if(rc.notes&&rc.notes.trim()){y+=56;txt('Notes',P,20,800,'left',D);lines(rc.notes.trim(),W-2*P,22).forEach(l=>{y+=32;txt(l,P,22,400,'left',ink)})}
+  y+=60;hr('#eee6ec',2);y+=50;txt('Thank you for your order! ♡',W/2,26,700,'center',ink);y+=56;
+  const H=y+22;x.fillStyle=C;x.fillRect(0,H-22,W,22);
+  const o=document.createElement('canvas');o.width=W*S;o.height=Math.ceil(H*S);o.getContext('2d').drawImage(c,0,0);rcCanvas=o;$('rcImg').src=o.toDataURL('image/png');
 }
-/* Small PDF writer: one page with the receipt picture on it (4 in wide, 0.5 in margins) */
-function rcPdfBlob(){
-  const cv=rcCanvas,jpg=atob(cv.toDataURL('image/jpeg',.93).split(',')[1]),img=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)img[i]=jpg.charCodeAt(i);
-  const iw=288,ih=Math.round(iw*cv.height/cv.width),pw=iw+72,ph=ih+72;
-  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
-  const obj=(n,body,stream)=>{offs[n]=len;add(`${n} 0 obj\n${body}\n`);if(stream){add('stream\n');add(stream);add('\nendstream\n')}add('endobj\n')};
-  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  const cs=`q ${iw} 0 0 ${ih} 36 36 cm /Im0 Do Q`;
-  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  obj(4,`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>`,img);
-  obj(5,`<< /Length ${cs.length} >>`,cs);
-  const xref=len;add(`xref\n0 6\n0000000000 65535 f \n${[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
-  return new Blob(parts,{type:'application/pdf'});
-}
-$('rcPdf').addEventListener('click',()=>{const m=$('rcMsg');
-  if(!rc.items.some(it=>String(it.d).trim()||rcNum(it.p))){m.textContent='Please add at least one item first.';return}
-  rcDraw();const blob=rcPdfBlob(),name=`Receipt ${rcNoTxt().replace('No. ','')}${rc.customer&&rc.customer.trim()?' - '+rc.customer.trim().replace(/[^\w -]+/g,'').slice(0,30):''}.pdf`;
+/* Save the receipt to the planner */
+$('rcSave').addEventListener('click',async()=>{
+  if(rcBusy)return;if(!rcRows(rc).length){rcSay('Please add at least one item first.');return}
+  const b=$('rcSave');rcBusy=true;b.disabled=true;rcSay('Saving…');
+  const item={customer:(rc.customer||'').trim().slice(0,60),date:rc.date||plToday(),paid:!!rc.paid,notes:(rc.notes||'').trim().slice(0,300),
+    items:rcRows(rc).map(it=>({d:String(it.d||'').trim().slice(0,60),q:String(rcNum(it.q)||1),p:String(rcNum(it.p))})),total:rcTotal(rc)};
+  if(rc.id)item.id=rc.id;
+  try{const r=await Printella.plannerReceiptSave(plCode,item);const saved={...item,id:r.id,no:r.no};
+    const i=rcList.findIndex(x=>x.id===r.id);if(i>=0)rcList[i]=saved;else rcList.unshift(saved);rcList.sort((a,c)=>c.no-a.no);
+    rc={...saved,items:saved.items.map(x=>({...x}))};rcSave();rcFill();rcDraw();rcHist();rcInv();
+    rcSay(`✓ Saved as Receipt No. ${rcPad(r.no)}. You can now save it as a picture.`)}
+  catch(err){const t=plFail(err);if(t)rcSay(t)}
+  rcBusy=false;b.disabled=false});
+/* Save the picture (sharp PNG) */
+$('rcImgSave').addEventListener('click',async()=>{
+  if(!rcRows(rc).length){rcSay('Please add at least one item first.');return}
+  rcDraw();const no=rc.id?rc.no:rcNextNo(),name=`Receipt ${rcPad(no)}${rc.customer&&rc.customer.trim()?' - '+rc.customer.trim().replace(/[^\w -]+/g,'').slice(0,30):''}.png`;
+  const blob=await new Promise(r=>rcCanvas.toBlob(r,'image/png'));const f=new File([blob],name,{type:'image/png'});
+  if((plIOS||/Android/i.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});rcSay('✓ Done! Tap "Save Image" to keep it in your Photos.');return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
-  rc.done=true;rcSave();
-  m.textContent=plInApp?'If it did not download, tap ⋯ and open this page in Safari or Chrome, then try again.':'✓ Downloaded! Find it in your Downloads or Files, then print it anytime. Tap "New receipt" for your next customer.'});
+  rcSay(plInApp?'If it did not save, press and hold the receipt picture, then tap Save.':'✓ Saved! Find it in your Downloads or Photos.')});
+/* History */
+const rcDay=s=>plFmt(s,{month:'short',day:'numeric',year:'numeric'});
+function rcHist(){
+  const q=($('rcFind').value||'').trim().toLowerCase(),list=rcList.filter(r=>!q||String(r.customer||'').toLowerCase().includes(q)||rcPad(r.no).includes(q)||(r.items||[]).some(it=>String(it.d).toLowerCase().includes(q)));
+  $('rcHistN').textContent=rcList.length?`(${rcList.length})`:'';
+  $('rcHist').innerHTML=list.length?list.slice(0,60).map(r=>`<li><button type="button" class="rchit" data-rcopen="${esc(r.id)}"><b>No. ${rcPad(r.no)} · ${esc(r.customer||'Walk-in customer')}</b>
+    <small>${esc(rcDay(r.date))} · ${esc((r.items||[]).map(it=>it.d).filter(Boolean).join(', ').slice(0,60))}</small></button>
+    <span class="rcamt">${rcPeso(r.total||rcTotal(r))}<span class="plst${r.paid?'':' late'}">${r.paid?'Paid':'Not yet paid'}</span></span>
+    <button type="button" class="rcx" data-rcrm="${esc(r.id)}" aria-label="Delete receipt No. ${rcPad(r.no)}">🗑️</button></li>`).join('')
+    :`<li class="empty">${rcList.length?'No receipts match your search.':'No saved receipts yet. Tap "Save receipt" to keep one here.'}</li>`}
+$('rcFind').addEventListener('input',rcHist);
+$('rcHist').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-rcopen]');if(o){const r=rcList.find(x=>x.id===o.dataset.rcopen);if(!r)return;rc={...r,items:(r.items||[]).map(x=>({...x}))};if(!rc.items.length)rc.items=[{d:'',q:'1',p:''}];rcSave();rcFill();rcDraw();rcSay(`Opened Receipt No. ${rcPad(r.no)}. You can change it, save it again, or save the picture.`);$('rcT').scrollIntoView({behavior:'smooth'});return}
+  const d=e.target.closest('[data-rcrm]');if(!d)return;
+  if(!d.classList.contains('armed')){d.classList.add('armed');d.textContent='Delete?';setTimeout(()=>{d.classList.remove('armed');d.textContent='🗑️'},4000);return}
+  d.disabled=true;try{await Printella.plannerReceiptDelete(plCode,d.dataset.rcrm);rcList=rcList.filter(x=>x.id!==d.dataset.rcrm);if(rc.id===d.dataset.rcrm)rcNew();rcHist();rcInv();rcSay('Receipt deleted.')}
+  catch(err){d.disabled=false;const t=plFail(err);if(t)rcSay(t)}});
+/* Weekly inventory (Monday to Sunday, by receipt date) */
+const rcMon=d=>{const m=new Date(d.getFullYear(),d.getMonth(),d.getDate());m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
+function rcInv(){
+  if(!rcWeek)rcWeek=rcMon(new Date());
+  const a=plYmd(rcWeek),e=new Date(rcWeek);e.setDate(e.getDate()+6);const b=plYmd(e);
+  const f=(d,o)=>d.toLocaleDateString('en-US',o);
+  $('rcWk').textContent=`${f(rcWeek,{month:'short',day:'numeric'})} – ${f(e,{month:rcWeek.getMonth()===e.getMonth()?undefined:'short',day:'numeric',year:'numeric'})}`;
+  const wk=rcList.filter(r=>r.date>=a&&r.date<=b),tot=wk.reduce((t,r)=>t+(r.total||rcTotal(r)),0),paid=wk.filter(r=>r.paid).reduce((t,r)=>t+(r.total||rcTotal(r)),0);
+  $('rcStats').innerHTML=[['Receipts',String(wk.length)],['Total sales',rcPeso(tot)],['Paid',rcPeso(paid)],['To collect',rcPeso(tot-paid)]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+  const m=new Map();wk.forEach(r=>(r.items||[]).forEach(it=>{const k=String(it.d||'Item').trim()||'Item',key=k.toLowerCase(),q=rcNum(it.q)||1,am=q*rcNum(it.p);const v=m.get(key)||{n:k,q:0,a:0};v.q+=q;v.a+=am;m.set(key,v)}));
+  const items=[...m.values()].sort((x,y)=>y.q-x.q||y.a-x.a);
+  $('rcInvList').innerHTML=items.length?`<tr><th>Item</th><th>Qty sold</th><th>Amount</th></tr>`+items.map(v=>`<tr><td>${esc(v.n)}</td><td>${v.q}</td><td>${rcPeso(v.a)}</td></tr>`).join(''):`<tr><td class="empty">No saved receipts this week.</td></tr>`;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(rcWeek);d.setDate(d.getDate()+i);const s=plYmd(d);return [f(d,{weekday:'short'}),wk.filter(r=>r.date===s).reduce((t,r)=>t+(r.total||rcTotal(r)),0)]});
+  const mx=Math.max(1,...days.map(d=>d[1]));
+  $('rcDays').innerHTML=days.map(([n,v])=>`<div title="${rcPeso(v)}"><span class="rcbar"><i style="height:${Math.round(v/mx*100)}%"></i></span><small>${n}</small></div>`).join('');
+}
+$('rcWkPrev').addEventListener('click',()=>{rcWeek.setDate(rcWeek.getDate()-7);rcInv()});
+$('rcWkNext').addEventListener('click',()=>{rcWeek.setDate(rcWeek.getDate()+7);rcInv()});
+async function rcLoad(){rcList=[];rcHist();rcInv();
+  try{rcList=await Printella.plannerReceipts(plCode)||[];if(rc.id&&!rcList.some(x=>x.id===rc.id))rcNew();rcHist();rcInv();rcFill();rcDraw()}
+  catch(err){const t=plFail(err);if(t)rcSay(t)}}
 rcFill();rcLoadLogo(rcDraw);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>rcDraw());
 addEventListener('hashchange',()=>{if(location.hash==='#planner'&&plCode&&!plOpen)plLogin(plCode,true)});
 if(location.hash==='#planner'&&plCode)plLogin(plCode,true);
