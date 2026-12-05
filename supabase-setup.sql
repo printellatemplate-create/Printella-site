@@ -523,3 +523,29 @@ do $$ begin
     alter publication supabase_realtime add table public.planner_requests;
   end if;
 end $$;
+
+-- Planner usernames are free-form (Dec 2026): any 2 to 30 characters; same name in other capitals counts as taken.
+create or replace function public.planner_request(p_username text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  w text := private.planner_who();
+  u text := regexp_replace(trim(coalesce(p_username, '')), '\s+', ' ', 'g');
+  r record;
+begin
+  if char_length(u) < 2 or char_length(u) > 30 or u ~ '[[:cntrl:]]' then return jsonb_build_object('error', 'bad_name'); end if;
+  delete from public.planner_requests where created_at < now() - interval '1 hour';
+  if exists (select 1 from public.planner_users p where lower(p.name) = lower(u)) then return jsonb_build_object('error', 'taken'); end if;
+  select * into r from public.planner_requests q where lower(q.username) = lower(u) limit 1;
+  if found then
+    if r.who = w then return jsonb_build_object('ok', true, 'username', r.username, 'expires_at', r.created_at + interval '1 hour'); end if;
+    return jsonb_build_object('error', 'taken');
+  end if;
+  if (select count(*) from public.planner_requests q where q.who = w) >= 3
+     or (select count(*) from public.planner_requests) >= 100 then
+    return jsonb_build_object('error', 'too_many');
+  end if;
+  insert into public.planner_requests(username, who) values (u, w) returning * into r;
+  return jsonb_build_object('ok', true, 'username', u, 'expires_at', r.created_at + interval '1 hour');
+end $$;
+revoke all on function public.planner_request(text) from public;
+grant execute on function public.planner_request(text) to anon, authenticated;

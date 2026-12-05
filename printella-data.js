@@ -428,11 +428,11 @@ async function plannerRequest(username) {
     const { data, error } = await sb.rpc('planner_request', { p_username: String(username || '') });
     if (error) throw planErr(error); if (data && data.error) throw new Error(data.error); return data;
   }
-  const u = String(username || '').trim().toLowerCase().replace(/^@/, '');
-  if (!/^[a-z0-9._]{3,20}$/.test(u)) throw new Error('bad_name');
+  const u = String(username || '').trim().replace(/\s+/g, ' ');
+  if ([...u].length < 2 || [...u].length > 30) throw new Error('bad_name');
   const hour = 36e5, now = Date.now();
   mem.planner_requests = mem.planner_requests.filter(r => now - toMs(r.createdAt) < hour);
-  if (mem.planner_users.some(x => String(x.name).toLowerCase() === u) || mem.planner_requests.some(r => r.username === u)) throw new Error('taken');
+  if (mem.planner_users.some(x => String(x.name).toLowerCase() === u.toLowerCase()) || mem.planner_requests.some(r => r.username.toLowerCase() === u.toLowerCase())) throw new Error('taken');
   mem.planner_requests.push({ id: 'req' + idn++, username: u, hidden: false, createdAt: now }); emit('planner_requests');
   return { ok: true, username: u, expires_at: new Date(now + hour).toISOString() };
 }

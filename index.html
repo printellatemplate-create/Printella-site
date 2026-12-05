@@ -907,8 +907,8 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <p id="plIntro"></p>
     <form class="plcode plreq" id="plReqForm" novalidate>
       <h3>1. Choose your own username</h3>
-      <div class="plrow"><span class="plat"><input class="field" id="plUser" maxlength="21" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourshopname" aria-describedby="plUserHint"></span><button class="btn" type="submit" id="plReqGo">Save my username</button></div>
-      <small id="plUserHint">3 to 20 letters, numbers, dots or underscores, like ana.prints</small>
+      <div class="plrow"><input class="field" id="plUser" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Any name you like" aria-describedby="plUserHint"><button class="btn" type="submit" id="plReqGo">Save my username</button></div>
+      <small id="plUserHint">Make it your own! You can use capital or small letters, numbers, spaces and symbols, with or without @. 2 to 30 characters.</small>
       <p class="plmsg" id="plReqMsg" role="status"></p>
     </form>
     <div class="plwait" id="plWait" hidden>
@@ -1268,7 +1268,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js"></script>
+<script src="printella-data.js?v=20261205b"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2041,7 +2041,7 @@ const OS_STEPS=[['received','Received'],['paid','Paid'],['making','Preparing'],[
 function renderOrderBox(){$('osSec').hidden=(settings.shop||{}).orderShow===false}
 $('osForm').addEventListener('submit',async e=>{
   e.preventDefault();const u=cleanUser($('osUser').value),out=$('osOut');
-  if(u.length<2){out.innerHTML='<p class="nmsg">Please type your username.</p>';$('osUser').focus();return}
+  if([...u].length<2){out.innerHTML='<p class="nmsg">Please type your username.</p>';$('osUser').focus();return}
   out.innerHTML='<p class="nmsg">Checking…</p>';
   try{
     const rows=await Printella.lookupOrder(u);
@@ -2155,20 +2155,20 @@ function plReqState(){
   if(r&&!live)try{localStorage.removeItem(PLR_KEY)}catch(e){}
   $('plWait').hidden=!live;$('plReqForm').hidden=!!live;
   clearInterval(plrT);
-  if(live){$('plWaitUser').textContent='@'+r.u;$('plWaitTime').textContent=new Date(r.exp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  if(live){$('plWaitUser').textContent=r.u;$('plWaitTime').textContent=new Date(r.exp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
     const tick=()=>{const left=Date.parse(r.exp)-Date.now();
-      if(left<=0){clearInterval(plrT);try{localStorage.removeItem(PLR_KEY)}catch(e){}plReqState();const m=$('plReqMsg');m.classList.add('bad');m.textContent=`Your request for @${r.u} expired. You can choose a username again.`;return}
+      if(left<=0){clearInterval(plrT);try{localStorage.removeItem(PLR_KEY)}catch(e){}plReqState();const m=$('plReqMsg');m.classList.add('bad');m.textContent=`Your request for "${r.u}" expired. You can choose a username again.`;return}
       const sec=Math.ceil(left/1000);$('plTimer').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
       $('plBar').style.width=Math.min(100,left/36e3)+'%';$('plTimer').parentElement.classList.toggle('low',sec<=300)};
     tick();plrT=setInterval(tick,1000)}
 }
 $('plReqForm').addEventListener('submit',async e=>{e.preventDefault();
-  const u=$('plUser').value.trim().toLowerCase().replace(/^@/,''),m=$('plReqMsg');m.classList.add('bad');
-  if(!/^[a-z0-9._]{3,20}$/.test(u)){m.textContent='Use 3 to 20 letters, numbers, dots or underscores, with no spaces.';$('plUser').focus();return}
+  const u=$('plUser').value.trim().replace(/\s+/g,' '),m=$('plReqMsg');m.classList.add('bad');
+  if(u.length<2){m.textContent='Please type a username (at least 2 characters).';$('plUser').focus();return}
   const b=$('plReqGo');b.disabled=true;m.classList.remove('bad');m.textContent='Saving…';
   try{const r=await Printella.plannerRequest(u);store.set(PLR_KEY,JSON.stringify({u:r.username||u,exp:r.expires_at}));m.textContent='';plReqState();$('plWait').querySelector('a').focus()}
   catch(err){console.warn(err);m.classList.add('bad');const c=err&&err.message;
-    m.textContent=c==='taken'?`Sorry, @${u} is already taken. Please choose another username.`:c==='bad_name'?'Use 3 to 20 letters, numbers, dots or underscores, with no spaces.':c==='too_many'?'Too many requests right now. Please try again later.':"Sorry, that didn't go through. Check your internet and try again."}
+    m.textContent=c==='taken'?`Sorry, "${u}" is already taken. Please choose another username.`:c==='bad_name'?'Please use 2 to 30 characters.':c==='too_many'?'Too many requests right now. Please try again later.':"Sorry, that didn't go through. Check your internet and try again."}
   b.disabled=false;
 });
 $('plAgain').addEventListener('click',()=>{try{localStorage.removeItem(PLR_KEY)}catch(e){}$('plUser').value='';$('plReqMsg').textContent='';plReqState();$('plUser').focus()});
