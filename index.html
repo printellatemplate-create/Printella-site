@@ -958,11 +958,11 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     </div>
     <div class="plwait plgot" id="plGot" hidden>
       <h3>🎉 Your code is ready, <span id="plGotUser"></span>!</h3>
-      <p class="plstep"><b>Step 1.</b> Copy your code and save it somewhere safe, like your notes or a screenshot.</p>
+      <p class="plstep">Copy your code and save it somewhere safe, like your notes or a screenshot.</p>
       <div class="pltimer"><span class="pltl">🔑 Your personalized code</span><span class="pltn plgc" id="plGotCode"></span>
         <button type="button" class="btn plsm" id="plGotCopy">📋 Copy my code</button></div>
-      <p class="plexp">You'll need it to open your planner on another phone or computer. Please don't share it: anyone with your code can open your planner.</p>
-      <p class="plnext" id="plGotNext" hidden>✓ Copied! <b>Step 2.</b> Paste your code in the box below 👇 and your planner opens by itself.</p>
+      <p class="plexp">Please don't share it: anyone with your code can open your planner.</p>
+      <div class="plnext" id="plGotNext" hidden><p>✓ Copied! You can now open your planner.</p><button type="button" class="btn" id="plGotOpen">Open my planner ♡</button></div>
     </div>
     <form class="plcode" id="plForm" novalidate>
       <label for="plCode" id="plCodeLbl">Already have your code?</label>
@@ -1206,9 +1206,10 @@ textarea.pf{min-height:96px;resize:vertical}
 .placts{display:flex;flex-wrap:wrap;gap:8px}
 .plstep{margin:0 0 10px!important}
 #plGo[hidden]{display:none}
-.plnext{margin:12px 0 0!important;padding:10px 12px;border-radius:14px;background:var(--paper);font-weight:700}
+.plnext{margin:12px 0 0;padding:12px;border-radius:14px;background:var(--paper);font-weight:700;text-align:center;animation:plpop .35s ease-out}
+.plnext p{margin:0 0 10px!important}
+@keyframes plpop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 .plmsg.ok{color:var(--deep)}
-.plcode.plnew{padding:14px;border:2px solid var(--deep);border-radius:18px;margin-top:14px}
 .plrem{margin:0 0 16px!important;border:2px solid #f3a59d}
 .plrem h3{display:flex;align-items:center;gap:8px}
 .plremn{font:800 13px var(--ufont);background:#ffd9d6;color:#8a1c14;border-radius:999px;padding:2px 10px}
@@ -1218,7 +1219,10 @@ textarea.pf{min-height:96px;resize:vertical}
 .plcalx .off{opacity:.5}
 .plcalm{min-height:1em;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
 .plrc{flex:none;width:40px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:17px;cursor:pointer}
-.rcimg{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);background:#fff}
+.rchint{margin:0;font-size:14px;color:var(--muted)}
+.rcstage{padding:18px 6px 8px;border-radius:20px;background:radial-gradient(circle at 50% 20%,var(--paper),var(--soft));perspective:1000px}
+.rcimg{display:block;width:100%;max-width:340px;margin:0 auto;transform:rotateX(6deg) rotateZ(-1.2deg);transform-origin:50% 0;transition:transform .4s ease}
+.rcstage:hover .rcimg{transform:none}
 .rclbl{display:block;margin:0 0 4px;font:700 15px var(--ufont)}
 .rclogo{display:flex;flex-wrap:wrap;gap:8px}
 .rclogo label.btn{margin:0;cursor:pointer}
@@ -1318,16 +1322,19 @@ textarea.pf{min-height:96px;resize:vertical}
   <div class="dl">
     <div class="dhead"><h2 id="rcT">🧾 Receipt</h2><button type="button" class="x" id="rcX" aria-label="Close">×</button></div>
     <div class="perform">
+      <p class="rchint">Make it yours ♡ Everything you type here is saved on this phone or computer for your next receipt.</p>
+      <div><label for="rcShop">Shop name</label><input class="pf" id="rcShop" maxlength="50" placeholder="Ella's Prints"></div>
+      <div><label for="rcAddr">Address (optional)</label><input class="pf" id="rcAddr" maxlength="80" placeholder="123 Rizal St., Quezon City"></div>
       <div class="perrow">
-        <div><label for="rcShop">Your shop name</label><input class="pf" id="rcShop" maxlength="50" placeholder="Ella's Prints"></div>
-        <div><label for="rcContact">Contact (optional)</label><input class="pf" id="rcContact" maxlength="50" placeholder="0917 123 4567"></div>
+        <div><label for="rcContact">Contact number (optional)</label><input class="pf" id="rcContact" maxlength="30" inputmode="tel" placeholder="0917 123 4567"></div>
+        <div><label for="rcFb">Facebook page (optional)</label><input class="pf" id="rcFb" maxlength="60" placeholder="Ella's Prints PH"></div>
       </div>
       <div><span class="rclbl">Your logo (optional)</span>
         <div class="rclogo"><label class="btn ghost plsm" for="rcLogoIn">🖼️ <span id="rcLogoTxt">Add my logo</span></label><input class="sr" type="file" id="rcLogoIn" accept="image/*">
         <button type="button" class="btn ghost plsm" id="rcLogoDel" hidden>Remove logo</button></div>
-        <small>A square or wide picture looks best. It stays on this phone or computer.</small></div>
+        <small>Pick your logo from your photos. A square or wide picture looks best.</small></div>
       <fieldset class="plcols"><legend>Color of the lines</legend><div id="rcCols"></div></fieldset>
-      <img class="rcimg" id="rcImg" alt="Receipt preview">
+      <div class="rcstage"><img class="rcimg" id="rcImg" alt="Receipt preview"></div>
       <button type="button" class="btn" id="rcPdf">⬇️ Download PDF</button>
       <p class="plcalm" id="rcMsg" role="status"></p>
       <small>Save the PDF, then print it anytime from your phone or computer.</small>
@@ -2282,7 +2289,7 @@ async function plPut(item){
   const i=plItems.findIndex(x=>x.id===id);if(i>=0)plItems[i]=saved;else plItems.push(saved);return saved;
 }
 function plFail(e){console.warn(e);if(e&&e.message==='bad_code'){plClose();plLogout(true);plMsg('Your code is not active anymore. Please message us.',true);return ''}return plErrText(e)}
-$('plForm').addEventListener('submit',e=>{e.preventDefault();if(plGotCode)return;clearInterval(plOpenT);const v=$('plCode').value.trim().toUpperCase();if(v.replace(/[^A-Z0-9]/g,'').length<8){plMsg('Please type the code we gave you, like PLAN-XXXX-XXXX.',true);return}plLogin(v)});
+$('plForm').addEventListener('submit',e=>{e.preventDefault();clearInterval(plOpenT);const v=$('plCode').value.trim().toUpperCase();if(v.replace(/[^A-Z0-9]/g,'').length<8){plMsg('Please type the code we gave you, like PLAN-XXXX-XXXX.',true);return}plLogin(v)});
 /* Username request: lasts 1 hour, remembered on this device */
 const PLR_KEY='printella-plan-req';let plrT=0;
 function plReqState(){
@@ -2318,19 +2325,19 @@ let plGotCode='',plOpenT=0;
 const plNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function plGotShow(u,code){plGotCode=code;$('plGotUser').textContent=u;$('plGotCode').textContent=code;
   $('plReqForm').hidden=true;$('plWait').hidden=true;$('plGot').hidden=false;$('plGotNext').hidden=true;
-  $('plForm').hidden=false;$('plForm').classList.add('plnew');$('plCodeLbl').textContent='Step 2. Paste your code here';$('plCode').placeholder='Paste your code here';$('plGo').hidden=true;$('plCode').value='';plMsg('')}
-function plGotDone(){plGotCode='';$('plGot').hidden=true;$('plForm').classList.remove('plnew');$('plCodeLbl').textContent='Already have your code?';$('plCode').placeholder='PLAN-XXXX-XXXX';$('plGo').hidden=false;$('plReqForm').hidden=false;$('plUser').value=''}
+  $('plForm').hidden=true;plMsg('')}
+function plGotDone(){plGotCode='';$('plGot').hidden=true;$('plForm').hidden=false;$('plReqForm').hidden=false;$('plUser').value=''}
 function plNewState(){if(plCode||plOpen)return;let r=null;try{r=JSON.parse(store.get(PLN_KEY)||'null')}catch(e){}if(r&&r.code&&$('plGot').hidden)plGotShow(r.u||'',r.code)}
 const plCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
-$('plGotCopy').addEventListener('click',async()=>{const b=$('plGotCopy'),ok=await plCopy(plGotCode);b.textContent=ok?'Copied ✓':'Press and hold the code to copy';setTimeout(()=>b.textContent='📋 Copy my code',2500);if(ok)$('plGotNext').hidden=false});
+$('plGotCopy').addEventListener('click',async()=>{const b=$('plGotCopy'),ok=await plCopy(plGotCode);b.textContent=ok?'Copied ✓':'Press and hold the code to copy';setTimeout(()=>b.textContent='📋 Copy my code',2500);if(ok){b.disabled=true;setTimeout(()=>{b.disabled=false;$('plGotNext').hidden=false;$('plGotOpen').focus()},1200)}});
+$('plGotOpen').addEventListener('click',()=>{const c=plGotCode;plGotDone();plLogin(c)});
 /* Pasting a full code in the code box opens the planner after 3 seconds */
 $('plCode').addEventListener('input',()=>{
   clearInterval(plOpenT);const v=plNorm($('plCode').value),m=$('plMsg');m.classList.remove('ok');
-  if(v.length<12){if(plGotCode||m.classList.contains('ok'))plMsg('');return}
-  if(plGotCode&&v!==plNorm(plGotCode)){plMsg("That's not the same code. Please copy it again and paste it here.",true);return}
+  if(v.length<12){plMsg('');return}
   plMsg('');m.classList.add('ok');$('plCode').blur();let n=3;
-  const t=()=>{if(n<=0){clearInterval(plOpenT);m.classList.remove('ok');const c=$('plCode').value.trim().toUpperCase();if(plGotCode)plGotDone();plLogin(c);return}m.textContent=`✓ Code pasted! Opening your planner in ${n}…`;n--};t();plOpenT=setInterval(t,1000)});
+  const t=()=>{if(n<=0){clearInterval(plOpenT);m.classList.remove('ok');plLogin($('plCode').value.trim().toUpperCase());return}m.textContent=`✓ Code pasted! Opening your planner in ${n}…`;n--};t();plOpenT=setInterval(t,1000)});
 $('plMyCode').addEventListener('click',()=>{const b=$('plMyCode'),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);$('plMyVal').textContent=plCode;$('plMy').hidden=!open});
 $('plMyCopy').addEventListener('click',async()=>{plNote(await plCopy(plCode)?'Code copied ✓':'Press and hold the code to copy')});
 $('plAgain').addEventListener('click',()=>{try{localStorage.removeItem(PLR_KEY)}catch(e){}$('plUser').value='';$('plReqMsg').textContent='';plReqState();$('plUser').focus()});
@@ -2398,11 +2405,12 @@ $('plIcs').addEventListener('click',()=>{
 /* Receipt: drawn on a canvas, then saved as a PDF or printed */
 const rcDlg=$('rcDlg');let rcItem=null,rcCanvas=null;
 $('plRcpt').addEventListener('click',()=>{const it=plFormItem();if(!it.title){$('plErr').textContent='Please type what the plan is.';return}rcOpen(it)});
-function rcOpen(it){rcItem=it;$('rcShop').value=store.get('printella-plan-shop')||plName||'';$('rcContact').value=store.get('printella-plan-contact')||'';$('rcMsg').textContent='';rcSyncCol();rcLoadLogo(rcDraw);
+function rcOpen(it){rcItem=it;Object.keys(RC_F).forEach(id=>$(id).value=store.get(RC_F[id])||'');if(!$('rcShop').value&&store.get(RC_F.rcShop)===null)$('rcShop').value=plName||'';$('rcMsg').textContent='';rcSyncCol();rcLoadLogo(rcDraw);
   if(plDlg.open)plClose();if(rcDlg.showModal)rcDlg.showModal();else rcDlg.setAttribute('open','')}
 function rcClose(){if(rcDlg.close)rcDlg.close();else rcDlg.removeAttribute('open')}
 $('rcX').addEventListener('click',rcClose);rcDlg.addEventListener('click',e=>{if(e.target===rcDlg)rcClose()});
-['rcShop','rcContact'].forEach(id=>$(id).addEventListener('input',()=>{store.set(id==='rcShop'?'printella-plan-shop':'printella-plan-contact',$(id).value.trim());rcDraw()}));
+const RC_F={rcShop:'printella-plan-shop',rcAddr:'printella-plan-addr',rcContact:'printella-plan-contact',rcFb:'printella-plan-fb'};
+Object.keys(RC_F).forEach(id=>$(id).addEventListener('input',()=>{store.set(RC_F[id],$(id).value.trim());rcDraw()}));
 const rcNo=it=>{let h=0;for(const c of String(it.id))h=(h*31+c.charCodeAt(0))>>>0;return 'No. '+String(h%1e6).padStart(6,'0')};
 const RC_COLORS=[['#d1477a','Pink'],['#3a9e8f','Mint'],['#3b7dd8','Blue'],['#8b5cf6','Purple'],['#e07a2e','Orange'],['#b8860b','Gold'],['#c0392b','Red'],['#2b2230','Black']];
 $('rcCols').innerHTML=RC_COLORS.map(([c,n])=>`<label><input type="radio" name="rcc" value="${c}" aria-label="${n}"><span style="--c:${c}"></span></label>`).join('');
@@ -2427,9 +2435,10 @@ function rcDraw(){
     out.forEach(l=>{y+=sz*1.35;txt(l,sz,wt,'left',col)})};
   const dash=()=>{y+=22;x.strokeStyle=C;x.setLineDash([10,8]);x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);y+=8};
   const row=(k,v,b)=>{y+=40;txt(k,26,400,'left','#7a6b76');txt(v,26,b?800:600,'right')};
-  const ct=$('rcContact').value.trim(),shop=$('rcShop').value.trim()||(rcLogo?'':'My Shop');
+  const ct=$('rcContact').value.trim(),ad=$('rcAddr').value.trim(),fb=$('rcFb').value.trim(),shop=$('rcShop').value.trim()||(rcLogo?'':'My Shop');
   if(rcLogo){const k=Math.min(360/rcLogo.width,150/rcLogo.height),lw=rcLogo.width*k,lh=rcLogo.height*k;y+=10;x.drawImage(rcLogo,(W-lw)/2,y,lw,lh);y+=lh}
-  if(shop){y+=rcLogo?52:40;txt(shop,40,800,'center')}if(ct){y+=36;txt(ct,24,400,'center','#7a6b76')}
+  if(shop){y+=rcLogo?52:40;txt(shop,40,800,'center')}if(ad){x.font=`400 22px ${font}`;const ls=[];let ln='';ad.split(' ').forEach(w=>{const tr=ln?ln+' '+w:w;if(x.measureText(tr).width>W-2*P-40&&ln){ls.push(ln);ln=w}else ln=tr});ls.push(ln);ls.forEach(l=>{y+=32;txt(l,22,400,'center','#7a6b76')})}
+  const cl=[ct&&'Tel. '+ct,fb&&'FB: '+fb].filter(Boolean);if(cl.length){x.font=`400 22px ${font}`;const one=cl.join('   ·   ');if(x.measureText(one).width<W-2*P-20){y+=32;txt(one,22,400,'center','#7a6b76')}else cl.forEach(l=>{y+=32;txt(l,22,400,'center','#7a6b76')})}
   y+=50;txt('RECEIPT',28,800,'center',C);y+=34;txt(rcNo(it)+'  ·  '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),22,400,'center','#7a6b76');
   dash();if(it.customer)row('Customer',it.customer);
   y+=40;txt('Item',26,400,'left','#7a6b76');wrap(it.title,30,700);
@@ -2439,12 +2448,19 @@ function rcDraw(){
   y+=70;const st=it.paid?'PAID ✓':'NOT YET PAID';x.font=`800 30px ${font}`;const sw=x.measureText(st).width+48;
   x.strokeStyle=it.paid?'#2e8b57':'#b3261e';x.lineWidth=4;x.strokeRect((W-sw)/2,y-36,sw,52);txt(st,30,800,'center',it.paid?'#2e8b57':'#b3261e');
   dash();y+=40;txt('Thank you for your order! ♡',26,700,'center');y+=32;txt('Made with Printella Planner',20,400,'center','#a596a1');y+=P;
-  const o=document.createElement('canvas');o.width=W;o.height=y;const ox=o.getContext('2d');ox.drawImage(c,0,0);
-  ox.fillStyle=C;ox.fillRect(0,0,W,14);ox.fillRect(0,y-14,W,14);ox.strokeStyle=C;ox.lineWidth=3;ox.strokeRect(18,30,W-36,y-60);rcCanvas=o;$('rcImg').src=o.toDataURL('image/png');
+  const H=y,M=44,T=16,o=document.createElement('canvas');o.width=W+2*M;o.height=H+2*M;const ox=o.getContext('2d');
+  const paper=()=>{ox.beginPath();ox.moveTo(M,M+T);for(let i=0,n=Math.round(W/(T*2));i<n;i++){const s=W/n;ox.lineTo(M+i*s+s/2,M);ox.lineTo(M+(i+1)*s,M+T)}
+    ox.lineTo(M+W,M+H-T);for(let i=0,n=Math.round(W/(T*2));i<n;i++){const s=W/n;ox.lineTo(M+W-i*s-s/2,M+H);ox.lineTo(M+W-(i+1)*s,M+H-T)}ox.closePath()};
+  ox.save();ox.shadowColor='rgba(60,30,50,.28)';ox.shadowBlur=30;ox.shadowOffsetX=6;ox.shadowOffsetY=16;paper();ox.fillStyle='#fff';ox.fill();ox.restore();
+  ox.save();paper();ox.clip();ox.drawImage(c,0,0,W,H,M,M,W,H);
+  const g=ox.createLinearGradient(M,0,M+W,0);g.addColorStop(0,'rgba(0,0,0,.05)');g.addColorStop(.08,'rgba(0,0,0,0)');g.addColorStop(.92,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.06)');ox.fillStyle=g;ox.fillRect(M,M,W,H);
+  ox.fillStyle=C;ox.fillRect(M,M,W,T+12);ox.fillRect(M,M+H-T-12,W,T+12);ox.restore();
+  ox.strokeStyle=C;ox.globalAlpha=.55;ox.lineWidth=2;ox.strokeRect(M+20,M+T+26,W-40,H-2*T-52);ox.globalAlpha=1;rcCanvas=o;$('rcImg').src=o.toDataURL('image/png');
 }
 /* Small PDF writer: one page with the receipt picture on it */
 function rcPdfBlob(){
-  const cv=rcCanvas,jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)img[i]=jpg.charCodeAt(i);
+  const cv=document.createElement('canvas');cv.width=rcCanvas.width;cv.height=rcCanvas.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(rcCanvas,0,0);
+  const jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)img[i]=jpg.charCodeAt(i);
   const pw=226.8+72,iw=226.8,ih=Math.round(iw*cv.height/cv.width);/* 80 mm wide receipt with 0.5in margins */
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
   const obj=(n,body,stream)=>{offs[n]=len;add(`${n} 0 obj\n${body}\n`);if(stream){add('stream\n');add(stream);add('\nendstream\n')}add('endobj\n')};
