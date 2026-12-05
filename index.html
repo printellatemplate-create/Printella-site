@@ -793,6 +793,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .meta{color:var(--muted);font-size:15px;margin:0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
 .price{font:700 22px/1 var(--ufont);white-space:nowrap}
+.onebar{margin:0 0 18px}
 .empty{padding:40px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:22px}
 </style>
 <section class="band" id="sec-templates" aria-labelledby="h-tpl">
@@ -813,6 +814,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="seg cats subcats" role="group" aria-label="More kinds" id="subSeg" hidden></div>
     <p class="perhint">Want a physical product made just for you? <button type="button" class="perlink" data-per aria-haspopup="dialog">✨ Order a personalized item</button></p>
     <p class="note"><span id="count" aria-live="polite"></span><span id="sampleNote" hidden> · Sample listings shown. Add your own in the admin panel.</span></p>
+    <p class="onebar" id="oneBar" hidden><button type="button" class="btn ghost" id="oneAll">← See all templates</button></p>
     <ul class="grid" id="grid"></ul>
   </div>
 </section>
@@ -1773,7 +1775,7 @@ const FIND_ICONS={
 
 /* ---- Templates + favorites ---- */
 const grid=$('grid'),count=$('count');
-let filter='all',cat='all',TEMPLATES=[];
+let filter='all',cat='all',TEMPLATES=[],wantTpl=null,oneTpl=null;
 const isPaid=t=>Number(t.price)>0;
 let favs=new Set();try{favs=new Set(JSON.parse(store.get('printella-favs')||'[]'))}catch(e){}
 let ALL_TPL=[],POPULAR=new Set(),REVIEWS=[];
@@ -1795,10 +1797,12 @@ function cardHTML(t){
 }
 function render(){
   const term='';
-  const list=TEMPLATES.filter(t=>(cat==='all'||inCat(t,cat))&&(filter==='all'||(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
+  const one=oneTpl&&TEMPLATES.find(t=>t.id===oneTpl);
+  $('oneBar').hidden=!one;
+  const list=one?[one]:TEMPLATES.filter(t=>(cat==='all'||inCat(t,cat))&&(filter==='all'||(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
   const empty=cat!=='all'&&!term&&filter==='all'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates here yet. Abangan, coming soon!':'New templates are coming soon!');
   grid.innerHTML=list.length?list.map(cardHTML).join(''):`<li class="empty">${empty}</li>`;
-  count.textContent=`Showing ${list.length} of ${TEMPLATES.length}`;
+  count.textContent=one?`Showing 1 of ${TEMPLATES.length} templates`:`Showing ${list.length} of ${TEMPLATES.length}`;
   $('favN').textContent=TEMPLATES.filter(t=>favs.has(t.id)).length;
   const featured=TEMPLATES.filter(t=>t.featured);
   const mixd=[...TEMPLATES.filter(t=>!isPaid(t)).slice(0,2),...TEMPLATES.filter(isPaid).slice(0,2)];
@@ -1806,7 +1810,7 @@ function render(){
   $('homeGrid').innerHTML=home.length?home.map(cardHTML).join(''):'<li class="empty">New templates are coming soon!</li>';
   if(HOOKS.render)HOOKS.render();
 }
-function setFilter(f){filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));render()}
+function setFilter(f){oneTpl=null;filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));render()}
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.f)));
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.go)));
 document.addEventListener('click',e=>{
@@ -1824,7 +1828,8 @@ const pages=[...document.querySelectorAll('.page')],ROUTES=pages.map(p=>p.datase
 let curRoute=null;
 function route(first){
   let h=decodeURIComponent(location.hash.slice(1));
-  if(h.startsWith('t-')){wantTpl=h.slice(2);h='templates';setTimeout(goTpl,first?0:60)}
+  if(h.startsWith('t-')){wantTpl=oneTpl=h.slice(2);h='templates';filter='all';cat='all';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f==='all')));if(ALL_TPL.length)render();setTimeout(goTpl,first?0:60)}
+  else if(oneTpl){oneTpl=null;wantTpl=null;if(ALL_TPL.length)render()}
   let r=h===''?'home':h;
   if(!ROUTES.includes(r))return;
   if(r==='planner'&&!plAllowed()){if(curRoute!=='home'){curRoute=null;r='home'}else return}
@@ -1840,13 +1845,12 @@ function route(first){
 }
 addEventListener('hashchange',()=>route(false));
 /* Link straight to one template: #t-<template id> (Copy link in the admin panel) */
-let wantTpl=null;
+$('oneAll').addEventListener('click',()=>{oneTpl=null;if(location.hash!=='#templates')history.replaceState(null,'',location.pathname+location.search+'#templates');render();grid.scrollIntoView({behavior:'smooth',block:'start'})});
 function goTpl(){
   if(!wantTpl||!ALL_TPL.length)return;
   const id=wantTpl;
-  if(!TEMPLATES.some(t=>t.id===id)){wantTpl=null;return}
   wantTpl=null;
-  if(filter!=='all'||cat!=='all'){filter='all';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f==='all')));setCat('all')}
+  if(!TEMPLATES.some(t=>t.id===id)){oneTpl=null;render();return}
   const el=[...grid.querySelectorAll('[data-tid]')].find(x=>x.dataset.tid===id);if(!el)return;
   el.scrollIntoView({behavior:'smooth',block:'center'});
   el.classList.add('tplhl');setTimeout(()=>el.classList.remove('tplhl'),2600);
@@ -2161,7 +2165,7 @@ function renderCats(){
   $('subSeg').setAttribute('aria-label',open?open.name+' kinds':'More kinds');
   $('subSeg').innerHTML=kids.length?[{id:open.id,name:'All '+open.name},...kids].map(c=>`<button type="button" data-catf="${esc(c.id)}" aria-pressed="${cat===c.id}">${esc(c.name)}</button>`).join(''):'';
 }
-function setCat(k){cat=k;render()}
+function setCat(k){oneTpl=null;cat=k;render()}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-cat]');if(a){setFilter('all');setCat(a.dataset.cat);return}
   const b=e.target.closest('[data-catf]');if(b)setCat(b.dataset.catf);
