@@ -783,6 +783,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .card{display:flex;flex-direction:column;background:var(--bg);transition:transform .25s}
 .card:nth-child(odd){transform:rotate(-1deg)}.card:nth-child(even){transform:rotate(1deg)}
 .card:hover{transform:rotate(0) translateY(-6px)}
+.card.tplhl{transform:rotate(0) scale(1.04);box-shadow:0 0 0 4px var(--deep),0 14px 30px var(--glow);transition:transform .3s,box-shadow .3s}
 .thumb{aspect-ratio:4/3;margin:14px 14px 0;border-radius:16px;background:var(--soft);display:grid;place-items:center;position:relative}
 .thumb svg{width:58%;height:80%}
 .tag{position:absolute;top:10px;right:10px;padding:3px 12px;border-radius:999px;font:700 14px var(--ufont);background:var(--paper);color:var(--ink)}
@@ -1785,7 +1786,7 @@ function rateOf(id){const r=REVIEWS.filter(x=>x.template_id===id);if(!r.length)r
 function cardHTML(t){
   const paid=isPaid(t),img=safeImg(t.image),price=esc(priceOf(t)),on=favs.has(t.id),rt=rateOf(t.id),pop=(settings.shop||{}).popular!==false&&POPULAR.has(t.id);
   const isNew=Date.now()-(typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0)<7*864e5;
-  return `<li class="card paper"><span class="tape" aria-hidden="true"></span>
+  return `<li class="card paper" data-tid="${esc(t.id)}"><span class="tape" aria-hidden="true"></span>
     <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}${pop?'<span class="poprib">Popular</span>':''}${onSale(t)?`<span class="salerib">${CURRENCY}${esc(Number(t.price)-priceOf(t))} off</span>`:''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</div>
     <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>${rt?`<span class="rate" aria-label="Rated ${rt.avg.toFixed(1)} out of 5 from ${rt.n} review${rt.n===1?'':'s'}"><b aria-hidden="true">★</b>${rt.avg.toFixed(1)} <span aria-hidden="true">(${rt.n})</span></span>`:''}
     <div class="row"><span class="price">${priceHTML(t)}</span>
@@ -1822,7 +1823,8 @@ document.addEventListener('click',e=>{
 const pages=[...document.querySelectorAll('.page')],ROUTES=pages.map(p=>p.dataset.route);
 let curRoute=null;
 function route(first){
-  const h=decodeURIComponent(location.hash.slice(1));
+  let h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('t-')){wantTpl=h.slice(2);h='templates';setTimeout(goTpl,first?0:60)}
   let r=h===''?'home':h;
   if(!ROUTES.includes(r))return;
   if(r==='planner'&&!plAllowed()){if(curRoute!=='home'){curRoute=null;r='home'}else return}
@@ -1837,6 +1839,18 @@ function route(first){
   if(cz.open)cz.open=false;
 }
 addEventListener('hashchange',()=>route(false));
+/* Link straight to one template: #t-<template id> (Copy link in the admin panel) */
+let wantTpl=null;
+function goTpl(){
+  if(!wantTpl||!ALL_TPL.length)return;
+  const id=wantTpl;
+  if(!TEMPLATES.some(t=>t.id===id)){wantTpl=null;return}
+  wantTpl=null;
+  if(filter!=='all'||cat!=='all'){filter='all';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f==='all')));setCat('all')}
+  const el=[...grid.querySelectorAll('[data-tid]')].find(x=>x.dataset.tid===id);if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.classList.add('tplhl');setTimeout(()=>el.classList.remove('tplhl'),2600);
+}
 route(true);
 
 /* ---- Finds ---- */
@@ -3014,7 +3028,7 @@ await connect(false);
 const demo=getMode()!=='live';
 $('sampleNote').hidden=!demo;$('findSample').hidden=!demo;
 watchSettings(s=>{settings=s;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings()});
-watch('templates',list=>{ALL_TPL=list;setTpls();render();loadPopular()},{publicOnly:true});
+watch('templates',list=>{ALL_TPL=list;setTpls();render();loadPopular();if(wantTpl)setTimeout(goTpl,60)},{publicOnly:true});
 watch('reviews',list=>{REVIEWS=list.filter(r=>!r.hidden);render()},{publicOnly:true});
 watch('finds',list=>{FINDS=list.filter(f=>!f.hidden);renderFinds()},{publicOnly:true});
 watch('notes',renderNotes,{publicOnly:true});

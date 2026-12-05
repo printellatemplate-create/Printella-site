@@ -946,7 +946,7 @@ function armDelete(btn,fn){
   btn.classList.add('armed');btn.textContent='Tap again to delete';
   setTimeout(()=>{btn.classList.remove('armed');btn.textContent='Delete'},3500);
 }
-const actBtns=(x,col)=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ${col==='reviews'&&x.hidden?'':'ghost '}sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?(col==='reviews'?'Approve':'Show'):'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
+const actBtns=(x,col)=>`<div class="acts">${col==='templates'?`<button class="btn sm" type="button" data-act="link" data-id="${esc(x.id)}">Copy link</button>`:''}<button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ${col==='reviews'&&x.hidden?'':'ghost '}sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?(col==='reviews'?'Approve':'Show'):'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
 function renderList(col){
   const term=$(`s-${col}`).value.trim().toLowerCase();
   const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.category,x.store,x.note,x.question,x.answer,x.caption,x.item,x.message]).toLowerCase().includes(term));
@@ -1000,7 +1000,12 @@ for(const col of ['templates','finds','notes','faqs','photos','orders','reviews'
     const b=e.target.closest('[data-act]');if(!b)return;
     const id=b.dataset.id,it=data[col].find(x=>x.id===id);if(!it)return;
     try{
-      if(b.dataset.act==='edit')editItem(col,id);
+      if(b.dataset.act==='link'){
+        const url=new URL('./',location.href).href+'#t-'+encodeURIComponent(id);
+        try{await navigator.clipboard.writeText(url);toast(it.hidden?'Link copied. This template is hidden, so turn it on (Show) before you post the link.':'Link copied! Paste it in your Facebook post.')}
+        catch(_){prompt('Copy this link:',url)}
+      }
+      else if(b.dataset.act==='edit')editItem(col,id);
       else if(b.dataset.act==='toggle'){await update(col,id,{hidden:!it.hidden});toast(col==='reviews'&&it.hidden?'Approved! The review is on your website.':col==='orders'?(it.hidden?'The buyer can see this order again.':'Hidden from "Check my order".'):(it.hidden?'Now showing on your website.':'Hidden from your website.'))}
       else if(b.dataset.act==='del')armDelete(b,async()=>{try{await remove(col,id);if(editing[col]===id)resetForm(col);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}});
     }catch(err){console.warn(err);toast(errText(err))}
