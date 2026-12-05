@@ -39,11 +39,28 @@ const DEFAULT_CONTENT = {
   footTagline: 'Print · Cut · Create'
 };
 
+/* Designs for the moving banner: [name, background, text color]. "var(--accent)" follows the visitor's chosen color. */
+const BANNER_DESIGNS = {
+  stripes: ['Pastel stripes', 'repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 10px,transparent 10px 20px),var(--accent)', 'var(--on-accent)'],
+  solid: ['Simple color', 'var(--accent)', 'var(--on-accent)'],
+  rainbow: ['Pastel rainbow', 'linear-gradient(90deg,#ffd1dc,#ffe3b8,#fff3b0,#d4f5d4,#cfe8ff,#e3d6ff,#ffd1dc)', '#4a2a3a'],
+  dots: ['Polka dots', 'radial-gradient(circle,rgba(255,255,255,.55) 3px,transparent 3.5px) 0 0/22px 22px,var(--accent)', 'var(--on-accent)'],
+  gingham: ['Gingham', 'linear-gradient(90deg,rgba(255,255,255,.35) 50%,transparent 50%) 0 0/22px 22px,linear-gradient(rgba(255,255,255,.35) 50%,transparent 50%) 0 0/22px 22px,var(--accent)', 'var(--on-accent)'],
+  candy: ['Pink candy', 'repeating-linear-gradient(-45deg,#ffd6e5 0 12px,#fff0f6 12px 24px)', '#6a1f45'],
+  sakura: ['Sakura hearts', 'radial-gradient(circle,#ffc2d6 2.5px,transparent 3px) 0 0/16px 16px,#ffe4ee', '#6a1f45'],
+  mint: ['Mint fresh', 'repeating-linear-gradient(90deg,#c8f1e0 0 18px,#dcf7ec 18px 36px)', '#1d4a3a'],
+  sunny: ['Sunny lemon', 'radial-gradient(circle,#fff 2px,transparent 2.5px) 0 0/18px 18px,linear-gradient(90deg,#fff1a6,#ffd9a0)', '#5a3d10'],
+  lavender: ['Lavender dream', 'linear-gradient(90deg,#e6dcff,#d6e6ff,#e6dcff)', '#2e2357'],
+  kraft: ['Kraft paper', 'repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 2px,transparent 2px 5px),#ead7b7', '#4a3420'],
+  night: ['Starry night', 'radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/26px 26px,radial-gradient(circle,#ffe9a0 1.4px,transparent 2px) 13px 9px/38px 38px,linear-gradient(90deg,#2b2350,#3d2f6b,#2b2350)', '#fff8e6'],
+  christmas: ['Christmas', 'repeating-linear-gradient(-45deg,#f9c9cd 0 12px,#fff6f6 12px 24px)', '#7a1520'],
+  holly: ['Holly green', 'radial-gradient(circle,#e8505b 2.5px,transparent 3px) 0 0/24px 24px,#2f7d5b', '#fffaf0']
+};
 const DEFAULT_SETTINGS = {
   messageLink: 'https://m.me/printellaprints',
   pageLink: 'https://www.facebook.com/printellaprints',
   announce: { title: 'Welcome to Printella!', text: 'Cute free and paid templates you can print, cut and create with. Follow our Facebook page so you never miss a new template.', btnText: 'See templates', btnLink: '#templates' },
-  banner: { show: true, label: 'Coming soon', items: ['New templates are on the way, abangan!', 'Follow our Facebook page so you never miss a new template'], style: 'scroll', speed: 'normal', link: '' },
+  banner: { show: true, label: 'Coming soon', items: ['New templates are on the way, abangan!', 'Follow our Facebook page so you never miss a new template'], style: 'scroll', speed: 'normal', link: '', design: 'stripes' },
   countdown: { show: true, title: 'Christmas templates drop in', date: '2026-12-20T20:00', link: '#templates' },
   freebie: { show: true, id: '', note: 'Our gift to you this week. Download it free!' },
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
@@ -308,7 +325,7 @@ function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u)
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
-  ADMIN_EMAIL, DEFAULT_SETTINGS, DEFAULT_CONTENT, DEFAULT_FAQS,
+  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg

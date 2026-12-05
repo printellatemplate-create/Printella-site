@@ -15,7 +15,7 @@
    PICTURE: the working lists and forms themselves.
    COLOUR+TYPE: Printella teal, white paper, gingham ground; Cherry Bomb One titles, Quicksand labels, Nunito text.
    LAYOUT: top bar, tab row, then form beside list; stacks on phones. */
-:root{--bg:#ebf8f5;--paper:#fff;--ink:#17332f;--muted:#456a64;--accent:#86d8cb;--soft:#cdefe9;--line:#ade2d9;--deep:#4aa8a0;--warn:#fff4c9;--danger:#b3261e;--glow:rgba(23,51,47,.12);color-scheme:light}
+:root{--bg:#ebf8f5;--paper:#fff;--ink:#17332f;--muted:#456a64;--accent:#86d8cb;--on-accent:#17332f;--soft:#cdefe9;--line:#ade2d9;--deep:#4aa8a0;--warn:#fff4c9;--danger:#b3261e;--glow:rgba(23,51,47,.12);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(90deg,rgba(134,216,203,.12) 50%,transparent 50%),linear-gradient(rgba(134,216,203,.12) 50%,transparent 50%);background-size:36px 36px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
 h1,h2{font-family:"Cherry Bomb One",Quicksand,sans-serif;font-weight:400;line-height:1.15;margin:0 0 .4em}
@@ -149,6 +149,16 @@ textarea.field{min-height:90px;resize:vertical}
 .upl .row:has(input:focus-visible) label{outline:3px dashed var(--deep);outline-offset:3px}
 .faq-a{white-space:pre-line}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
+.bdz{border:0;margin:0;padding:0}
+.bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bdgrid label{position:relative;cursor:pointer}
+.bdgrid input{position:absolute;opacity:0}
+.bdgrid span{display:grid;gap:6px;padding:6px;border-radius:14px;border:2px solid var(--line);font:700 13px Quicksand,Nunito,sans-serif;text-align:center;background:#fff}
+.bdgrid i{display:block;height:28px;border-radius:9px}
+.bdgrid input:checked+span{border-color:var(--deep);box-shadow:0 0 0 2px var(--deep)}
+.bdgrid input:focus-visible+span{outline:3px dashed var(--deep);outline-offset:2px}
+.bprev{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 14px;border-radius:14px;font:700 16px Quicksand,Nunito,sans-serif;overflow:hidden;white-space:nowrap}
+.bpb{flex:none;padding:4px 12px;border-radius:999px;background:#fff;color:#3a2a33;font-size:14px}
 </style>
 <main id="dash" class="wrap" hidden>
   <div class="tabs" role="tablist" aria-label="Admin sections">
@@ -260,6 +270,8 @@ textarea.field{min-height:90px;resize:vertical}
         <div><label class="lbl" for="bLink">Tapping the banner goes to</label><select class="field" id="bLink"><option value="">Nowhere (just text)</option><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
       </div>
       <div id="bCustomWrap" hidden><label class="lbl" for="bCustom">Link</label><input class="field" id="bCustom" type="url" placeholder="https://…"></div>
+      <fieldset class="bdz"><legend class="lbl">Banner design</legend><div class="bdgrid" id="bDesigns"></div></fieldset>
+      <div><span class="lbl">Preview</span><div class="bprev" id="bPrev"><span class="bpb" id="bPrevTag">Coming soon</span><span id="bPrevText">New templates are on the way, abangan!</span></div><p class="hint">Designs that use your website color follow the color each visitor picks.</p></div>
       <div><label class="lbl" for="bItems">Messages (one per line)</label><textarea class="field" id="bItems" maxlength="1200" placeholder="Christmas planner, abangan this December!&#10;New wedding invitation set coming soon&#10;Free calendar 2027 next week"></textarea><p class="hint">Each line is one message. Up to 12 lines.</p></div>
       <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div><label class="lbl" for="bStyle">How it moves</label><select class="field" id="bStyle"><option value="scroll">Scrolls across (ticker)</option><option value="slide">Slides in one at a time</option></select></div>
@@ -507,7 +519,7 @@ function renderNotes(){
   $('l-notes').innerHTML=data.notes.length?data.notes.map(n=>{
     const ms=typeof n.createdAt==='number'?n.createdAt:Date.parse(n.createdAt);
     const when=ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'';
-    return `<li class="item note-item${n.hidden?' off':''}"><div><blockquote>${esc(n.message)}</blockquote><p>${n.hidden?'<span class="pill hid">Hidden</span>':''}${esc({paper:'Washi paper',sticky:'Sticky note',letter:'Love letter',cloud:'Cloud',heart:'Hearts',star:'Starry'}[n.style]||'Washi paper')} card · ${esc(when)}</p></div>
+    return `<li class="item note-item${n.hidden?' off':''}"><div><blockquote>${esc(n.message)}</blockquote><p>${n.hidden?'<span class="pill hid">Hidden</span>':''}${n.name?'<b>@'+esc(String(n.name).replace(/^@+/,''))+'</b> · ':''}${esc({paper:'Washi paper',sticky:'Sticky note',letter:'Love letter',cloud:'Cloud',heart:'Hearts',star:'Starry'}[n.style]||'Washi paper')} card · ${esc(when)}</p></div>
     <div class="acts"><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(n.id)}">${n.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(n.id)}">Delete</button></div></li>`;
   }).join(''):'<li class="empty">No thank-you notes yet. They show up here as soon as buyers post them.</li>';
 }
@@ -576,13 +588,21 @@ function showQr(i){const u=safeImg(payQr[i]);$(`pm${i}q-pv`).innerHTML=u?`<img s
 $('payGrid').addEventListener('click',e=>{const b=e.target.closest('[data-qx]');if(b){payQr[+b.dataset.qx]='';showQr(+b.dataset.qx)}});
 $('aLink').addEventListener('change',()=>{$('aCustomWrap').hidden=$('aLink').value!=='custom'});
 $('bLink').addEventListener('change',()=>{$('bCustomWrap').hidden=$('bLink').value!=='custom'});
+$('bDesigns').innerHTML=Object.entries(P.BANNER_DESIGNS).map(([id,[name,bg]])=>`<label><input type="radio" name="bdesign" value="${id}"><span><i style="background:${bg}"></i>${name}</span></label>`).join('');
+function bannerPreview(){
+  const id=(document.querySelector('input[name=bdesign]:checked')||{}).value||'stripes',d=P.BANNER_DESIGNS[id];
+  $('bPrev').style.background=d[1];$('bPrev').style.color=d[2];
+  $('bPrevTag').textContent=$('bLabel').value.trim()||'Coming soon';$('bPrevTag').hidden=!$('bLabel').value.trim();
+  $('bPrevText').textContent='✦ '+($('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).join('   ✦ ')||'Your message here');
+}
+['bDesigns','bLabel','bItems'].forEach(id=>{$(id).addEventListener('input',bannerPreview);$(id).addEventListener('change',bannerPreview)});
 $('banForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const bsel=$('bLink').value,bcustom=$('bCustom').value.trim();
   if(bsel==='custom'&&bcustom&&safeUrl(bcustom)==='#'){toast('Banner link must start with https://');return}
   const items=$('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);
   if($('bShow').checked&&!items.length){toast('Write at least one message for the banner.');$('bItems').focus();return}
-  const banner={show:$('bShow').checked,label:$('bLabel').value.trim(),items,style:$('bStyle').value,speed:$('bSpeed').value,link:bsel==='custom'?bcustom:bsel};
+  const banner={show:$('bShow').checked,label:$('bLabel').value.trim(),items,style:$('bStyle').value,speed:$('bSpeed').value,link:bsel==='custom'?bcustom:bsel,design:(document.querySelector('input[name=bdesign]:checked')||{}).value||'stripes'};
   const btn=e.submitter||$('banForm').querySelector('[type=submit]');btn.disabled=true;
   try{await saveSettings({banner});toast(getMode()==='live'?(banner.show?'Saved! The banner is now on your website.':'Saved! The banner is hidden.'):'Saved for this preview only (demo mode).')}
   catch(err){console.warn(err);toast(errText(err))}
@@ -678,7 +698,7 @@ function startDash(){
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
-  const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';
+  const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
   fillExtras(s);
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
