@@ -156,6 +156,8 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-finds" aria-controls="p-finds" aria-selected="false">Printella Finds<span class="count" id="c-finds">0</span></button>
     <button role="tab" id="t-notes" aria-controls="p-notes" aria-selected="false">Thank-you notes<span class="count" id="c-notes">0</span></button>
     <button role="tab" id="t-faqs" aria-controls="p-faqs" aria-selected="false">FAQ<span class="count" id="c-faqs">0</span></button>
+    <button role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false">Customer photos<span class="count" id="c-photos">0</span></button>
+    <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
     <button role="tab" id="t-banner" aria-controls="p-banner" aria-selected="false">Moving banner<span class="count" id="c-banner">Off</span></button>
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
@@ -180,6 +182,44 @@ textarea.field{min-height:90px;resize:vertical}
         <ul class="items" id="l-finds"></ul>
       </div>
     </div>
+  </section>
+
+  <section class="panel" id="p-photos" role="tabpanel" aria-labelledby="t-photos" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-photos-title">Add a customer photo</h2><p class="hint" style="margin:0 0 12px">Buyers send you photos of their printed templates on Messenger. Add the ones you like here and they show on the Home page in polaroid frames. Ask the buyer first before posting their photo.</p><form id="f-photos" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Photo wall</h2><label class="sr" for="s-photos">Search photos</label><input class="field" id="s-photos" type="search" placeholder="Search…"></div>
+        <ul class="items" id="l-photos"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-extras" role="tabpanel" aria-labelledby="t-extras" hidden>
+    <form class="setcard paper" id="cdForm" novalidate>
+      <div><h2>Countdown timer</h2><p class="hint" style="margin:0">Shows a ticking countdown on the Home page, like "Christmas templates drop in 3 days 4 hours". It hides by itself when the time comes.</p></div>
+      <label class="chk"><input type="checkbox" id="cdShow"> Show the countdown</label>
+      <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><label class="lbl" for="cdTitle">Title</label><input class="field" id="cdTitle" maxlength="60" placeholder="Christmas templates drop in"></div>
+        <div><label class="lbl" for="cdDate">Date and time (Philippine time)</label><input class="field" id="cdDate" type="datetime-local"></div>
+      </div>
+      <div><label class="lbl" for="cdLink">Button goes to</label><select class="field" id="cdLink"><option value="">No button</option><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option></select></div>
+      <div><button class="btn" type="submit">Save countdown</button></div>
+    </form>
+    <form class="setcard paper" id="fwForm" novalidate style="margin-top:24px">
+      <div><h2>Freebie of the week</h2><p class="hint" style="margin:0">A big highlighted card on the Home page for one free template.</p></div>
+      <label class="chk"><input type="checkbox" id="fwShow"> Show the freebie of the week</label>
+      <div><label class="lbl" for="fwId">Which free template?</label><select class="field" id="fwId"></select><p class="hint">Only free templates (price 0) are listed. "Pick for me" uses your newest free template.</p></div>
+      <div><label class="lbl" for="fwNote">Short message</label><input class="field" id="fwNote" maxlength="120" placeholder="Our gift to you this week. Download it free!"></div>
+      <div><button class="btn" type="submit">Save freebie</button></div>
+    </form>
+    <form class="setcard paper" id="plForm" novalidate style="margin-top:24px">
+      <div><h2>Template request poll</h2><p class="hint" style="margin:0">Visitors vote on the next free template. Each browser can vote once per poll.</p></div>
+      <label class="chk"><input type="checkbox" id="plShow"> Show the poll</label>
+      <div><label class="lbl" for="plQ">Question</label><input class="field" id="plQ" maxlength="100" placeholder="What free template should we make next?"></div>
+      <div><label class="lbl" for="plOpts">Choices (one per line, 2 to 6)</label><textarea class="field" id="plOpts" maxlength="400"></textarea></div>
+      <div><span class="lbl">Votes so far</span><ul id="plRes" style="margin:0;padding-left:20px"></ul></div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Save poll</button><button class="btn ghost sm" type="button" id="plNew">Start a new poll (votes back to 0)</button></div>
+    </form>
   </section>
 
   <section class="panel" id="p-notes" role="tabpanel" aria-labelledby="t-notes" hidden>
@@ -292,7 +332,7 @@ const FIELDS={
     {k:'link',label:'Template link',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: this stays private to you, and buyers see your payment details instead.'},
     {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. The link above fills in by itself.'},
     {k:'image',label:'Preview image',type:'image'},
-    {k:'kind',label:'Drawing to show if there is no image',type:'select',opts:[['planner','Planner'],['card','Card / invitation'],['social','Social media post'],['list','Checklist'],['kit','Bundle / kit']]},
+    {k:'kind',label:'Category',type:'select',hint:'Used for the category bubbles on the Home page, and for the drawing when there is no image.',opts:[['planner','Planner'],['card','Invitation / card'],['social','Social media'],['list','Checklist'],['kit','Business kit / bundle']]},
     {k:'featured',label:'Show on Home page (featured)',type:'check'},
     {k:'hidden',label:'Hide from website',type:'check'}
   ],
@@ -311,13 +351,18 @@ const FIELDS={
     {k:'answer',label:'Answer',type:'textarea',req:true,max:1500,ph:'Most templates work with a free Canva account.',hint:'Put words in [square brackets] to turn them into a "message us on Messenger" link.'},
     {k:'sort',label:'Order number',type:'number',hint:'1 shows first. Questions with the same number keep their adding order.'},
     {k:'hidden',label:'Hide from website',type:'check'}
+  ],
+  photos:[
+    {k:'image',label:'Photo *',type:'image'},
+    {k:'caption',label:'Caption (optional)',type:'text',max:120,ph:'Printed birthday invites by Ana ♡'},
+    {k:'hidden',label:'Hide from website',type:'check'}
   ]
 };
-const TITLES={templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
-const LISTS=['templates','finds','faqs'];
-const data={templates:[],finds:[],notes:[],faqs:[]};
-const editing={templates:null,finds:null,faqs:null};
-const images={templates:'',finds:''};
+const TITLES={photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
+const LISTS=['templates','finds','faqs','photos'];
+const data={templates:[],finds:[],notes:[],faqs:[],photos:[]};
+const editing={templates:null,finds:null,faqs:null,photos:null};
+const images={templates:'',finds:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
@@ -415,6 +460,7 @@ async function saveItem(col){
     if(d.req&&!out[d.k]){err.textContent=`Please fill in "${d.label}".`;el.focus();return}
     if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'){err.textContent='Links must start with https://';el.focus();return}
   }
+  if(col==='photos'&&!out.image){err.textContent='Please choose a photo.';return}
   err.textContent='';const btn=$(`${col}-save`);btn.disabled=true;
   try{
     if('image' in out)out.image=await toStored(out.image,col);
@@ -434,12 +480,17 @@ function armDelete(btn,fn){
 const actBtns=x=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
 function renderList(col){
   const term=$(`s-${col}`).value.trim().toLowerCase();
-  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer]).toLowerCase().includes(term));
+  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer,x.caption]).toLowerCase().includes(term));
   $(`c-${col}`).textContent=data[col].length;
   if(col==='faqs'){
     $('seedWrap').hidden=data.faqs.length>0;
     $('l-faqs').innerHTML=list.length?list.map(x=>`<li class="item note-item${x.hidden?' off':''}"><div><h3>${esc(x.question)}</h3><p class="faq-a">${x.hidden?'<span class="pill hid">Hidden</span>':''}<span class="pill">#${esc(x.sort??0)}</span>${esc(x.answer)}</p></div>${actBtns(x)}</li>`).join('')
       :`<li class="empty">${data.faqs.length?'Nothing matches that search.':'No questions yet. Add one with the form, or tap "Add the starter questions".'}</li>`;
+    return;
+  }
+  if(col==='photos'){
+    $('l-photos').innerHTML=list.length?list.map(x=>{const img=safeImg(x.image);return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:'No photo'}</div><div><h3>${esc(x.caption||'(no caption)')}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}</p></div>${actBtns(x)}</li>`}).join('')
+      :`<li class="empty">${data.photos.length?'Nothing matches that search.':'No photos yet. Add your first one with the form.'}</li>`;
     return;
   }
   $(`l-${col}`).innerHTML=list.length?list.map(x=>{
@@ -460,7 +511,7 @@ function renderNotes(){
     <div class="acts"><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(n.id)}">${n.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(n.id)}">Delete</button></div></li>`;
   }).join(''):'<li class="empty">No thank-you notes yet. They show up here as soon as buyers post them.</li>';
 }
-for(const col of ['templates','finds','notes','faqs']){
+for(const col of ['templates','finds','notes','faqs','photos']){
   $(`l-${col}`).addEventListener('click',async e=>{
     const b=e.target.closest('[data-act]');if(!b)return;
     const id=b.dataset.id,it=data[col].find(x=>x.id===id);if(!it)return;
@@ -555,6 +606,54 @@ $('setForm').addEventListener('submit',async e=>{
   btn.disabled=false;
 });
 
+/* ---- Home extras: countdown, freebie, poll ---- */
+let extras={countdown:DEFAULT_SETTINGS.countdown,freebie:DEFAULT_SETTINGS.freebie,poll:DEFAULT_SETTINGS.poll};
+function fillFreebie(){
+  const free=data.templates.filter(t=>!(Number(t.price)>0));
+  const cur=extras.freebie.id||'';
+  $('fwId').innerHTML='<option value="">Pick for me (newest free template)</option>'+free.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.hidden?' (hidden)':''}</option>`).join('');
+  $('fwId').value=free.some(t=>t.id===cur)?cur:'';
+}
+async function showVotes(){
+  const pl=extras.poll,opts=(pl.options||[]);
+  let c={};try{c=await P.pollCounts(pl.id)}catch(e){console.warn(e)}
+  const total=Object.values(c).reduce((a,b)=>a+b,0);
+  $('plRes').innerHTML=opts.length?opts.map((o,i)=>`<li>${esc(o)}: <b>${c[i]||0}</b></li>`).join('')+`<li style="list-style:none;margin-left:-20px" class="hint">${total} vote${total===1?'':'s'} in total</li>`:'<li>No choices yet.</li>';
+}
+function fillExtras(s){
+  extras={countdown:s.countdown,freebie:s.freebie,poll:s.poll};
+  $('cdShow').checked=!!s.countdown.show;$('cdTitle').value=s.countdown.title||'';$('cdDate').value=String(s.countdown.date||'').slice(0,16);
+  $('cdLink').value=[...$('cdLink').options].some(o=>o.value===(s.countdown.link||''))?(s.countdown.link||''):'';
+  $('fwShow').checked=!!s.freebie.show;$('fwNote').value=s.freebie.note||'';fillFreebie();
+  $('plShow').checked=!!s.poll.show;$('plQ').value=s.poll.question||'';$('plOpts').value=(s.poll.options||[]).join('\n');showVotes();
+}
+const saved=msg=>toast(getMode()==='live'?msg:'Saved for this preview only (demo mode).');
+$('cdForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('cdShow').checked&&!$('cdDate').value){toast('Please pick a date and time.');$('cdDate').focus();return}
+  try{await saveSettings({countdown:{show:$('cdShow').checked,title:$('cdTitle').value.trim(),date:$('cdDate').value,link:$('cdLink').value}});saved('Saved! The countdown is updated.')}catch(err){console.warn(err);toast(errText(err))}
+});
+$('fwForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await saveSettings({freebie:{show:$('fwShow').checked,id:$('fwId').value,note:$('fwNote').value.trim()}});saved('Saved! The freebie of the week is updated.')}catch(err){console.warn(err);toast(errText(err))}
+});
+function pollFromForm(id){
+  const options=$('plOpts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6);
+  return{show:$('plShow').checked,id,question:$('plQ').value.trim()||'What free template should we make next?',options};
+}
+$('plForm').addEventListener('submit',async e=>{
+  e.preventDefault();const pl=pollFromForm(extras.poll.id||'poll-1');
+  if(pl.options.length<2){toast('Please write at least 2 choices, one per line.');$('plOpts').focus();return}
+  try{await saveSettings({poll:pl});saved('Saved! The poll is updated.')}catch(err){console.warn(err);toast(errText(err))}
+});
+$('plNew').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  if(!b.classList.contains('armed')){b.classList.add('armed');const t=b.textContent;b.textContent='Tap again to start a new poll';setTimeout(()=>{b.classList.remove('armed');b.textContent=t},3500);return}
+  const pl=pollFromForm('poll-'+Date.now().toString(36));
+  if(pl.options.length<2){toast('Please write at least 2 choices, one per line.');return}
+  try{await saveSettings({poll:pl});saved('New poll started. Votes are back to 0.')}catch(err){console.warn(err);toast(errText(err))}
+});
+
 /* ---- Tabs ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function selectTab(name){
@@ -573,13 +672,15 @@ let started=false;
 function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
-  watch('templates',l=>{data.templates=l;renderList('templates')});
+  watch('templates',l=>{data.templates=l;renderList('templates');fillFreebie()});
   watch('finds',l=>{data.finds=l;renderList('finds')});
+  watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
+  fillExtras(s);
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
 }
 await connect();

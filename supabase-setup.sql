@@ -145,3 +145,43 @@ create policy "printella admin delete" on storage.objects for delete to authenti
 -- ---------- Your admin email (CHANGE THIS) ----------
 insert into public.admins (email) values ('YOUR-EMAIL@gmail.com')
 on conflict (email) do nothing;
+-- ---------- Customer photos wall and template poll ----------
+create table if not exists public.photos (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  image text not null default '',
+  caption text not null default '' check (char_length(caption) <= 120),
+  hidden boolean not null default false
+);
+alter table public.photos enable row level security;
+drop policy if exists "public reads shown photos" on public.photos;
+create policy "public reads shown photos" on public.photos for select using (hidden = false or (select private.is_admin()));
+drop policy if exists "admin manages photos" on public.photos;
+create policy "admin manages photos" on public.photos for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+
+-- Poll votes: anyone can vote, nobody but the admin can read single votes; totals come from poll_counts().
+create table if not exists public.poll_votes (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  poll text not null check (char_length(poll) between 1 and 40),
+  choice int not null check (choice between 0 and 5)
+);
+create index if not exists poll_votes_poll_idx on public.poll_votes (poll);
+alter table public.poll_votes enable row level security;
+drop policy if exists "visitors vote" on public.poll_votes;
+create policy "visitors vote" on public.poll_votes for insert to anon, authenticated with check (true);
+drop policy if exists "admin manages votes" on public.poll_votes;
+create policy "admin manages votes" on public.poll_votes for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create or replace function public.poll_counts(p text)
+returns table (choice int, votes bigint)
+language sql stable security definer set search_path = ''
+as $$ select v.choice, count(*) from public.poll_votes v where v.poll = p group by v.choice $$;
+revoke all on function public.poll_counts(text) from public;
+grant execute on function public.poll_counts(text) to anon, authenticated;
+
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'photos') then
+    alter publication supabase_realtime add table public.photos;
+  end if;
+end $$;
