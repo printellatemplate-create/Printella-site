@@ -90,6 +90,7 @@ const DEFAULT_SETTINGS = {
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
   shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Get an email when we add new templates, products, freebies and sales.', reviewsShow: true, orderShow: true },
   promos: { show: true, items: [] },
+  planner: { show: false, title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. Kindly message us so we can give you a code. It\'s all free, and it\'s just for you.' },
   bundles: { show: true, items: [] },
   tips: {
     show: true,
@@ -148,9 +149,10 @@ const SAMPLE = {
   reviews: [],
   subscribers: [],
   custom_requests: [],
-  campaigns: []
+  campaigns: [],
+  planner_users: []
 };
-const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns'];
+const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
@@ -162,6 +164,7 @@ const COLS = {
   reviews: ['template_id', 'name', 'stars', 'message', 'hidden'],
   subscribers: ['contact', 'hidden', 'unsubscribed'],
   campaigns: ['subject', 'data', 'html', 'status', 'hidden'],
+  planner_users: ['name', 'email', 'code', 'active', 'hidden'],
   custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden']
 };
 
@@ -269,6 +272,7 @@ function mergeSettings(s) {
     poll: { ...DEFAULT_SETTINGS.poll, ...(s.poll || {}) },
     shop: { ...DEFAULT_SETTINGS.shop, ...(s.shop || {}) },
     promos: { ...DEFAULT_SETTINGS.promos, ...(s.promos || {}) },
+    planner: { ...DEFAULT_SETTINGS.planner, ...(s.planner || {}) },
     bundles: { ...DEFAULT_SETTINGS.bundles, ...(s.bundles || {}) },
     tips: { ...DEFAULT_SETTINGS.tips, ...(s.tips || {}), items: (s.tips && Array.isArray(s.tips.items)) ? s.tips.items : DEFAULT_SETTINGS.tips.items },
     payMethods: (Array.isArray(s.payMethods) && s.payMethods.length) ? s.payMethods : DEFAULT_SETTINGS.payMethods,
@@ -379,6 +383,48 @@ async function trackVisit(row) {
   const { error } = await sb.from('visits').insert(row);
   if (error) console.warn('Printella: visit not counted', error);
 }
+/* Planner: each small-business printer opens their own plans with a private code from the admin.
+   The plans are only reachable through these functions with the right code. */
+const memPlans = {};
+const planErr = e => { const m = String((e && e.message) || e || ''); return new Error(/too_many/.test(m) ? 'too_many' : /bad_code/.test(m) ? 'bad_code' : m || 'failed'); };
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function demoPlanUser(code) {
+  const k = normCode(code);
+  if (k === 'PLANDEMO2026') return { id: 'demo', name: 'Demo shop' };
+  return mem.planner_users.find(u => u.active !== false && normCode(u.code) === k) || null;
+}
+async function plannerOpen(code) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_open', { p_code: String(code || '') });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  return { name: u.name, items: clone(memPlans[u.id] || []) };
+}
+async function plannerSave(code, item) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_save', { p_code: String(code || ''), p_item: item });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return data.id;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  const list = memPlans[u.id] = memPlans[u.id] || [];
+  const i = item.id ? list.findIndex(x => x.id === item.id) : -1;
+  if (i >= 0) { list[i] = clone(item); return item.id; }
+  const id = 'plan' + idn++; list.push({ ...clone(item), id }); return id;
+}
+async function plannerDelete(code, id) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc('planner_delete', { p_code: String(code || ''), p_id: id });
+    if (error) throw planErr(error); if (data && data.error) throw planErr(data.error); return;
+  }
+  const u = demoPlanUser(code); if (!u) throw new Error('bad_code');
+  memPlans[u.id] = (memPlans[u.id] || []).filter(x => x.id !== id);
+}
+/* Admin: how many plans each person saved (not what they wrote). */
+async function plannerCounts() {
+  if (mode !== 'live') { const o = {}; for (const k in memPlans) o[k] = memPlans[k].length; return o; }
+  const { data, error } = await sb.rpc('planner_counts'); if (error) throw error; return data || {};
+}
 /* Email campaigns: talks to the send-email function (Resend). Admin only. */
 async function emailAction(action, body) {
   if (mode !== 'live') throw new Error('Sending emails works once your site is connected to Supabase.');
@@ -443,7 +489,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, DEFAULT_CONTENT, DEFAULT_FAQS,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerCounts, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg
 };
 })();

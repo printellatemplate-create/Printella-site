@@ -83,5 +83,12 @@ Facebook links, payment accounts and QR codes.
 - Leaked password protection needs a paid Supabase plan, so it is off.
 - Hosting: GitHub Pages serves the `gh-pages` branch at https://printellatemplate-create.github.io/Printella-site/ (admin: `/admin.html`). The 18-check test also passed on that live address. To update the website, change the files on the `gh-pages` branch.
 
+## Planner (December 2026)
+- Free private planner for small-business printers at `#planner` (calendar, plans with customer, pieces, work day, deadline, status, price, paid, notes, color, "Add to my phone calendar" .ics download).
+- Hidden from customers until admin > 🗓️ Planner codes > "Show the Planner on my website" is on (`settings.planner.show`). The owner's own devices (`printella-is-admin`) can always preview it.
+- Admin creates one code per person/email (`PLAN-XXXX-XXXX`, random, no look-alike letters), can copy it, copy a Messenger message, email it (send-email action `planner_code`), turn it off, make a new code, or delete (deletes their plans).
+- Plans live in `planner_items`, which nobody reads directly: only `planner_open/save/delete(code, ...)` functions. Admin only sees counts (`planner_counts`). Wrong codes are rate limited (`private.planner_attempts`).
+- The email function source is kept in `supabase/functions/send-email/index.ts` (the Resend key is only in Supabase secrets).
+
 ## Still to do
 - Nothing required. Optional: leaked password protection (needs a paid Supabase plan).

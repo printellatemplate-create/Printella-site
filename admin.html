@@ -128,6 +128,20 @@ textarea.field{min-height:90px;resize:vertical}
 .reqf{display:flex;gap:6px;flex-wrap:wrap}
 .reqf button{min-height:38px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
 .reqf button[aria-pressed=true]{background:var(--soft);border-color:var(--deep)}
+.plnset,.plnnew{display:grid;gap:12px;padding:16px;border-radius:18px;background:var(--bg)}
+.plnnew h3{margin:0;font-size:18px}
+.plnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.plnrow{grid-template-columns:1fr}}
+.plnacts{display:flex;flex-wrap:wrap;gap:8px}
+.plnnote{margin:-6px 2px 0;font-size:13px;font-weight:700}
+.plnnote.off{color:#8a5a00}.plnnote.on{color:var(--deep)}
+.pln{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--bg);border-left:6px solid var(--accent)}
+.pln.off{border-left-color:var(--line);opacity:.75}
+.pln h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.pln .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.pln .meta span{padding:2px 10px;border-radius:999px;background:var(--paper);font-weight:700}
+.plncode{font:800 20px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;user-select:all}
+.pln .acts{display:flex;flex-wrap:wrap;gap:6px}
 .req{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--bg);border-left:6px solid var(--accent)}
 .req.st-talking{border-left-color:#f0b429}.req.st-done{border-left-color:var(--line);opacity:.8}
 .req h3{margin:0;font-size:18px;overflow-wrap:anywhere}
@@ -290,6 +304,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-reqs" aria-controls="p-reqs" aria-selected="false">Personalize<span class="count" id="c-reqs">0</span></button>
     <button role="tab" id="t-reviews" aria-controls="p-reviews" aria-selected="false">Reviews<span class="count" id="c-reviews">0</span></button>
     <button role="tab" id="t-email" aria-controls="p-email" aria-selected="false">📧 Email<span class="count" id="c-email">0</span></button>
+    <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false">🗓️ Planner codes<span class="count" id="c-plan">0</span></button>
     <button role="tab" id="t-subs" aria-controls="p-subs" aria-selected="false">Mailing list<span class="count" id="c-subs">0</span></button>
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
     <button role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop tools</button>
@@ -366,6 +381,30 @@ textarea.field{min-height:90px;resize:vertical}
       <div><h2>Personalize requests</h2><p class="hint" style="margin:0">Orders for personalized <b>physical products</b> from the <b>✨ Personalize</b> form on your website. Tap <b>Message them</b> to open their Facebook or Messenger, then set the status so you know where you are. The number on the tab counts the new ones.</p></div>
       <div class="reqf" role="group" aria-label="Show requests"><button type="button" data-rqf="open" aria-pressed="true">To do</button><button type="button" data-rqf="done" aria-pressed="false">Done</button><button type="button" data-rqf="all" aria-pressed="false">All</button></div>
       <ul class="items" id="l-reqs"></ul>
+    </div>
+  </section>
+
+  <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+    <div class="setcard paper" style="max-width:900px">
+      <div><h2>🗓️ Planner codes</h2><p class="hint" style="margin:0">A free, private planner for small-business printers. Each person gets their own code to save their plans, projects and orders. You only see their name and how many plans they saved here, not what they wrote.</p></div>
+      <form class="plnset" id="plnSet" novalidate>
+        <label class="chk"><input type="checkbox" id="plnShow"> Show the Planner on my website</label>
+        <p class="plnnote" id="plnState"></p>
+        <div><label class="lbl" for="plnTitle">Page title</label><input class="field" id="plnTitle" maxlength="60"></div>
+        <div><label class="lbl" for="plnText">Message for people without a code</label><textarea class="field" id="plnText" maxlength="400" rows="3"></textarea></div>
+        <div class="plnacts"><button class="btn" type="submit">Save</button><a class="btn ghost" href="./#planner" target="_blank" rel="noopener">👀 Open the Planner page</a></div>
+      </form>
+      <form class="plnnew" id="plnNew" novalidate>
+        <h3>Give someone a code</h3>
+        <div class="plnrow">
+          <div><label class="lbl" for="plnName">Name or shop name</label><input class="field" id="plnName" maxlength="60" placeholder="Ana's Prints"></div>
+          <div><label class="lbl" for="plnEmail">Email (optional, one code per email)</label><input class="field" id="plnEmail" type="email" maxlength="120" placeholder="ana@email.com"></div>
+        </div>
+        <button class="btn" type="submit" id="plnCreate">✨ Create code</button>
+        <p class="hint" id="plnMsg" role="status"></p>
+      </form>
+      <div><label class="lbl" for="plnFind">Find a person</label><input class="field" id="plnFind" type="search" placeholder="Type a name, email or code"></div>
+      <ul class="items" id="l-plan"></ul>
     </div>
   </section>
 
@@ -701,7 +740,7 @@ const FIELDS={
 };
 const TITLES={orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews'];
-const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[]};
+const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[]};
 const editing={templates:null,finds:null,faqs:null,photos:null,orders:null,reviews:null};
 const images={templates:'',finds:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
@@ -1226,6 +1265,73 @@ $('l-reqs').addEventListener('click',async e=>{
   remove('custom_requests',b.dataset.rdel).then(()=>toast('Request deleted.')).catch(err=>{console.warn(err);toast(errText(err))});
 });
 
+/* ---- Planner codes ---- */
+const PLN_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function plnNewCode(){const r=new Uint32Array(8);crypto.getRandomValues(r);const s=[...r].map(n=>PLN_ABC[n%PLN_ABC.length]).join('');return `PLAN-${s.slice(0,4)}-${s.slice(4)}`}
+let plnCounts={},plnCountT=0,plnSettings={};
+const plnMsgFor=u=>`Hi${u.name?' '+u.name:''}! ♡ Here's your own Printella Planner code: ${u.code}\n\nOpen https://printellatemplate.site/#planner and type your code once. Your planner saves your plans, projects and orders, and it's free and just for you. Please keep this code to yourself.`;
+function plnLoadCounts(){clearTimeout(plnCountT);plnCountT=setTimeout(async()=>{try{plnCounts=await P.plannerCounts()||{};renderPlan()}catch(e){console.warn(e)}},300)}
+function plnFillSettings(s){
+  const p=Object.assign({},DEFAULT_SETTINGS.planner,(s&&s.planner)||{});plnSettings=p;
+  if(!$('plnSet').contains(document.activeElement)){$('plnShow').checked=p.show===true;$('plnTitle').value=p.title||'';$('plnText').value=p.text||''}
+  plnState();
+}
+function plnState(){const on=$('plnShow').checked,n=$('plnState');
+  n.className='plnnote '+(on?'on':'off');
+  n.textContent=on?'✓ On: everyone can see the Planner tab on your website.':'Off: customers can\'t see it yet. Only you can preview it on your own devices. Turn it on before you give out codes.'}
+$('plnShow').addEventListener('change',plnState);
+$('plnSet').addEventListener('submit',async e=>{e.preventDefault();
+  const planner={show:$('plnShow').checked,title:$('plnTitle').value.trim()||DEFAULT_SETTINGS.planner.title,text:$('plnText').value.trim()||DEFAULT_SETTINGS.planner.text};
+  try{await saveSettings({planner});toast(getMode()==='live'?(planner.show?'Saved! The Planner is now on your website.':'Saved! The Planner is hidden from customers.'):'Saved for this preview only (demo mode).')}catch(err){console.warn(err);toast(errText(err))}
+});
+function renderPlan(){
+  const all=data.planner_users||[],q=$('plnFind').value.trim().toLowerCase();
+  $('c-plan').textContent=all.filter(u=>u.active!==false).length;
+  const list=all.filter(u=>!q||[u.name,u.email,u.code].some(v=>String(v||'').toLowerCase().includes(q)));
+  $('l-plan').innerHTML=list.length?list.map(u=>{
+    const on=u.active!==false,n=plnCounts[u.id]||0,used=u.last_used_at?new Date(u.last_used_at).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric'}):'';
+    return `<li class="pln${on?'':' off'}"><h3>${esc(u.name||'No name')}</h3>
+      <div class="plncode">${esc(u.code)}</div>
+      <div class="meta"><span>${on?'✓ Active':'⏸ Turned off'}</span>${u.email?`<span>${esc(u.email)}</span>`:''}<span>${n} plan${n===1?'':'s'} saved</span><span>${used?'Last opened '+esc(used):'Not opened yet'}</span></div>
+      <div class="acts"><button class="btn sm" type="button" data-plcopy="${esc(u.id)}">Copy code</button><button class="btn ghost sm" type="button" data-plmsg="${esc(u.id)}">Copy message for Messenger</button>
+        ${u.email?`<button class="btn ghost sm" type="button" data-plmail="${esc(u.id)}">📧 Email the code</button>`:''}
+        <button class="btn ghost sm" type="button" data-pltog="${esc(u.id)}">${on?'Turn off':'Turn on'}</button>
+        <button class="btn ghost sm" type="button" data-plreset="${esc(u.id)}">New code</button>
+        <button class="btn del sm" type="button" data-pldel="${esc(u.id)}">Delete</button></div></li>`;
+  }).join(''):`<li class="empty">${all.length?'No one matches your search.':'No codes yet. Create one above when someone messages you for a planner.'}</li>`;
+}
+$('plnFind').addEventListener('input',renderPlan);
+$('plnNew').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('plnName').value.trim(),email=$('plnEmail').value.trim().toLowerCase(),msg=$('plnMsg');
+  if(!name){msg.textContent='Please type their name or shop name.';$('plnName').focus();return}
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent='That email doesn\'t look right.';$('plnEmail').focus();return}
+  const dup=email&&(data.planner_users||[]).find(u=>String(u.email||'').toLowerCase()===email);
+  if(dup){msg.textContent=`This email already has a code: ${dup.code}. Use "New code" on it if they lost it.`;return}
+  const b=$('plnCreate');b.disabled=true;
+  for(let tries=0;tries<3;tries++){const code=plnNewCode();
+    try{await add('planner_users',{name,email,code,active:true,hidden:false});msg.textContent=`✓ Code created for ${name}: ${code}. Copy it or email it below.`;$('plnName').value='';$('plnEmail').value='';break}
+    catch(err){console.warn(err);if(err&&err.code==='23505'&&!/email/i.test(err.message||'')&&tries<2)continue;msg.textContent=err&&err.code==='23505'?'This email already has a code.':errText(err);break}}
+  b.disabled=false;
+});
+$('l-plan').addEventListener('click',async e=>{
+  const get=k=>{const b=e.target.closest(`[data-${k}]`);return b?[b,(data.planner_users||[]).find(u=>u.id===b.dataset[k])]:[null,null]};
+  const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){return false}};
+  let [b,u]=get('plcopy');if(b&&u){toast(await copy(u.code)?'Code copied.':"Couldn't copy here.");return}
+  [b,u]=get('plmsg');if(b&&u){toast(await copy(plnMsgFor(u))?'Message copied. Paste it in Messenger.':"Couldn't copy here.");return}
+  [b,u]=get('plmail');if(b&&u){
+    if(plnSettings.show!==true&&!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Planner is hidden. Tap again to send anyway';setTimeout(()=>{b.classList.remove('armed');b.textContent='📧 Email the code'},5000);return}
+    b.disabled=true;b.textContent='Sending…';
+    try{const r=await P.emailAction('planner_code',{userId:u.id});toast(`✓ Code sent to ${r.to}.`)}catch(err){console.warn(err);toast("Couldn't send: "+err.message)}
+    b.disabled=false;b.classList.remove('armed');b.textContent='📧 Email the code';return}
+  [b,u]=get('pltog');if(b&&u){try{await update('planner_users',u.id,{active:u.active===false});toast(u.active===false?'Turned on. Their code works again.':'Turned off. Their code stops working (their plans are kept).')}catch(err){console.warn(err);toast(errText(err))}return}
+  [b,u]=get('plreset');if(b&&u){
+    if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again: old code stops working';setTimeout(()=>{b.classList.remove('armed');b.textContent='New code'},4000);return}
+    const code=plnNewCode();try{await update('planner_users',u.id,{code});toast(`New code: ${code}. Their plans are kept.`)}catch(err){console.warn(err);toast(errText(err))}return}
+  [b,u]=get('pldel');if(b&&u){
+    if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again: deletes their plans too';setTimeout(()=>{b.classList.remove('armed');b.textContent='Delete'},4000);return}
+    try{await remove('planner_users',u.id);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}}
+});
+
 function renderSubs(){
   $('c-subs').textContent=data.subscribers.filter(x=>!x.unsubscribed).length;
   $('l-subs').innerHTML=data.subscribers.length?data.subscribers.map(x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return `<li class="item note-item"><div><h3>${esc(x.contact)}${x.unsubscribed?' <span class="pill hid">Unsubscribed</span>':''}</h3><p>Joined ${esc(ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'')}</p></div><div class="acts"><button class="btn del sm" type="button" data-sdel="${esc(x.id)}">Remove</button></div></li>`}).join('')
@@ -1430,6 +1536,7 @@ function startDash(){
   watch('subscribers',l=>{data.subscribers=l;renderSubs()});
   watch('custom_requests',l=>{data.custom_requests=l;renderReqs()});
   watch('campaigns',l=>{data.campaigns=l;renderEmails()});
+  watch('planner_users',l=>{data.planner_users=l;renderPlan();plnLoadCounts()});
   emLoadCount();
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
@@ -1437,6 +1544,7 @@ function startDash(){
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
   fillExtras(s);
+  plnFillSettings(s);
   if(!$('shopForm').contains(document.activeElement))fillShop(s);
   if(!$('tipForm').contains(document.activeElement))fillTips(s);
   if(!$('grForm').contains(document.activeElement))fillGreeting(s.greeting||DEFAULT_SETTINGS.greeting);

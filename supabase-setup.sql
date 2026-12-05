@@ -352,3 +352,125 @@ end $$;
 -- download_stats() (admin only) returns 30-day totals, top downloads, top Buy now taps and the latest 25
 -- taps with the visitor's approximate place and device. Applied as migration "template_download_stats".
 alter table public.template_views add column if not exists action text not null default 'view' check (action in ('view','download','buy'));
+
+-- ============================================================
+-- Planner (Dec 2026): private planners for small-business printers.
+-- The admin gives each person a code (admin > Planner codes).
+-- Plans are read and saved only through the planner_* functions with the right code.
+-- ============================================================
+create table if not exists public.planner_users (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null default '',
+  email text not null default '',
+  code text not null,
+  active boolean not null default true,
+  hidden boolean not null default false,
+  last_used_at timestamptz
+);
+create unique index if not exists planner_users_code_key on public.planner_users ((upper(regexp_replace(code, '[^A-Za-z0-9]', '', 'g'))));
+create unique index if not exists planner_users_email_key on public.planner_users (lower(email)) where email <> '';
+alter table public.planner_users enable row level security;
+drop policy if exists "admin manages planner users" on public.planner_users;
+create policy "admin manages planner users" on public.planner_users for all to authenticated
+  using ((select private.is_admin())) with check ((select private.is_admin()));
+revoke all on public.planner_users from anon;
+grant select, insert, update, delete on public.planner_users to authenticated;
+
+create table if not exists public.planner_items (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.planner_users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists planner_items_user_idx on public.planner_items(user_id);
+alter table public.planner_items enable row level security;
+revoke all on public.planner_items from anon, authenticated;
+
+-- Wrong-code attempts (hashed connection id, kept 1 day): 10 wrong tries in 15 minutes blocks that
+-- connection, and 200 wrong tries in 10 minutes from everyone pauses guessing for all.
+create table if not exists private.planner_attempts (who text not null, at timestamptz not null default now());
+create index if not exists planner_attempts_idx on private.planner_attempts(who, at);
+create index if not exists planner_attempts_at_idx on private.planner_attempts(at);
+
+create or replace function private.planner_who() returns text
+language sql stable set search_path = '' as $$
+  select md5('printella-planner:' || coalesce(split_part(coalesce(current_setting('request.headers', true), '{}')::jsonb ->> 'x-forwarded-for', ',', 1), 'unknown'));
+$$;
+
+-- Returns the user id for a code, or null (a wrong try is recorded; no raise, so it is kept).
+create or replace function private.planner_check(p_code text) returns uuid
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  w text := private.planner_who();
+  k text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  uid uuid;
+begin
+  if (select count(*) from private.planner_attempts a where a.who = w and a.at > now() - interval '15 minutes') >= 10
+     or (select count(*) from private.planner_attempts a where a.at > now() - interval '10 minutes') >= 200 then
+    raise exception 'too_many' using errcode = 'P0001';
+  end if;
+  select u.id into uid from public.planner_users u
+    where u.active and upper(regexp_replace(u.code, '[^A-Za-z0-9]', '', 'g')) = k and length(k) >= 8;
+  if uid is null then
+    insert into private.planner_attempts(who) values (w);
+    delete from private.planner_attempts where at < now() - interval '1 day';
+  end if;
+  return uid;
+end $$;
+
+create or replace function public.planner_open(p_code text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare uid uuid := private.planner_check(p_code); nm text;
+begin
+  if uid is null then return jsonb_build_object('error', 'bad_code'); end if;
+  update public.planner_users set last_used_at = now() where id = uid returning name into nm;
+  return jsonb_build_object('name', nm, 'items', coalesce((
+    select jsonb_agg(i.data || jsonb_build_object('id', i.id) order by i.created_at)
+    from public.planner_items i where i.user_id = uid), '[]'::jsonb));
+end $$;
+
+create or replace function public.planner_save(p_code text, p_item jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare uid uuid := private.planner_check(p_code); iid uuid; d jsonb;
+begin
+  if uid is null then return jsonb_build_object('error', 'bad_code'); end if;
+  if jsonb_typeof(p_item) is distinct from 'object' or length(p_item::text) > 6000 then return jsonb_build_object('error', 'too_big'); end if;
+  d := p_item - 'id';
+  begin iid := nullif(p_item ->> 'id', '')::uuid; exception when others then iid := null; end;
+  if iid is not null then
+    update public.planner_items set data = d, updated_at = now() where id = iid and user_id = uid;
+    if found then return jsonb_build_object('id', iid); end if;
+  end if;
+  if (select count(*) from public.planner_items where user_id = uid) >= 2000 then return jsonb_build_object('error', 'too_many_items'); end if;
+  insert into public.planner_items(user_id, data) values (uid, d) returning id into iid;
+  return jsonb_build_object('id', iid);
+end $$;
+
+create or replace function public.planner_delete(p_code text, p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare uid uuid := private.planner_check(p_code);
+begin
+  if uid is null then return jsonb_build_object('error', 'bad_code'); end if;
+  delete from public.planner_items where id = p_id and user_id = uid;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Admin: how many plans each person has (not what they wrote).
+create or replace function public.planner_counts() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin() then raise exception 'not allowed'; end if;
+  return coalesce((select jsonb_object_agg(user_id, n) from (select user_id, count(*) n from public.planner_items group by user_id) s), '{}'::jsonb);
+end $$;
+
+revoke all on function private.planner_check(text), private.planner_who() from public, anon, authenticated;
+revoke all on function public.planner_open(text), public.planner_save(text, jsonb), public.planner_delete(text, uuid), public.planner_counts() from public;
+grant execute on function public.planner_open(text), public.planner_save(text, jsonb), public.planner_delete(text, uuid) to anon, authenticated;
+grant execute on function public.planner_counts() to authenticated;
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'planner_users') then
+    alter publication supabase_realtime add table public.planner_users;
+  end if;
+end $$;
