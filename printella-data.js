@@ -171,7 +171,9 @@ const XMAS_THEMES = {
 function themeCss(id, sel) {
   const t = XMAS_THEMES[id]; if (!t) return '';
   const c = t.c;
-  return `${sel || `html[data-theme=${id}]`}{--bg:${c.bg};--paper:${c.paper};--ink:${c.ink};--muted:${c.muted};--accent:${c.accent};--on-accent:${c.onAccent};--soft:${c.soft};--line:${c.line};--stroke:${c.stroke};--deep:${c.deep};--check:${c.check};--glow:${c.glow};--accent-l:${c.accentL};--tape:${c.tape};--t-btn:${t.btn};--t-btn-ink:${t.btnInk};--t-btn-deep:${t.btnDeep};--t-hero:${t.hero};--t-mark:${markUrl(t.mark)};color-scheme:${t.dark ? 'dark' : 'light'}}`;
+  const S = sel || `html[data-theme=${id}]`;
+  /* Theme pieces always apply; the colors step aside when a visitor picks their own color (data-tc="own"). */
+  return `${S}{--t-btn:${t.btn};--t-btn-ink:${t.btnInk};--t-btn-deep:${t.btnDeep};--t-hero:${t.hero};--t-mark:${markUrl(t.mark)}}${S}:not([data-tc=own]):not(.night){--bg:${c.bg};--paper:${c.paper};--ink:${c.ink};--muted:${c.muted};--accent:${c.accent};--on-accent:${c.onAccent};--soft:${c.soft};--line:${c.line};--stroke:${c.stroke};--deep:${c.deep};--check:${c.check};--glow:${c.glow};--accent-l:${c.accentL};--tape:${c.tape};color-scheme:${t.dark ? 'dark' : 'light'}}`;
 }
 /* Is the Christmas theme on right now? (Turns itself off after the "until" date, by the visitor's own calendar.) */
 function themeActive(th, now) {

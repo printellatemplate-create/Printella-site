@@ -98,7 +98,7 @@ Facebook links, payment accounts and QR codes.
 
 ## Christmas themes (added 2026-12-07)
 - Admin → **🎄 Christmas themes** tab: on/off switch, 10 themes (Classic Christmas, Candy Cane, Winter Wonderland, Gold & Ivory, Pink Christmas, Gingerbread House, Paskong Pinoy, Silent Night, Evergreen Plaid, Santa's Workshop), Christmas banner text and button, extras, and an optional "turn off by itself" date. Saved in `settings.data.theme`.
-- Each theme is a full set: website colors (overrides the visitor's Color choice, which is hidden while a theme is on), buttons, a big Christmas banner with hanging ornaments at the top of Home, twinkling lights under the menu, a small icon beside section titles, the moving banner colors (switchable) and falling snow/Christmas drawings for visitors who haven't picked their own.
+- Each theme is a full set: website colors (shown first; visitors can still pick any color, plus a "Christmas colors" swatch at the start of the Color list to go back; saved in localStorage `printella-xcolor`, separate from their normal color), buttons, a big Christmas banner with hanging ornaments at the top of Home, twinkling lights under the menu, a small icon beside section titles, the moving banner colors (switchable) and falling snow/Christmas drawings for visitors who haven't picked their own.
 - Themes live in `XMAS_THEMES` in `printella-data.js`; `themeCss()` makes the CSS and `themeActive()` checks on/until.
 - Preview any theme without saving: open the website with `?theme=<id>` (`?theme=off` = no theme). The admin's Preview button does this.
 
