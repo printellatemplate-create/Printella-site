@@ -142,6 +142,34 @@ drop policy if exists "printella admin delete" on storage.objects;
 create policy "printella admin delete" on storage.objects for delete to authenticated
   using (bucket_id = 'printella' and (select private.is_admin()));
 
+-- Personalize requests ("✨ Personalize" form on the website)
+create table if not exists public.custom_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  product text not null check (char_length(product) between 1 and 80),
+  message text not null check (char_length(message) between 1 and 1000),
+  pieces integer check (pieces is null or pieces between 1 and 100000),
+  needed_by date,
+  contact text not null check (char_length(contact) between 3 and 200),
+  status text not null default 'new' check (status in ('new','talking','done')),
+  hidden boolean not null default false
+);
+alter table public.custom_requests enable row level security;
+drop policy if exists "visitors send requests" on public.custom_requests;
+create policy "visitors send requests" on public.custom_requests for insert to anon, authenticated
+  with check (status = 'new' and hidden = false);
+drop policy if exists "admin manages requests" on public.custom_requests;
+create policy "admin manages requests" on public.custom_requests for all to authenticated
+  using ((select private.is_admin())) with check ((select private.is_admin()));
+grant insert on public.custom_requests to anon, authenticated;
+grant select, update, delete on public.custom_requests to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'custom_requests') then
+    alter publication supabase_realtime add table public.custom_requests;
+  end if;
+end $$;
+
 -- ---------- Your admin email (CHANGE THIS) ----------
 insert into public.admins (email) values ('YOUR-EMAIL@gmail.com')
 on conflict (email) do nothing;

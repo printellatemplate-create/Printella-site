@@ -146,9 +146,10 @@ const SAMPLE = {
   photos: [],
   orders: [],
   reviews: [],
-  subscribers: []
+  subscribers: [],
+  custom_requests: []
 };
-const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers'];
+const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
@@ -158,7 +159,8 @@ const COLS = {
   photos: ['image', 'caption', 'hidden'],
   orders: ['name', 'item', 'status', 'note', 'hidden'],
   reviews: ['template_id', 'name', 'stars', 'message', 'hidden'],
-  subscribers: ['contact', 'hidden']
+  subscribers: ['contact', 'hidden'],
+  custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden']
 };
 
 let mode = 'demo', sb = null, connecting = null;

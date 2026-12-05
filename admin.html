@@ -125,6 +125,19 @@ textarea.field{min-height:90px;resize:vertical}
 .pill.hid{background:var(--warn)}
 .empty{padding:28px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
 .note-item{grid-template-columns:minmax(0,1fr) auto}
+.reqf{display:flex;gap:6px;flex-wrap:wrap}
+.reqf button{min-height:38px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
+.reqf button[aria-pressed=true]{background:var(--soft);border-color:var(--deep)}
+.req{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--bg);border-left:6px solid var(--accent)}
+.req.st-talking{border-left-color:#f0b429}.req.st-done{border-left-color:var(--line);opacity:.8}
+.req h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.req .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.req .meta span{padding:2px 10px;border-radius:999px;background:var(--paper);font-weight:700}
+.req .meta .soon{background:#ffe1e6;color:#8a1c33}
+.req blockquote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.req .who{font-size:14px;overflow-wrap:anywhere;color:var(--muted)}
+.req .acts{justify-content:start;align-items:center}
+.req select{min-height:38px;padding:4px 10px;width:auto;font-size:14px}
 .note-item blockquote{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}
 .setcard{padding:26px 24px;display:grid;gap:18px;max-width:820px}
 .paygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -217,6 +230,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-faqs" aria-controls="p-faqs" aria-selected="false">FAQ<span class="count" id="c-faqs">0</span></button>
     <button role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false">Customer photos<span class="count" id="c-photos">0</span></button>
     <button role="tab" id="t-orders" aria-controls="p-orders" aria-selected="false">Orders<span class="count" id="c-orders">0</span></button>
+    <button role="tab" id="t-reqs" aria-controls="p-reqs" aria-selected="false">Personalize<span class="count" id="c-reqs">0</span></button>
     <button role="tab" id="t-reviews" aria-controls="p-reviews" aria-selected="false">Reviews<span class="count" id="c-reviews">0</span></button>
     <button role="tab" id="t-subs" aria-controls="p-subs" aria-selected="false">Mailing list<span class="count" id="c-subs">0</span></button>
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
@@ -285,6 +299,14 @@ textarea.field{min-height:90px;resize:vertical}
         <div class="lhead"><h2>Reviews</h2><label class="sr" for="s-reviews">Search reviews</label><input class="field" id="s-reviews" type="search" placeholder="Search…"></div>
         <ul class="items" id="l-reviews"></ul>
       </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-reqs" role="tabpanel" aria-labelledby="t-reqs" hidden>
+    <div class="setcard paper" style="max-width:900px">
+      <div><h2>Personalize requests</h2><p class="hint" style="margin:0">Requests from the <b>✨ Personalize</b> form on your website. Tap <b>Message them</b> to open their Facebook or Messenger, then set the status so you know where you are. The number on the tab counts the new ones.</p></div>
+      <div class="reqf" role="group" aria-label="Show requests"><button type="button" data-rqf="open" aria-pressed="true">To do</button><button type="button" data-rqf="done" aria-pressed="false">Done</button><button type="button" data-rqf="all" aria-pressed="false">All</button></div>
+      <ul class="items" id="l-reqs"></ul>
     </div>
   </section>
 
@@ -547,7 +569,7 @@ const FIELDS={
 };
 const TITLES={orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews'];
-const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[]};
+const data={templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[]};
 const editing={templates:null,finds:null,faqs:null,photos:null,orders:null,reviews:null};
 const images={templates:'',finds:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
@@ -913,6 +935,39 @@ function fillReviewSelect(){
 }
 
 /* ---- Mailing list ---- */
+/* ---- Personalize requests ---- */
+const REQ_ST={new:'🆕 New',talking:'💬 Talking',done:'✅ Done'};let reqView='open';
+const reqLink=c=>{c=String(c||'').trim();if(/^https?:\/\//i.test(c)){const u=safeUrl(c);return u==='#'?'':u}if(/^(www\.|m\.|web\.)?(facebook\.com|fb\.com|fb\.me|m\.me|messenger\.com)\//i.test(c))return 'https://'+c;return ''};
+function fmtDay(d){const t=Date.parse(d+'T00:00:00+08:00');return t?new Date(t).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'}):''}
+function renderReqs(){
+  const all=data.custom_requests;
+  $('c-reqs').textContent=all.filter(x=>(x.status||'new')==='new').length;
+  const list=all.filter(x=>reqView==='all'||(reqView==='done'?x.status==='done':x.status!=='done'));
+  const today=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+  $('l-reqs').innerHTML=list.length?list.map(x=>{
+    const st=REQ_ST[x.status]?x.status:'new',ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt),link=reqLink(x.contact);
+    const days=x.needed_by?Math.round((Date.parse(x.needed_by)-Date.parse(today))/864e5):null;
+    const due=x.needed_by?`<span class="${st!=='done'&&days!==null&&days<=7?'soon':''}">Needed by ${esc(fmtDay(x.needed_by))}${st!=='done'&&days!==null?(days<0?' · past':days===0?' · today':` · in ${days} day${days===1?'':'s'}`):''}</span>`:'<span>No date given</span>';
+    return `<li class="req st-${st}"><h3>${esc(x.product)}</h3>
+      <div class="meta"><span>${x.pieces?esc(x.pieces)+' pc'+(x.pieces==1?'':'s'):'Pieces not given'}</span>${due}<span>Sent ${esc(ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric'}):'')}</span></div>
+      <blockquote>${esc(x.message)}</blockquote>
+      <div class="who">Contact: ${esc(x.contact)}</div>
+      <div class="acts">${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Message them</a>`:`<button class="btn ghost sm" type="button" data-rcopy="${esc(x.id)}">Copy name</button>`}
+        <label class="sr" for="rs-${esc(x.id)}">Status</label><select class="field" id="rs-${esc(x.id)}" data-rst="${esc(x.id)}">${Object.entries(REQ_ST).map(([k,v])=>`<option value="${k}"${k===st?' selected':''}>${v}</option>`).join('')}</select>
+        <button class="btn del sm" type="button" data-rdel="${esc(x.id)}">Delete</button></div></li>`;
+  }).join(''):`<li class="empty">${reqView==='done'?'No finished requests yet.':all.length?'All done! No requests waiting.':'No requests yet. They show here when someone uses ✨ Personalize on your website.'}</li>`;
+}
+document.querySelector('.reqf').addEventListener('click',e=>{const b=e.target.closest('[data-rqf]');if(!b)return;reqView=b.dataset.rqf;document.querySelectorAll('[data-rqf]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderReqs()});
+$('l-reqs').addEventListener('change',e=>{const id=e.target.dataset.rst;if(!id)return;
+  update('custom_requests',id,{status:e.target.value}).then(()=>toast('Status changed to '+REQ_ST[e.target.value].replace(/^\S+ /,'')+'.')).catch(err=>{console.warn(err);toast(errText(err))})});
+$('l-reqs').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-rcopy]');
+  if(c){const x=data.custom_requests.find(r=>r.id===c.dataset.rcopy);try{await navigator.clipboard.writeText(x.contact);toast('Copied. Search it on Facebook.')}catch(_){toast("Couldn't copy here.")}return}
+  const b=e.target.closest('[data-rdel]');if(!b)return;
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete';setTimeout(()=>{b.classList.remove('armed');b.textContent='Delete'},3500);return}
+  remove('custom_requests',b.dataset.rdel).then(()=>toast('Request deleted.')).catch(err=>{console.warn(err);toast(errText(err))});
+});
+
 function renderSubs(){
   $('c-subs').textContent=data.subscribers.length;
   $('l-subs').innerHTML=data.subscribers.length?data.subscribers.map(x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return `<li class="item note-item"><div><h3>${esc(x.contact)}</h3><p>Joined ${esc(ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'')}</p></div><div class="acts"><button class="btn del sm" type="button" data-sdel="${esc(x.id)}">Remove</button></div></li>`}).join('')
@@ -1087,6 +1142,7 @@ function startDash(){
   watch('orders',l=>{data.orders=l;renderList('orders')});
   watch('reviews',l=>{data.reviews=l;renderList('reviews')});
   watch('subscribers',l=>{data.subscribers=l;renderSubs()});
+  watch('custom_requests',l=>{data.custom_requests=l;renderReqs()});
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';

@@ -50,6 +50,11 @@ Facebook links, payment accounts and QR codes.
 - **Category groups (added 2026-12-05):** a category can have `parent` = the id of a main category (one level only). Admin → Categories: "Put under" on each row, and "As a main category / Under …" when adding. The website's Templates page shows only main categories (with ▾ when they have sub-categories); tapping one opens a second row with "All <main>" and its sub-categories. A main category shows its own templates plus its sub-categories' templates. Hiding a main category also hides its sub-categories and their templates. The template Category list groups sub-categories under their main category.
 - **Categories:** no delete button. The eye button hides a category (`hidden: true` in `settings.data.categories`); its button and its templates disappear from the website.
 
+## Personalize requests (added 2026-12-05)
+- Website: a small "✨ Personalize" button at the end of the menu (also on the Templates page and in the footer) opens a form: product, what they want, pieces, date needed, and their Facebook/Messenger link. `facebook.com/…` and `m.me/…` links get `https://` added.
+- Saved to `custom_requests` (visitors can only insert, always as status `new`; they can't read). One request per minute per browser, plus a hidden honeypot field.
+- Admin → **Personalize** tab: "Message them" opens their link, status New / Talking / Done, delete. The tab number counts New ones.
+
 ## Status (checked 2026-12-05)
 - Supabase is working end to end. A browser test against the live project passed 18 of 18 checks: the public site loads data, visitors can post notes, and the admin panel logs in, uploads files and pictures, adds and deletes templates, and saves settings. Visitors can't change anything, upload files or sign up. All test data was removed afterwards.
 - Supabase Auth: Site URL is `https://printellatemplate-create.github.io/Printella-site/`, and password reset links can only go to that site. New sign-ups are turned off, because only the admin needs an account.

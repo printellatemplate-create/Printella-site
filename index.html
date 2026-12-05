@@ -157,6 +157,9 @@ nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
 nav li{flex:none}
 nav a{display:block;padding:9px 14px;border-radius:999px;text-decoration:none;font:700 16px var(--ufont)}
 nav a:hover{background:var(--soft)}
+.navper{display:flex;align-items:center;margin-left:4px}
+.perbtn{min-height:36px;padding:4px 12px;border-radius:999px;border:2px dashed var(--accent);background:transparent;color:var(--ink);font:700 14px var(--ufont);white-space:nowrap;cursor:pointer}
+.perbtn:hover{background:var(--soft)}
 .cz{position:relative}
 .cz summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:999px;background:var(--soft);font:700 16px var(--ufont);cursor:pointer}
 .cz summary::-webkit-details-marker{display:none}
@@ -325,6 +328,7 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
         <li><a href="#finds">Finds</a></li>
         <li id="navTips"><a href="#tips">Printing tips</a></li>
         <li><a href="#faq">FAQ</a></li>
+        <li class="navper"><button type="button" class="perbtn" data-per aria-haspopup="dialog">✨ Personalize</button></li>
       </ul>
     </nav>
     <details class="cz" id="cz">
@@ -737,6 +741,8 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .field{width:100%;min-height:50px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px}
 .field:focus-visible{border-color:var(--deep);outline-offset:2px}
 .note{font-size:14px;color:var(--muted);margin:6px 0 30px}
+.perhint{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.perlink{border:0;background:none;padding:2px 4px;color:var(--ink);font:700 15px var(--ufont);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:34px 26px;list-style:none;margin:0;padding:0}
 .card{display:flex;flex-direction:column;background:var(--bg);transition:transform .25s}
 .card:nth-child(odd){transform:rotate(-1deg)}.card:nth-child(even){transform:rotate(1deg)}
@@ -772,6 +778,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     </div>
     <div class="seg cats" role="group" aria-label="Filter by category" id="catSeg"></div>
     <div class="seg cats subcats" role="group" aria-label="More kinds" id="subSeg" hidden></div>
+    <p class="perhint">Want your own design, name or photo on it? <button type="button" class="perlink" data-per aria-haspopup="dialog">✨ Request a personalized one</button></p>
     <p class="note"><span id="count" aria-live="polite"></span><span id="sampleNote" hidden> · Sample listings shown. Add your own in the admin panel.</span></p>
     <ul class="grid" id="grid"></ul>
   </div>
@@ -963,7 +970,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
       <li><a href="#" data-msg target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Message us on Messenger</a></li>
       <li><a href="#" data-page target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>Visit our Facebook page</a></li>
     </ul>
-    <div><ul class="flinks2"><li><a href="#faq">FAQ</a></li><li><a href="#terms">Terms &amp; privacy</a></li></ul><p style="margin-top:6px">© <span id="yr"></span> Printella</p></div>
+    <div><ul class="flinks2"><li><a href="#faq" data-per>✨ Personalize</a></li><li><a href="#faq">FAQ</a></li><li><a href="#terms">Terms &amp; privacy</a></li></ul><p style="margin-top:6px">© <span id="yr"></span> Printella</p></div>
   </div>
 </footer>
 
@@ -1002,6 +1009,21 @@ dialog::backdrop{background:rgba(40,20,30,.5)}
 .after textarea{width:100%;min-height:92px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;resize:vertical}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 .btns .btn{flex:1 1 150px}
+.perform{display:grid;gap:12px}
+.perform label{display:block;margin:0 0 4px;font:700 15px var(--ufont)}
+.perform small{display:block;margin:4px 4px 0;font-size:13px;color:var(--muted)}
+.pf{width:100%;min-height:46px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px}
+textarea.pf{min-height:96px;resize:vertical}
+.pf:focus-visible{border-color:var(--deep);outline-offset:2px}
+.pf[aria-invalid=true]{border-color:#c0392b}
+.perrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.perrow{grid-template-columns:1fr}}
+.perr{margin:0;min-height:1.2em;color:#b3261e;font-weight:700;font-size:14px}
+.perr:empty{display:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.perdone{display:grid;gap:12px}
+.perdone[hidden]{display:none}
+.perdone p{margin:0}
 .ok{font-size:14px;color:var(--muted);min-height:1.2em;margin:0}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
 .fx svg{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px}
@@ -1038,6 +1060,37 @@ dialog::backdrop{background:rgba(40,20,30,.5)}
           <p class="ok" id="copyOk" aria-live="polite"></p>
         </div></li>
     </ol>
+  </div>
+</dialog>
+<dialog id="per" aria-labelledby="perTitle">
+  <div class="dl">
+    <div class="dhead">
+      <h2 id="perTitle">✨ Personalize</h2>
+      <button type="button" class="x" id="perClose" aria-label="Close">×</button>
+    </div>
+    <p class="for">Tell us what you'd like made just for you. We'll message you to talk about the design and price.</p>
+    <form id="perForm" class="perform" novalidate>
+      <div><label for="perProd">Product</label>
+        <input class="pf" id="perProd" maxlength="80" required placeholder="Mug wrap, stickers, notepad, ref magnet…"></div>
+      <div><label for="perMsg">What would you like?</label>
+        <textarea class="pf" id="perMsg" maxlength="1000" required placeholder="Theme, colors, names or text to add, the occasion…"></textarea></div>
+      <div class="perrow">
+        <div><label for="perQty">How many pieces?</label>
+          <input class="pf" id="perQty" type="number" inputmode="numeric" min="1" max="100000" placeholder="e.g. 20"></div>
+        <div><label for="perDate">When do you need it?</label>
+          <input class="pf" id="perDate" type="date"></div>
+      </div>
+      <div><label for="perLink">Your Facebook or Messenger link</label>
+        <input class="pf" id="perLink" maxlength="200" required autocomplete="url" placeholder="facebook.com/yourname or m.me/yourname">
+        <small>So we can message you. You can also type your Facebook name.</small></div>
+      <div class="hp" aria-hidden="true"><label for="perWeb">Leave this empty</label><input id="perWeb" tabindex="-1" autocomplete="off"></div>
+      <p class="perr" id="perErr" role="alert"></p>
+      <button class="btn" type="submit" id="perSend">Send request</button>
+    </form>
+    <div class="perdone" id="perDone" hidden>
+      <p><b>Thank you! ♡</b> We got your request and we'll message you on Facebook or Messenger soon.</p>
+      <div class="btns"><a class="btn ghost" data-msg href="#" target="_blank" rel="noopener">Message us now</a><button type="button" class="btn" id="perOk">Done</button></div>
+    </div>
   </div>
 </dialog>
 <div class="stars" id="stars" aria-hidden="true"></div>
@@ -1568,6 +1621,47 @@ $('payClose').addEventListener('click',closePay);
 dlg.addEventListener('click',e=>{if(e.target===dlg)closePay()});
 $('pick').addEventListener('change',e=>{mIdx=+e.target.value;fillMethod()});
 $('didPay').addEventListener('change',e=>{$('after').hidden=!e.target.checked});
+
+/* ---- Personalize requests (admin > Personalize) ---- */
+const per=$('per');let perBtn=null;
+function openPer(btn){
+  perBtn=btn||null;$('perErr').textContent='';$('perForm').hidden=false;$('perDone').hidden=true;
+  const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('perDate').min=d.toISOString().slice(0,10);
+  if(per.showModal)per.showModal();else per.setAttribute('open','');
+  $('perProd').focus();
+}
+function closePer(){if(per.close)per.close();else{per.removeAttribute('open');if(perBtn)perBtn.focus()}}
+per.addEventListener('close',()=>{if(perBtn)perBtn.focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;e.preventDefault();openPer(b)});
+$('perClose').addEventListener('click',closePer);$('perOk').addEventListener('click',closePer);
+per.addEventListener('click',e=>{if(e.target===per)closePer()});
+function perContact(v){
+  v=v.trim().replace(/\s+/g,' ');
+  if(/^(www\.|m\.|web\.)?(facebook\.com|fb\.com|fb\.me|m\.me|messenger\.com)\//i.test(v))v='https://'+v;
+  return v;
+}
+$('perForm').addEventListener('input',e=>{if(e.target.matches('.pf'))e.target.removeAttribute('aria-invalid')});
+$('perForm').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('perErr');err.textContent='';
+  if($('perWeb').value)return;
+  const prod=$('perProd').value.trim(),msg=$('perMsg').value.trim(),qtyS=$('perQty').value.trim(),date=$('perDate').value,contact=perContact($('perLink').value);
+  const bad=(id,t)=>{const el=$(id);el.setAttribute('aria-invalid','true');el.focus();err.textContent=t};
+  if(!prod)return bad('perProd','Please type the product you want.');
+  if(!msg)return bad('perMsg','Please tell us what you would like.');
+  const qty=qtyS?Math.round(Number(qtyS)):null;
+  if(qtyS&&!(qty>=1&&qty<=100000))return bad('perQty','Please type how many pieces, like 10.');
+  if(date&&date<$('perDate').min)return bad('perDate','Please pick today or a later date.');
+  if(contact.length<3)return bad('perLink','Please add your Facebook or Messenger link so we can message you.');
+  const last=+store.get('printella-per-sent')||0;
+  if(Date.now()-last<60000){err.textContent='You just sent a request. Please wait a minute before sending another.';return}
+  const btn=$('perSend');btn.disabled=true;btn.textContent='Sending…';
+  try{
+    await add('custom_requests',{product:prod.slice(0,80),message:msg.slice(0,1000),pieces:qty,needed_by:date||null,contact:contact.slice(0,200),status:'new',hidden:false});
+    store.set('printella-per-sent',String(Date.now()));
+    $('perForm').reset();$('perForm').hidden=true;$('perDone').hidden=false;$('perOk').focus();
+  }catch(x){console.warn(x);err.textContent="Sorry, we couldn't send it. Check your internet and try again, or message us on Messenger."}
+  finally{btn.disabled=false;btn.textContent='Send request'}
+});
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(err){return false}}
 $('copyNum').addEventListener('click',async()=>{$('copyNum').textContent=await copy(String(method().number).replace(/\s/g,''))?'Copied':'Copy failed'});
 $('copyMsg').addEventListener('click',async()=>{$('orderMsg').select();$('copyOk').textContent=await copy($('orderMsg').value)?'Copied! Now tap Message us and paste it.':"Copy didn't work here. Press and hold the text to copy it."});
