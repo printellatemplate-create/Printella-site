@@ -148,6 +148,15 @@ textarea.field{min-height:90px;resize:vertical}
 .upl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .upl .row:has(input:focus-visible) label{outline:3px dashed var(--deep);outline-offset:3px}
 .faq-a{white-space:pre-line}
+.icopick{border:0;margin:0;padding:0}
+#cat-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+#cat-icons label{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:var(--bg);cursor:pointer;border:2px solid transparent}
+#cat-icons label svg{width:78%;height:78%}
+#cat-icons input{position:absolute;opacity:0;pointer-events:none}
+#cat-icons input:checked+svg{transform:scale(1.05)}
+#cat-icons label:has(input:checked){border-color:var(--deep);background:var(--soft)}
+#cat-icons label:has(input:focus-visible){outline:3px dashed var(--deep);outline-offset:2px}
+.thumb svg{width:80%;height:80%}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
 </style>
 <main id="dash" class="wrap" hidden>
@@ -176,7 +185,8 @@ textarea.field{min-height:90px;resize:vertical}
       <div class="formcard paper"><h2 id="f-cats-title">Add a category</h2>
         <form id="f-cats" novalidate>
           <div><label class="lbl" for="cat-name">Category name *</label><input class="field" id="cat-name" maxlength="40" placeholder="Photo paper" required></div>
-          <div><span class="lbl" id="cat-img-l">Category picture (optional)</span><div class="imgbox"><div class="pv" id="cat-img-pv">No image</div><div class="row"><label class="btn ghost sm" for="cat-img">Choose image</label><input class="sr" id="cat-img" type="file" accept="image/*" aria-labelledby="cat-img-l"><button class="btn ghost sm" type="button" id="cat-img-x">Remove</button></div></div><p class="hint" id="cat-img-h">Shown on the category button on your website. JPG or PNG.</p></div>
+          <fieldset class="icopick"><legend class="lbl">Icon</legend><div id="cat-icons"></div><p class="hint" style="margin:6px 0 0">Shown on the category button on your website.</p></fieldset>
+          <div><span class="lbl" id="cat-img-l">Or use your own picture (optional)</span><div class="imgbox"><div class="pv" id="cat-img-pv">No image</div><div class="row"><label class="btn ghost sm" for="cat-img">Choose image</label><input class="sr" id="cat-img" type="file" accept="image/*" aria-labelledby="cat-img-l"><button class="btn ghost sm" type="button" id="cat-img-x">Remove</button></div></div><p class="hint" id="cat-img-h">If you add a picture, it shows instead of the icon. JPG or PNG.</p></div>
           <p class="err" id="cat-err" aria-live="polite"></p>
           <div class="row"><button class="btn" type="submit" id="cat-save">Add category</button><button class="btn ghost" type="button" id="cat-cancel" hidden>Cancel</button></div>
         </form>
@@ -539,7 +549,13 @@ $('setForm').addEventListener('submit',async e=>{
 });
 
 /* ---- Printella Finds categories (saved in settings as findCats) ---- */
-let cats=[],catEdit=-1,catImg='';
+let cats=[],catEdit=-1,catImg='',catIcon='';
+const {CAT_ICONS,catIconKey,catIconSvg}=P;
+$('cat-icons').innerHTML=Object.keys(CAT_ICONS).filter(k=>k!=='all').map(k=>`<label title="${esc(CAT_ICONS[k].label)}"><input type="radio" name="cat-icon" value="${k}" aria-label="${esc(CAT_ICONS[k].label)}">${catIconSvg(k)}</label>`).join('');
+/* '' = no choice yet: the icon follows the category name. */
+function pickIcon(k){const key=k||catIconKey({name:$('cat-name').value});$('cat-icons').querySelectorAll('input').forEach(i=>i.checked=i.value===key)}
+$('cat-icons').addEventListener('change',e=>{catIcon=e.target.value});
+$('cat-name').addEventListener('input',()=>{if(!catIcon)pickIcon('')});
 const catKey=s=>String(s||'').trim().toLowerCase();
 const catCount=name=>data.finds.filter(f=>catKey(f.category)===catKey(name)).length;
 function fillCatSelect(){
@@ -553,14 +569,14 @@ function fillCatSelect(){
 function renderCats(){
   $('l-cats').innerHTML=cats.length?cats.map((c,i)=>{
     const img=safeImg(c.image),n=catCount(c.name);
-    return `<li class="item"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:'No image'}</div>
+    return `<li class="item"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:catIconSvg(catIconKey(c))}</div>
       <div><h3>${esc(c.name)}</h3><p><span class="pill">${n} item${n===1?'':'s'}</span>${n?'':'Not shown until it has an item'}</p></div>
       <div class="acts"><button class="btn ghost sm" type="button" data-cat="up" data-i="${i}" aria-label="Move ${esc(c.name)} up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-cat="down" data-i="${i}" aria-label="Move ${esc(c.name)} down"${i<cats.length-1?'':' disabled'}>↓</button><button class="btn ghost sm" type="button" data-cat="edit" data-i="${i}">Edit</button><button class="btn del sm" type="button" data-cat="del" data-i="${i}">Delete</button></div></li>`;
   }).join(''):'<li class="empty">No categories yet. Add your first one with the form.</li>';
   fillCatSelect();
 }
 function showCatImg(){const u=safeImg(catImg);$('cat-img-pv').innerHTML=u?`<img src="${esc(u)}" alt="Preview">`:'No image'}
-function resetCat(){catEdit=-1;catImg='';$('cat-name').value='';showCatImg();$('cat-err').textContent='';$('cat-save').textContent='Add category';$('cat-cancel').hidden=true;$('f-cats-title').textContent='Add a category';$('cat-img-h').textContent='Shown on the category button on your website. JPG or PNG.'}
+function resetCat(){catEdit=-1;catImg='';$('cat-name').value='';showCatImg();$('cat-err').textContent='';$('cat-save').textContent='Add category';$('cat-cancel').hidden=true;$('f-cats-title').textContent='Add a category';$('cat-img-h').textContent='If you add a picture, it shows instead of the icon. JPG or PNG.';catIcon='';pickIcon('')}
 async function saveCats(next,msg){
   await saveSettings({findCats:next});cats=next;renderCats();
   toast(getMode()==='live'?msg:'Saved for this preview only (demo mode).');
@@ -582,12 +598,13 @@ $('f-cats').addEventListener('submit',async e=>{
   err.textContent='';const btn=$('cat-save');btn.disabled=true;
   try{
     const image=await toStored(catImg,'categories');
+    const icon=catIcon||catIconKey({name});
     const next=cats.map(c=>({...c}));
     if(catEdit>=0){
-      const old=next[catEdit].name;next[catEdit]={name,image};
+      const old=next[catEdit].name;next[catEdit]={name,icon,image};
       await saveCats(next,'Category saved!');
       if(old!==name)await moveFinds(old,name);
-    }else{next.push({name,image});await saveCats(next,'Category added!')}
+    }else{next.push({name,icon,image});await saveCats(next,'Category added!')}
     resetCat();
   }catch(er){console.warn(er);err.textContent=errText(er)}
   btn.disabled=false;
@@ -597,7 +614,7 @@ $('l-cats').addEventListener('click',async e=>{
   const i=+b.dataset.i,c=cats[i];if(!c)return;
   try{
     if(b.dataset.cat==='edit'){
-      catEdit=i;catImg=c.image||'';$('cat-name').value=c.name;showCatImg();
+      catEdit=i;catImg=c.image||'';$('cat-name').value=c.name;showCatImg();catIcon=catIconKey(c);pickIcon(catIcon);
       $('cat-save').textContent='Save changes';$('cat-cancel').hidden=false;$('f-cats-title').textContent='Edit category';
       $('cat-name').focus();$('f-cats').scrollIntoView({behavior:'smooth',block:'start'});
     }else if(b.dataset.cat==='up'||b.dataset.cat==='down'){
@@ -632,6 +649,7 @@ addEventListener('beforeunload',e=>{if(contentDirty){e.preventDefault();e.return
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
+resetCat();
 let started=false;
 function startDash(){
   if(started)return;started=true;
@@ -642,7 +660,7 @@ function startDash(){
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
-  cats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),image:c.image||''}));renderCats();
+  cats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),icon:catIconKey(c),image:c.image||''}));renderCats();
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
 }
 await connect();

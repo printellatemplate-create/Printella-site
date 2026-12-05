@@ -17,8 +17,8 @@
 
 ## What the admin panel edits
 Templates (link, file upload, preview image, price, featured, hidden), Printella Finds (each item has a category; the
-Categories box in the same tab adds, renames, reorders and deletes categories and gives each one a picture.
-The list is saved in `settings.data.findCats` as `[{name, image}]`; `FIND_CATEGORIES` in `printella-data.js`
+Categories box in the same tab adds, renames, reorders and deletes categories and gives each one an icon (or an uploaded picture).
+The list is saved in `settings.data.findCats` as `[{name, icon, image}]` (icons: `CAT_ICONS` in `printella-data.js`); `FIND_CATEGORIES` in `printella-data.js`
 is only the starting list. The website shows a filter button for each category that has items), thank-you notes,
 FAQ, website words (titles, intros, the 4 buying steps, footer tagline), announcement, Messenger and
 Facebook links, payment accounts and QR codes.

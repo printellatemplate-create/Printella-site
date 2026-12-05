@@ -431,7 +431,8 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .fcats.pics button[aria-pressed=true]{background:var(--accent);box-shadow:0 3px 0 var(--deep)}
 .fcats .cimg{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;flex:none}
 .fcats .cimg img{width:100%;height:100%;object-fit:cover}
-.fcats .cimg svg{width:60%;height:60%;margin:0;color:inherit}
+.fcats .cimg svg{width:72%;height:72%;margin:0}
+.fcats.pics button[aria-pressed=true] .cimg{background:var(--paper)}
 .fcat{font:700 13px Quicksand,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 </style>
 <section class="wrap finds" id="sec-finds" aria-labelledby="h-finds">
@@ -440,7 +441,7 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
   <h2 class="sec-h" id="h-finds" data-c="findsTitle">Printella Finds</h2>
   <p class="lead" data-c="findsLead">Printing and crafting supplies we love and recommend. Tap a find to check it out in the online shop where it's sold.</p>
   <p class="disc"><span data-c="findsDisc">Printella doesn't sell these items. These are affiliate links: when you buy through them, Printella may earn a small commission at no extra cost to you. Your order, payment, shipping and returns are all handled by the shop.</span><span id="findSample" hidden> Sample items shown.</span></p>
-  <div class="seg fcats" id="fcats" role="group" aria-label="Filter finds by category" hidden></div>
+  <div class="seg fcats pics" id="fcats" role="group" aria-label="Filter finds by category" hidden></div>
   <p class="sr" id="fcount" aria-live="polite"></p>
   <ul class="fgrid" id="fgrid"></ul>
 </section>
@@ -824,7 +825,7 @@ function renderFinds(){
   /* Category buttons, in the order set in the admin panel. Only categories that have items show. */
   const defs=(settings.findCats||[]).filter(c=>c&&c.name);
   const ORDER=defs.map(c=>c.name.trim());
-  const imgOf=n=>safeImg((defs.find(c=>c.name.trim()===n)||{}).image);
+  const defOf=n=>defs.find(c=>c.name.trim()===n)||{name:n};
   const cats=[...new Set(FINDS.map(catOf).filter(Boolean))].sort((a,b)=>{
     const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);
     return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b);
@@ -832,10 +833,13 @@ function renderFinds(){
   const hasOther=cats.length&&FINDS.some(f=>!catOf(f));
   if(findCat!=='all'&&!(findCat==='other'?hasOther:cats.includes(findCat)))findCat='all';
   const btns=[['all','All'],...cats.map(c=>[c,c]),...(hasOther?[['other','Others']]:[])];
-  const pics=cats.some(imgOf);
-  const bar=$('fcats');bar.hidden=!cats.length;bar.classList.toggle('pics',pics);
-  const icon=v=>{const u=v==='all'||v==='other'?'':imgOf(v);return `<span class="cimg" aria-hidden="true">${u?`<img src="${esc(u)}" alt="">`:`<svg class="ico" viewBox="0 0 72 72">${v==='all'?FIND_ICONS.other:FIND_ICONS.paper}</svg>`}</span>`};
-  bar.innerHTML=cats.length?btns.map(([v,l])=>`<button type="button" data-fcat="${esc(v)}" aria-pressed="${v===findCat}">${pics?icon(v):''}${esc(l)}</button>`).join(''):'';
+  const bar=$('fcats');bar.hidden=!cats.length;
+  /* Each button shows the category's uploaded picture, or else its icon. */
+  const icon=v=>{
+    const d=v==='all'||v==='other'?null:defOf(v),u=d?safeImg(d.image):'';
+    return `<span class="cimg" aria-hidden="true">${u?`<img src="${esc(u)}" alt="">`:Printella.catIconSvg(d?Printella.catIconKey(d):v)}</span>`;
+  };
+  bar.innerHTML=cats.length?btns.map(([v,l])=>`<button type="button" data-fcat="${esc(v)}" aria-pressed="${v===findCat}">${icon(v)}${esc(l)}</button>`).join(''):'';
   const list=FINDS.filter(f=>findCat==='all'||(findCat==='other'?!catOf(f):catOf(f)===findCat));
   $('fcount').textContent=cats.length?`Showing ${list.length} of ${FINDS.length} finds`:'';
   $('fgrid').innerHTML=list.length?list.map(f=>{
