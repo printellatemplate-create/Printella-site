@@ -2015,7 +2015,7 @@ function render(){
   const term='';
   const one=oneTpl&&TEMPLATES.find(t=>t.id===oneTpl);
   $('oneBar').hidden=!one;
-  const list=one?[one]:TEMPLATES.filter(t=>(cat==='all'||inCat(t,cat))&&(filter==='all'?!isPaid(t):(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
+  const list=one?[one]:TEMPLATES.filter(t=>(cat==='all'||filter==='paid'||inCat(t,cat))&&(filter==='all'?!isPaid(t):(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
   const empty=cat!=='all'&&!term&&filter==='all'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates here yet. Abangan, coming soon!':'New templates are coming soon!');
   grid.innerHTML=list.length?list.map(cardHTML).join(''):`<li class="empty">${empty}</li>`;
   count.textContent=one?`Showing 1 of ${TEMPLATES.length} templates`:`Showing ${list.length} of ${TEMPLATES.length}`;
@@ -2469,10 +2469,10 @@ function renderCats(){
   const used=catsList(),mains=mainCats();
   if(cat!=='all'&&!used.some(c=>c.id===cat)){cat='all';render();return}
   const cur=used.find(c=>c.id===cat),open=cur?(catParent(cur)||cur):null,kids=open?subCats(open.id):[];
-  $('catSeg').hidden=!used.length;
+  $('catSeg').hidden=!used.length||filter==='paid';
   $('catSeg').innerHTML=[{id:'all',name:'All kinds'},...mains].map(c=>{const n=c.id==='all'?0:subCats(c.id).length,on=open?open.id===c.id:c.id==='all';
     return `<button type="button" data-catf="${esc(c.id)}" aria-pressed="${on}"${n?` aria-expanded="${on}" aria-controls="subSeg"`:''}>${esc(c.name)}${n?'<span class="caret" aria-hidden="true">▾</span>':''}</button>`}).join('');
-  $('subSeg').hidden=!kids.length;
+  $('subSeg').hidden=!kids.length||filter==='paid';
   $('subSeg').setAttribute('aria-label',open?open.name+' kinds':'More kinds');
   $('subSeg').innerHTML=kids.length?[{id:open.id,name:'All '+open.name},...kids].map(c=>`<button type="button" data-catf="${esc(c.id)}" aria-pressed="${cat===c.id}">${esc(c.name)}</button>`).join(''):'';
 }
