@@ -258,6 +258,7 @@ const DEFAULT_SETTINGS = {
   poll: { show: true, id: 'poll-1', question: 'What free template should we make next?', options: ['Weekly planner', 'Birthday invitation', 'Budget tracker', 'Recipe cards'] },
   shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Get an email when we add new templates, products, freebies and sales.', reviewsShow: true, orderShow: true },
   promos: { show: true, items: [] },
+  maintenance: { on: false, full: false, title: '', text: '' },
   planner: { show: false, mode: 'message', title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. It\'s all free, and it\'s just for you.' },
   bundles: { show: true, items: [] },
   tips: {
@@ -360,14 +361,22 @@ function connect() {
   if (connecting) return connecting;
   connecting = (async () => {
     if (!isConfigured()) return (mode = 'demo');
-    try {
-      const { createClient } = await import(SDK);
-      sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
-      return (mode = 'live');
-    } catch (e) {
-      console.warn('Printella: Supabase did not load, using demo mode.', e);
-      return (mode = 'demo');
+    /* Try the database code a few times (and a second CDN) before giving up, so a short
+       hiccup doesn't swap the real website for the sample one. */
+    const urls = [SDK, SDK + '?r=2', 'https://esm.sh/@supabase/supabase-js@2', SDK + '?r=4'];
+    for (let i = 0; i < urls.length; i++) {
+      try {
+        const { createClient } = await import(urls[i]);
+        sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+        if (i) setNet(true);
+        return (mode = 'live');
+      } catch (e) {
+        console.warn('Printella: Supabase did not load (try ' + (i + 1) + ')', e);
+        setNet(false);
+        if (i < urls.length - 1) await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+      }
     }
+    return (mode = 'demo');
   })();
   return connecting;
 }
@@ -381,25 +390,55 @@ const fromRow = r => { const { created_at, ...rest } = r; return { ...rest, crea
 function pickCols(table, data) { const o = {}; for (const k of COLS[table]) if (k in data) o[k] = data[k]; return o; }
 function emit(table) { const list = sortList(table, mem[table].map(d => ({ ...d }))); memWatchers[table].forEach(cb => cb(list)); }
 
+/* ---------- Staying steady while the website or database is being updated ----------
+   - A failed read never empties the page: the last good list stays and we try again by ourselves.
+   - A list that suddenly comes back empty is checked again before we believe it
+     (during a database update the rules can be missing for a moment).
+   - The website keeps a copy of what it last showed (this browser only), so a visit
+     during an update still shows the templates, settings and Planner button.
+   - onStatus(cb) tells the page when reading fails ('trouble') and when it works again ('ok'). */
+const CACHE = 'printella-cache-';
+function cacheGet(k) { if (!k) return null; try { const v = JSON.parse(localStorage.getItem(CACHE + k) || 'null'); return v && v.d !== undefined ? v.d : null; } catch (e) { return null; } }
+function cacheSet(k, d) { if (!k) return; try { localStorage.setItem(CACHE + k, JSON.stringify({ at: Date.now(), d })); } catch (e) { /* storage full or blocked: skip */ } }
+let netBad = false;
+const statusWatchers = [];
+function setNet(ok) { const bad = !ok; if (bad === netBad) return; netBad = bad; statusWatchers.forEach(cb => { try { cb(bad ? 'trouble' : 'ok'); } catch (e) { console.warn(e); } }); }
+function onStatus(cb) { statusWatchers.push(cb); if (netBad) cb('trouble'); return () => { const i = statusWatchers.indexOf(cb); if (i >= 0) statusWatchers.splice(i, 1); }; }
+const retryWait = n => Math.min(30000, 2000 * n);
+
 /* Live list of a table. Returns an unsubscribe function. */
 const refreshers = {};
 function watch(table, cb, opts = {}) {
   if (mode === 'live') {
-    let alive = true, timer = 0;
+    let alive = true, timer = 0, last = null, lastSig = '', fails = 0, emptyChecks = 0;
+    const ck = opts.publicOnly ? table : '';
+    const again = ms => { clearTimeout(timer); timer = setTimeout(load, ms); };
     const load = async () => {
       let q = sb.from(table).select('*').limit(500);
       if (opts.publicOnly) q = q.eq('hidden', false);
-      const { data, error } = await q;
+      let data = null, error = null;
+      try { ({ data, error } = await q); } catch (e) { error = e; }
       if (!alive) return;
-      if (error) { console.warn('Printella: could not read ' + table, error); cb([]); return; }
-      cb(sortList(table, data.map(fromRow)));
+      if (error) {
+        console.warn('Printella: could not read ' + table + ', trying again soon', error);
+        setNet(false);
+        if (last === null) { last = cacheGet(ck) || []; cb(last.map(d => ({ ...d }))); }
+        again(retryWait(++fails)); return;
+      }
+      fails = 0; setNet(true);
+      const list = sortList(table, (data || []).map(fromRow));
+      if (!list.length && last && last.length && emptyChecks < 2) { emptyChecks++; again(1500 * emptyChecks); return; }
+      emptyChecks = 0;
+      /* Nothing changed for visitors: don't redraw (keeps open items, swipes and scroll as they are). */
+      const sig = JSON.stringify(list); if (sig === lastSig) return;
+      lastSig = sig; last = list; cacheSet(ck, list); cb(list);
     };
-    const soon = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
+    const soon = () => again(250);
     (refreshers[table] = refreshers[table] || []).push(soon);
     load();
     const ch = sb.channel('pt-' + table + '-' + Math.random().toString(36).slice(2))
       .on('postgres_changes', { event: '*', schema: 'public', table }, soon).subscribe();
-    return () => { alive = false; sb.removeChannel(ch); refreshers[table] = refreshers[table].filter(f => f !== soon); };
+    return () => { alive = false; clearTimeout(timer); sb.removeChannel(ch); refreshers[table] = refreshers[table].filter(f => f !== soon); };
   }
   memWatchers[table].push(cb); emit(table);
   return () => { memWatchers[table] = memWatchers[table].filter(f => f !== cb); };
@@ -450,6 +489,7 @@ function mergeSettings(s) {
     shop: { ...DEFAULT_SETTINGS.shop, ...(s.shop || {}) },
     promos: { ...DEFAULT_SETTINGS.promos, ...(s.promos || {}) },
     planner: { ...DEFAULT_SETTINGS.planner, ...(s.planner || {}) },
+    maintenance: { ...DEFAULT_SETTINGS.maintenance, ...(s.maintenance || {}) },
     bundles: { ...DEFAULT_SETTINGS.bundles, ...(s.bundles || {}) },
     tips: { ...DEFAULT_SETTINGS.tips, ...(s.tips || {}), items: (s.tips && Array.isArray(s.tips.items)) ? s.tips.items : DEFAULT_SETTINGS.tips.items },
     findCats: Array.isArray(s.findCats) ? s.findCats.filter(c => c && String(c.name || '').trim()) : DEFAULT_SETTINGS.findCats,
@@ -460,22 +500,51 @@ function mergeSettings(s) {
 let lastSettings = null;
 function watchSettings(cb) {
   if (mode === 'live') {
-    let alive = true;
+    let alive = true, timer = 0, fails = 0, lastSig = '';
     const load = async () => {
-      const { data, error } = await sb.from('settings').select('data').eq('id', 'site').maybeSingle();
+      let data = null, error = null;
+      try { ({ data, error } = await sb.from('settings').select('data').eq('id', 'site').maybeSingle()); } catch (e) { error = e; }
       if (!alive) return;
-      if (error) console.warn('Printella: could not read settings', error);
-      lastSettings = (data && data.data) || {};
+      if (error || !(data && data.data)) {
+        /* Keep showing the last good settings (or this browser's copy) instead of the defaults,
+           so the Planner, theme and words don't vanish while the database is being updated. */
+        if (lastSettings === null) { lastSettings = cacheGet('settings') || {}; cb(mergeSettings(lastSettings)); }
+        if (error) { console.warn('Printella: could not read settings, trying again soon', error); setNet(false); clearTimeout(timer); timer = setTimeout(load, retryWait(++fails)); }
+        return;
+      }
+      fails = 0; setNet(true);
+      const sig = JSON.stringify(data.data); if (sig === lastSig) return; lastSig = sig;
+      lastSettings = data.data; cacheSet('settings', lastSettings);
       cb(mergeSettings(lastSettings));
     };
     (refreshers.settings = refreshers.settings || []).push(load);
     load();
     const ch = sb.channel('pt-settings-' + Math.random().toString(36).slice(2))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, load).subscribe();
-    return () => { alive = false; sb.removeChannel(ch); };
+    return () => { alive = false; clearTimeout(timer); sb.removeChannel(ch); };
   }
   memWatchers.settings.push(cb); cb(mergeSettings(mem.settings));
   return () => {};
+}
+
+/* Tells the page when a newer copy of the website has been published (GitHub Pages),
+   so it can offer a Refresh button. It never reloads by itself. */
+function watchNewVersion(cb, everyMs = 180000) {
+  let first = null, told = false;
+  const url = location.pathname + (location.pathname.endsWith('/') ? 'index.html' : '');
+  const check = async () => {
+    if (told || document.hidden || !/^https?:/.test(location.protocol)) return;
+    try {
+      const r = await fetch(url + '?vcheck=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      if (!r.ok) return;
+      const tag = r.headers.get('etag') || r.headers.get('last-modified') || '';
+      if (!tag) return;
+      if (first === null) { first = tag; return; }
+      if (tag !== first) { told = true; cb(); }
+    } catch (e) { /* offline: try next time */ }
+  };
+  check(); setInterval(check, everyMs);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 }
 async function saveSettings(part) {
   if (mode === 'live') {
@@ -837,7 +906,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml
 };
 })();

@@ -412,6 +412,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
     <button role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop tools</button>
     <button role="tab" id="t-tips" aria-controls="p-tips" aria-selected="false">Printing tips</button>
+    <button role="tab" id="t-upd" aria-controls="p-upd" aria-selected="false">🛠️ Updating notice<span class="count" id="c-upd">Off</span></button>
     <button role="tab" id="t-banner" aria-controls="p-banner" aria-selected="false">Moving banner<span class="count" id="c-banner">Off</span></button>
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
@@ -750,6 +751,19 @@ textarea.field{min-height:90px;resize:vertical}
     </form>
   </section>
 
+  <section class="panel" id="p-upd" role="tabpanel" aria-labelledby="t-upd" hidden>
+    <form class="setcard paper" id="updForm" novalidate>
+      <div><h2>🛠️ Updating notice</h2><p class="hint" style="margin:0">Turn this on before a big update, and off when it's done. People who are already on the website can keep browsing, and planner users keep their planner open: nothing gets closed or erased.</p></div>
+      <label class="chk"><input type="checkbox" id="uOn"> Show the updating notice on my website</label>
+      <label class="chk"><input type="checkbox" id="uFull"> Full page for new visitors (like Google's error page: "503. We're updating the website")</label>
+      <p class="hint" style="margin:-6px 0 0">Only people who <b>open</b> the website while this is on see the full page. People already on the website just see the notice bar. Your own devices and planner users always get the website.</p>
+      <div><label class="lbl" for="uTitle">Title</label><input class="field" id="uTitle" maxlength="70" placeholder="We're updating the website"></div>
+      <div><label class="lbl" for="uText">Message</label><textarea class="field" id="uText" maxlength="300" placeholder="You can keep browsing and using your planner. Everything you save stays safe. Some parts may blink for a moment."></textarea><p class="hint">Leave empty to use the message shown in the box. Example: "Back in about 15 minutes."</p></div>
+      <div><button class="btn" type="submit">Save</button></div>
+      <p class="hint" style="margin:0">Even with this off, the website stays calm during updates: if the database blinks, it keeps showing what was there, shows a small "Updating… reconnecting" note and tries again by itself. When a new version of the website is published, visitors get a Refresh button instead of a sudden reload.</p>
+    </form>
+  </section>
+
   <section class="panel" id="p-banner" role="tabpanel" aria-labelledby="t-banner" hidden>
     <form class="setcard paper" id="banForm" novalidate>
       <div><h2>Moving banner</h2><p class="hint" style="margin:0">The colorful strip at the very top of your website. Use it for "Coming soon" news and templates people should look forward to (abangan).</p></div>
@@ -857,7 +871,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261207xmas2"></script>
+<script src="printella-data.js?v=20261206steady"></script>
 <script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
@@ -1285,6 +1299,14 @@ function bannerPreview(){
   $('bPrevText').textContent='✦ '+($('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).join('   ✦ ')||'Your message here');
 }
 ['bDesigns','bLabel','bItems'].forEach(id=>{$(id).addEventListener('input',bannerPreview);$(id).addEventListener('change',bannerPreview)});
+$('updForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const maintenance={on:$('uOn').checked,full:$('uFull').checked,title:$('uTitle').value.trim(),text:$('uText').value.trim()};
+  const btn=e.submitter||$('updForm').querySelector('[type=submit]');btn.disabled=true;
+  try{await saveSettings({maintenance});toast(getMode()==='live'?(maintenance.on?'Saved! The updating notice is on.':'Saved! The updating notice is off.'):'Saved for this preview only (demo mode).')}
+  catch(err){console.warn(err);toast(errText(err))}
+  btn.disabled=false;
+});
 $('banForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const bsel=$('bLink').value,bcustom=$('bCustom').value.trim();
@@ -2077,6 +2099,7 @@ function startDash(){
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
+  {const mt=Object.assign({},DEFAULT_SETTINGS.maintenance,s.maintenance||{});$('uOn').checked=!!mt.on;$('uFull').checked=!!mt.full;$('uTitle').value=mt.title||'';$('uText').value=mt.text||'';$('c-upd').textContent=mt.on?'On':'Off'}
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';SET=s;buildPay(s);fillRate(s);renderList('templates');
   $('pfAll').checked=s.perfectForShow!==false;$('pfAllState').textContent=$('pfAll').checked?'On':'Off';

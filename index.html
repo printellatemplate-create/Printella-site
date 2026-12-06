@@ -81,9 +81,50 @@ a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:700px){.deco{width:24px;height:24px}.deco.hide-sm{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ---- Updating notices: never block what people are doing ---- */
+.upd{position:relative;z-index:60;background:var(--paper);border-bottom:2px solid var(--line);box-shadow:0 2px 10px var(--glow)}
+.upd .wrap{display:flex;align-items:flex-start;gap:12px;padding-top:12px;padding-bottom:12px}
+.upd-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:20px}
+.upd-tx{flex:1;min-width:0}
+.upd-tx b{display:block;font:700 16px/1.3 var(--ufont);color:var(--ink)}
+.upd-tx span{display:block;font-size:14px;line-height:1.45;color:var(--muted)}
+.upd-x{flex:none;border:0;background:transparent;color:var(--muted);font:700 22px/1 sans-serif;padding:6px 8px;border-radius:10px;cursor:pointer}
+.upd-x:hover{background:var(--soft)}
+.upd-x:focus-visible,.upd-pill button:focus-visible,.upd-page a:focus-visible,.upd-page button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.upd-pill{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:250;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100vw - 24px));padding:10px 14px;border-radius:18px;background:#2f2b33;color:#fff;font:700 14px/1.4 var(--bfont);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.upd-pill[hidden]{display:none}
+.upd-pill .sp{width:16px;height:16px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:updspin 0.9s linear infinite;flex:none}
+.upd-pill button{border:0;border-radius:99px;padding:7px 14px;font:700 14px var(--ufont);cursor:pointer;background:#fff;color:#2f2b33}
+.upd-pill button.ghost{background:transparent;color:#fff;text-decoration:underline}
+@keyframes updspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.upd-pill .sp{animation:none}}
+.upd-page{position:fixed;inset:0;z-index:400;background:#fff;color:#202124;overflow:auto;font-family:Arial,Helvetica,sans-serif}
+.upd-page[hidden]{display:none}
+.upd-page .in{max-width:620px;margin:0 auto;padding:12vh 24px 40px}
+.upd-page .lg{display:flex;align-items:center;gap:10px;font:700 26px Quicksand,Nunito,sans-serif;color:#cc7e9b;margin-bottom:28px}
+.upd-page .lg img{width:44px;height:44px}
+.upd-page h1{font:400 15px/1.6 Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none;margin:0 0 6px;color:#202124}
+.upd-page h1 b{font:700 15px/1.6 Arial,Helvetica,sans-serif}
+.upd-page p{font-size:15px;line-height:1.6;margin:0 0 6px;color:#202124}
+.upd-page .muted{color:#70757a}
+.upd-page .art{display:block;width:180px;max-width:50%;margin:26px 0 22px}
+.upd-page .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.upd-page .acts a,.upd-page .acts button{display:inline-block;border-radius:6px;padding:9px 18px;font:500 14px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none;border:1px solid #dadce0;background:#fff;color:#1a73e8}
+.upd-page .acts button{background:#1a73e8;border-color:#1a73e8;color:#fff}
 </style>
 </head>
 <body>
+<div class="upd" id="updBar" role="status" hidden><div class="wrap"><span class="upd-ic" aria-hidden="true">🛠️</span><div class="upd-tx"><b id="updTitle">We're updating the website</b><span id="updText"></span></div><button type="button" class="upd-x" id="updX" aria-label="Hide this message">×</button></div></div>
+<div class="upd-pill" id="updNet" role="status" aria-live="polite" hidden><span class="sp" aria-hidden="true"></span><span id="updNetT">Updating… reconnecting by itself. Your work is safe.</span></div>
+<div class="upd-pill" id="updNew" role="status" aria-live="polite" hidden><span>✨ A fresh update of Printella is ready.</span><button type="button" id="updNewGo">Refresh</button><button type="button" class="ghost" id="updNewLater">Later</button></div>
+<div class="upd-page" id="updPage" hidden><div class="in">
+  <div class="lg"><img src="logo.png" alt="">Printella</div>
+  <h1><b>503.</b> <span class="muted">We're updating the website.</span></h1>
+  <p id="updPageText">Printella is getting a little update right now. Please come back in a few minutes.</p>
+  <p class="muted">That's all we know for now ♡</p>
+  <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><rect x="30" y="40" width="140" height="90" rx="12" fill="#ffdce8" stroke="#cc7e9b" stroke-width="4"/><rect x="30" y="40" width="140" height="22" rx="12" fill="#ffa6c5"/><circle cx="46" cy="51" r="4" fill="#fff"/><circle cx="60" cy="51" r="4" fill="#fff"/><circle cx="74" cy="51" r="4" fill="#fff"/><g transform="translate(100 98)"><circle r="22" fill="#fff" stroke="#cc7e9b" stroke-width="4"/><circle r="8" fill="#ffa6c5"/><g stroke="#cc7e9b" stroke-width="6" stroke-linecap="round"><path d="M0-30v-6M0 30v6M-30 0h-6M30 0h6M-21-21l-4-4M21 21l4 4M-21 21l-4 4M21-21l4-4"/></g></g><path d="M150 20l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#ffc1d6"/></svg>
+  <div class="acts"><button type="button" id="updPageTry">Try again</button><a id="updPageMsg" href="https://m.me/printellaprints" target="_blank" rel="noopener">Message us</a></div>
+</div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="s-heart" viewBox="0 0 32 32"><path fill="currentColor" d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z"/><ellipse cx="10" cy="11" rx="2.2" ry="1.4" fill="#fff" stroke="none" opacity=".85"/></symbol>
@@ -1777,7 +1818,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261207xmas2"></script>
+<script src="printella-data.js?v=20261206steady"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2364,7 +2405,9 @@ function faqAnswer(text){
 let FAQS=DEFAULT_FAQS;
 function renderFaqs(){
   const list=FAQS.filter(f=>!f.hidden&&f.question);
+  const open=new Set([...document.querySelectorAll('#faqList details[open] summary')].map(x=>x.textContent));
   $('faqList').innerHTML=list.length?list.map(f=>`<details class="paper"><summary>${esc(f.question)}<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></summary><p>${faqAnswer(f.answer)}</p></details>`).join(''):'<p class="empty">No questions yet.</p>';
+  if(open.size)$('faqList').querySelectorAll('details').forEach(d=>{if(open.has(d.querySelector('summary').textContent))d.open=true});
 }
 renderFaqs();
 
@@ -2853,7 +2896,8 @@ const plYmd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${S
 const plToday=()=>plYmd(new Date());
 const plDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const plFmt=(s,o)=>{const d=plDate(s);return d?d.toLocaleDateString('en-US',o||{month:'short',day:'numeric'}):''};
-function plAllowed(){return ((settings.planner||{}).show===true)||store.get('printella-is-admin')==='1'}
+/* People who already use the planner (saved code or open) keep it, even if the Planner switch or a settings hiccup says otherwise. */
+function plAllowed(){let user=false;try{user=plOpen||!!plCode}catch(e){/* called before the planner code below has loaded */user=!!store.get('printella-plan-code')}return ((settings.planner||{}).show===true)||store.get('printella-is-admin')==='1'||user}
 const plLate=it=>it.status!=='done'&&((it.due&&it.due<plToday())||(it.day&&it.day<plToday()));
 function plGate(){
   const p=settings.planner||{},ok=plAllowed();
@@ -2866,7 +2910,7 @@ function plGate(){
   $('plReqGo').textContent=inst?'Get my code ✨':'Save my username';
   if(inst){$('plWait').hidden=true;if(!$('plGot').hidden)$('plReqForm').hidden=true;else $('plReqForm').hidden=false}else if($('plGot').hidden)plReqState();
   plNewState();
-  if(location.hash==='#planner'){curRoute=null;route(true)}
+  if(location.hash==='#planner'&&(curRoute!=='planner'||!ok)){curRoute=null;route(true)}
 }
 let plNT=0;function plNote(t){const n=$("plNote");n.textContent=t;clearTimeout(plNT);plNT=setTimeout(()=>n.textContent="",3000)}
 function plMsg(t,bad){const m=$('plMsg');m.textContent=t;m.classList.toggle('bad',!!bad)}
@@ -2932,8 +2976,15 @@ function plOpenEd(it,day){
   if(plDlg.showModal)plDlg.showModal();else plDlg.setAttribute('open','');$('plT').focus();
 }
 function plClose(){if(plDlg.close)plDlg.close();else plDlg.removeAttribute('open')}
+/* Saving tries again by itself (up to 4 times) if the website is being updated or the internet blinks. */
+async function plSaveRetry(fn){
+  for(let n=0;;n++){
+    try{return await fn()}
+    catch(e){const m=(e&&e.message)||'';if(m==='bad_code'||m==='too_many'||n>=4)throw e;plNote('Saving… the website is updating, trying again ♡');await new Promise(r=>setTimeout(r,1500*(n+1)))}
+  }
+}
 async function plPut(item){
-  const id=await Printella.plannerSave(plCode,item);const saved={...item,id};
+  const id=await plSaveRetry(()=>Printella.plannerSave(plCode,item));const saved={...item,id};
   const i=plItems.findIndex(x=>x.id===id);if(i>=0)plItems[i]=saved;else plItems.push(saved);return saved;
 }
 function plFail(e){console.warn(e);if(e&&e.message==='bad_code'){plClose();plLogout(true);plMsg('Your code is not active anymore. Please message us.',true);return ''}return plErrText(e)}
@@ -3021,7 +3072,7 @@ $('plDel').addEventListener('click',async()=>{
   const b=$('plDel');if(!plEdit)return;
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete';setTimeout(()=>{b.classList.remove('armed');b.textContent='Delete'},4000);return}
   b.disabled=true;
-  try{await Printella.plannerDelete(plCode,plEdit.id);plItems=plItems.filter(x=>x.id!==plEdit.id);plClose();plRender();plNote('Deleted')}
+  try{await plSaveRetry(()=>Printella.plannerDelete(plCode,plEdit.id));plItems=plItems.filter(x=>x.id!==plEdit.id);plClose();plRender();plNote('Deleted')}
   catch(err){const m=plFail(err);if(m)$('plErr').textContent=m}
   b.disabled=false;
 });
@@ -3158,7 +3209,7 @@ $('rcSave').addEventListener('click',async()=>{
   const item={customer:(rc.customer||'').trim().slice(0,60),date:rc.date||plToday(),pay:rcPay(rc),paid:rcPay(rc)==='paid',down:rcPay(rc)==='down'?String(rcNum(rc.down)):'',notes:(rc.notes||'').trim().slice(0,300),
     items:rcRows(rc).map(it=>({d:String(it.d||'').trim().slice(0,60),q:String(rcNum(it.q)||1),p:String(rcNum(it.p))})),total:rcTotal(rc)};item.received=rcRecv({...item,id:1});
   if(rc.id)item.id=rc.id;
-  try{const r=await Printella.plannerReceiptSave(plCode,item);const saved={...item,id:r.id,no:r.no};
+  try{const r=await plSaveRetry(()=>Printella.plannerReceiptSave(plCode,item));const saved={...item,id:r.id,no:r.no};
     const i=rcList.findIndex(x=>x.id===r.id);if(i>=0)rcList[i]=saved;else rcList.unshift(saved);rcList.sort((a,c)=>c.no-a.no);
     rc={...saved,items:saved.items.map(x=>({...x}))};rcSave();rcFill();rcDraw();rcHist();rcInv();
     rcSay(`✓ Saved as Receipt No. ${rcPad(r.no)}. You can now save it as a picture.`)}
@@ -3525,12 +3576,54 @@ function setNight(on,save){root.classList.toggle('night',on);$('ntSw').setAttrib
 setNight(store.get('printella-night')==='1');
 $('ntSw').addEventListener('click',()=>setNight(!root.classList.contains('night'),true));
 
+/* ---- Updating notices ----
+   1. Admin → 🛠️ Updating notice: a friendly bar at the top ("We're updating the website…").
+      Everyone can keep browsing and using the planner.
+      With "Full page" on, only people who OPEN the website while it's on see a Google-style
+      "503. We're updating" page. People already on the website, the owner's devices and planner
+      users never get the full page, so nobody is interrupted in the middle of something.
+   2. If the database can't be reached for a moment, a small "Updating… reconnecting" note shows
+      at the bottom while everything stays on screen and the site retries by itself.
+   3. When a newer copy of the website is published, a "Refresh" button is offered. It never reloads by itself. */
+let maintFirst=true;
+function renderMaint(){
+  const m=settings.maintenance||{},on=m.on===true;
+  const title=m.title||"We're updating the website",text=m.text||'You can keep browsing and using your planner. Everything you save stays safe. Some parts may blink for a moment.';
+  const key='printella-upd-hide';let hid='';try{hid=sessionStorage.getItem(key)||''}catch(e){}
+  const sig=title+'|'+text;
+  $('updTitle').textContent=title;$('updText').textContent=text;
+  const page=$('updPage');
+  const exempt=isAdminBrowser()||!!plCode||plOpen||!!store.get('printella-plan-code');
+  if(on&&m.full&&maintFirst&&!exempt){
+    $('updPageText').textContent=m.text||'Printella is getting a little update right now. Please come back in a few minutes.';
+    $('updPageMsg').href=safeUrl(settings.messageLink)!=='#'?settings.messageLink:'https://m.me/printellaprints';
+    page.hidden=false;document.title='Updating · Printella';
+  }else if(!page.hidden&&!(on&&m.full)){page.hidden=true;curRoute=null;route(true)}
+  maintFirst=false;
+  $('updBar').hidden=!on||!page.hidden||hid===sig;
+}
+$('updX').addEventListener('click',()=>{try{sessionStorage.setItem('printella-upd-hide',$('updTitle').textContent+'|'+$('updText').textContent)}catch(e){}$('updBar').hidden=true});
+$('updPageTry').addEventListener('click',()=>location.reload());
+function watchUpdates(){
+  let t=0,shown=false;
+  Printella.onStatus&&Printella.onStatus(st=>{
+    clearTimeout(t);
+    if(st==='trouble'){t=setTimeout(()=>{shown=true;$('updNetT').textContent='Updating… reconnecting by itself. Your work is safe.';$('updNet').querySelector('.sp').hidden=false;$('updNet').hidden=false},3000)}
+    else if(shown){shown=false;$('updNetT').textContent='✓ All set, you’re back!';$('updNet').querySelector('.sp').hidden=true;t=setTimeout(()=>{$('updNet').hidden=true},2500)}
+    else $('updNet').hidden=true;
+  });
+  Printella.watchNewVersion&&Printella.watchNewVersion(()=>{$('updNew').hidden=false});
+  $('updNewGo').addEventListener('click',()=>location.reload());
+  $('updNewLater').addEventListener('click',()=>{$('updNew').hidden=true});
+}
+
 /* ---- Load data ---- */
 applySettings();render();
 await connect(false);
 const demo=getMode()!=='live';
 $('sampleNote').hidden=!demo;$('findSample').hidden=!demo;
-watchSettings(s=>{settings=s;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings()});
+watchSettings(s=>{settings=s;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings();renderMaint()});
+watchUpdates();
 watch('templates',list=>{ALL_TPL=list;setTpls();render();loadPopular();if(wantTpl)setTimeout(goTpl,60)},{publicOnly:true});
 watch('reviews',list=>{REVIEWS=list.filter(r=>!r.hidden);render()},{publicOnly:true});
 watch('finds',list=>{FINDS=list.filter(f=>!f.hidden);renderFinds()},{publicOnly:true});

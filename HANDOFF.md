@@ -112,5 +112,15 @@ Facebook links, payment accounts and QR codes.
 - **Payment accounts:** 4 boxes (GCash, Maya, MariBank, Wise), each with "Buyers pay in" (₱ or $) and "Don't show this one". Wise starts hidden until filled in and saved.
 - Testing tip: Resend accepts `delivered@resend.dev` as a test recipient.
 
+## Updating without interrupting visitors (added 2026-12-06)
+- **Never empties the page:** if the database can't be read for a moment (an update, a migration, a slow connection), `watch()` and `watchSettings()` in `printella-data.js` keep the last good data on screen and try again by themselves (2 s, 4 s, … up to 30 s). A list that suddenly comes back empty is checked twice more before it is believed. Nothing redraws if nothing changed.
+- **Browser copy:** the website keeps a copy of the last settings and public lists in localStorage (`printella-cache-*`), so someone who opens the site during an update still sees templates, finds, the Planner button, theme and words instead of the defaults.
+- **Database code:** `connect()` tries the Supabase code 4 times (jsDelivr, then esm.sh) before falling back to the sample website.
+- **Planner:** anyone with a saved planner code keeps the Planner even if the Planner switch or settings say otherwise. Saving, deleting and receipts try again by themselves up to 4 times ("Saving… the website is updating").
+- **Reconnecting note:** after 3 s of failed reads a small dark note shows at the bottom ("Updating… reconnecting by itself. Your work is safe."), then "✓ All set" when it works again (`Printella.onStatus`).
+- **New version:** every 3 minutes (and when the tab comes back) the page checks whether `index.html` changed on GitHub Pages. If so, it offers a Refresh button. It never reloads by itself (`Printella.watchNewVersion`).
+- **Admin → 🛠️ Updating notice** (`settings.data.maintenance` = {on, full, title, text}): a notice bar at the top of the website. With "Full page", people who OPEN the site while it's on get a Google-style "503. We're updating the website" page; people already on the site, the owner's devices and planner users never get it. Turning it off removes the full page by itself.
+- **How to update safely:** (1) for big changes, turn on the Updating notice first; (2) database changes should only add things (add columns/functions; drop and re-create a policy in the same migration); (3) whenever `printella-data.js` changes, bump `?v=` in BOTH `index.html` and `admin.html` so no one gets an old copy with the new page; (4) turn the notice off when done.
+
 ## Still to do
 - Nothing required. Optional: leaked password protection (needs a paid Supabase plan).
