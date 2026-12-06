@@ -1,0 +1,949 @@
+{
+  "site": {
+    "title": "Rosie Nulada | Chat Support, TikTok Outreach & Social Media",
+    "description": "Rosie Nulada is a Laguna, PH based Chat Support Specialist, TikTok Outreach Specialist, Social Media Manager and Graphic Designer helping brands stay organized, visible and growing.",
+    "url": "https://www.your-domain.com",
+    "ogImage": "assets/og-image.jpg",
+    "brandMark": "Rosie.",
+    "footerText": "Built by Rosie Nulada with Claude. Based in Laguna, PH, working with brands everywhere."
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "About",
+        "url": "#about"
+      },
+      {
+        "label": "Services",
+        "url": "#services"
+      },
+      {
+        "label": "Work",
+        "url": "#work"
+      },
+      {
+        "label": "AI",
+        "url": "#claude"
+      },
+      {
+        "label": "Reviews",
+        "url": "#reviews"
+      },
+      {
+        "label": "Contact",
+        "url": "#contact"
+      }
+    ],
+    "hireLabel": "Hire me",
+    "hireUrl": "#contact"
+  },
+  "hero": {
+    "location": "Based in Laguna, PH",
+    "eyebrow": "Portfolio by",
+    "name": "Rosie Nulada",
+    "roles": [
+      "Chat Support Specialist",
+      "TikTok Outreach Specialist",
+      "Social Media Manager",
+      "Graphic Designer & Digital Creator"
+    ],
+    "tagline": "Virtual Assistant. Strategic support. Smarter systems. Stronger online presence for your brand.",
+    "primaryCta": {
+      "label": "Book a free discovery call",
+      "url": "#contact"
+    },
+    "secondaryCta": {
+      "label": "My CV",
+      "url": "https://drive.google.com/file/d/1X5SD0IJz4Itu9WhR4pAg6rh8p_22kiIu/view?usp=share_link"
+    },
+    "image": "assets/img/rosie-hero.webp",
+    "imageAlt": "Portrait of Rosie Nulada wearing a pink blouse"
+  },
+  "marquee": {
+    "services": [
+      "TikTok Influencer Outreach",
+      "Chat & Email Support",
+      "Social Media Management",
+      "Graphic Design",
+      "Creator Coordination",
+      "Content Creation",
+      "Video Editing",
+      "Admin & Workflow Systems"
+    ],
+    "tools": [
+      "Canva",
+      "TikTok Shop",
+      "Shopify",
+      "Intercom",
+      "Notion",
+      "Slack",
+      "Chargebee",
+      "monday.com",
+      "Google Workspace",
+      "CapCut",
+      "ChatGPT",
+      "Claude",
+      "Shopee",
+      "WIX",
+      "Squarespace"
+    ]
+  },
+  "about": {
+    "heading": "Meet *Rosie*",
+    "body": "Hello! I have experience in chat and email customer support, influencer outreach, and creator coordination, including managing rosters of Asian TikTok influencers from nano to macro levels. I also handle administrative tasks, organize workflows, and create visual assets using Canva.\n\nI focus on keeping everything running smoothly, from customer communication to influencer coordination and backend support. My goal is to help your business stay organized, save time, and grow without feeling overwhelmed, while providing reliable and proactive support aligned with your goals.",
+    "image": "assets/img/rosie-about.webp",
+    "imageAlt": "Rosie Nulada standing in an outdoor shopping street wearing a white cap",
+    "secondImage": "assets/img/rosie-portrait-2.webp",
+    "secondImageAlt": "Second portrait of Rosie Nulada"
+  },
+  "stats": [
+    {
+      "value": 10000,
+      "suffix": "+",
+      "label": "TikTok creators managed, nano to macro",
+      "useFollowers": false
+    },
+    {
+      "value": 10.8,
+      "suffix": "K",
+      "label": "followers on a page I grew myself",
+      "useFollowers": true
+    },
+    {
+      "value": 6,
+      "suffix": "+",
+      "label": "brand campaigns tracked in my databases",
+      "useFollowers": false
+    },
+    {
+      "value": 2020,
+      "suffix": "",
+      "label": "creating for clients since",
+      "useFollowers": false
+    }
+  ],
+  "whyMe": {
+    "heading": "Why choose *me?*",
+    "items": [
+      {
+        "title": "Dedicated Partner",
+        "text": "I treat every project as a collaboration. My focus is on delivering support and solutions that align with your business goals and help you move forward."
+      },
+      {
+        "title": "Detail-Oriented",
+        "text": "Quality matters. I pay attention to the small details to ensure work is accurate, organized, and aligned with your expectations."
+      },
+      {
+        "title": "Adaptable & Learner",
+        "text": "I quickly adapt to new tools and workflows. I believe growth comes from learning, and I continuously improve my skills to serve clients better."
+      }
+    ]
+  },
+  "value": {
+    "heading": "How I bring value to your brand",
+    "items": [
+      "Manage client messages, subscriptions, and inquiries with professionalism and care",
+      "Provide reliable chat and email customer support",
+      "Handle administrative tasks and daily workflows to keep operations organized",
+      "Keep projects on track by coordinating tasks and schedules",
+      "Manage influencer collaborations and brand partnerships to help grow brand reach",
+      "Support social media by creating engaging posts and graphics",
+      "Assist with website updates and email campaigns",
+      "Help simplify and improve business processes for better efficiency",
+      "Maintain consistent brand voice and style across communications and content",
+      "Take care of the behind-the-scenes operations so business owners can focus on growth"
+    ]
+  },
+  "services": {
+    "heading": "How can I help your *brand grow?*",
+    "items": [
+      {
+        "title": "TikTok Influencer Outreach",
+        "summary": "Connecting your brand with the right creators to drive real results.",
+        "points": [
+          "Creator sourcing",
+          "Outreach & follow-ups",
+          "Campaign coordination"
+        ]
+      },
+      {
+        "title": "Chat Support Specialist",
+        "summary": "Providing fast, professional, and empathetic customer support.",
+        "points": [
+          "Customer inquiries",
+          "Issue resolution",
+          "Brand-aligned replies"
+        ]
+      },
+      {
+        "title": "Social Media Management",
+        "summary": "Helping your brand stay consistent, visible, and engaging online.",
+        "points": [
+          "Content planning",
+          "Caption writing",
+          "Audience engagement"
+        ]
+      },
+      {
+        "title": "Graphic Design",
+        "summary": "Creating scroll-stopping visuals that align with your brand.",
+        "points": [
+          "Social media graphics",
+          "Marketing materials",
+          "Branding consistency"
+        ]
+      }
+    ]
+  },
+  "experience": {
+    "heading": "My *experiences*",
+    "items": [
+      {
+        "role": "TikTok Influencer Outreach",
+        "type": "Outreach",
+        "text": "I help brands grow their presence on TikTok by identifying the right influencers and managing outreach conversations. From initial contact to follow-ups, I ensure collaborations run smoothly and align with the brand's goals."
+      },
+      {
+        "role": "Chat Support Specialist",
+        "type": "Support",
+        "text": "As a Chat Support Specialist, I assist customers by handling inquiries, resolving issues, and providing timely and professional support. I manage customer conversations with empathy and efficiency to ensure a positive experience while maintaining the brand's voice and standards."
+      },
+      {
+        "role": "Graphic Designer",
+        "type": "Freelance",
+        "text": "As a freelance graphic designer, I help businesses bring their ideas to life through clean and engaging visual designs. I create social media graphics, marketing materials, and digital assets that align with each brand's voice and visual identity."
+      },
+      {
+        "role": "Social Media Manager",
+        "type": "Freelance",
+        "text": "As a freelance Social Media Manager, I help businesses maintain a strong and consistent online presence by planning, creating, and scheduling engaging content. I support brands with social media graphics, captions, and audience engagement to help grow their visibility and connect with their target audience."
+      }
+    ]
+  },
+  "process": {
+    "heading": "How I help you *win*",
+    "steps": [
+      {
+        "title": "Strategy & Discovery",
+        "text": "I start by understanding your goals, audience, and business. I analyze previous results and competitors so every task I do, from influencer outreach to social media content, is strategic and relevant."
+      },
+      {
+        "title": "Organize & Systemize",
+        "text": "I create workflows, schedules, and systems to keep your content, admin tasks, and campaigns running smoothly. Everything stays organized so nothing falls through the cracks."
+      },
+      {
+        "title": "Execute & Support",
+        "text": "I handle day-to-day tasks like chat and email support, influencer coordination, content creation, and admin work. I implement each step efficiently while keeping a professional and friendly tone."
+      },
+      {
+        "title": "Monitor & Optimize",
+        "text": "I track performance, measure results, and fine-tune processes. From social engagement to operational efficiency, I make sure your business runs smoothly and grows without you burning out."
+      }
+    ]
+  },
+  "skills": {
+    "personalHeading": "Personal *skills*",
+    "personal": [
+      "Detail-oriented and highly organized",
+      "Strong communication and customer support skills",
+      "Creative problem solver with a results-driven mindset",
+      "Adaptable and quick to learn new tools and workflows",
+      "Experienced in remote collaboration and task management",
+      "Time management and deadline-focused",
+      "Strong written English communication",
+      "Social media and digital content awareness",
+      "Client-focused and professional approach",
+      "Passionate about delivering quality and value"
+    ],
+    "technicalHeading": "Technical *skills*",
+    "technical": [
+      "Canva (graphic design & digital assets)",
+      "Social media content creation",
+      "Chat & email customer support tools",
+      "Spreadsheet management & data organization",
+      "TikTok & Instagram influencer outreach",
+      "Basic admin & workflow management",
+      "Remote collaboration tools",
+      "Digital marketing awareness",
+      "Content formatting & presentation",
+      "Online research and data gathering"
+    ]
+  },
+  "toolkit": {
+    "heading": "Professional *toolkit*",
+    "groups": [
+      {
+        "name": "Social Media Management",
+        "tools": [
+          "Facebook",
+          "Instagram",
+          "Pinterest",
+          "Threads",
+          "X",
+          "TikTok",
+          "LinkedIn"
+        ]
+      },
+      {
+        "name": "Content Creation",
+        "tools": [
+          "Canva",
+          "CapCut",
+          "ChatGPT",
+          "Claude",
+          "Gemini",
+          "ElevenLabs"
+        ]
+      },
+      {
+        "name": "Analytics & Tracking",
+        "tools": [
+          "Hootsuite",
+          "TikTok Shop",
+          "TikBuddy",
+          "Google Sheets"
+        ]
+      },
+      {
+        "name": "Communication",
+        "tools": [
+          "WhatsApp",
+          "Notion",
+          "Intercom",
+          "Viber",
+          "Microsoft Teams",
+          "Zoom",
+          "Messenger"
+        ]
+      },
+      {
+        "name": "Project Management",
+        "tools": [
+          "monday.com",
+          "Asana",
+          "Slack",
+          "Google Workspace",
+          "Google Meet",
+          "Microsoft Office"
+        ]
+      },
+      {
+        "name": "Others",
+        "tools": [
+          "Shopify",
+          "Chargebee",
+          "Shopee",
+          "Squarespace",
+          "WIX",
+          "Kajabi",
+          "Payoneer"
+        ]
+      }
+    ]
+  },
+  "highlights": {
+    "heading": "Portfolio *highlights*",
+    "intro": "A curated collection of my selected works that showcase my skills, creativity, and ability to deliver strategic and results-driven designs tailored to client objectives. Click each title to view the proof of my work.",
+    "links": [
+      {
+        "group": "Virtual Assistant",
+        "label": "Chat Support Specialist",
+        "url": "https://drive.google.com/file/d/10kF3C3ufiNT3R11dgO7rOTXlqEeiSyh8/view?usp=sharing"
+      },
+      {
+        "group": "Virtual Assistant",
+        "label": "Influencer Outreach & Creator Management",
+        "url": "https://drive.google.com/file/d/1gdj-yU0Y3pQPMUFTw_6144w-u5B1MjzQ/view?usp=sharing"
+      },
+      {
+        "group": "Graphic Design",
+        "label": "Cookie IG Post",
+        "url": "https://drive.google.com/file/d/1gDpd3kKGE2zQxAsQ4GAmTGc_gHUbWpOX/view?usp=sharing"
+      },
+      {
+        "group": "Portfolio",
+        "label": "Full Canva portfolio site",
+        "url": "https://worksbyrose.my.canva.site/rosenuladava"
+      }
+    ]
+  },
+  "projects": {
+    "heading": "Featured *projects*",
+    "intro": "From social media graphics, influencer outreach, and website updates, here's a closer look at how I help businesses stay organized, grow confidently, and look amazing online. Go ahead, take a peek.",
+    "showFirst": 9,
+    "items": [
+      {
+        "title": "Modern Chair Collection",
+        "category": "Design",
+        "type": "Product Website",
+        "year": "",
+        "summary": "Product website visuals for a modern furniture collection.",
+        "description": "Designed product website visuals for a modern chair and sofa collection: hero banners, sale tiles and product showcases with a clean, premium look.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-product-website.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-product-website.webp",
+            "alt": "Grid of modern chair and sofa product website designs"
+          },
+          {
+            "src": "assets/img/slide-modern-chair.webp",
+            "alt": "Modern chair collection hero banner with a leather armchair"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Kitchen Design Carousel",
+        "category": "Content Creation",
+        "type": "Carousel Post",
+        "year": "",
+        "summary": "Swipe-worthy interior tips carousel.",
+        "description": "An educational Instagram carousel with kitchen design tips (maximize storage, add natural elements, use neutral colors) built to drive saves and shares.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-carousel-kitchen.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-carousel-kitchen.webp",
+            "alt": "Light blue kitchen design tips carousel slides"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Naturally Glowing Skin",
+        "category": "Content Creation",
+        "type": "Facebook Post",
+        "year": "",
+        "summary": "Skincare promo set for Facebook.",
+        "description": "A cohesive set of skincare Facebook posts, from sale announcements to product benefit callouts, in a soft blue beauty palette.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-facebook-skincare.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-facebook-skincare.webp",
+            "alt": "Skincare Facebook post designs with glowing skin models"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Affirmations Carousel",
+        "category": "Content Creation",
+        "type": "Carousel Post",
+        "year": "",
+        "summary": "Minimal, aesthetic quote carousel.",
+        "description": "A calm, minimalist affirmations carousel with soft shadows and serif typography, made for an engaged lifestyle audience.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-carousel-affirmations.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-carousel-affirmations.webp",
+            "alt": "Minimal affirmation quote carousel slides on neutral backgrounds"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Skintific Product Posts",
+        "category": "Design",
+        "type": "Product Post",
+        "year": "",
+        "summary": "Bold product posts for skincare launches.",
+        "description": "Product post designs for skincare launches: cleanser, cushion, serum and moisturizer, each with punchy headlines and clean product focus.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-product-skintific.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-product-skintific.webp",
+            "alt": "Bright blue and pink skincare product post designs"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Cookies & Event Posts",
+        "category": "Design",
+        "type": "Product Post",
+        "year": "",
+        "summary": "Food and event graphics with personality.",
+        "description": "Product posts for a cookie brand plus event promo graphics like a speaker line-up, designed to stop the scroll.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-product-cookies.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-product-cookies.webp",
+            "alt": "Cookie product posts and pink event speaker line-up graphics"
+          },
+          {
+            "src": "assets/img/slide-food-designs.webp",
+            "alt": "Collection of food brand social media designs"
+          },
+          {
+            "src": "assets/img/slide-food-menu.webp",
+            "alt": "Food menu and breakfast promo designs"
+          }
+        ],
+        "linkLabel": "View Cookie IG Post",
+        "linkUrl": "https://drive.google.com/file/d/1gDpd3kKGE2zQxAsQ4GAmTGc_gHUbWpOX/view?usp=sharing"
+      },
+      {
+        "title": "Travel Agency Campaign",
+        "category": "Travel",
+        "type": "Travel Post",
+        "year": "2026",
+        "summary": "Amazing Summer, Travel the World, Explore & New Zealand.",
+        "description": "Travel promo posts and flyers for a travel agency, including the Amazing Summer Trip 2026, Travel the World, Explore and Travel in New Zealand campaigns, shown as feed and phone mockups.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-travel-1.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-travel-1.webp",
+            "alt": "Amazing Summer and Travel the World travel flyers with phone mockups"
+          },
+          {
+            "src": "assets/img/proj-travel-2.webp",
+            "alt": "Explore and Travel in New Zealand travel flyers with phone mockups"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Aesthetic Reels Edit",
+        "category": "Video Editing",
+        "type": "Instagram Reels",
+        "year": "",
+        "summary": "Smooth transitions for Instagram Reels.",
+        "description": "An aesthetic video edit created for Instagram Reels, focusing on visually appealing transitions and engaging social media content.",
+        "tools": "CapCut, Canva",
+        "cover": "assets/img/proj-video-aesthetic.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-video-aesthetic.webp",
+            "alt": "Three aesthetic lifestyle video frames: bedroom, flat lay collage and jewelry"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Lipo White Motion Ad",
+        "category": "Video Editing",
+        "type": "Motion Graphic Ad",
+        "year": "2022",
+        "summary": "Holiday motion graphic ad for social media.",
+        "description": "Designed and edited a motion graphic advertisement for Lipo White to be used on social media platforms in 2022.",
+        "tools": "Canva, CapCut",
+        "cover": "assets/img/proj-video-lipowhite.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-video-lipowhite.webp",
+            "alt": "Three Lipo White holiday ad frames in pink, green and purple"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Branding Kits",
+        "category": "Branding",
+        "type": "Branding Kit",
+        "year": "",
+        "summary": "Logos, palettes, fonts and mood boards.",
+        "description": "Brand kits for small businesses, each with logo variations, color palette, font pairings and inspiration boards to keep every post on-brand.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-branding-kit.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-branding-kit.webp",
+            "alt": "Four branding kit sheets with logos, color palettes and fonts"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Instagram Feed Design",
+        "category": "Social Media",
+        "type": "Social Media Design",
+        "year": "",
+        "summary": "Planned feeds for fashion, pets and skincare.",
+        "description": "Full Instagram profile and feed designs for a clothing shop, a dog lovers page and a skincare brand, with matching highlight covers and a consistent grid.",
+        "tools": "Canva",
+        "cover": "assets/img/proj-social-feeds.webp",
+        "images": [
+          {
+            "src": "assets/img/proj-social-feeds.webp",
+            "alt": "Three Instagram profile mockups for clothing, dog lovers and skincare pages"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Digital Products Layout",
+        "category": "Digital Products",
+        "type": "Printables",
+        "year": "",
+        "summary": "Printables and templates I design and sell.",
+        "description": "Layouts for digital products: bookmark printables, fun and educational activity books, a transaction record template, Valentine's cards and tags. Instant download, editable in Canva.",
+        "tools": "Canva",
+        "cover": "assets/img/slide-digital-products-1.webp",
+        "images": [
+          {
+            "src": "assets/img/slide-digital-products-1.webp",
+            "alt": "Bookmark printables and educational digital activities product mockups"
+          },
+          {
+            "src": "assets/img/slide-digital-products-2.webp",
+            "alt": "Transaction record, Valentine's cards and Valentine's tag product mockups"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Australian Client Flyers",
+        "category": "Other Designs",
+        "type": "Print Flyer",
+        "year": "",
+        "summary": "Bold print flyers for an Australian client.",
+        "description": "High-energy flyers designed for an Australian client, built for print and social.",
+        "tools": "Canva",
+        "cover": "assets/img/slide-australian-client.webp",
+        "images": [
+          {
+            "src": "assets/img/slide-australian-client.webp",
+            "alt": "Two bright green and yellow flyers designed for an Australian client"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Other Designs",
+        "category": "Other Designs",
+        "type": "Mixed",
+        "year": "2020 – Present",
+        "summary": "Posters, infographics and brochures.",
+        "description": "A mix of posters, infographics, brochures and social graphics for different clients and causes.",
+        "tools": "Canva",
+        "cover": "assets/img/slide-other-designs-2.webp",
+        "images": [
+          {
+            "src": "assets/img/slide-other-designs-2.webp",
+            "alt": "Collage of posters, infographics and brochures"
+          },
+          {
+            "src": "assets/img/slide-other-designs-1.webp",
+            "alt": "Grid of assorted social media and poster designs"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Teaching Guide",
+        "category": "Educational",
+        "type": "Educational",
+        "year": "2022",
+        "summary": "Content and layout for a teaching guide.",
+        "description": "A teaching guide project where I created the content and designed the overall layout and visuals.",
+        "tools": "Canva",
+        "cover": "assets/img/edu-teaching-guide.webp",
+        "images": [
+          {
+            "src": "assets/img/edu-teaching-guide.webp",
+            "alt": "Illustrated classroom slide from a teaching guide"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "734 Coffee Sudan",
+        "category": "Educational",
+        "type": "Video Editing",
+        "year": "2022",
+        "summary": "Educational video project.",
+        "description": "734 Coffee Sudan, an educational video project.",
+        "tools": "CapCut",
+        "cover": "assets/img/edu-734-coffee.webp",
+        "images": [
+          {
+            "src": "assets/img/edu-734-coffee.webp",
+            "alt": "734 Coffee, The Face of Sudan title card over mountains"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Halo Star System",
+        "category": "Educational",
+        "type": "Video Editing",
+        "year": "2021",
+        "summary": "Earth and Life Science video project.",
+        "description": "Halo Star System, an educational video project for Earth and Life Science.",
+        "tools": "CapCut",
+        "cover": "assets/img/edu-halo-star.webp",
+        "images": [
+          {
+            "src": "assets/img/edu-halo-star.webp",
+            "alt": "Halo Star System educational video title card"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "title": "Bilingual Subtitled Video",
+        "category": "Educational",
+        "type": "Video Editing",
+        "year": "2021",
+        "summary": "English & Spanish subtitles, privacy-safe.",
+        "description": "Educational video project (2021). Added English and Spanish subtitles; the client's face was anonymized for privacy.",
+        "tools": "CapCut",
+        "cover": "assets/img/edu-video-subtitles.webp",
+        "images": [
+          {
+            "src": "assets/img/edu-video-subtitles.webp",
+            "alt": "Video frame with an anonymized speaker and bilingual subtitles"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      }
+    ]
+  },
+  "creators": {
+    "heading": "Creator *collaborations*",
+    "note": "These are just a peek at some of the creators I've worked with. I'm only able to show a few examples, as other collaborations are confidential based on my agreements with previous clients.",
+    "images": [
+      {
+        "src": "assets/img/creators-1.webp",
+        "alt": "Grid of TikTok skincare videos from a creator collaboration"
+      },
+      {
+        "src": "assets/img/creators-2.webp",
+        "alt": "Grid of TikTok product review videos featuring a Mixsoon cleanser"
+      },
+      {
+        "src": "assets/img/creators-3.webp",
+        "alt": "Grid of TikTok beauty creator videos"
+      },
+      {
+        "src": "assets/img/creators-4.webp",
+        "alt": "Grid of TikTok creator videos featuring vitamins and skincare"
+      }
+    ]
+  },
+  "dataProjects": {
+    "heading": "Spreadsheet & *data* projects",
+    "intro": "Behind every smooth campaign is a clean spreadsheet. Sensitive info is hidden in every sample.",
+    "items": [
+      {
+        "title": "Influencer Database Management",
+        "summary": "Managed a roster of 10,000+ Filipino TikTok creators (nano to macro influencers).",
+        "bullets": [
+          "Managed a roster of 10000+ Filipino TikTok creators (nano to macro influencers)",
+          "Organized influencer database using Google Sheets",
+          "Tracked followers, niche, engagement rate, and campaign status",
+          "Coordinated brand collaborations and outreach campaigns"
+        ],
+        "tools": "Google Sheets, TikTok Creator Marketplace, Email, Instagram DM",
+        "focus": "",
+        "outcome": "",
+        "cover": "assets/img/data-dating-app.webp",
+        "images": [
+          {
+            "src": "assets/img/data-dating-app.webp",
+            "alt": "Dating app campaign influencer list spreadsheet"
+          },
+          {
+            "src": "assets/img/data-skincare-pet.webp",
+            "alt": "Skincare and pet products campaign spreadsheets"
+          },
+          {
+            "src": "assets/img/data-editing-app.webp",
+            "alt": "Editing app campaign spreadsheet"
+          },
+          {
+            "src": "assets/img/data-clothing.webp",
+            "alt": "Clothing campaign spreadsheet"
+          },
+          {
+            "src": "assets/img/data-photo-app.webp",
+            "alt": "Photo app campaign spreadsheet"
+          }
+        ],
+        "linkLabel": "View Influencer Outreach proof",
+        "linkUrl": "https://drive.google.com/file/d/1gdj-yU0Y3pQPMUFTw_6144w-u5B1MjzQ/view?usp=sharing"
+      },
+      {
+        "title": "Chat & Email Support Tracking",
+        "summary": "Refund tracker, script trackers and weekly user feedback in Sheets and Notion.",
+        "bullets": [
+          "Managed and documented refund requests using spreadsheets and Notion",
+          "Tracked customer cases, reasons for refunds, priority status, and resolution outcomes",
+          "Built script trackers and a CS script library for a previous client",
+          "Logged weekly user feedback for the team"
+        ],
+        "tools": "Google Sheets / Excel / Notion",
+        "focus": "Refund case tracking, documentation, customer support coordination",
+        "outcome": "Improved case visibility and response efficiency for customer concerns",
+        "cover": "assets/img/data-refund-tracker.webp",
+        "images": [
+          {
+            "src": "assets/img/data-refund-tracker.webp",
+            "alt": "Refund tracker spreadsheet with case status columns"
+          },
+          {
+            "src": "assets/img/data-script-tracker.webp",
+            "alt": "Customer support script tracker made for a previous client"
+          },
+          {
+            "src": "assets/img/data-script-library.webp",
+            "alt": "Notion CS script library and weekly user feedback board"
+          }
+        ],
+        "linkLabel": "View Chat Support proof",
+        "linkUrl": "https://drive.google.com/file/d/10kF3C3ufiNT3R11dgO7rOTXlqEeiSyh8/view?usp=sharing"
+      },
+      {
+        "title": "Personalized Outreach Messages",
+        "summary": "Personalized creator emails with response tracking in Sheets and Notion.",
+        "bullets": [
+          "Crafted personalized outreach emails for creator campaigns",
+          "Tracked responses using spreadsheets and Notion",
+          "Organized communication records for timely follow-ups",
+          "Coordinated collaborations and kept professional relationships"
+        ],
+        "tools": "Gmail / Google Sheets / Notion",
+        "focus": "Creator outreach, personalized messaging, response tracking",
+        "outcome": "Increased creator engagement, streamlined communication workflow, and supported campaign success",
+        "cover": "assets/img/data-outreach-email-1.webp",
+        "images": [
+          {
+            "src": "assets/img/data-outreach-email-1.webp",
+            "alt": "Sample outreach email from a real collaboration"
+          },
+          {
+            "src": "assets/img/data-outreach-email-2.webp",
+            "alt": "Second sample outreach email from a real collaboration"
+          }
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      }
+    ]
+  },
+  "claude": {
+    "kicker": "Built with Claude",
+    "heading": "I built this website myself. *With AI.*",
+    "intro": "I use Claude far beyond quick answers. It's part of how I build, write and run systems for my clients, so they get faster turnaround without losing the human touch.",
+    "items": [
+      {
+        "title": "Website building",
+        "text": "This whole site, from layout to animations to the admin panel, was built by me working with Claude. I can do the same for your landing pages and link-in-bio pages."
+      },
+      {
+        "title": "Workflow automation",
+        "text": "I map repetitive tasks and turn them into checklists, templates and spreadsheet formulas, so inboxes, bookings and trackers basically run themselves."
+      },
+      {
+        "title": "Content systems",
+        "text": "Content calendars, caption banks, hook libraries and repurposing workflows that keep a brand posting consistently without the last-minute panic."
+      },
+      {
+        "title": "Customer support scripts",
+        "text": "Brand-voice reply libraries for refunds, cancellations and FAQs, ready for chat and email, so every customer gets a fast, kind, consistent answer."
+      },
+      {
+        "title": "Outreach templates",
+        "text": "Personalized creator and brand outreach sequences, from first DM to follow-up, that sound human and get replies."
+      }
+    ],
+    "demo": [
+      {
+        "from": "me",
+        "text": "Draft a friendly refund reply for a customer whose order arrived damaged. Keep our brand voice: warm, short, no jargon."
+      },
+      {
+        "from": "ai",
+        "text": "Hi Ana! I'm so sorry your order arrived damaged 💔 I've processed a full refund. You'll see it in 3-5 business days. Want us to send a replacement too?"
+      },
+      {
+        "from": "me",
+        "text": "Now turn our creator list into a 3-step TikTok outreach sequence."
+      },
+      {
+        "from": "ai",
+        "text": "Step 1: Personalized DM mentioning their latest video\nStep 2: Follow-up in 3 days with the brief\nStep 3: Final nudge + free product offer"
+      }
+    ],
+    "footnote": "AI speeds up the work. I still own the strategy, the quality check and every message that goes out."
+  },
+  "proof": {
+    "kicker": "Proof of my social media skills",
+    "heading": "I don't just manage pages. *I grow my own.*",
+    "line": "This is a page I grew myself, from zero, with my own content, designs and community engagement.",
+    "pageName": "Printella",
+    "pageDescription": "My own digital product brand: printable and editable Canva templates.",
+    "followers": 10.8,
+    "followersSuffix": "K",
+    "followersLabel": "followers",
+    "pageUrl": "https://www.facebook.com/your-page",
+    "pageButton": "Visit my page",
+    "websiteUrl": "https://printellatemplate-create.github.io/Printella-site/",
+    "websiteButton": "Visit my website",
+    "screenshot": "",
+    "screenshotAlt": "Screenshot of my digital product page",
+    "logo": "assets/img/printella-logo.webp",
+    "logoAlt": "Printella logo"
+  },
+  "testimonials": {
+    "heading": "Kind words & *real wins*",
+    "intro": "Hear from the amazing business owners I've partnered with: their stories, their wins, and how I've helped make their lives a little easier.",
+    "items": [
+      {
+        "name": "Justine W.",
+        "role": "Airbnb Host",
+        "ask": "Hi Justine! I'm updating my website/portfolio and would love to share a short testimonial about how we've worked together. Would it be okay if I used your feedback?",
+        "quote": "Hmmmm... You've been such a huge help. You take care of all the bookings, messages, and schedules so I can actually breathe 😂. I don't know what I'd do without you. You keep everything running smoothly and make my condo business so much easier to manage. Totally fine with you sharing this on your website or portfolio! Thank you Rosie. Godbless."
+      },
+      {
+        "name": "Fey B.",
+        "role": "Clothing Business Owner",
+        "ask": "Hi Fey! Can I ask for some feedback on how I've been working with you or how I handle things? 😇",
+        "quote": "Hi Rosieeee! Absolutely, I'd be happy to share. Working with you has been such a relief, I can finally focus on growing my clothing business because I know you've got everything else handled. From managing customer messages and orders to coordinating influencer collaborations, you keep everything organized and running smoothly. I also really appreciate your creative side, the social media graphics, reels, and posts you create always match my brand perfectly and feel like you truly understand our audience. I've worked with others before, but nobody has been as proactive, reliable, and detail-oriented as you."
+      },
+      {
+        "name": "Andrew K.",
+        "role": "E-commerce Owner",
+        "ask": "Hi Andrew! Quick question, would you mind sharing some feedback about how I've been supporting you? Be honest hahaha I can take it, I promise 😆",
+        "quote": "Be honest? Okay, you've officially saved me from myself 🤪. My inbox used to be a disaster zone and my calendar was basically a guessing game. Now everything's organized, deadlines are actually getting hit, and I'm not living in constant \"did I forget something?\" mode. So yeah, you're doing an amazing job, and yes, you can totally use this on your website."
+      }
+    ]
+  },
+  "contact": {
+    "heading": "Let's *connect!*",
+    "sub": "Love what you see? Message me for a free discovery call!",
+    "email": "nuladarose7@gmail.com",
+    "phone": "+63 9397138155",
+    "showPhone": true,
+    "instagramUrl": "https://www.instagram.com/your-handle",
+    "tiktokUrl": "https://www.tiktok.com/@your-handle",
+    "cvUrl": "https://drive.google.com/file/d/1X5SD0IJz4Itu9WhR4pAg6rh8p_22kiIu/view?usp=share_link",
+    "cvLabel": "Download my CV",
+    "canvaUrl": "https://worksbyrose.my.canva.site/rosenuladava",
+    "canvaLabel": "Canva portfolio",
+    "extraLinks": []
+  }
+}

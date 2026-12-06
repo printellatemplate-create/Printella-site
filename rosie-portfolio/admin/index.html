@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Rosie Nulada portfolio</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#121012; --bg2:#1b181b; --bg3:#242024; --ink:#f6f1ea; --muted:#bdb3b8; --pink:#ff3d8b; --line:rgba(246,241,234,.14); --ok:#3dff9a; --bad:#ff6b6b; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Poppins, system-ui, sans-serif; }
+    a { color: var(--pink); }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+    .btn { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:0 18px; border-radius:999px; border:1.5px solid var(--line); background:var(--bg2); cursor:pointer; font-weight:600; text-decoration:none; color:var(--ink); }
+    .btn:hover { border-color: var(--pink); }
+    .btn--pink { background:var(--pink); border-color:var(--pink); color:#1a0610; }
+    .btn--pink:hover { filter: brightness(1.1); }
+    .btn--sm { min-height:34px; padding:0 12px; font-size:13px; }
+    .btn--danger:hover { border-color: var(--bad); color: var(--bad); }
+    .btn[disabled] { opacity:.5; cursor: wait; }
+    h1, h2 { font-family: Anton, Impact, sans-serif; font-weight:400; text-transform:uppercase; letter-spacing:.01em; margin:0; }
+
+    /* login */
+    .login { min-height:100vh; display:grid; place-items:center; padding:20px; }
+    .login form { width:min(400px,100%); background:var(--bg2); border:1px solid var(--line); border-radius:22px; padding:32px; display:grid; gap:16px; }
+    .login h1 { font-size:44px; line-height:1; } .login h1 span { color: var(--pink); }
+    .login p { color: var(--muted); margin:0; font-size:14px; }
+
+    /* layout */
+    .app { display:none; min-height:100vh; }
+    .app.on { display:grid; grid-template-columns: 1fr; }
+    .top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 16px; background:rgba(18,16,18,.94); border-bottom:1px solid var(--line); backdrop-filter: blur(10px); }
+    .top h1 { font-size:24px; margin-right:auto; } .top h1 span { color: var(--pink); }
+    .status { font-size:13px; color: var(--muted); width:100%; order:9; }
+    .status.dirty { color: #ffc56b; } .status.ok { color: var(--ok); } .status.err { color: var(--bad); }
+    .side { padding:12px 16px; border-bottom:1px solid var(--line); overflow-x:auto; white-space:nowrap; }
+    .side button { display:inline-block; border:0; background:none; padding:8px 12px; border-radius:10px; cursor:pointer; color: var(--muted); font-weight:500; }
+    .side button[aria-current="true"] { background: var(--pink); color:#1a0610; }
+    .main { padding:20px 16px 120px; max-width:900px; width:100%; }
+    @media (min-width: 900px) {
+      .app.on { grid-template-columns: 240px 1fr; grid-template-rows: auto 1fr; }
+      .top { grid-column: 1 / -1; padding: 14px 28px; }
+      .status { width:auto; order:0; margin-right:8px; }
+      .side { border:0; border-right:1px solid var(--line); white-space:normal; position:sticky; top:66px; height:calc(100vh - 66px); overflow:auto; padding:20px 14px; }
+      .side button { display:block; width:100%; text-align:left; margin-bottom:2px; }
+      .main { padding: 28px 40px 120px; }
+    }
+    .main > h2 { font-size:42px; line-height:1; margin-bottom:6px; }
+    .help { color: var(--muted); font-size:13px; margin:0 0 22px; }
+
+    /* fields */
+    .field { display:grid; gap:6px; margin-bottom:16px; }
+    .field > label, .field > .lbl { font-size:13px; font-weight:600; color: var(--ink); }
+    .field small { color: var(--muted); font-size:12px; }
+    input[type=text], input[type=number], input[type=password], textarea { width:100%; background: var(--bg); border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; }
+    input:focus, textarea:focus { border-color: var(--pink); outline: none; }
+    textarea { min-height: 96px; resize: vertical; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .row > input { flex:1; }
+    .check { display:flex; gap:10px; align-items:center; font-weight:500; }
+    .check input { width:20px; height:20px; accent-color: var(--pink); }
+    fieldset { border:1px solid var(--line); border-radius:16px; padding:16px; margin:0 0 18px; }
+    legend { padding:0 8px; font-weight:600; color: var(--pink); font-size:13px; text-transform: uppercase; letter-spacing:.1em; }
+    .img-field { display:grid; grid-template-columns: 96px 1fr; gap:12px; align-items:start; }
+    .thumb { width:96px; height:96px; border-radius:12px; background: var(--bg3) center/cover no-repeat; border:1px solid var(--line); display:grid; place-items:center; color: var(--muted); font-size:11px; text-align:center; overflow:hidden; }
+    .list { display:grid; gap:10px; margin-bottom:12px; }
+    details.item { border:1px solid var(--line); border-radius:14px; background: var(--bg2); }
+    details.item > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:12px 14px; font-weight:600; }
+    details.item > summary::-webkit-details-marker { display:none; }
+    details.item > summary::before { content:"▸"; color: var(--pink); transition: transform .2s; }
+    details.item[open] > summary::before { transform: rotate(90deg); }
+    details.item > summary .t { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    details.item > .body { padding: 4px 14px 14px; }
+    .tools { display:flex; gap:4px; }
+    .tools button { width:32px; height:32px; border-radius:8px; border:1px solid var(--line); background: var(--bg); cursor:pointer; }
+    .tools button:hover { border-color: var(--pink); }
+    .str-item { display:flex; gap:6px; align-items:flex-start; }
+    .str-item > input, .str-item > textarea { flex:1; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background: var(--ink); color: var(--bg); padding:12px 20px; border-radius:999px; font-weight:600; z-index:20; display:none; max-width:90vw; text-align:center; }
+    .toast.on { display:block; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  </style>
+</head>
+<body>
+  <section class="login" id="login">
+    <form id="loginForm">
+      <h1>Admin<span>.</span></h1>
+      <p>Log in to edit every text, image and link on your website.</p>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input type="password" id="pw" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn--pink" type="submit" id="loginBtn">Log in</button>
+      <p id="loginMsg" role="alert"></p>
+      <p><a href="/">← Back to website</a></p>
+    </form>
+  </section>
+
+  <div class="app" id="app">
+    <header class="top">
+      <h1>Rosie<span>.</span> admin</h1>
+      <p class="status" id="status" role="status">All changes saved</p>
+      <button class="btn btn--sm" id="previewBtn" type="button">Preview</button>
+      <button class="btn btn--sm" id="downloadBtn" type="button">Download content.json</button>
+      <button class="btn btn--pink" id="saveBtn" type="button">Save &amp; publish</button>
+      <button class="btn btn--sm" id="logoutBtn" type="button">Log out</button>
+    </header>
+    <nav class="side" id="side" aria-label="Sections"></nav>
+    <main class="main" id="editor" tabindex="-1"></main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  var SECTIONS = {
+    site: ['Website & SEO', 'Browser tab title, Google description, your domain, footer text.'],
+    nav: ['Menu', 'Links in the top menu and the "Hire me" button.'],
+    hero: ['Hero banner', 'The first thing visitors see: your name, roles, photo and main buttons.'],
+    marquee: ['Scrolling banner', 'The two moving strips of services and tools.'],
+    about: ['About me', 'Your intro and photos. Leave an empty line between paragraphs.'],
+    stats: ['Number counters', 'Animated numbers. Turn on "Use followers" to show the follower count from the Proof section.'],
+    whyMe: ['Why choose me', ''],
+    value: ['How I bring value', ''],
+    services: ['Services', ''],
+    process: ['How I help you win', 'The 4 steps.'],
+    experience: ['Experience', ''],
+    projects: ['Featured projects', 'Add, remove or reorder projects. Each project opens a popup with its images. Category creates the filter buttons.'],
+    highlights: ['Proof-of-work links', 'The links from your Canva portfolio ("click each title to view the proof").'],
+    creators: ['Creator collaborations', ''],
+    dataProjects: ['Spreadsheet & data', ''],
+    claude: ['Built with Claude', 'Your AI feature section. "Demo" is the animated chat: from = me or ai.'],
+    proof: ['Proof: my own page', 'Your own page, follower count, links and screenshot.'],
+    skills: ['Skills', ''],
+    toolkit: ['Toolkit', ''],
+    testimonials: ['Testimonials', '"Ask" is your message, "Quote" is their reply. Avatar is optional.'],
+    contact: ['Contact', 'Email, Instagram, TikTok, CV and other buttons.']
+  };
+  var IMG_KEYS = /^(image|src|cover|avatar|screenshot|logo|secondImage|ogImage)$/;
+  var LONG_KEYS = /^(body|text|description|quote|intro|note|ask|line|summary|tagline|footnote|sub|pageDescription|footerText)$/;
+  var FILE_KEYS = /^(cvUrl)$/;
+  var LABELS = {
+    url: 'Link (URL)', imageAlt: 'Image description (alt text, for accessibility)', alt: 'Image description (alt text)',
+    linkUrl: 'Button link (optional)', linkLabel: 'Button text (optional)', useFollowers: 'Use followers number from the Proof section',
+    followers: 'Follower count (number only, e.g. 10.8)', followersSuffix: 'After the number (e.g. K)', ogImage: 'Social share image (Open Graph)',
+    url_site: 'Your website address (after you buy the domain)', cvUrl: 'CV link (or upload a PDF)', showPhone: 'Show phone button',
+    hireUrl: 'Hire me button link', hireLabel: 'Hire me button text', brandMark: 'Logo text (top left)', heading: 'Heading',
+    secondImage: 'Second photo', secondImageAlt: 'Second photo description'
+  };
+  var HINTS = {
+    heading: 'Tip: wrap a word in *stars* to make it pink italic.',
+    personalHeading: 'Tip: wrap a word in *stars* to make it pink italic.',
+    technicalHeading: 'Tip: wrap a word in *stars* to make it pink italic.',
+    url: 'Use https://... for websites, #contact for a section of this page, or mailto:you@email.com',
+    category: 'Projects with the same category are grouped under one filter button.',
+    from: 'Type me or ai'
+  };
+  var TEMPLATES = { 'contact.extraLinks': { label: '', url: '' } };
+
+  var token = sessionStorage.getItem('rosie-admin-token');
+  var content = null, current = 'site', dirty = false, previews = {}, mode = sessionStorage.getItem('rosie-admin-mode') || 'github';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function human(k) {
+    if (LABELS[k]) return LABELS[k];
+    return String(k).replace(/([A-Z])/g, ' $1').replace(/^./, function (c) { return c.toUpperCase(); });
+  }
+  function toast(msg, ms) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, ms || 3000); }
+  function setStatus(msg, cls) { var s = $('status'); s.textContent = msg; s.className = 'status ' + (cls || ''); }
+  function markDirty() { dirty = true; setStatus('Unsaved changes', 'dirty'); }
+  function assetUrl(p) { if (!p) return ''; if (previews[p]) return previews[p]; return /^(https?:|data:|\/)/.test(p) ? p : '/' + p; }
+
+  function api(method, path, body) {
+    return fetch(path, {
+      method: method,
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      if (r.status === 404 && path.indexOf('/api/') === 0) throw new Error('The admin server is not running here. Use Vercel, or run "node server.js" on your computer.');
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && path !== '/api/login') { logout(); throw new Error('Session ended. Please log in again.'); }
+        if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+        return j;
+      });
+    });
+  }
+
+  /* ---------- login ---------- */
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('loginBtn').disabled = true; $('loginMsg').textContent = '';
+    api('POST', '/api/login', { password: $('pw').value }).then(function (j) {
+      token = j.token; sessionStorage.setItem('rosie-admin-token', token);
+      mode = j.mode; sessionStorage.setItem('rosie-admin-mode', mode);
+      start();
+    }).catch(function (err) { $('loginMsg').textContent = err.message; }).then(function () { $('loginBtn').disabled = false; });
+  });
+  function logout() {
+    token = null; sessionStorage.removeItem('rosie-admin-token');
+    $('app').classList.remove('on'); $('login').style.display = '';
+  }
+  $('logoutBtn').addEventListener('click', function () { if (!dirty || confirm('You have unsaved changes. Log out anyway?')) logout(); });
+
+  function start() {
+    api('GET', '/api/content').then(function (j) {
+      content = j.content;
+      $('login').style.display = 'none'; $('app').classList.add('on');
+      setStatus((mode || 'github') === 'local' ? 'Editing local files' : 'All changes saved', 'ok');
+      buildSide(); show(current);
+    }).catch(function (err) { $('loginMsg').textContent = err.message; logout(); });
+  }
+  if (token) start();
+
+  /* ---------- sidebar ---------- */
+  function buildSide() {
+    var keys = Object.keys(content);
+    $('side').innerHTML = keys.map(function (k) {
+      return '<button type="button" data-k="' + esc(k) + '">' + esc((SECTIONS[k] || [human(k)])[0]) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('side').querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { show(b.dataset.k); $('editor').focus(); window.scrollTo(0, 0); });
+    });
+  }
+  function show(k) {
+    current = k;
+    Array.prototype.forEach.call($('side').querySelectorAll('button'), function (b) { b.setAttribute('aria-current', String(b.dataset.k === k)); });
+    var info = SECTIONS[k] || [human(k), ''];
+    var ed = $('editor');
+    ed.innerHTML = '<h2>' + esc(info[0]) + '</h2><p class="help">' + esc(info[1]) + '</p>';
+    ed.appendChild(renderValue(content, k, k, true));
+  }
+
+  /* ---------- generic form builder ---------- */
+  var uid = 0;
+  function renderValue(parent, key, path, top) {
+    var v = parent[key];
+    if (Array.isArray(v)) return renderArray(parent, key, path);
+    if (v && typeof v === 'object') {
+      var wrap = document.createElement(top ? 'div' : 'fieldset');
+      if (!top) wrap.innerHTML = '<legend>' + esc(human(key)) + '</legend>';
+      Object.keys(v).forEach(function (k) { wrap.appendChild(renderValue(v, k, path + '.' + k)); });
+      return wrap;
+    }
+    return renderScalar(parent, key, path);
+  }
+
+  function renderScalar(obj, key, path) {
+    var v = obj[key], id = 'f' + (++uid), f = document.createElement('div');
+    f.className = 'field';
+    var label = key === 'url' && path === 'site.url' ? LABELS.url_site : human(key);
+    var hint = HINTS[key] ? '<small>' + esc(HINTS[key]) + '</small>' : '';
+    if (typeof v === 'boolean') {
+      f.innerHTML = '<label class="check"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + esc(label) + '</label>';
+      f.querySelector('input').addEventListener('change', function (e) { obj[key] = e.target.checked; markDirty(); });
+      return f;
+    }
+    if (typeof v === 'number') {
+      f.innerHTML = '<label for="' + id + '">' + esc(label) + '</label><input type="number" step="any" id="' + id + '" value="' + esc(v) + '">' + hint;
+      f.querySelector('input').addEventListener('input', function (e) { obj[key] = e.target.value === '' ? 0 : Number(e.target.value); markDirty(); });
+      return f;
+    }
+    var isImg = IMG_KEYS.test(key), isFile = FILE_KEYS.test(key);
+    var long = LONG_KEYS.test(key) || String(v).length > 90 || /\n/.test(v);
+    var input = long
+      ? '<textarea id="' + id + '" rows="' + Math.min(12, Math.max(3, Math.ceil(String(v).length / 70))) + '">' + esc(v) + '</textarea>'
+      : '<input type="text" id="' + id + '" value="' + esc(v) + '">';
+    if (isImg || isFile) {
+      var accept = isImg ? 'image/png,image/jpeg,image/webp,image/gif' : 'application/pdf';
+      f.innerHTML = '<label for="' + id + '">' + esc(label) + '</label>' +
+        '<div class="img-field">' + (isImg ? '<div class="thumb" aria-hidden="true"></div>' : '<div class="thumb" aria-hidden="true">PDF</div>') +
+        '<div style="display:grid;gap:8px"><input type="text" id="' + id + '" value="' + esc(v) + '">' +
+        '<div class="row"><label class="btn btn--sm">' + (isImg ? 'Upload image' : 'Upload PDF') + '<input type="file" class="sr-only" accept="' + accept + '"></label>' +
+        (v ? '<a class="btn btn--sm" target="_blank" rel="noopener" href="' + esc(assetUrl(v)) + '">Open</a>' : '') + '</div>' +
+        '<small>' + (isImg ? 'Uploads are resized and turned into WebP for you.' : 'Max 3 MB. Or paste a Google Drive link.') + '</small></div></div>';
+      var thumb = f.querySelector('.thumb'), inp = f.querySelector('input[type=text]');
+      function paint() { if (isImg) { thumb.style.backgroundImage = inp.value ? 'url("' + assetUrl(inp.value).replace(/"/g, '%22') + '")' : ''; thumb.textContent = inp.value ? '' : 'No image'; } }
+      paint();
+      inp.addEventListener('input', function () { obj[key] = inp.value; markDirty(); paint(); });
+      f.querySelector('input[type=file]').addEventListener('change', function (e) {
+        var file = e.target.files[0]; if (!file) return;
+        upload(file, isImg).then(function (p) { inp.value = p; obj[key] = p; markDirty(); paint(); toast('Uploaded. Remember to Save & publish.'); })
+          .catch(function (err) { toast(err.message, 5000); });
+        e.target.value = '';
+      });
+      return f;
+    }
+    f.innerHTML = '<label for="' + id + '">' + esc(label) + '</label>' + input + hint;
+    f.querySelector('input, textarea').addEventListener('input', function (e) { obj[key] = e.target.value; markDirty(); });
+    return f;
+  }
+
+  function blankLike(x) {
+    if (Array.isArray(x)) return [];
+    if (x && typeof x === 'object') { var o = {}; Object.keys(x).forEach(function (k) { o[k] = blankLike(x[k]); }); return o; }
+    if (typeof x === 'number') return 0;
+    if (typeof x === 'boolean') return false;
+    return '';
+  }
+  function itemTitle(it, i) {
+    if (it && typeof it === 'object') return it.title || it.name || it.label || it.role || it.alt || it.text || ('Item ' + (i + 1));
+    return String(it);
+  }
+
+  function renderArray(parent, key, path) {
+    var list = parent[key];
+    var box = document.createElement('fieldset');
+    box.innerHTML = '<legend>' + esc(human(key)) + ' (' + list.length + ')</legend>';
+    var holder = document.createElement('div'); holder.className = 'list';
+    box.appendChild(holder);
+    var isObj = list.length ? typeof list[0] === 'object' : !!TEMPLATES[path];
+    var openIdx = -1;
+
+    function redraw() {
+      holder.innerHTML = '';
+      box.querySelector('legend').textContent = human(key) + ' (' + list.length + ')';
+      list.forEach(function (it, i) {
+        var tools = '<span class="tools">' +
+          '<button type="button" data-a="up" aria-label="Move up">↑</button>' +
+          '<button type="button" data-a="down" aria-label="Move down">↓</button>' +
+          '<button type="button" data-a="del" aria-label="Remove" class="btn--danger">✕</button></span>';
+        var row;
+        if (isObj) {
+          row = document.createElement('details'); row.className = 'item'; if (i === openIdx) row.open = true;
+          row.innerHTML = '<summary><span class="t">' + esc(itemTitle(it, i)) + '</span>' + tools + '</summary>';
+          var body = document.createElement('div'); body.className = 'body';
+          Object.keys(it).forEach(function (k) { body.appendChild(renderValue(it, k, path + '[].' + k)); });
+          row.appendChild(body);
+          body.addEventListener('input', function () { row.querySelector('.t').textContent = itemTitle(it, i); });
+        } else {
+          row = document.createElement('div'); row.className = 'str-item';
+          var s = String(it), long = s.length > 70;
+          row.innerHTML = (long ? '<textarea rows="2" aria-label="' + esc(human(key)) + ' ' + (i + 1) + '">' + esc(s) + '</textarea>' : '<input type="text" aria-label="' + esc(human(key)) + ' ' + (i + 1) + '" value="' + esc(s) + '">') + tools;
+          row.querySelector('input, textarea').addEventListener('input', function (e) { list[i] = e.target.value; markDirty(); });
+        }
+        Array.prototype.forEach.call(row.querySelectorAll('.tools button'), function (b) {
+          b.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            var a = b.dataset.a;
+            if (a === 'del') { if (!confirm('Remove "' + itemTitle(it, i) + '"?')) return; list.splice(i, 1); openIdx = -1; }
+            if (a === 'up' && i > 0) { list.splice(i - 1, 0, list.splice(i, 1)[0]); openIdx = i - 1; }
+            if (a === 'down' && i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); openIdx = i + 1; }
+            markDirty(); redraw();
+          });
+        });
+        holder.appendChild(row);
+      });
+    }
+    redraw();
+    var add = document.createElement('button');
+    add.type = 'button'; add.className = 'btn btn--sm';
+    add.textContent = '+ Add ' + human(key).toLowerCase().replace(/s$/, '');
+    add.addEventListener('click', function () {
+      var item = list.length ? blankLike(list[0]) : (TEMPLATES[path] ? JSON.parse(JSON.stringify(TEMPLATES[path])) : '');
+      list.push(item); openIdx = list.length - 1; markDirty(); redraw();
+      var last = holder.lastElementChild; if (last) { var el = last.querySelector('input, textarea'); if (el) el.focus(); }
+    });
+    box.appendChild(add);
+    return box;
+  }
+
+  /* ---------- uploads (resize + WebP in the browser) ---------- */
+  function readAsDataURL(blob) {
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(blob); });
+  }
+  function toWebp(file) {
+    if (file.type === 'image/gif') return readAsDataURL(file);
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+        if (w > max) { h = Math.round(h * max / w); w = max; }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (!b) return rej(new Error('Could not convert image')); readAsDataURL(b).then(res, rej); }, 'image/webp', 0.82);
+      };
+      img.onerror = function () { rej(new Error('Could not read that image')); };
+      img.src = url;
+    });
+  }
+  function upload(file, isImg) {
+    toast('Uploading…', 60000);
+    return (isImg ? toWebp(file) : readAsDataURL(file)).then(function (dataUrl) {
+      var name = file.name.replace(/\.[^.]+$/, '') + (isImg && file.type !== 'image/gif' ? '.webp' : '');
+      return api('POST', '/api/upload', { name: name, data: dataUrl }).then(function (j) { previews[j.path] = dataUrl; return j.path; });
+    });
+  }
+
+  /* ---------- save, preview, download ---------- */
+  $('saveBtn').addEventListener('click', function () {
+    var b = this; b.disabled = true; setStatus('Saving…');
+    api('POST', '/api/content', { content: content }).then(function () {
+      dirty = false;
+      if (mode === 'local') { setStatus('Saved to the files on this computer.', 'ok'); toast('Saved ✓'); }
+      else { setStatus('Saved! Your live site updates in about a minute.', 'ok'); toast('Saved and published ✓'); }
+    }).catch(function (err) { setStatus(err.message, 'err'); toast(err.message, 6000); }).then(function () { b.disabled = false; });
+  });
+  $('previewBtn').addEventListener('click', function () {
+    try { localStorage.setItem('rosie-preview', JSON.stringify(content)); window.open('/?preview=1', '_blank'); }
+    catch (e) { toast('Preview is not available in this browser.'); }
+  });
+  $('downloadBtn').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(content, null, 2) + '\n'], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'content.json'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+</body>
+</html>

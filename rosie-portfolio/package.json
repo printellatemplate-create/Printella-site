@@ -1,0 +1,12 @@
+{
+  "name": "rosie-nulada-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rosie Nulada portfolio website with a simple admin panel",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
