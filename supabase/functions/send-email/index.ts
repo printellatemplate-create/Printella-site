@@ -180,6 +180,9 @@ Deno.serve(async (req) => {
     // Build the download list from the private links
     const ids = [...new Set(items.map((x: any) => String(x.t || '')))].filter(Boolean);
     const { data: files } = await db.from('template_files').select('*').in('template_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
+    const { data: st } = await db.from('settings').select('data').eq('id', 'site').maybeSingle();
+    const dm: any = (st?.data as any)?.deliveryEmail || {};
+    const btnLabel = e(String(dm.button ?? '').trim().slice(0, 30) || 'Open');
     const byT = new Map((files || []).map((f: any) => [f.template_id, f]));
     const rows: string[] = [], missing: string[] = [];
     const btn = (href: string, label: string) => `<a href="${e(href)}" style="display:inline-block;margin:3px 0 3px 6px;background:#a6dcd6;background-image:linear-gradient(#a6dcd6,#a6dcd6);color:#1d3f3b;text-decoration:none;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;border-bottom:4px solid #689590;white-space:nowrap">${label}</a>`;
@@ -192,8 +195,7 @@ Deno.serve(async (req) => {
         if (error || !s) return null;
         link = s.signedUrl;
       } else if (!/^https:\/\//i.test(link)) return null;
-      const label = /canva\.com|canva\.link/i.test(raw) ? 'Open in Canva' : /drive\.google\.com|docs\.google\.com/i.test(raw) || /\.pdf($|[?#])/i.test(path || raw) ? 'Download PDF' : 'Open';
-      return btn(await goLink(link), label);
+      return btn(await goLink(link), btnLabel);
     };
     for (const x of items as any[]) {
       const f: any = byT.get(String(x.t)) || {};
@@ -205,8 +207,6 @@ Deno.serve(async (req) => {
     }
     if (missing.length) return json({ error: 'No file link yet for: ' + missing.join(', ') + '. Add it in the Templates tab, then approve again.' }, 400);
     // Wording the admin can edit (Orders tab → Email for approved orders)
-    const { data: st } = await db.from('settings').select('data').eq('id', 'site').maybeSingle();
-    const dm: any = (st?.data as any)?.deliveryEmail || {};
     const pick = (v: unknown, d: string) => String(v ?? '').trim() || d;
     const fill = (t: string, html: boolean) => html
       ? e(t).replace(/\{name\}/g, e(o.name)).replace(/\{total\}/g, `<b>${money(o.total)}</b>`).replace(/\r?\n/g, '<br>')

@@ -486,6 +486,7 @@ textarea.field{min-height:90px;resize:vertical}
       <div><label class="lbl" for="dmSubject">Email subject</label><input class="field" id="dmSubject" maxlength="150"></div>
       <div><label class="lbl" for="dmTitle">Big title</label><input class="field" id="dmTitle" maxlength="80"></div>
       <div><label class="lbl" for="dmMsg">Message (above the buttons)</label><textarea class="field" id="dmMsg" rows="4" maxlength="1500"></textarea></div>
+      <div><label class="lbl" for="dmBtn">Button text</label><input class="field" id="dmBtn" maxlength="30" list="dmBtnList" placeholder="Open"><datalist id="dmBtnList"><option value="Open"><option value="Open template"><option value="Get my template"><option value="Download"></datalist><p class="hint" style="margin:6px 0 0">The same text is used on every button, whether the link is Canva, Google Drive or a PDF. Tap the box to see choices, or type your own.</p></div>
       <div><label class="lbl" for="dmNote">Small note (below the buttons)</label><textarea class="field" id="dmNote" rows="4" maxlength="1500"></textarea></div>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Save email</button><button class="btn ghost" type="button" id="dmReset">Use the original text</button></div>
     </form>
@@ -1835,11 +1836,11 @@ async function showVotes(){
   const total=Object.values(c).reduce((a,b)=>a+b,0);
   $('plRes').innerHTML=opts.length?opts.map((o,i)=>`<li>${esc(o)}: <b>${c[i]||0}</b></li>`).join('')+`<li style="list-style:none;margin-left:-20px" class="hint">${total} vote${total===1?'':'s'} in total</li>`:'<li>No choices yet.</li>';
 }
-const DM_DEF={subject:'Your Printella templates are here! 🎉',title:'Your templates are here! 🎉',message:'Hi {name}! Your payment of {total} is confirmed. Thank you so much for supporting Printella ♡',note:"Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files."};
-function fillDm(d){d=Object.assign({},DM_DEF,d||{});$('dmSubject').value=d.subject;$('dmTitle').value=d.title;$('dmMsg').value=d.message;$('dmNote').value=d.note}
+const DM_DEF={subject:'Your Printella templates are here! 🎉',title:'Your templates are here! 🎉',message:'Hi {name}! Your payment of {total} is confirmed. Thank you so much for supporting Printella ♡',button:'Open',note:"Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files."};
+function fillDm(d){d=Object.assign({},DM_DEF,d||{});$('dmSubject').value=d.subject;$('dmTitle').value=d.title;$('dmMsg').value=d.message;$('dmBtn').value=d.button;$('dmNote').value=d.note}
 $('dmForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const d={subject:$('dmSubject').value.trim()||DM_DEF.subject,title:$('dmTitle').value.trim()||DM_DEF.title,message:$('dmMsg').value.trim()||DM_DEF.message,note:$('dmNote').value.trim()};
+  const d={subject:$('dmSubject').value.trim()||DM_DEF.subject,title:$('dmTitle').value.trim()||DM_DEF.title,message:$('dmMsg').value.trim()||DM_DEF.message,button:$('dmBtn').value.trim()||DM_DEF.button,note:$('dmNote').value.trim()};
   try{await saveSettings({deliveryEmail:d});saved('Saved! New approved orders will get this email.')}catch(err){console.warn(err);toast(errText(err))}
 });
 $('dmReset').addEventListener('click',()=>{fillDm(DM_DEF);toast('Original text is back. Tap Save email to keep it.')});
