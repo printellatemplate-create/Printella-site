@@ -1181,7 +1181,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .vdchart td button[aria-pressed=true]{background:var(--accent);border-color:var(--deep);color:var(--on-accent)}
 .vdchart th.on{background:var(--accent);color:var(--on-accent)}
 .vdnote{margin:8px 0 0;font-size:13px;color:var(--muted)}
-.vdbar{display:none}
+.vdbar{position:sticky;bottom:10px;z-index:5;display:flex;align-items:baseline;justify-content:center;gap:6px 12px;flex-wrap:wrap;margin-top:12px;padding:10px 18px;border-radius:999px;background:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px var(--glow);font:700 16px var(--ufont);text-align:center}
+.vdbar b{font-size:22px}
+.vdbar small{font-weight:600;opacity:.85}
+.vdform{display:grid;gap:12px}
 .vdrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .vdin{display:flex;flex-direction:column}
 .vdin label,.vdlab{display:block;font:700 15px var(--ufont);margin-bottom:4px}
@@ -1196,6 +1199,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .vdprice .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .vdprice .row1 span{font:700 16px var(--ufont)}
 .vdprice .row1 b{font:700 clamp(32px,5vw,42px)/1 var(--ufont)}
+.vddl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0 0 6px;font-size:15px}
+.vddl dt{color:var(--muted)}
+.vddl dd{margin:0;text-align:right;font-weight:700}
+.vdprice .row1{padding-top:10px;border-top:2px dashed var(--line)}
 .vdprice .how{color:var(--muted);font-size:14px;margin:0}
 .vdprice .tot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding-top:10px;border-top:2px dashed var(--line);font:700 16px var(--ufont)}
 .vdbase{margin-top:16px;padding-top:12px;border-top:2px dashed var(--line)}
@@ -1231,66 +1238,40 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   .vdchart th{padding:3px 0}
   .vdchart td{padding:.5px}
   .vdchart td button{min-height:5vw;border-radius:3px;letter-spacing:-.05em}
-  /* On phones the chosen size and price stay in view while tapping the chart. */
-  .vdbar{position:sticky;bottom:10px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px 10px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px var(--glow);font:700 15px var(--ufont)}
-  .vdbar span{white-space:nowrap}
-  .vdbar b{font-size:19px}
-  .vdbar button{white-space:nowrap}
+}
   .vdbar button{border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:700 14px var(--ufont);padding:8px 14px;cursor:pointer}
 }
 </style>
 <section class="wrap vdc" aria-labelledby="h-vdc">
   <svg class="deco ico hide-sm" style="right:3%;top:40px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>
   <h2 class="sec-h" id="h-vdc">Vinyl Decal Calculator</h2>
-  <p class="lead">Tap a size on the chart to see its price. Prices include transfer tape.</p>
+  <p class="lead">Tap a size on the chart to see its price, or type your own costs in the manual calculator. Prices include transfer tape.</p>
   <div class="vdgrid">
     <div class="vdbox paper">
       <h3>Price chart</h3>
       <p class="hint">At ₱5 base price. Width on top, height on the left, in inches. Tap a price to choose that size.</p>
       <div class="vdscroll"><table class="vdchart" id="vdChart"></table></div>
       <p class="vdnote">Price per decal = ₱5 × width × height. 1 inch = 2.54 cm.</p>
-      <div class="vdbar" id="vdBar"><span id="vdBarTxt"></span><button type="button" id="vdBarGo">Compute ↓</button></div>
+      <div class="vdbar" id="vdBar" aria-live="polite"></div>
     </div>
     <div class="vdbelow">
     <div class="vdbox paper" id="vdCalc">
-      <h3>Calculator</h3>
-      <p class="hint">Your numbers stay on this device only.</p>
-      <div class="vdrow">
-        <div class="vdin"><label for="vdW">Width</label><div class="vdf"><input class="field" id="vdW" type="number" inputmode="decimal" min="0" step="any"><span class="u">in</span></div></div>
-        <div class="vdin"><label for="vdH">Height</label><div class="vdf"><input class="field" id="vdH" type="number" inputmode="decimal" min="0" step="any"><span class="u">in</span></div></div>
+      <h3>Manual calculator</h3>
+      <p class="hint">Type your own costs to get your selling price. Your numbers stay on this device only.</p>
+      <div class="vdform">
+        <div class="vdin"><label for="vdCost">How much did you buy it for?</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdCost" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 60"></div></div>
+        <div class="vdin"><label for="vdEffort">Your effort</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdEffort" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 20"></div><small class="h">What your time is worth for cutting, weeding and packing.</small></div>
+        <div class="vdin"><label for="vdElec">Electricity</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdElec" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 5"></div></div>
+        <div class="vdin"><label for="vdMark">Markup</label><div class="vdf"><input class="field" id="vdMark" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50"><span class="u">%</span></div></div>
       </div>
       <div class="vdprice" aria-live="polite" id="vdRes"></div>
-      <div class="vdbase">
-        <div class="bl"><p id="vdBaseTxt"></p><button type="button" class="vdlink" id="vdOwnBtn" aria-expanded="false" aria-controls="vdCost"></button></div>
-        <div class="vdcost" id="vdCost" hidden>
-          <p class="hint">Type the product you bought and how much it cost. We'll get your own base price from it.</p>
-          <div class="vdin"><label for="vdProd">Product</label><div class="vdf"><input class="field" id="vdProd" maxlength="60" placeholder="e.g. Vinyl sheet with transfer tape"></div></div>
-          <div class="vdin"><label for="vdCostP">How much did it cost?</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdCostP" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 60"></div></div>
-          <div><span class="vdlab" id="vdSzL">Size of the product</span>
-            <div class="vdrow" role="group" aria-labelledby="vdSzL">
-              <div class="vdf"><input class="field" id="vdPW" type="number" inputmode="decimal" min="0" step="any" placeholder="Width" aria-label="Product width in inches"><span class="u">in</span></div>
-              <div class="vdf"><input class="field" id="vdPH" type="number" inputmode="decimal" min="0" step="any" placeholder="Height" aria-label="Product height in inches"><span class="u">in</span></div>
-            </div></div>
-          <div class="vdin"><label for="vdProfit">Profit <small style="font-weight:600;color:var(--muted)">(optional)</small></label><div class="vdf"><input class="field" id="vdProfit" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 100"><span class="u">%</span></div></div>
-          <p class="out" id="vdCostOut"></p>
-        </div>
-      </div>
-      <details class="vdx" id="vdMore">
-        <summary>More options</summary>
-        <div class="g">
-          <div class="vdin"><label for="vdX">Add-on per decal</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdX" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></div>
-            <small class="h">Electricity, labor, materials, or app fees (Shopee, Lazada, TikTok).</small></div>
-          <div class="vdin"><label for="vdQty">How many pieces?</label><div class="vdf"><input class="field" id="vdQty" type="number" inputmode="numeric" min="1" step="1" placeholder="1"><span class="u">pcs</span></div></div>
-          <label class="vdchk"><input type="checkbox" id="vdRound"> Round off the price (up to the next ₱5)</label>
-        </div>
-      </details>
       <button type="button" class="vdreset" id="vdReset">Clear my numbers</button>
     </div>
   <div class="vdrem paper">
     <h3>Remarks</h3>
     <ol>
       <li>Prices include transfer tape.</li>
-      <li>The chart uses a ₱5 base price. If your supplier's price is different, tap <b>Use my own costing</b> in the calculator.</li>
+      <li>The chart uses a ₱5 base price. If your costs are different, use the <b>Manual calculator</b>.</li>
       <li>You may adjust the base price depending on:
         <ul><li>how intricate the design is in editing, cutting and weeding</li><li>if orders are in bulk quantity</li><li>your own pricing for your products</li></ul></li>
       <li>Adjust the price per decal or piece for:
@@ -1302,26 +1283,20 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 </section>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),KEY='pl-decal-calc3',BASE=5,MAX=24;
-const DEF={w:3,h:3,own:false,prod:'',cost:'',pw:'',ph:'',profit:'',x:'',qty:'',round:false};
+const $=id=>document.getElementById(id),KEY='pl-decal-calc4',BASE=5,MAX=24;
+const DEF={w:'',h:'',cost:'',effort:'',elec:'',mark:''};
 let st;try{st={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){st={...DEF}}
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:0};
 const r2=n=>Math.round(n*100)/100;
-const fmt=n=>String(r2(n));
 const peso=n=>'₱'+r2(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-/* The chart always uses ₱5. The calculator uses ₱5 too, unless the person types their own costing. */
-const ownBase=()=>{const a=num(st.pw)*num(st.ph);return a&&num(st.cost)?num(st.cost)/a*(1+num(st.profit)/100):0};
-const base=()=>st.own&&ownBase()?ownBase():BASE;
-const F={vdW:'w',vdH:'h',vdProd:'prod',vdCostP:'cost',vdPW:'pw',vdPH:'ph',vdProfit:'profit',vdX:'x',vdQty:'qty'};
-function fill(){for(const id in F)$(id).value=st[F[id]];$('vdRound').checked=!!st.round;$('vdCost').hidden=!st.own;
-  if(num(st.x)||num(st.qty)>1||st.round)$('vdMore').open=true}
+const F={vdCost:'cost',vdEffort:'effort',vdElec:'elec',vdMark:'mark'};
+/* Price chart: always ₱5 × width × height. */
 function chart(){
   const n=[...Array(MAX)].map((_,i)=>i+1);
   let t=`<caption class="sr">Decal prices at ₱5 base price. Columns are width, rows are height, in inches.</caption><thead><tr><th class="corner" rowspan="2" scope="col">H ↓<br>W →</th><th colspan="${MAX}" scope="colgroup">WIDTH (inches)</th></tr><tr>${n.map(w=>`<th scope="col" data-cw="${w}">${w}</th>`).join('')}</tr></thead><tbody>`;
   for(const h of n){t+=`<tr><th scope="row" data-rh="${h}">${h}</th>`;
-    for(const w of n)t+=`<td><button type="button" data-w="${w}" data-h="${h}" aria-pressed="false" aria-label="${w} by ${h} inches, ₱${(BASE*w*h).toLocaleString('en-PH')}">${BASE*w*h}</button></td>`;
+    for(const w of n)t+=`<td><button type="button" data-w="${w}" data-h="${h}" aria-pressed="false" aria-label="${w} by ${h} inches, ₱${BASE*w*h}">${BASE*w*h}</button></td>`;
     t+='</tr>'}
   $('vdChart').innerHTML=t+'</tbody>';
 }
@@ -1331,30 +1306,20 @@ function mark(){
   C.querySelectorAll('th.on').forEach(b=>b.classList.remove('on'));
   const b=C.querySelector(`[data-w="${w}"][data-h="${h}"]`);if(b)b.setAttribute('aria-pressed','true');
   const cw=C.querySelector(`[data-cw="${w}"]`),rh=C.querySelector(`[data-rh="${h}"]`);if(cw)cw.classList.add('on');if(rh)rh.classList.add('on');
+  $('vdBar').innerHTML=w&&h?`<span>${w} × ${h} in</span><b>${peso(BASE*w*h)}</b><small>₱5 × ${w} × ${h}</small>`:'<span>Tap a size on the chart to see its price</span>';
 }
+/* Manual calculator: (bought + effort + electricity) plus markup. */
 function calc(){
-  const w=num(st.w),h=num(st.h),b=base(),x=num(st.x),qty=Math.max(1,Math.round(num(st.qty))||1);
-  const usingOwn=st.own&&ownBase();
-  $('vdBaseTxt').innerHTML=usingOwn?`Base price: <b>${peso(b)}</b> per sq. inch <small>(your costing)</small>`:`Base price: <b>${peso(BASE)}</b> per sq. inch`;
-  $('vdOwnBtn').textContent=st.own?'Use ₱5 again':'Use my own costing';
-  $('vdOwnBtn').setAttribute('aria-expanded',String(!!st.own));
-  if(st.own){const a=num(st.pw)*num(st.ph),c=num(st.cost),nm=st.prod.trim()?esc(st.prod.trim()):'your product';
-    $('vdCostOut').innerHTML=!c||!a?'Type the cost and size to get your base price. Until then we use ₱5.'
-      :`${peso(c)} ÷ (${fmt(num(st.pw))} × ${fmt(num(st.ph))} in) = <b>${peso(c/a)}</b> cost per sq. inch of ${nm}${num(st.profit)?`<br>+ ${fmt(num(st.profit))}% profit = <b>${peso(ownBase())}</b> your base price`:''}`}
-  if(!w||!h){$('vdRes').innerHTML='<p class="how">Tap a size on the chart, or type the width and height.</p>';$('vdBarTxt').textContent='Tap a size';return}
-  const raw=b*w*h+x,price=st.round?Math.ceil(r2(raw)/5)*5:r2(raw);
-  $('vdRes').innerHTML=`<div class="row1"><span>Price per decal</span><b>${peso(price)}</b></div>
-    <p class="how">${fmt(w)} × ${fmt(h)} in × ${peso(b)}${x?` + ${peso(x)} add-on`:''}${st.round&&price!==r2(raw)?', rounded off':''}</p>
-    ${qty>1?`<div class="tot"><span>Total for ${qty} pcs</span><span>${peso(price*qty)}</span></div>`:''}`;
-  $('vdBar').querySelector('span').innerHTML=`${fmt(w)} × ${fmt(h)} in · <b>${peso(price)}</b>`;
+  const c=num(st.cost),e=num(st.effort),el=num(st.elec),m=num(st.mark),total=c+e+el,price=total*(1+m/100);
+  $('vdRes').innerHTML=!total?'<p class="how">Type your costs above to see your selling price.</p>':`<dl class="vddl">
+    <dt>Bought for</dt><dd>${peso(c)}</dd><dt>Effort</dt><dd>${peso(e)}</dd><dt>Electricity</dt><dd>${peso(el)}</dd>
+    <dt>Total cost</dt><dd>${peso(total)}</dd><dt>Markup (${r2(m)}%)</dt><dd>${peso(price-total)}</dd></dl>
+    <div class="row1"><span>Selling price</span><b>${peso(price)}</b></div>`;
 }
-function all(){save();mark();calc()}
-$('vdChart').addEventListener('click',e=>{const c=e.target.closest('button[data-w]');if(!c)return;st.w=+c.dataset.w;st.h=+c.dataset.h;$('vdW').value=st.w;$('vdH').value=st.h;all()});
-$('vdBarGo').addEventListener('click',()=>$('vdCalc').scrollIntoView({behavior:'smooth',block:'start'}));
-$('vdOwnBtn').addEventListener('click',()=>{st.own=!st.own;$('vdCost').hidden=!st.own;all();if(st.own)$('vdProd').focus()});
-$('vdCalc').addEventListener('input',e=>{const k=F[e.target.id];if(k){st[k]=e.target.value;all()}else if(e.target.id==='vdRound'){st.round=e.target.checked;all()}});
-$('vdReset').addEventListener('click',()=>{st={...DEF};$('vdMore').open=false;fill();all()});
-chart();fill();all();
+$('vdChart').addEventListener('click',e=>{const c=e.target.closest('button[data-w]');if(!c)return;st.w=+c.dataset.w;st.h=+c.dataset.h;save();mark()});
+$('vdCalc').addEventListener('input',e=>{const k=F[e.target.id];if(!k)return;st[k]=e.target.value;save();calc()});
+$('vdReset').addEventListener('click',()=>{for(const id in F){st[F[id]]='';$(id).value=''}save();calc()});
+chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 })();
 </script>
 </div>
