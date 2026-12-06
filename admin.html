@@ -177,6 +177,7 @@ textarea.field{min-height:90px;resize:vertical}
 .gal .cov{position:absolute;top:4px;left:4px;padding:0 6px;border-radius:999px;background:var(--accent);font:700 11px Quicksand,sans-serif}
 .tit{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--paper)}
 .tit .r{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px}
+.tit .rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 .tit .r2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tit .pv{width:44px;height:44px;border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center;font-size:10px;color:var(--muted)}
 .tit .pv img{width:100%;height:100%;object-fit:cover}
@@ -480,6 +481,14 @@ textarea.field{min-height:90px;resize:vertical}
         <ul class="items" id="l-orders"></ul>
       </div>
     </div>
+    <form class="setcard paper" id="dmForm" novalidate style="margin-top:24px;max-width:900px">
+      <div><h2>Email for approved orders</h2><p class="hint" style="margin:0">This is the email buyers get when you tap <b>Approve &amp; send</b>. Their download buttons (Canva link and PDF link) are added below your message by themselves. You can type <b>{name}</b> for the buyer's name and <b>{total}</b> for the amount they paid.</p></div>
+      <div><label class="lbl" for="dmSubject">Email subject</label><input class="field" id="dmSubject" maxlength="150"></div>
+      <div><label class="lbl" for="dmTitle">Big title</label><input class="field" id="dmTitle" maxlength="80"></div>
+      <div><label class="lbl" for="dmMsg">Message (above the buttons)</label><textarea class="field" id="dmMsg" rows="4" maxlength="1500"></textarea></div>
+      <div><label class="lbl" for="dmNote">Small note (below the buttons)</label><textarea class="field" id="dmNote" rows="4" maxlength="1500"></textarea></div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Save email</button><button class="btn ghost" type="button" id="dmReset">Use the original text</button></div>
+    </form>
   </section>
 
   <section class="panel" id="p-reviews" role="tabpanel" aria-labelledby="t-reviews" hidden>
@@ -856,8 +865,9 @@ const FIELDS={
     {k:'sale_price',label:'Sale price (optional)',type:'optnum',ph:'Leave empty for no sale',hint:'Lower than the price, like 99. The website shows the old price crossed out and a "₱50 off" tag. Empty the box to end the sale.'},
     {k:'price_usd',label:'Price in US dollars (optional)',type:'usd',ph:'Automatic',hint:'Leave empty and the dollar price is worked out from the peso price by itself (rate in Home, payment &amp; links). Type a price only if you want your own.'},
     {k:'sale_usd',label:'Sale price in US dollars (optional)',type:'usd',ph:'Automatic'},
-    {k:'link',label:'Template link (whole template or whole set)',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: kept private and emailed to the buyer only when you approve their order.'},
-    {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. The link above fills in by itself.'},
+    {k:'link',label:'Template link / Canva link (whole template or whole set)',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: kept private and emailed to the buyer only when you approve their order.'},
+    {k:'link2',label:'PDF link (paid templates only, optional)',type:'url',ph:'https://drive.google.com/…',hint:'A second link sent with the Canva link, like the PDF version. The buyer gets both buttons in the email. Leave empty if you only have one link.'},
+    {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. Free templates: fills in the Template link. Paid templates: fills in the PDF link.'},
     {k:'image',label:'Preview image',type:'image'},
     {k:'kind',label:'Category',type:'select',hint:'Add or rename categories in the Categories tab. The category also picks the drawing when there is no image.',opts:[['planner','Planner'],['card','Invitation / card'],['social','Social media'],['list','Checklist'],['kit','Business kit / bundle']]},
     {k:'featured',label:'Show on Home page (featured)',type:'check'},
@@ -966,7 +976,7 @@ function buildForm(col){
       if(file.size>50*1024*1024){h.textContent='That file is too big (max 50 MB).';inp.value='';return}
       if(getMode()!=='live'){h.textContent='Uploading files works once your site is connected to Supabase. For now, paste a link above.';inp.value='';return}
       h.textContent=`Uploading ${file.name}… please wait.`;save.disabled=true;
-      try{const url=col==='templates'&&Number($('templates-price').value)>0?await uploadPaid(file):await upload(file,'files');$(`${col}-link`).value=url;h.textContent=`Uploaded ${file.name}. The link is filled in above. Tap Add or Save to keep it.`}
+      try{const url=col==='templates'&&Number($('templates-price').value)>0?await uploadPaid(file):await upload(file,'files');const tgt=col==='templates'&&Number($('templates-price').value)>0?'link2':'link';$(`${col}-${tgt}`).value=url;h.textContent=`Uploaded ${file.name}. The ${tgt==='link2'?'PDF link':'link'} is filled in above. Tap Add or Save to keep it.`}
       catch(e){console.warn(e);h.textContent=errText(e)}
       save.disabled=false;inp.value='';
     });
@@ -1053,7 +1063,7 @@ window.TX=(()=>{
       if(inp.dataset.f==='pic'){try{items[i].image=await shrink(f,900);renderItems()}catch(err){h.textContent=err.message}return}
       if(f.size>50*1024*1024){h.textContent='That file is too big (max 50 MB).';return}
       h.textContent=`Uploading ${f.name}… please wait.`;$('templates-save').disabled=true;
-      try{items[i].link=await uploadPaid(f);renderItems();inp.closest('.tit')&&($('txItems').children[i].querySelector('.hint').textContent=`Uploaded ${f.name}. Tap Add or Save to keep it.`)}catch(err){console.warn(err);h.textContent=err.message||errText(err)}
+      try{items[i].link2=await uploadPaid(f);renderItems();inp.closest('.tit')&&($('txItems').children[i].querySelector('.hint').textContent=`Uploaded ${f.name}. Tap Add or Save to keep it.`)}catch(err){console.warn(err);h.textContent=err.message||errText(err)}
       $('templates-save').disabled=false});
   }
   function addItem(){items.push({id:Math.random().toString(36).slice(2,10),name:'',price:'',usd:'',image:'',link:''})}
@@ -1061,42 +1071,46 @@ window.TX=(()=>{
   function renderItems(){
     $('txItems').hidden=!$('txSell').checked;
     $('txItems').innerHTML=items.map((it,i)=>`<div class="tit" data-i="${i}"><div class="r"><div><label class="lbl" for="ti${i}n">Item ${i+1} name</label><input class="field" id="ti${i}n" data-k="name" maxlength="80" value="${esc(it.name)}" placeholder="RSVP card"></div><div><label class="lbl" for="ti${i}p">₱ price</label><input class="field" id="ti${i}p" data-k="price" type="number" min="0" step="1" inputmode="numeric" value="${esc(money(it.price))}"></div><div><label class="lbl" for="ti${i}d">$ price</label><input class="field" id="ti${i}d" data-k="usd" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(money(it.usd))}" placeholder="${Number(it.price)>0?'$'+P.toUsd(it.price,SET).toFixed(2)+' auto':'Auto'}"></div></div>
-      <div><label class="lbl" for="ti${i}l">File link (private)</label><input class="field" id="ti${i}l" data-k="link" value="${esc(it.link)}" placeholder="https://www.canva.com/design/…"></div>
-      <div class="r2"><span class="pv">${it.image?`<img src="${esc(safeImg(it.image))}" alt="">`:'No pic'}</span><label class="btn ghost sm" for="ti${i}f">Upload file</label><input class="sr" type="file" id="ti${i}f" data-f="file" aria-label="Upload file for item ${i+1}"><label class="btn ghost sm" for="ti${i}g">Picture</label><input class="sr" type="file" accept="image/*" id="ti${i}g" data-f="pic" aria-label="Picture for item ${i+1}">${it.image?'<button class="btn ghost sm" type="button" data-ia="pix">No picture</button>':''}<button class="mv" type="button" data-ia="u" aria-label="Move up">↑</button><button class="mv" type="button" data-ia="d" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-ia="x">Remove</button></div><p class="hint" style="margin:0">${it.link.startsWith('paid-files:')?'File uploaded ✓':''}</p></div>`).join('');
+      <div class="rl"><div><label class="lbl" for="ti${i}l">Canva link (private)</label><input class="field" id="ti${i}l" data-k="link" value="${esc(it.link)}" placeholder="https://www.canva.com/design/…"></div><div><label class="lbl" for="ti${i}m">PDF link (optional)</label><input class="field" id="ti${i}m" data-k="link2" value="${esc(it.link2||'')}" placeholder="Upload file fills this in"></div></div>
+      <div class="r2"><span class="pv">${it.image?`<img src="${esc(safeImg(it.image))}" alt="">`:'No pic'}</span><label class="btn ghost sm" for="ti${i}f">Upload file</label><input class="sr" type="file" id="ti${i}f" data-f="file" aria-label="Upload file for item ${i+1}"><label class="btn ghost sm" for="ti${i}g">Picture</label><input class="sr" type="file" accept="image/*" id="ti${i}g" data-f="pic" aria-label="Picture for item ${i+1}">${it.image?'<button class="btn ghost sm" type="button" data-ia="pix">No picture</button>':''}<button class="mv" type="button" data-ia="u" aria-label="Move up">↑</button><button class="mv" type="button" data-ia="d" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-ia="x">Remove</button></div><p class="hint" style="margin:0">${it.link.startsWith('paid-files:')||String(it.link2||'').startsWith('paid-files:')?'File uploaded ✓':''}</p></div>`).join('');
   }
   function reset(){ensure();gal=[];items=[];$('txSell').checked=false;$('txGalH').textContent='';renderGal();renderItems()}
   function edit(it){
-    ensure();gal=[...(it.gallery||[])];items=(it.items||[]).map(x=>({id:x.id,name:x.name||'',price:x.price??'',usd:x.usd??'',image:x.image||'',link:''}));
+    ensure();gal=[...(it.gallery||[])];items=(it.items||[]).map(x=>({id:x.id,name:x.name||'',price:x.price??'',usd:x.usd??'',image:x.image||'',link:'',link2:''}));
     $('txSell').checked=!!it.sell_items;renderGal();renderItems();
-    if(Number(it.price)>0)P.getFiles(it.id).then(f=>{if(editing.templates!==it.id)return;FILES[it.id]=f;if(!$('templates-link').value)$('templates-link').value=f.set_link||'';items.forEach(x=>x.link=(f.item_links||{})[x.id]||'');renderItems()}).catch(e=>console.warn(e));
+    if(Number(it.price)>0)P.getFiles(it.id).then(f=>{if(editing.templates!==it.id)return;FILES[it.id]=f;if(!$('templates-link').value)$('templates-link').value=f.set_link||'';if(!$('templates-link2').value)$('templates-link2').value=f.set_link2||'';items.forEach(x=>{x.link=(f.item_links||{})[x.id]||'';x.link2=(f.item_links2||{})[x.id]||''});renderItems()}).catch(e=>console.warn(e));
   }
   function collect(out,err){
     const paid=out.price>0,sell=paid&&$('txSell').checked;
     if(!paid&&$('txSell').checked&&items.length){err.textContent='Selling items one by one is for paid templates. Set a price first.';$('templates-price').focus();return null}
-    const clean=[],links={};
+    const clean=[],links={},links2={};
+    const set_link2=paid?String(out.link2||''):'';
+    if(!paid&&out.link2){err.textContent='The PDF link is for paid templates. For free templates, use the Template link.';$('templates-link2').focus();return null}
+    delete out.link2;
     if(sell){
       if(!items.length){err.textContent='Add at least one item, or untick "Buyers can buy single items".';return null}
       for(const [i,x] of items.entries()){
-        const name=String(x.name||'').trim(),price=Math.round(Number(x.price)||0),usd=x.usd===''||!(Number(x.usd)>0)?null:Math.round(Number(x.usd)*100)/100,link=String(x.link||'').trim();
+        const name=String(x.name||'').trim(),price=Math.round(Number(x.price)||0),usd=x.usd===''||!(Number(x.usd)>0)?null:Math.round(Number(x.usd)*100)/100,link=String(x.link||'').trim(),link2=String(x.link2||'').trim();
         if(!name){err.textContent=`Please type a name for item ${i+1}.`;$(`ti${i}n`).focus();return null}
         if(!(price>0)){err.textContent=`Please type the peso price of "${name}".`;$(`ti${i}p`).focus();return null}
         if(link&&!link.startsWith('paid-files:')&&safeUrl(link)==='#'){err.textContent=`The link of "${name}" must start with https://`;$(`ti${i}l`).focus();return null}
-        clean.push({id:x.id,name,price,usd,image:x.image||''});links[x.id]=link;
+        if(link2&&!link2.startsWith('paid-files:')&&safeUrl(link2)==='#'){err.textContent=`The PDF link of "${name}" must start with https://`;$(`ti${i}m`).focus();return null}
+        clean.push({id:x.id,name,price,usd,image:x.image||''});links[x.id]=link;links2[x.id]=link2;
       }
     }
     out.gallery=gal.slice(0,15);out.items=sell?clean:[];out.sell_items=sell;
     let set_link='';
     if(paid){set_link=out.link||'';out.link=''}
     else if(String(out.link).startsWith('paid-files:')){err.textContent='This file was uploaded as a private paid file. Upload it again now that the price is 0.';return null}
-    return {paid,set_link,item_links:links};
+    return {paid,set_link,item_links:links,set_link2,item_links2:links2};
   }
   async function store(out){
     out.gallery=await Promise.all((out.gallery||[]).map(u=>toStored(u,'templates')));
     out.items=await Promise.all((out.items||[]).map(async x=>({...x,image:await toStored(x.image,'templates')})));
   }
-  async function saveLinks(id,out,x){if(!x||!x.paid)return;await P.saveFiles(id,x.set_link,x.item_links);FILES[id]={set_link:x.set_link,item_links:x.item_links};renderList('templates')}
+  async function saveLinks(id,out,x){if(!x||!x.paid)return;await P.saveFiles(id,x.set_link,x.item_links,x.set_link2,x.item_links2);FILES[id]={set_link:x.set_link,item_links:x.item_links,set_link2:x.set_link2,item_links2:x.item_links2};renderList('templates')}
   async function loadFiles(){try{(await P.allFiles()).forEach(f=>FILES[f.template_id]=f);renderList('templates')}catch(e){console.warn(e)}}
-  const linkOk=x=>!!(FILES[x.id]&&FILES[x.id].set_link);
+  const linkOk=x=>!!(FILES[x.id]&&(FILES[x.id].set_link||FILES[x.id].set_link2));
   return {reset,edit,collect,store,saveLinks,loadFiles,linkOk};
 })();
 
@@ -1821,7 +1835,16 @@ async function showVotes(){
   const total=Object.values(c).reduce((a,b)=>a+b,0);
   $('plRes').innerHTML=opts.length?opts.map((o,i)=>`<li>${esc(o)}: <b>${c[i]||0}</b></li>`).join('')+`<li style="list-style:none;margin-left:-20px" class="hint">${total} vote${total===1?'':'s'} in total</li>`:'<li>No choices yet.</li>';
 }
+const DM_DEF={subject:'Your Printella templates are here! 🎉',title:'Your templates are here! 🎉',message:'Hi {name}! Your payment of {total} is confirmed. Thank you so much for supporting Printella ♡',note:"Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files."};
+function fillDm(d){d=Object.assign({},DM_DEF,d||{});$('dmSubject').value=d.subject;$('dmTitle').value=d.title;$('dmMsg').value=d.message;$('dmNote').value=d.note}
+$('dmForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d={subject:$('dmSubject').value.trim()||DM_DEF.subject,title:$('dmTitle').value.trim()||DM_DEF.title,message:$('dmMsg').value.trim()||DM_DEF.message,note:$('dmNote').value.trim()};
+  try{await saveSettings({deliveryEmail:d});saved('Saved! New approved orders will get this email.')}catch(err){console.warn(err);toast(errText(err))}
+});
+$('dmReset').addEventListener('click',()=>{fillDm(DM_DEF);toast('Original text is back. Tap Save email to keep it.')});
 function fillExtras(s){
+  if(!$('dmForm').contains(document.activeElement))fillDm(s.deliveryEmail);
   extras={countdown:s.countdown,freebie:s.freebie,poll:s.poll};
   $('cdShow').checked=!!s.countdown.show;$('cdTitle').value=s.countdown.title||'';$('cdDate').value=String(s.countdown.date||'').slice(0,16);
   $('cdLink').value=[...$('cdLink').options].some(o=>o.value===(s.countdown.link||''))?(s.countdown.link||''):'';

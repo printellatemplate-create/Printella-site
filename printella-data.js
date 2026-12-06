@@ -791,10 +791,10 @@ async function uploadPaid(file) {
 /* Admin: private links of paid templates (whole set + each item). */
 const memFiles = {};
 async function getFiles(templateId) {
-  if (mode !== 'live') return memFiles[templateId] || { set_link: '', item_links: {} };
+  if (mode !== 'live') return memFiles[templateId] || { set_link: '', item_links: {}, set_link2: '', item_links2: {} };
   const { data, error } = await sb.from('template_files').select('*').eq('template_id', templateId).maybeSingle();
   if (error) throw error;
-  return data || { set_link: '', item_links: {} };
+  return data || { set_link: '', item_links: {}, set_link2: '', item_links2: {} };
 }
 async function allFiles() {
   if (mode !== 'live') return Object.entries(memFiles).map(([template_id, f]) => ({ template_id, ...f }));
@@ -802,9 +802,9 @@ async function allFiles() {
   if (error) throw error;
   return data || [];
 }
-async function saveFiles(templateId, set_link, item_links) {
-  if (mode !== 'live') { memFiles[templateId] = { set_link, item_links }; return; }
-  const { error } = await sb.from('template_files').upsert({ template_id: templateId, set_link, item_links, updated_at: new Date().toISOString() });
+async function saveFiles(templateId, set_link, item_links, set_link2 = '', item_links2 = {}) {
+  if (mode !== 'live') { memFiles[templateId] = { set_link, item_links, set_link2, item_links2 }; return; }
+  const { error } = await sb.from('template_files').upsert({ template_id: templateId, set_link, item_links, set_link2, item_links2, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 

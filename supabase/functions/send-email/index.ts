@@ -164,22 +164,43 @@ Deno.serve(async (req) => {
     const { data: files } = await db.from('template_files').select('*').in('template_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
     const byT = new Map((files || []).map((f: any) => [f.template_id, f]));
     const rows: string[] = [], missing: string[] = [];
+    const btn = (href: string, label: string) => `<a href="${e(href)}" style="display:inline-block;margin:3px 0 3px 6px;background:#a6dcd6;background-image:linear-gradient(#a6dcd6,#a6dcd6);color:#1d3f3b;text-decoration:none;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;border-bottom:4px solid #689590;white-space:nowrap">${label}</a>`;
+    // Turns a saved link into a button; null if the link is not usable
+    const toBtn = async (raw: string) => {
+      let link = raw;
+      const path = link.startsWith('paid-files:') ? link.slice(11) : '';
+      if (path) {
+        const { data: s, error } = await db.storage.from('paid-files').createSignedUrl(path, 7 * 24 * 3600, { download: true });
+        if (error || !s) return null;
+        link = s.signedUrl;
+      } else if (!/^https:\/\//i.test(link)) return null;
+      const label = /canva\.com|canva\.link/i.test(raw) ? 'Open in Canva' : /\.pdf($|[?#])/i.test(path || raw) ? 'Download PDF' : 'Open file';
+      return btn(link, label);
+    };
     for (const x of items as any[]) {
       const f: any = byT.get(String(x.t)) || {};
-      let link = String(x.i ? (f.item_links || {})[x.i] || '' : f.set_link || '');
-      if (!link) { missing.push(x.name); continue; }
-      if (link.startsWith('paid-files:')) {
-        const { data: s, error } = await db.storage.from('paid-files').createSignedUrl(link.slice(11), 7 * 24 * 3600, { download: true });
-        if (error || !s) { missing.push(x.name); continue; }
-        link = s.signedUrl;
-      } else if (!/^https:\/\//i.test(link)) { missing.push(x.name); continue; }
-      rows.push(`<tr><td style="padding:12px 0;border-bottom:2px dashed #cdebe7;font-size:16px;font-weight:700">${e(x.name)}</td><td align="right" style="padding:12px 0 12px 10px;border-bottom:2px dashed #cdebe7"><a href="${e(link)}" style="display:inline-block;background:#a6dcd6;background-image:linear-gradient(#a6dcd6,#a6dcd6);color:#1d3f3b;text-decoration:none;font-weight:800;font-size:15px;padding:10px 20px;border-radius:999px;border-bottom:4px solid #689590;white-space:nowrap">Open</a></td></tr>`);
+      const links = (x.i ? [(f.item_links || {})[x.i], (f.item_links2 || {})[x.i]] : [f.set_link, f.set_link2]).map(v => String(v || '').trim()).filter(Boolean);
+      const btns: string[] = [];
+      for (const l of links) { const b = await toBtn(l); if (b) btns.push(b); }
+      if (!btns.length) { missing.push(x.name); continue; }
+      rows.push(`<tr><td style="padding:12px 0;border-bottom:2px dashed #cdebe7;font-size:16px;font-weight:700">${e(x.name)}</td><td align="right" style="padding:9px 0 9px 10px;border-bottom:2px dashed #cdebe7">${btns.join('')}</td></tr>`);
     }
     if (missing.length) return json({ error: 'No file link yet for: ' + missing.join(', ') + '. Add it in the Templates tab, then approve again.' }, 400);
-    const html = shell('Your templates are here! 🎉', `<p style="font-size:16px;line-height:1.6;color:#426662;text-align:center">Hi ${e(o.name)}! Your payment of <b>${money(o.total)}</b> is confirmed. Thank you so much for supporting Printella ♡</p>
+    // Wording the admin can edit (Orders tab → Email for approved orders)
+    const { data: st } = await db.from('settings').select('data').eq('id', 'site').maybeSingle();
+    const dm: any = (st?.data as any)?.deliveryEmail || {};
+    const pick = (v: unknown, d: string) => String(v ?? '').trim() || d;
+    const fill = (t: string, html: boolean) => html
+      ? e(t).replace(/\{name\}/g, e(o.name)).replace(/\{total\}/g, `<b>${money(o.total)}</b>`).replace(/\r?\n/g, '<br>')
+      : t.replace(/\{name\}/g, String(o.name ?? '')).replace(/\{total\}/g, money(o.total));
+    const subject = fill(pick(dm.subject, 'Your Printella templates are here! 🎉'), false).slice(0, 150);
+    const title = fill(pick(dm.title, 'Your templates are here! 🎉'), true);
+    const msg = fill(pick(dm.message, 'Hi {name}! Your payment of {total} is confirmed. Thank you so much for supporting Printella ♡'), true);
+    const note = fill(dm.note === undefined ? "Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files." : String(dm.note).trim(), true);
+    const html = shell(title, `<p style="font-size:16px;line-height:1.6;color:#426662;text-align:center">${msg}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${rows.join('')}</table>
-<p style="font-size:14px;line-height:1.6;color:#426662;margin:18px 0 0">Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files.</p>`);
-    const r = await resendBatch([{ from: FROM, to: [o.email], reply_to: email, subject: 'Your Printella templates are here! 🎉', html, text: toText(html) }]);
+${note ? `<p style="font-size:14px;line-height:1.6;color:#426662;margin:18px 0 0">${note}</p>` : ''}`);
+    const r = await resendBatch([{ from: FROM, to: [o.email], reply_to: email, subject, html, text: toText(html) }]);
     if (!r.ok) return json({ error: (r.body as any)?.message || 'Resend did not accept the email.' }, 502);
     await db.from('orders').update({ status: 'sent', delivered_at: new Date().toISOString() }).eq('id', o.id);
     return json({ ok: true, to: o.email });

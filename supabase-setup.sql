@@ -809,3 +809,8 @@ begin
 end $$;
 revoke all on function public.place_order(text,text,text,text,text,text,jsonb) from public;
 grant execute on function public.place_order(text,text,text,text,text,text,jsonb) to anon, authenticated;
+
+-- Second private link (like the PDF version) sent next to the Canva link. Applied as migration "template_files_second_link".
+alter table public.template_files
+  add column if not exists set_link2 text not null default '' check (char_length(set_link2) <= 1000),
+  add column if not exists item_links2 jsonb not null default '{}'::jsonb check (jsonb_typeof(item_links2) = 'object');
