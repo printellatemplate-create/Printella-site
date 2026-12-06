@@ -36,6 +36,15 @@ async function unsubscribe(token: string) {
 
 const toText = (html: string) => html.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<br\s*\/?>(\s*)/gi, '\n').replace(/<\/(p|div|h1|h2|tr|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\n\s*\n+/g, '\n\n').trim();
 
+// Signed redirect links: the email shows only our link, so Gmail does not turn Drive links into attachment chips
+const b64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+async function sign(text: string) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(SERVICE), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('go:' + text)))).slice(0, 32);
+}
+const goLink = async (link: string) => `${SELF}?go=${b64u(new TextEncoder().encode(link))}&s=${await sign(link)}`;
+
 async function resendBatch(items: unknown[]) {
   const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' }, body: JSON.stringify(items) });
   const body = await r.json().catch(() => ({}));
@@ -45,6 +54,15 @@ async function resendBatch(items: unknown[]) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = new URL(req.url);
+
+  // Download/Canva button in the delivery email: check the signature, then send the buyer to the real link
+  const go = url.searchParams.get('go');
+  if (go) {
+    let link = '';
+    try { link = unb64u(go); } catch { link = ''; }
+    if (!/^https:\/\//i.test(link) || (url.searchParams.get('s') || '') !== await sign(link)) return page('Link not found', 'This link is not valid. Please reply to your Printella email and we will send it again.');
+    return new Response(null, { status: 302, headers: { ...cors, Location: link, 'Cache-Control': 'no-store' } });
+  }
 
   // Unsubscribe link (GET from the email, POST from Gmail's one-click button)
   const u = url.searchParams.get('u');
@@ -174,8 +192,8 @@ Deno.serve(async (req) => {
         if (error || !s) return null;
         link = s.signedUrl;
       } else if (!/^https:\/\//i.test(link)) return null;
-      const label = /canva\.com|canva\.link/i.test(raw) ? 'Open in Canva' : /\.pdf($|[?#])/i.test(path || raw) ? 'Download PDF' : 'Open file';
-      return btn(link, label);
+      const label = /canva\.com|canva\.link/i.test(raw) ? 'Open in Canva' : /drive\.google\.com|docs\.google\.com/i.test(raw) || /\.pdf($|[?#])/i.test(path || raw) ? 'Download PDF' : 'Open';
+      return btn(await goLink(link), label);
     };
     for (const x of items as any[]) {
       const f: any = byT.get(String(x.t)) || {};
