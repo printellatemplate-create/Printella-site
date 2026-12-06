@@ -157,6 +157,8 @@ nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
 nav li{flex:none}
 nav a{display:block;padding:9px 14px;border-radius:999px;text-decoration:none;font:700 16px var(--ufont)}
 nav a:hover{background:var(--soft)}
+nav a.navico{display:grid;place-items:center;padding:7px 12px}
+nav a.navico svg{width:24px;height:24px;stroke-width:2.2}
 .cz{position:relative}
 .cz summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:999px;background:var(--soft);font:700 16px var(--ufont);cursor:pointer}
 .cz summary::-webkit-details-marker{display:none}
@@ -362,6 +364,7 @@ html[data-theme] .xlights{display:block}
         <li><a href="#how-to-buy">How to buy</a></li>
         <li><a href="#finds">Finds</a></li>
         <li id="navTips"><a href="#tips">Printing tips</a></li>
+        <li><a href="#vinyl-decal" class="navico" aria-label="Vinyl Decal Calculator" title="Vinyl Decal Calculator"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><rect x="7" y="5.5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></a></li>
         <li><a href="#faq">FAQ</a></li>
         <li id="navPlan" hidden><a href="#planner">Planner</a></li>
       </ul>
@@ -1156,6 +1159,199 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   <ol class="tipgrid" id="tipGrid"></ol>
   <div class="more"><a class="btn ghost" href="#finds">See the supplies we love</a></div>
 </section>
+</div>
+<div class="page sub" data-route="vinyl-decal" data-title="Vinyl Decal Calculator" hidden>
+<style>
+.vdc{position:relative;padding-block:clamp(36px,5vw,64px)}
+.vdc .lead{margin-bottom:28px}
+.vdgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
+.vdbox{padding:26px 22px 22px}
+.vdbox h3{margin:0 0 4px;font-size:22px}
+.vdbox .hint{margin:0 0 14px;color:var(--muted);font-size:15px}
+.vdhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.vdhead .seg button{min-height:38px;padding:4px 16px;font-size:15px}
+.vdscroll{overflow-x:auto;border-radius:14px}
+.vdchart{border-collapse:separate;border-spacing:3px;margin:0 auto;font:700 14px var(--ufont)}
+.vdchart th{color:var(--muted);font-size:13px;padding:4px;white-space:nowrap}
+.vdchart thead th{text-align:center}
+.vdchart tbody th{text-align:right}
+.vdchart .corner{text-align:left;font-size:12px;line-height:1.2}
+.vdchart td{padding:0}
+.vdchart td button{display:grid;place-items:center;gap:1px;width:100%;min-width:48px;min-height:46px;padding:4px 1px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 13px/1.1 var(--ufont);cursor:pointer}
+.vdchart td button small{font:600 10px var(--bfont);color:var(--muted)}
+.vdchart td button:hover{border-color:var(--deep)}
+.vdchart td button[aria-pressed=true]{background:var(--accent);border-color:var(--deep);color:var(--on-accent)}
+.vdchart td button[aria-pressed=true] small{color:inherit}
+.vdnote{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.vdform{display:grid;gap:14px}
+.vdform fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+.vdform legend{font:700 17px var(--ufont);margin-bottom:8px;padding:0}
+.vdform label{display:block;font:700 15px var(--ufont);margin-bottom:4px}
+.vdform .field{min-height:46px;padding:8px 16px}
+.vdrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vdin{display:flex;flex-direction:column}
+.vdin[hidden]{display:none}
+.vdform .seg{border-radius:24px}
+.vdform .seg button{flex:1 1 auto}
+.vdin label{flex:1 0 auto}
+.vdf{position:relative}
+.vdf .u{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:700 13px var(--ufont);color:var(--muted);pointer-events:none}
+.vdf .p{position:absolute;left:16px;top:50%;transform:translateY(-50%);font:700 15px var(--ufont);color:var(--muted);pointer-events:none}
+.vdf.hasp .field{padding-left:32px}
+.vdf .field{padding-right:44px;-moz-appearance:textfield}
+.vdf .field::-webkit-inner-spin-button,.vdf .field::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.vdsep{height:0;border:0;border-top:2px dashed var(--line);margin:4px 0}
+.vdform .seg{width:max-content;max-width:100%}
+.vdform small.h{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.vdres{margin-top:18px;padding:20px 18px;border-radius:18px;background:var(--soft)}
+.vdres h3{margin:0 0 10px;font-size:19px}
+.vdres dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:15px}
+.vdres dt{color:var(--muted)}
+.vdres dd{margin:0;text-align:right;font-weight:700}
+.vdres .big{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px;padding-top:10px;border-top:2px dashed var(--line)}
+.vdres .big span{font:700 16px var(--ufont)}
+.vdres .big b{font:700 clamp(26px,4vw,32px) var(--ufont)}
+.vdres .msg{margin:0;color:var(--muted)}
+.vdsheet{display:block;width:100%;max-width:280px;height:auto;margin:14px auto 0}
+.vdsheet .sh{fill:var(--paper);stroke:var(--deep);stroke-width:2}
+.vdsheet .pc{fill:var(--accent);stroke:var(--deep);stroke-width:1}
+.vdcap{text-align:center;font-size:13px;color:var(--muted);margin:6px 0 0}
+.vdreset{margin-top:12px;background:none;border:0;color:var(--muted);font:700 14px var(--ufont);text-decoration:underline;cursor:pointer;padding:4px}
+@media(max-width:1000px){.vdgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.vdrow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap vdc" aria-labelledby="h-vdc">
+  <svg class="deco ico hide-sm" style="right:3%;top:40px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg>
+  <h2 class="sec-h" id="h-vdc">Vinyl Decal Calculator</h2>
+  <p class="lead">Pick a size from the chart, then type in your own costs. Every seller's supplier, tools and time are different, so the price you get is based on your own numbers.</p>
+  <div class="vdgrid">
+    <div class="vdbox paper">
+      <div class="vdhead">
+        <div><h3>Size chart</h3><p class="hint" style="margin:0">Width on the left, height on top. Tap a size to use it.</p></div>
+        <div class="seg" role="group" aria-label="Unit"><button type="button" data-vu="in" aria-pressed="true">inches</button><button type="button" data-vu="cm" aria-pressed="false">cm</button></div>
+      </div>
+      <div class="vdscroll"><table class="vdchart" id="vdChart"></table></div>
+      <p class="vdnote" id="vdChartNote"></p>
+    </div>
+    <div class="vdbox paper">
+      <h3>Compute your price</h3>
+      <p class="hint">Your numbers stay on this device only.</p>
+      <form class="vdform" id="vdForm" novalidate>
+        <fieldset><legend>1. Decal size</legend>
+          <div class="vdrow">
+            <div class="vdin"><label for="vdW">Width</label><div class="vdf"><input class="field" id="vdW" type="number" inputmode="decimal" min="0" step="any"><span class="u" data-vunit></span></div></div>
+            <div class="vdin"><label for="vdH">Height</label><div class="vdf"><input class="field" id="vdH" type="number" inputmode="decimal" min="0" step="any"><span class="u" data-vunit></span></div></div>
+          </div>
+        </fieldset>
+        <hr class="vdsep">
+        <fieldset><legend>2. Your vinyl</legend>
+          <div class="vdrow">
+            <div class="vdin"><label for="vdSW">Sheet width</label><div class="vdf"><input class="field" id="vdSW" type="number" inputmode="decimal" min="0" step="any"><span class="u" data-vunit></span></div></div>
+            <div class="vdin"><label for="vdSH">Sheet height</label><div class="vdf"><input class="field" id="vdSH" type="number" inputmode="decimal" min="0" step="any"><span class="u" data-vunit></span></div></div>
+          </div>
+          <div class="vdrow">
+            <div class="vdin"><label for="vdSP">Price per sheet</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdSP" type="number" inputmode="decimal" min="0" step="any" placeholder="From your supplier"></div></div>
+            <div class="vdin"><label for="vdTP">Transfer tape / laminate per sheet</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdTP" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></div></div>
+          </div>
+          <div class="vdin"><label for="vdGap">Space between decals</label><div class="vdf"><input class="field" id="vdGap" type="number" inputmode="decimal" min="0" step="any"><span class="u" data-vunit></span></div></div>
+        </fieldset>
+        <hr class="vdsep">
+        <fieldset><legend>3. Your effort</legend>
+          <div><span class="sr" id="vdMLbl">How you cut</span><div class="seg" role="group" aria-labelledby="vdMLbl"><button type="button" data-vm="manual" aria-pressed="true">✂️ Manual cut</button><button type="button" data-vm="machine" aria-pressed="false">⚙️ Machine cut</button></div></div>
+          <div class="vdrow">
+            <div class="vdin"><label for="vdMin">Minutes per piece</label><div class="vdf"><input class="field" id="vdMin" type="number" inputmode="decimal" min="0" step="any"><span class="u">min</span></div></div>
+            <div class="vdin"><label for="vdRate">Your pay per hour</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdRate" type="number" inputmode="decimal" min="0" step="any" placeholder="What your time is worth"></div></div>
+          </div>
+          <small class="h" id="vdMinH" style="margin-top:-4px"></small>
+          <div class="vdin" id="vdMachWrap" hidden><label for="vdMach">Blade, mat &amp; electricity per piece</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdMach" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></div></div>
+          <div class="vdrow">
+            <div class="vdin"><label for="vdWaste">Allowance for mistakes</label><div class="vdf"><input class="field" id="vdWaste" type="number" inputmode="decimal" min="0" step="any"><span class="u">%</span></div></div>
+            <div class="vdin"><label for="vdMark">Profit</label><div class="vdf"><input class="field" id="vdMark" type="number" inputmode="decimal" min="0" step="any"><span class="u">%</span></div></div>
+          </div>
+        </fieldset>
+        <hr class="vdsep">
+        <fieldset><legend>4. How many pieces? <small style="font-weight:600;color:var(--muted)">(optional)</small></legend>
+          <div class="vdin"><label for="vdQty" class="sr">Number of pieces</label><div class="vdf"><input class="field" id="vdQty" type="number" inputmode="numeric" min="1" step="1" placeholder="1"><span class="u">pcs</span></div></div>
+        </fieldset>
+      </form>
+      <div class="vdres" aria-live="polite" id="vdRes"></div>
+      <button type="button" class="vdreset" id="vdReset">Clear my numbers</button>
+    </div>
+  </div>
+</section>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),CM=2.54,KEY='pl-vinyl-calc';
+const CHART={in:[1,2,3,4,5,6,8,10,12],cm:[3,5,8,10,12,15,20,25,30]};
+const DEF={unit:'in',mode:'manual',w:3,h:3,sw:'',sh:'',sp:'',tp:'',gap:0.25,min:'',rate:'',mach:'',waste:10,mark:50,qty:''};
+let st;try{st={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){st={...DEF}}
+const F={w:'vdW',h:'vdH',sw:'vdSW',sh:'vdSH',sp:'vdSP',tp:'vdTP',gap:'vdGap',min:'vdMin',rate:'vdRate',mach:'vdMach',waste:'vdWaste',mark:'vdMark',qty:'vdQty'};
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:0};
+const r2=n=>Math.round(n*100)/100;
+const peso=n=>'₱'+n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>String(r2(n));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+function fill(){for(const k in F)$(F[k]).value=st[k]===''?'':st[k];
+  document.querySelectorAll('[data-vunit]').forEach(s=>s.textContent=st.unit);
+  document.querySelectorAll('[data-vu]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vu===st.unit)));
+  document.querySelectorAll('[data-vm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vm===st.mode)));
+  $('vdMachWrap').hidden=st.mode!=='machine';
+  $('vdMinH').textContent=st.mode==='machine'?'Weeding, taping and packing. Time one piece to know.':'Cutting, weeding, taping and packing. Time one piece to know.';
+  $('vdSW').placeholder=st.unit==='in'?'e.g. 8.5':'e.g. 21';$('vdSH').placeholder=st.unit==='in'?'e.g. 11':'e.g. 29.7';
+}
+function chart(){
+  const s=CHART[st.unit],u=st.unit;
+  let h=`<caption class="sr">Vinyl decal sizes in ${u==='in'?'inches':'centimeters'}. Rows are width, columns are height.</caption><thead><tr><th class="corner" scope="col">W ↓ · H →</th>${s.map(x=>`<th scope="col">${x}${u==='in'?'″':''}</th>`).join('')}</tr></thead><tbody>`;
+  for(const w of s){h+=`<tr><th scope="row">${w}${u==='in'?'″':''}</th>`;
+    for(const ht of s){const on=num(st.w)===w&&num(st.h)===ht;h+=`<td><button type="button" data-w="${w}" data-h="${ht}" aria-pressed="${on}" aria-label="${w} by ${ht} ${u==='in'?'inches':'centimeters'}">${w}×${ht}<small>${fmt(w*ht)} sq ${u}</small></button></td>`}
+    h+='</tr>'}
+  $('vdChart').innerHTML=h+'</tbody>';
+  $('vdChartNote').textContent=u==='in'?'1 inch = 2.54 cm. Sizes are the outer edge of the design, as width × height.':'1 cm = 0.39 inch. Sizes are the outer edge of the design, as width × height.';
+}
+/* How many pieces fit on one sheet, trying the decal both ways. */
+function fit(w,h,sw,sh,g){const one=(a,b)=>Math.floor((sw+g)/(a+g))*Math.floor((sh+g)/(b+g));const n1=one(w,h),n2=one(h,w);return n2>n1?{n:n2,rot:true}:{n:n1,rot:false}}
+function sheetSvg(w,h,sw,sh,g,f){
+  const sc=260/Math.max(sw,sh),W=sw*sc,H=sh*sc;const pw=(f.rot?h:w)*sc,ph=(f.rot?w:h)*sc,gs=g*sc;
+  const cols=Math.floor((sw+g)/((f.rot?h:w)+g)),rows=Math.floor((sh+g)/((f.rot?w:h)+g));let r='';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)r+=`<rect class="pc" x="${(x*(pw+gs)).toFixed(1)}" y="${(y*(ph+gs)).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="2"/>`;
+  return `<svg class="vdsheet" viewBox="-2 -2 ${(W+4).toFixed(1)} ${(H+4).toFixed(1)}" role="img" aria-label="${f.n} decals laid out on one sheet"><rect class="sh" x="0" y="0" width="${W.toFixed(1)}" height="${H.toFixed(1)}" rx="4"/>${r}</svg><p class="vdcap">${f.n} piece${f.n===1?'':'s'} fit on one ${fmt(sw)}×${fmt(sh)} ${st.unit} sheet</p>`;
+}
+function calc(){
+  const w=num(st.w),h=num(st.h),sw=num(st.sw),sh=num(st.sh),g=num(st.gap),u=st.unit,R=$('vdRes');
+  if(!w||!h){R.innerHTML='<p class="msg">Pick a size from the chart or type the width and height.</p>';return}
+  if(!sw||!sh||!num(st.sp)){R.innerHTML=`<p class="msg">Your decal is <b>${fmt(w)}×${fmt(h)} ${u}</b> (${fmt(w*h)} sq ${u}). Now type your vinyl sheet size and price to see your cost.</p>`;return}
+  const f=fit(w,h,sw,sh,g);
+  if(!f.n){R.innerHTML=`<p class="msg">A ${fmt(w)}×${fmt(h)} ${u} decal doesn't fit on a ${fmt(sw)}×${fmt(sh)} ${u} sheet. Use a bigger sheet or a smaller size.</p>`;return}
+  const qty=Math.max(1,Math.round(num(st.qty))||1);
+  const mat=(num(st.sp)+num(st.tp))/f.n*(1+num(st.waste)/100);
+  const labor=num(st.min)/60*num(st.rate);
+  const mach=st.mode==='machine'?num(st.mach):0;
+  const cost=mat+labor+mach,price=r2(cost*(1+num(st.mark)/100));
+  const sheets=Math.ceil(qty/f.n);
+  R.innerHTML=`<h3>${fmt(w)}×${fmt(h)} ${u} decal</h3><dl>
+    <dt>Vinyl &amp; tape per piece${num(st.waste)?` <small>(+${fmt(num(st.waste))}% allowance)</small>`:''}</dt><dd>${peso(mat)}</dd>
+    <dt>Your time per piece</dt><dd>${peso(labor)}</dd>
+    ${st.mode==='machine'?`<dt>Machine per piece</dt><dd>${peso(mach)}</dd>`:''}
+    <dt>Cost per piece</dt><dd>${peso(cost)}</dd>
+    <dt>Profit per piece (${fmt(num(st.mark))}%)</dt><dd>${peso(price-cost)}</dd>
+    <div class="big"><span>Price per piece</span><b>${peso(price)}</b></div>
+    ${qty>1?`<div class="big"><span>Total for ${qty} pcs<br><small style="font-weight:600;color:var(--muted)">${sheets} sheet${sheets===1?'':'s'} of vinyl</small></span><b>${peso(price*qty)}</b></div>`:''}
+  </dl>${sheetSvg(w,h,sw,sh,g,f)}`;
+}
+function setUnit(u){if(u===st.unit)return;const k=u==='cm'?CM:1/CM;
+  for(const f of ['w','h','sw','sh','gap'])if(st[f]!==''&&st[f]!=null)st[f]=r2(num(st[f])*k);
+  st.unit=u;save();fill();chart();calc()}
+document.querySelectorAll('[data-vu]').forEach(b=>b.addEventListener('click',()=>setUnit(b.dataset.vu)));
+document.querySelectorAll('[data-vm]').forEach(b=>b.addEventListener('click',()=>{st.mode=b.dataset.vm;save();fill();calc()}));
+$('vdChart').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;st.w=+b.dataset.w;st.h=+b.dataset.h;save();fill();chart();calc();
+  if(matchMedia('(max-width:1000px)').matches)$('vdW').scrollIntoView({behavior:'smooth',block:'center'});else{const nb=$('vdChart').querySelector(`[data-w="${st.w}"][data-h="${st.h}"]`);if(nb)nb.focus()}});
+$('vdForm').addEventListener('input',e=>{const k=Object.keys(F).find(k=>F[k]===e.target.id);if(!k)return;st[k]=e.target.value;save();if(k==='w'||k==='h')chart();calc()});
+$('vdForm').addEventListener('submit',e=>e.preventDefault());
+$('vdReset').addEventListener('click',()=>{const u=st.unit;st={...DEF};if(u==='cm'){st.unit='in';setUnit('cm')}save();fill();chart();calc()});
+fill();chart();calc();
+})();
+</script>
 </div>
 <div class="page sub" data-route="terms" data-title="Terms & privacy" hidden>
 <section class="wrap feat" aria-labelledby="h-terms">
