@@ -1,5 +1,5 @@
 // Printella email sender (Resend).
-// POST {action:'status'|'test'|'send'|'planner_code', ...} needs the admin's login token.
+// POST {action:'status'|'test'|'send'|'planner_code'|'deliver'|'reject', ...} needs the admin's login token.
 // GET or POST ?u=<token> unsubscribes a subscriber (link in every email).
 // The Resend key lives only in Supabase secrets (RESEND_API_KEY), never in this file.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -133,6 +133,56 @@ Deno.serve(async (req) => {
     const r = await resendBatch([{ from: FROM, to: [pu.email], reply_to: email, subject: 'Your Printella Planner code 🗓️', html, text: toText(html) }]);
     if (!r.ok) return json({ error: (r.body as any)?.message || 'Resend did not accept the email.' }, 502);
     return json({ ok: true, to: pu.email });
+  }
+
+  // Website orders: approve = send the bought files by email; reject = tell the buyer the payment was not found
+  if (action === 'deliver' || action === 'reject') {
+    const { data: o } = await db.from('orders').select('*').eq('id', String(body.orderId || '')).maybeSingle();
+    if (!o) return json({ error: 'Order not found.' }, 404);
+    if (!EMAIL_RE.test(o.email || '')) return json({ error: 'This order has no valid email.' }, 400);
+    const e = (s: string) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
+    const items = Array.isArray(o.items) ? o.items : [];
+    const money = (n: number) => o.currency === 'USD' ? '$' + Number(n).toFixed(2) : '₱' + Number(n).toLocaleString('en-PH');
+    const shell = (title: string, inner: string) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"></head>
+<body style="margin:0;padding:0;background:#e3f4f2"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e3f4f2;background-image:linear-gradient(#e3f4f2,#e3f4f2)"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);border-radius:26px;border-bottom:6px solid #a6dcd6;font-family:Nunito,Arial,sans-serif;color:#1d3f3b">
+<tr><td style="padding:28px 26px 30px"><div style="text-align:center"><img src="${SITE}/logo.png" width="76" height="76" alt="Printella" style="display:inline-block;border-radius:50%"><h1 style="font-size:24px;margin:14px 0 6px">${title}</h1></div>${inner}
+<p style="font-size:13px;line-height:1.6;color:#426662;margin:22px 0 0">Order no. <b>${e(String(o.id).replace(/-/g, '').slice(0, 8).toUpperCase())}</b> · Questions? Just reply to this email.</p>
+</td></tr></table></td></tr></table></body></html>`;
+
+    if (action === 'reject') {
+      const why = String(body.reason || '').trim().slice(0, 300);
+      const html = shell("We couldn't confirm your payment", `<p style="font-size:16px;line-height:1.6;color:#426662">Hi ${e(o.name)}! Thank you for ordering from Printella. We checked your receipt (reference <b>${e(o.reference)}</b>) but we couldn't find a matching payment of <b>${money(o.total)}</b> via ${e(o.method)}.</p>${why ? `<p style="font-size:16px;line-height:1.6;padding:12px 16px;border-radius:16px;background:#e2f5f2">${e(why)}</p>` : ''}<p style="font-size:16px;line-height:1.6;color:#426662">If you think this is a mistake, please reply to this email with a clear screenshot of your receipt and we'll check again ♡</p>`);
+      const r = await resendBatch([{ from: FROM, to: [o.email], reply_to: email, subject: 'About your Printella order', html, text: toText(html) }]);
+      if (!r.ok) return json({ error: (r.body as any)?.message || 'Resend did not accept the email.' }, 502);
+      await db.from('orders').update({ status: 'rejected', note: why }).eq('id', o.id);
+      return json({ ok: true, to: o.email });
+    }
+
+    // Build the download list from the private links
+    const ids = [...new Set(items.map((x: any) => String(x.t || '')))].filter(Boolean);
+    const { data: files } = await db.from('template_files').select('*').in('template_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
+    const byT = new Map((files || []).map((f: any) => [f.template_id, f]));
+    const rows: string[] = [], missing: string[] = [];
+    for (const x of items as any[]) {
+      const f: any = byT.get(String(x.t)) || {};
+      let link = String(x.i ? (f.item_links || {})[x.i] || '' : f.set_link || '');
+      if (!link) { missing.push(x.name); continue; }
+      if (link.startsWith('paid-files:')) {
+        const { data: s, error } = await db.storage.from('paid-files').createSignedUrl(link.slice(11), 7 * 24 * 3600, { download: true });
+        if (error || !s) { missing.push(x.name); continue; }
+        link = s.signedUrl;
+      } else if (!/^https:\/\//i.test(link)) { missing.push(x.name); continue; }
+      rows.push(`<tr><td style="padding:12px 0;border-bottom:2px dashed #cdebe7;font-size:16px;font-weight:700">${e(x.name)}</td><td align="right" style="padding:12px 0 12px 10px;border-bottom:2px dashed #cdebe7"><a href="${e(link)}" style="display:inline-block;background:#a6dcd6;background-image:linear-gradient(#a6dcd6,#a6dcd6);color:#1d3f3b;text-decoration:none;font-weight:800;font-size:15px;padding:10px 20px;border-radius:999px;border-bottom:4px solid #689590;white-space:nowrap">Open</a></td></tr>`);
+    }
+    if (missing.length) return json({ error: 'No file link yet for: ' + missing.join(', ') + '. Add it in the Templates tab, then approve again.' }, 400);
+    const html = shell('Your templates are here! 🎉', `<p style="font-size:16px;line-height:1.6;color:#426662;text-align:center">Hi ${e(o.name)}! Your payment of <b>${money(o.total)}</b> is confirmed. Thank you so much for supporting Printella ♡</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${rows.join('')}</table>
+<p style="font-size:14px;line-height:1.6;color:#426662;margin:18px 0 0">Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files.</p>`);
+    const r = await resendBatch([{ from: FROM, to: [o.email], reply_to: email, subject: 'Your Printella templates are here! 🎉', html, text: toText(html) }]);
+    if (!r.ok) return json({ error: (r.body as any)?.message || 'Resend did not accept the email.' }, 502);
+    await db.from('orders').update({ status: 'sent', delivered_at: new Date().toISOString() }).eq('id', o.id);
+    return json({ ok: true, to: o.email });
   }
 
   return json({ error: 'Unknown action' }, 400);

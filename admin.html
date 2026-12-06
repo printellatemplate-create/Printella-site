@@ -166,7 +166,29 @@ textarea.field{min-height:90px;resize:vertical}
 .req select{min-height:38px;padding:4px 10px;width:auto;font-size:14px}
 .note-item blockquote{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}
 .setcard{padding:26px 24px;display:grid;gap:18px;max-width:820px}
-.paygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.paygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.xbox{display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--bg)}
+.xbox h3{margin:0;font-size:16px}
+.gal{display:flex;gap:8px;flex-wrap:wrap}
+.gal figure{position:relative;margin:0;width:84px}
+.gal img{display:block;width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--soft)}
+.gal figcaption{display:flex;justify-content:space-between;margin-top:3px}
+.gal figcaption button,.tit .mv{min-width:26px;height:26px;padding:0;border:0;border-radius:8px;background:var(--paper);cursor:pointer;font-weight:800}
+.gal .cov{position:absolute;top:4px;left:4px;padding:0 6px;border-radius:999px;background:var(--accent);font:700 11px Quicksand,sans-serif}
+.tit{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--paper)}
+.tit .r{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px}
+.tit .r2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tit .pv{width:44px;height:44px;border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.tit .pv img{width:100%;height:100%;object-fit:cover}
+.ord{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--bg);border-left:6px solid #f0b429}
+.ord.st-sent,.ord.st-done{border-left-color:var(--accent)}.ord.st-rejected{border-left-color:var(--danger);opacity:.8}
+.ord h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.ord ul{margin:0;padding-left:18px;font-size:14px}
+.ord .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.ord .meta span{padding:2px 10px;border-radius:999px;background:var(--paper);font-weight:700}
+.ofil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ofil button{min-height:36px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
+.ofil button[aria-pressed=true]{background:var(--soft);border-color:var(--deep)}
 .paybox{padding:16px;border-radius:16px;background:var(--bg);display:grid;gap:10px}
 .guide{padding:28px 26px;max-width:860px}
 .guide ol{padding-left:22px;margin:0 0 20px}
@@ -451,9 +473,10 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-orders" role="tabpanel" aria-labelledby="t-orders" hidden>
     <div class="split">
-      <div class="formcard paper"><h2 id="f-orders-title">Add an order</h2><p class="hint" style="margin:0 0 12px">When someone pays, add their order here with the username they gave you. They can type that username on the Home page ("Check my order") to see its progress. Update the status as you go.</p><form id="f-orders" novalidate></form></div>
+      <div class="formcard paper"><h2 id="f-orders-title">Add an order</h2><p class="hint" style="margin:0 0 12px"><b>Website orders</b> (buyers who used the cart) appear in the list by themselves with their receipt. Check the receipt against your GCash, Maya or Wise app, then tap <b>Approve &amp; send</b>: their templates are emailed to them right away.</p><p class="hint" style="margin:0 0 12px">Orders from Messenger: add them here with the username they gave you. They can type that username on the Home page ("Check my order") to see its progress. Update the status as you go.</p><form id="f-orders" novalidate></form></div>
       <div class="listcard paper">
         <div class="lhead"><h2>Orders</h2><label class="sr" for="s-orders">Search orders</label><input class="field" id="s-orders" type="search" placeholder="Search…"></div>
+        <div class="ofil" role="group" aria-label="Show orders"><button type="button" data-of="wait" aria-pressed="true">Waiting</button><button type="button" data-of="sent" aria-pressed="false">Sent</button><button type="button" data-of="rejected" aria-pressed="false">Rejected</button><button type="button" data-of="all" aria-pressed="false">All</button></div>
         <ul class="items" id="l-orders"></ul>
       </div>
     </div>
@@ -816,7 +839,7 @@ textarea.field{min-height:90px;resize:vertical}
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
 const P=window.Printella;
-const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,onUser,login,logout,esc,safeUrl,safeImg}=P;
+const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,uploadPaid,addReturning,onUser,login,logout,esc,safeUrl,safeImg}=P;
 
 const $=id=>document.getElementById(id);
 
@@ -827,7 +850,9 @@ const FIELDS={
     {k:'fmt',label:'Format / details',type:'text',ph:'Canva · 5×7 in'},
     {k:'price',label:'Price in pesos',type:'number',hint:'Type 0 for a free template.'},
     {k:'sale_price',label:'Sale price (optional)',type:'optnum',ph:'Leave empty for no sale',hint:'Lower than the price, like 99. The website shows the old price crossed out and a "₱50 off" tag. Empty the box to end the sale.'},
-    {k:'link',label:'Template link',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: this stays private to you, and buyers see your payment details instead.'},
+    {k:'price_usd',label:'Price in US dollars (for Wise)',type:'usd',ph:'Like 5.99',hint:'Paid templates only. Leave empty if you only sell in pesos: Wise buyers will not be able to check out this template.'},
+    {k:'sale_usd',label:'Sale price in US dollars (optional)',type:'usd',ph:'Leave empty for no sale'},
+    {k:'link',label:'Template link (whole template or whole set)',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: kept private and emailed to the buyer only when you approve their order.'},
     {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. The link above fills in by itself.'},
     {k:'image',label:'Preview image',type:'image'},
     {k:'kind',label:'Category',type:'select',hint:'Add or rename categories in the Categories tab. The category also picks the drawing when there is no image.',opts:[['planner','Planner'],['card','Invitation / card'],['social','Social media'],['list','Checklist'],['kit','Business kit / bundle']]},
@@ -914,6 +939,7 @@ function buildForm(col){
     let input;
     if(d.type==='select')input=`<select class="field" id="${id}">${d.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
     else if(d.type==='textarea')input=`<textarea class="field" id="${id}"${ph} maxlength="${d.max||200}"></textarea>`;
+    else if(d.type==='usd')input=`<input class="field" id="${id}" type="number" min="0" step="0.01" inputmode="decimal"${ph}>`;
     else input=`<input class="field" id="${id}" type="${d.type==='number'||d.type==='optnum'?'number':d.type}"${d.type==='number'||d.type==='optnum'?' min="0" step="1" inputmode="numeric"':''}${d.max?` maxlength="${d.max}"`:''}${ph}${d.list?` list="${id}-dl"`:''}${d.req?' required':''}>${d.list?`<datalist id="${id}-dl">${d.list.map(v=>`<option value="${v}">`).join('')}</datalist>`:''}`;
     return `<div><label class="lbl" for="${id}">${d.label}${d.req?' *':''}</label>${input}${d.hint?`<p class="hint">${d.hint}</p>`:''}</div>`;
   }).join('')+`<p class="err" id="${col}-err" aria-live="polite"></p><div class="row"><button class="btn" type="submit" id="${col}-save">Add</button><button class="btn ghost" type="button" id="${col}-cancel" hidden>Cancel</button></div>`;
@@ -936,7 +962,7 @@ function buildForm(col){
       if(file.size>50*1024*1024){h.textContent='That file is too big (max 50 MB).';inp.value='';return}
       if(getMode()!=='live'){h.textContent='Uploading files works once your site is connected to Supabase. For now, paste a link above.';inp.value='';return}
       h.textContent=`Uploading ${file.name}… please wait.`;save.disabled=true;
-      try{const url=await upload(file,'files');$(`${col}-link`).value=url;h.textContent=`Uploaded ${file.name}. The link is filled in above. Tap Add or Save to keep it.`}
+      try{const url=col==='templates'&&Number($('templates-price').value)>0?await uploadPaid(file):await upload(file,'files');$(`${col}-link`).value=url;h.textContent=`Uploaded ${file.name}. The link is filled in above. Tap Add or Save to keep it.`}
       catch(e){console.warn(e);h.textContent=errText(e)}
       save.disabled=false;inp.value='';
     });
@@ -952,6 +978,7 @@ function resetForm(col){
   $(`${col}-err`).textContent='';$(`${col}-save`).textContent='Add';$(`${col}-cancel`).hidden=true;
   $(`f-${col}-title`).textContent=TITLES[col][0];
   if(col==='finds'&&window.showPerfectFor)showPerfectFor();
+  if(col==='templates'&&window.TX)TX.reset();
 }
 const nextSort=()=>data.faqs.reduce((m,f)=>Math.max(m,Number(f.sort)||0),0)+1;
 function editItem(col,id){
@@ -963,6 +990,7 @@ function editItem(col,id){
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
   if(col==='finds'&&window.showPerfectFor)showPerfectFor();
+  if(col==='templates')TX.edit(it);
   $(`${col}-${FIELDS[col][0].k}`).focus();$(`f-${col}`).scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function saveItem(col){
@@ -974,23 +1002,116 @@ async function saveItem(col){
     else if(d.type==='image')out[d.k]=images[col]||'';
     else if(d.type==='number')out[d.k]=Math.max(0,Math.round(Number(el.value)||0));
     else if(d.type==='optnum')out[d.k]=el.value.trim()===''?null:Math.max(0,Math.round(Number(el.value)||0));
+    else if(d.type==='usd')out[d.k]=el.value.trim()===''||!(Number(el.value)>0)?null:Math.round(Number(el.value)*100)/100;
     else out[d.k]=el.value.trim();
     if(d.req&&!out[d.k]){err.textContent=`Please fill in "${d.label}".`;el.focus();return}
-    if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'){err.textContent='Links must start with https://';el.focus();return}
+    if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'&&!(col==='templates'&&out[d.k].startsWith('paid-files:'))){err.textContent='Links must start with https://';el.focus();return}
   }
   if(col==='photos'&&!out.image){err.textContent='Please choose a photo.';return}
   if(col==='templates'&&out.sale_price!==null&&out.sale_price!==undefined&&!(out.sale_price>0&&out.sale_price<out.price)){err.textContent='The sale price must be more than 0 and lower than the normal price. Leave it empty for no sale.';$('templates-sale_price').focus();return}
+  if(col==='templates'&&out.sale_usd!=null&&!(out.price_usd>0&&out.sale_usd<out.price_usd)){err.textContent='The dollar sale price must be lower than the dollar price. Leave it empty for no sale.';$('templates-sale_usd').focus();return}
+  if(col==='templates'){const x=TX.collect(out,err);if(!x)return;var tplFiles=x}
   if(col==='orders'||col==='reviews')out.name=String(out.name||'').replace(/^@+/,'').replace(/\s+/g,'');
   if(col==='reviews'){out.stars=Number(out.stars)||5;if(!out.template_id){err.textContent='Please pick the template.';$('reviews-template_id').focus();return}}
   err.textContent='';const btn=$(`${col}-save`);btn.disabled=true;
   try{
     if('image' in out)out.image=await toStored(out.image,col);
-    if(editing[col]){await update(col,editing[col],out);toast('Saved!')}
+    if(col==='templates'){await TX.store(out);const id=editing[col]||await addReturning(col,out);if(editing[col])await update(col,id,out);await TX.saveLinks(id,out,tplFiles);toast(editing[col]?'Saved!':'Added to your website!')}
+    else if(editing[col]){await update(col,editing[col],out);toast('Saved!')}
     else{await add(col,out);toast('Added to your website!')}
     resetForm(col);
   }catch(e){console.warn(e);err.textContent=errText(e)}
   btn.disabled=false;
 }
+
+/* ---- Template sets: sample pictures, items sold one by one, private file links (window.TX) ---- */
+window.TX=(()=>{
+  let gal=[],items=[],FILES={};
+  const money=v=>v===''||v==null?'':String(v);
+  const isPaidForm=()=>Number($('templates-price').value)>0;
+  function ensure(){
+    if($('txGal'))return;
+    $('templates-err').insertAdjacentHTML('beforebegin',`<div class="xbox" id="txGal"><h3>Sample pictures (swipe slides)</h3><p class="hint" style="margin:0">The preview image above is the cover. Add the sample pages here: buyers swipe through them on the card and in the template window. Up to 15 pictures.</p><div class="gal" id="txGalList"></div><div class="row"><label class="btn ghost sm" for="txGalIn">Add pictures</label><input class="sr" type="file" accept="image/*" multiple id="txGalIn" aria-label="Add sample pictures"></div><p class="hint" id="txGalH" style="margin:0"></p></div>
+<div class="xbox" id="txSet"><h3>Set: sell items one by one too</h3><label class="chk"><input type="checkbox" id="txSell"> Buyers can buy single items from this set</label><p class="hint" style="margin:-6px 0 0">The price above is for the <b>whole set</b>. Add each item with its own price and its own file link. Paid templates only.</p><div id="txItems" style="display:grid;gap:10px"></div><div><button class="btn ghost sm" type="button" id="txAdd">+ Add an item</button></div></div>`);
+    $('txGalIn').addEventListener('change',async e=>{
+      const fs=[...e.target.files];e.target.value='';
+      for(const f of fs){if(gal.length>=15){$('txGalH').textContent='15 pictures is the most.';break}$('txGalH').textContent='Resizing…';try{gal.push(await shrink(f,1400))}catch(err){$('txGalH').textContent=err.message}}
+      if(!/most|big|not a/.test($('txGalH').textContent))$('txGalH').textContent='Ready. Tap Add or Save to keep them.';renderGal();
+    });
+    $('txGalList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const i=+b.dataset.i,a=b.dataset.g;
+      if(a==='x')gal.splice(i,1);else{const j=a==='l'?i-1:i+1;if(j<0||j>=gal.length)return;[gal[i],gal[j]]=[gal[j],gal[i]]}renderGal()});
+    $('txSell').addEventListener('change',()=>{if($('txSell').checked&&!items.length)addItem();renderItems()});
+    $('txAdd').addEventListener('click',()=>{$('txSell').checked=true;addItem();renderItems();const n=$('txItems').querySelectorAll('[data-k=name]');n[n.length-1].focus()});
+    $('txItems').addEventListener('input',e=>{const el=e.target.closest('[data-k]');if(!el)return;items[+el.closest('.tit').dataset.i][el.dataset.k]=el.value});
+    $('txItems').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(!b)return;const i=+b.closest('.tit').dataset.i,a=b.dataset.ia;
+      if(a==='x'){items.splice(i,1)}else if(a==='pix'){items[i].image=''}else if(a==='u'||a==='d'){const j=a==='u'?i-1:i+1;if(j<0||j>=items.length)return;[items[i],items[j]]=[items[j],items[i]]}else return;renderItems()});
+    $('txItems').addEventListener('change',async e=>{const inp=e.target;if(inp.type!=='file')return;const i=+inp.closest('.tit').dataset.i,f=inp.files[0];inp.value='';if(!f)return;const h=inp.closest('.tit').querySelector('.hint');
+      if(inp.dataset.f==='pic'){try{items[i].image=await shrink(f,900);renderItems()}catch(err){h.textContent=err.message}return}
+      if(f.size>50*1024*1024){h.textContent='That file is too big (max 50 MB).';return}
+      h.textContent=`Uploading ${f.name}… please wait.`;$('templates-save').disabled=true;
+      try{items[i].link=await uploadPaid(f);renderItems();inp.closest('.tit')&&($('txItems').children[i].querySelector('.hint').textContent=`Uploaded ${f.name}. Tap Add or Save to keep it.`)}catch(err){console.warn(err);h.textContent=err.message||errText(err)}
+      $('templates-save').disabled=false});
+  }
+  function addItem(){items.push({id:Math.random().toString(36).slice(2,10),name:'',price:'',usd:'',image:'',link:''})}
+  function renderGal(){$('txGalList').innerHTML=gal.map((u,i)=>`<figure>${i===0?'<span class="cov">1st</span>':''}<img src="${esc(safeImg(u))}" alt="Sample ${i+1}"><figcaption><button type="button" data-g="l" data-i="${i}" aria-label="Move left">‹</button><button type="button" data-g="x" data-i="${i}" aria-label="Remove picture ${i+1}">×</button><button type="button" data-g="r" data-i="${i}" aria-label="Move right">›</button></figcaption></figure>`).join('')||'<p class="hint" style="margin:0">No sample pictures yet.</p>'}
+  function renderItems(){
+    $('txItems').hidden=!$('txSell').checked;
+    $('txItems').innerHTML=items.map((it,i)=>`<div class="tit" data-i="${i}"><div class="r"><div><label class="lbl" for="ti${i}n">Item ${i+1} name</label><input class="field" id="ti${i}n" data-k="name" maxlength="80" value="${esc(it.name)}" placeholder="RSVP card"></div><div><label class="lbl" for="ti${i}p">₱ price</label><input class="field" id="ti${i}p" data-k="price" type="number" min="0" step="1" inputmode="numeric" value="${esc(money(it.price))}"></div><div><label class="lbl" for="ti${i}d">$ price</label><input class="field" id="ti${i}d" data-k="usd" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(money(it.usd))}"></div></div>
+      <div><label class="lbl" for="ti${i}l">File link (private)</label><input class="field" id="ti${i}l" data-k="link" value="${esc(it.link)}" placeholder="https://www.canva.com/design/…"></div>
+      <div class="r2"><span class="pv">${it.image?`<img src="${esc(safeImg(it.image))}" alt="">`:'No pic'}</span><label class="btn ghost sm" for="ti${i}f">Upload file</label><input class="sr" type="file" id="ti${i}f" data-f="file" aria-label="Upload file for item ${i+1}"><label class="btn ghost sm" for="ti${i}g">Picture</label><input class="sr" type="file" accept="image/*" id="ti${i}g" data-f="pic" aria-label="Picture for item ${i+1}">${it.image?'<button class="btn ghost sm" type="button" data-ia="pix">No picture</button>':''}<button class="mv" type="button" data-ia="u" aria-label="Move up">↑</button><button class="mv" type="button" data-ia="d" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-ia="x">Remove</button></div><p class="hint" style="margin:0">${it.link.startsWith('paid-files:')?'File uploaded ✓':''}</p></div>`).join('');
+  }
+  function reset(){ensure();gal=[];items=[];$('txSell').checked=false;$('txGalH').textContent='';renderGal();renderItems()}
+  function edit(it){
+    ensure();gal=[...(it.gallery||[])];items=(it.items||[]).map(x=>({id:x.id,name:x.name||'',price:x.price??'',usd:x.usd??'',image:x.image||'',link:''}));
+    $('txSell').checked=!!it.sell_items;renderGal();renderItems();
+    if(Number(it.price)>0)P.getFiles(it.id).then(f=>{if(editing.templates!==it.id)return;FILES[it.id]=f;if(!$('templates-link').value)$('templates-link').value=f.set_link||'';items.forEach(x=>x.link=(f.item_links||{})[x.id]||'');renderItems()}).catch(e=>console.warn(e));
+  }
+  function collect(out,err){
+    const paid=out.price>0,sell=paid&&$('txSell').checked;
+    if(!paid&&$('txSell').checked&&items.length){err.textContent='Selling items one by one is for paid templates. Set a price first.';$('templates-price').focus();return null}
+    const clean=[],links={};
+    if(sell){
+      if(!items.length){err.textContent='Add at least one item, or untick "Buyers can buy single items".';return null}
+      for(const [i,x] of items.entries()){
+        const name=String(x.name||'').trim(),price=Math.round(Number(x.price)||0),usd=x.usd===''||!(Number(x.usd)>0)?null:Math.round(Number(x.usd)*100)/100,link=String(x.link||'').trim();
+        if(!name){err.textContent=`Please type a name for item ${i+1}.`;$(`ti${i}n`).focus();return null}
+        if(!(price>0)){err.textContent=`Please type the peso price of "${name}".`;$(`ti${i}p`).focus();return null}
+        if(link&&!link.startsWith('paid-files:')&&safeUrl(link)==='#'){err.textContent=`The link of "${name}" must start with https://`;$(`ti${i}l`).focus();return null}
+        clean.push({id:x.id,name,price,usd,image:x.image||''});links[x.id]=link;
+      }
+    }
+    out.gallery=gal.slice(0,15);out.items=sell?clean:[];out.sell_items=sell;
+    let set_link='';
+    if(paid){set_link=out.link||'';out.link=''}
+    else if(String(out.link).startsWith('paid-files:')){err.textContent='This file was uploaded as a private paid file. Upload it again now that the price is 0.';return null}
+    return {paid,set_link,item_links:links};
+  }
+  async function store(out){
+    out.gallery=await Promise.all((out.gallery||[]).map(u=>toStored(u,'templates')));
+    out.items=await Promise.all((out.items||[]).map(async x=>({...x,image:await toStored(x.image,'templates')})));
+  }
+  async function saveLinks(id,out,x){if(!x||!x.paid)return;await P.saveFiles(id,x.set_link,x.item_links);FILES[id]={set_link:x.set_link,item_links:x.item_links};renderList('templates')}
+  async function loadFiles(){try{(await P.allFiles()).forEach(f=>FILES[f.template_id]=f);renderList('templates')}catch(e){console.warn(e)}}
+  const linkOk=x=>!!(FILES[x.id]&&FILES[x.id].set_link);
+  return {reset,edit,collect,store,saveLinks,loadFiles,linkOk};
+})();
+
+/* ---- Website orders (window.ORD) ---- */
+window.ORD={f:'wait',
+  show:o=>ORD.f==='all'||(ORD.f==='wait'?!['sent','done','rejected'].includes(o.status):ORD.f==='sent'?['sent','done'].includes(o.status):o.status===ORD.f),
+  arm(b,label,fn){if(b.classList.contains('armed')){b.classList.remove('armed');fn();return}const t=b.textContent;b.classList.add('armed');b.textContent=label;setTimeout(()=>{if(b.classList.contains('armed')){b.classList.remove('armed');b.textContent=t}},3500)},
+  html(x){
+    const ST={received:'Waiting',paid:'Paid',making:'Preparing',sent:'Sent',done:'Done',rejected:'Rejected'};
+    const ms=Date.parse(x.createdAt)||0,when=ms?new Date(ms).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    if(x.source!=='web')return `<li class="item note-item${x.hidden?' off':''}"><div><h3>@${esc(x.name)} · ${esc(x.item||'(no item)')}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}<span class="pill${x.status==='done'||x.status==='sent'?'':' paid'}">${esc(ST[x.status]||x.status)}</span>${x.note?esc(x.note)+' · ':''}${esc(when)}</p></div>${actBtns(x,'orders')}</li>`;
+    const m=n=>x.currency==='USD'?'$'+Number(n).toFixed(2):'₱'+Number(n).toLocaleString('en-PH');
+    const id=esc(x.id),no=String(x.id).replace(/-/g,'').slice(0,8).toUpperCase();
+    return `<li class="ord st-${esc(x.status)}"><h3>${esc(x.name)} · ${m(x.total)} via ${esc(x.method)}</h3>
+      <p class="meta"><span>${esc(ST[x.status]||x.status)}</span><span>Ref: ${esc(x.reference)}</span><span>${esc(x.email)}</span><span>#${no}</span><span>${esc(when)}</span>${x.promo?`<span>Promo: ${esc(x.promo)}</span>`:''}</p>
+      <ul>${(x.items||[]).map(i=>`<li>${esc(i.name)} · ${m(i.price)}</li>`).join('')}</ul>${x.status==='rejected'&&x.note?`<p class="hint" style="margin:0">Reason: ${esc(x.note)}</p>`:''}${x.delivered_at?`<p class="hint" style="margin:0">Emailed ${esc(new Date(x.delivered_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</p>`:''}
+      <div class="acts" style="justify-content:start"><button class="btn ghost sm" type="button" data-act="receipt" data-id="${id}">View receipt</button>${x.status==='sent'||x.status==='done'?`<button class="btn ghost sm" type="button" data-act="resend" data-id="${id}">Send email again</button>`:`<button class="btn sm" type="button" data-act="approve" data-id="${id}">✓ Approve &amp; send</button>`}${x.status!=='rejected'&&x.status!=='sent'&&x.status!=='done'?`<button class="btn ghost sm" type="button" data-act="reject" data-id="${id}">Reject</button>`:''}<button class="btn del sm" type="button" data-act="del" data-id="${id}">Delete</button></div></li>`;
+  }};
+document.querySelectorAll('[data-of]').forEach(b=>b.addEventListener('click',()=>{ORD.f=b.dataset.of;document.querySelectorAll('[data-of]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderList('orders')}));
 
 /* ---- Lists ---- */
 function armDelete(btn,fn){
@@ -1005,9 +1126,9 @@ function renderList(col){
   $(`c-${col}`).textContent=col==='reviews'?(data.reviews.filter(r=>r.hidden).length||data.reviews.length):data[col].length;
   const when=x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):''};
   if(col==='orders'){
-    const ST={received:'Received',paid:'Paid',making:'Preparing',sent:'Sent',done:'Done'};
-    $('l-orders').innerHTML=list.length?list.map(x=>`<li class="item note-item${x.hidden?' off':''}"><div><h3>@${esc(x.name)} · ${esc(x.item||'(no item)')}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}<span class="pill${x.status==='done'||x.status==='sent'?'':' paid'}">${esc(ST[x.status]||x.status)}</span>${x.note?esc(x.note)+' · ':''}${esc(when(x))}</p></div>${actBtns(x,col)}</li>`).join('')
-      :`<li class="empty">${data.orders.length?'Nothing matches that search.':'No orders yet. Add one when a buyer pays.'}</li>`;
+    const web=data.orders.filter(o=>o.source==='web'&&o.status==='received').length;
+    $('c-orders').textContent=web||data.orders.length;
+    $('l-orders').innerHTML=list.filter(ORD.show).length?list.filter(ORD.show).map(ORD.html).join(''):`<li class="empty">${ORD.f==='wait'?'No orders waiting. New website orders show up here.':'Nothing here.'}</li>`;
     return;
   }
   if(col==='reviews'){
@@ -1032,7 +1153,7 @@ function renderList(col){
   $(`l-${col}`).innerHTML=list.length?list.map(x=>{
     const img=safeImg(x.image);
     const meta=col==='templates'
-      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${x.price_usd>0?`<span class="pill paid">$${esc(x.price_usd)}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
       :`${x.show_for===false&&x.note?'<span class="pill hid">Perfect for: off</span>':''}${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
@@ -1057,9 +1178,12 @@ for(const col of ['templates','finds','notes','faqs','photos','orders','reviews'
         try{await navigator.clipboard.writeText(url);toast(it.hidden?'Link copied. This template is hidden, so turn it on (Show) before you post the link.':'Link copied! Paste it in your Facebook post.')}
         catch(_){prompt('Copy this link:',url)}
       }
+      else if(b.dataset.act==='receipt'){const w=window.open('','_blank');try{const u=await P.receiptUrl(it.receipt);if(w)w.location=u;else location.href=u}catch(err){if(w)w.close();throw err}}
+      else if(b.dataset.act==='approve'||b.dataset.act==='resend')ORD.arm(b,'Tap again to send',async()=>{b.disabled=true;try{const r=await P.emailAction('deliver',{orderId:id});toast('Sent to '+r.to+'! ♡')}catch(err){toast(err.message||errText(err))}b.disabled=false});
+      else if(b.dataset.act==='reject'){const why=prompt('Reject this order? The buyer gets an email saying their payment was not found.\n\nReason for the buyer (optional):','');if(why===null)return;b.disabled=true;try{const r=await P.emailAction('reject',{orderId:id,reason:why});toast('Rejected. Email sent to '+r.to+'.')}catch(err){toast(err.message||errText(err))}b.disabled=false}
       else if(b.dataset.act==='edit')editItem(col,id);
       else if(b.dataset.act==='toggle'){await update(col,id,{hidden:!it.hidden});toast(col==='reviews'&&it.hidden?'Approved! The review is on your website.':col==='orders'?(it.hidden?'The buyer can see this order again.':'Hidden from "Check my order".'):(it.hidden?'Now showing on your website.':'Hidden from your website.'))}
-      else if(b.dataset.act==='del')armDelete(b,async()=>{try{await remove(col,id);if(editing[col]===id)resetForm(col);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}});
+      else if(b.dataset.act==='del')armDelete(b,async()=>{try{await remove(col,id);if(col==='orders'&&it.receipt)P.removeReceipt(it.receipt).catch(e=>console.warn(e));if(editing[col]===id)resetForm(col);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}});
     }catch(err){console.warn(err);toast(errText(err))}
   });
 }
@@ -1099,16 +1223,19 @@ $('contentForm').addEventListener('submit',async e=>{
 $('contentReset').addEventListener('click',()=>{fillContent(DEFAULT_CONTENT);contentDirty=true;toast('Original words are back in the boxes. Tap Save to use them.')});
 
 /* ---- Settings ---- */
-let payQr=['','',''];
+let payQr=['','','',''];
+const PMN=[0,1,2,3];
 function buildPay(s){
-  const pm=[0,1,2].map(i=>s.payMethods[i]||DEFAULT_SETTINGS.payMethods[i]);
+  const pm=PMN.map(i=>s.payMethods[i]||DEFAULT_SETTINGS.payMethods[i]);
   payQr=pm.map(m=>m.qr||'');
   $('payGrid').innerHTML=pm.map((m,i)=>`<div class="paybox">
     <div><label class="lbl" for="pm${i}n">Name</label><input class="field" id="pm${i}n" value="${esc(m.name)}"></div>
     <div><label class="lbl" for="pm${i}a">Account name</label><input class="field" id="pm${i}a" value="${esc(m.acctName)}"></div>
-    <div><label class="lbl" for="pm${i}u">Number</label><input class="field" id="pm${i}u" value="${esc(m.number)}" inputmode="numeric"></div>
+    <div><label class="lbl" for="pm${i}u">Number / email / @Wisetag</label><input class="field" id="pm${i}u" value="${esc(m.number)}" placeholder="${m.currency==='USD'?'you@email.com or @wisetag':'09XX XXX XXXX'}"></div>
+    <div><label class="lbl" for="pm${i}c">Buyers pay in</label><select class="field" id="pm${i}c"><option value="PHP"${m.currency==='USD'?'':' selected'}>Pesos (₱)</option><option value="USD"${m.currency==='USD'?' selected':''}>US dollars ($)</option></select></div>
+    <label class="chk"><input type="checkbox" id="pm${i}h"${m.off?' checked':''}> Don't show this one</label>
     <div><span class="lbl" id="pm${i}q-l">QR code</span><div class="imgbox"><div class="pv" id="pm${i}q-pv"></div><div class="row"><label class="btn ghost sm" for="pm${i}q">Choose</label><input class="sr" type="file" accept="image/*" id="pm${i}q" aria-labelledby="pm${i}q-l"><button class="btn ghost sm" type="button" data-qx="${i}">Remove</button></div></div></div></div>`).join('');
-  [0,1,2].forEach(i=>{
+  PMN.forEach(i=>{
     showQr(i);
     $(`pm${i}q`).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{payQr[i]=await shrink(f,800,true);showQr(i)}catch(err){toast(err.message)}e.target.value=''});
   });
@@ -1147,7 +1274,8 @@ $('setForm').addEventListener('submit',async e=>{
   const btn=e.submitter||$('setForm').querySelector('[type=submit]');btn.disabled=true;
   try{
     const qrs=await Promise.all(payQr.map(q=>toStored(q,'qr')));payQr=qrs;
-    const payMethods=[0,1,2].map(i=>({name:$(`pm${i}n`).value.trim()||DEFAULT_SETTINGS.payMethods[i].name,acctName:$(`pm${i}a`).value.trim(),number:$(`pm${i}u`).value.trim(),qr:qrs[i]||''}));
+    const payMethods=PMN.map(i=>({name:$(`pm${i}n`).value.trim()||DEFAULT_SETTINGS.payMethods[i].name,acctName:$(`pm${i}a`).value.trim(),number:$(`pm${i}u`).value.trim(),qr:qrs[i]||'',currency:$(`pm${i}c`).value,off:$(`pm${i}h`).checked}));
+    if(new Set(payMethods.map(m=>m.name.toLowerCase())).size<payMethods.length){toast('Each payment account needs a different name.');btn.disabled=false;return}
     const announce={title:$('aTitle').value.trim(),text:$('aText').value.trim(),btnText:$('aBtn').value.trim(),btnLink:sel==='custom'?custom:sel};
     await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods});
     toast(getMode()==='live'?'Saved! Your website is updated.':'Saved for this preview only (demo mode).');
@@ -1878,6 +2006,7 @@ function startDash(){
   watch('finds',l=>{data.finds=l;renderList('finds');renderFcats()});
   watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('orders',l=>{data.orders=l;renderList('orders')});
+  TX.loadFiles();
   watch('reviews',l=>{data.reviews=l;renderList('reviews')});
   watch('subscribers',l=>{data.subscribers=l;renderSubs()});
   watch('custom_requests',l=>{data.custom_requests=l;renderReqs()});

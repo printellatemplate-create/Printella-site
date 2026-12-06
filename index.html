@@ -366,6 +366,7 @@ html[data-theme] .xlights{display:block}
         <li id="navPlan" hidden><a href="#planner">Planner</a></li>
       </ul>
     </nav>
+    <button type="button" class="cartbtn" id="cartBtn" hidden aria-label="Open cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.6" fill="currentColor"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/></svg>Cart <b id="cartN">0</b></button>
     <details class="cz" id="cz">
       <summary><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>Customize</summary>
       <div class="panel paper">
@@ -837,6 +838,18 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .card.tplhl{transform:rotate(0) scale(1.04);box-shadow:0 0 0 4px var(--deep),0 14px 30px var(--glow);transition:transform .3s,box-shadow .3s}
 .thumb{aspect-ratio:4/3;margin:14px 14px 0;border-radius:16px;background:var(--soft);display:grid;place-items:center;position:relative}
 .thumb svg{width:58%;height:80%}
+.thumb>span,.thumb>.fav{z-index:3}
+.slides{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px;cursor:pointer}
+.slides::-webkit-scrollbar{display:none}
+.slides img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.sdots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none;z-index:2}
+.sdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.sdots i.on{background:#fff;transform:scale(1.25)}
+.sarr{position:absolute;top:50%;z-index:2;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:var(--ink);font:800 20px/1 Quicksand,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);opacity:0;transition:opacity .2s}
+.sarr.l{left:8px}.sarr.r{right:8px}
+.thumb:hover .sarr,.sarr:focus-visible,.pbig .sarr{opacity:1}
+@media(hover:none){.sarr{display:none}.pbig .sarr{display:block}}
+.setpill{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--soft);font:700 13px Quicksand,sans-serif;color:var(--ink);justify-self:start;align-self:start}
 .tag{position:absolute;top:10px;right:10px;padding:3px 12px;border-radius:999px;font:700 14px var(--ufont);background:var(--paper);color:var(--ink)}
 .tag.paid{background:var(--accent);color:var(--on-accent)}
 .body{padding:14px 20px 22px;display:flex;flex-direction:column;gap:2px;flex:1}
@@ -1158,13 +1171,13 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     </ul>
     <h3>Payments and refunds</h3>
     <ul>
-      <li>Paid templates are paid by GCash, Maya or MariBank. We send your template after we confirm your payment.</li>
+      <li>Paid templates are paid by GCash, Maya, MariBank or Wise. We email your templates after we confirm your payment. Download links for uploaded files work for 7 days.</li>
       <li>Because templates are digital files, all sales are final. If a file is broken or missing, message us and we'll fix or replace it.</li>
     </ul>
     <h3>Your privacy</h3>
     <ul>
       <li><b>Thank-you notes:</b> the name and message you post are shown publicly on this website.</li>
-      <li><b>Payments:</b> the receipt and details you send us on Messenger are used only to confirm your order.</li>
+      <li><b>Orders:</b> your name, email, reference number and receipt are kept privately and used only to confirm your order and send your templates.</li>
       <li><b>Your settings:</b> your chosen color, cursor and favorites are saved only on your own device. We don't collect them.</li>
       <li>We don't sell your information to anyone.</li>
         <li>We count website visits anonymously (a random number saved in your browser, where you came from, phone or computer, and your approximate country, province and city) to see how many people visit and where they're from. The approximate location comes from your internet connection through a free location service (geojs.io, or ipapi.co if that one is down). We don't save your IP address or your exact location. No names or personal details are collected.</li>
@@ -1206,6 +1219,45 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 </footer>
 
 <style>
+dialog.wide{width:min(620px,calc(100vw - 20px))}
+.cartbtn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 16px Quicksand,Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--deep)}
+.cartbtn[hidden]{display:none}
+.cartbtn svg{width:22px;height:22px}
+.cartbtn b{min-width:24px;padding:1px 7px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:14px}
+.pbig{position:relative;aspect-ratio:4/3;border-radius:20px;background:var(--soft);overflow:hidden;margin:6px 0 14px}
+.pbig .slides img{object-fit:contain;background:var(--soft)}
+.pbig .sdots i{width:9px;height:9px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.plist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--bg)}
+.plist li.whole{background:var(--soft)}
+.plist .pi{width:52px;height:52px;border-radius:12px;background:var(--paper);overflow:hidden;display:grid;place-items:center}
+.plist .pi img{width:100%;height:100%;object-fit:cover}
+.plist .pi svg{width:26px;height:26px;color:var(--accent)}
+.plist h3{margin:0;font-size:17px;overflow-wrap:anywhere}
+.plist p{margin:0;font-size:14px;color:var(--muted)}
+.plist .price{font-size:18px}
+.addb{min-height:42px;padding:6px 16px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--accent-l),var(--accent));color:var(--on-accent);font:700 15px Quicksand,Nunito,sans-serif;box-shadow:0 3px 0 var(--deep);cursor:pointer;white-space:nowrap}
+.addb[aria-pressed=true]{background:var(--paper);box-shadow:0 3px 0 var(--line);color:var(--ink)}
+.psave{margin:10px 0 0;font-weight:800;color:var(--deep);font-size:14px}
+.ptools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ptools .btn{flex:1 1 180px}
+.clist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.clist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--bg);font-weight:700}
+.clist li span{overflow-wrap:anywhere}
+.clist .rm{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--paper);color:var(--ink);font-size:18px;cursor:pointer}
+.clist .na{color:#b3261e;font-size:13px;display:block}
+.ctotal{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 0;font:700 18px Quicksand,sans-serif}
+.ofrm{display:grid;gap:12px}
+.ofrm label.l{display:block;font:700 15px Quicksand,Nunito,sans-serif;margin-bottom:4px}
+.ofrm .field{min-height:46px}
+.rdrop{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:2.5px dashed var(--line);border-radius:18px;background:var(--bg);cursor:pointer;font-weight:700;color:var(--muted)}
+.rdrop:focus-within{border-color:var(--deep)}
+.rdrop img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.operr{margin:0;color:#b3261e;font-weight:800;min-height:1.2em}
+.odone{text-align:center;display:grid;gap:10px;justify-items:center}
+.odone[hidden],.ostep[hidden]{display:none}
+.odone .ono{font:700 26px Quicksand,sans-serif;letter-spacing:2px;padding:8px 20px;border-radius:16px;background:var(--soft)}
+.msgalt{font-size:14px;color:var(--muted);text-align:center;margin:4px 0 0}
 dialog{width:min(480px,calc(100vw - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:0;border:0;border-radius:28px;background:var(--paper);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(40,20,30,.5)}
 .dl{padding:24px 20px 26px}
@@ -1420,38 +1472,58 @@ textarea.pf{min-height:96px;resize:vertical}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
 .fx svg{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px}
 </style>
+<dialog id="prod" class="wide" aria-labelledby="prodTitle">
+  <div class="dl">
+    <div class="dhead"><h2 id="prodTitle"></h2><button type="button" class="x" id="prodClose" aria-label="Close">×</button></div>
+    <p class="for" id="prodFmt"></p>
+    <div class="pbig" id="prodGal"></div>
+    <ul class="plist" id="prodList"></ul>
+    <p class="psave" id="prodSave" hidden></p>
+    <div class="ptools"><button type="button" class="btn ghost" id="prodMore">Keep shopping</button><button type="button" class="btn" id="prodCart">Go to cart</button></div>
+  </div>
+</dialog>
 <dialog id="pay" aria-labelledby="payTitle">
   <div class="dl">
     <div class="dhead">
-      <h2 id="payTitle">Buy this template</h2>
+      <h2 id="payTitle">Your cart</h2>
       <button type="button" class="x" id="payClose" aria-label="Close">×</button>
     </div>
-    <p class="for"><strong id="payItem"></strong> · <span class="amt" id="payAmt"></span></p>
     <p class="paynote" id="payNote" hidden></p>
+    <div class="ostep" id="oStep">
+    <ul class="clist" id="cList"></ul>
     <ol class="dsteps">
       <li><h3 data-st="0"></h3><p data-sd="0"></p>
-        <fieldset class="pick" id="pick"><legend class="sr">Payment method</legend></fieldset></li>
+        <fieldset class="pick" id="pick"><legend class="sr">Payment method</legend></fieldset>
+        <p class="ctotal"><span>Total</span><span class="amt" id="payAmt"></span></p></li>
       <li><h3 data-st="1"></h3><p data-sd="1"></p>
         <div class="qr dqr" id="dQr"></div>
         <dl class="acct">
           <div><dt>Pay to</dt><dd id="dMethod"></dd></div>
           <div><dt>Account name</dt><dd id="dName"></dd></div>
-          <div><dt>Number</dt><dd><span id="dNum"></span><button type="button" class="mini" id="copyNum">Copy</button></dd></div>
+          <div><dt id="dNumL">Number</dt><dd><span id="dNum"></span><button type="button" class="mini" id="copyNum">Copy</button></dd></div>
           <div><dt>Amount</dt><dd id="dAmt"></dd></div>
         </dl></li>
       <li><h3 data-st="2"></h3><p data-sd="2"></p></li>
-      <li><h3 data-st="3"></h3><p data-sd="3"></p>
-        <label class="chk"><input type="checkbox" id="didPay"> I've sent my payment</label>
-        <div class="after" id="after" hidden>
-          <label for="orderMsg">Copy this message and send it with your receipt:</label>
-          <textarea id="orderMsg" readonly></textarea>
-          <div class="btns">
-            <button type="button" class="btn ghost" id="copyMsg">Copy message</button>
-            <a class="btn" data-msg href="#" target="_blank" rel="noopener">Message us</a>
-          </div>
-          <p class="ok" id="copyOk" aria-live="polite"></p>
-        </div></li>
+      <li><h3><span class="num"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><b>4</b></span>Send your order</h3><p>We check your receipt, then email your templates to you.</p>
+        <form class="ofrm" id="oForm" novalidate>
+          <div><label class="l" for="oName">Your name</label><input class="field" id="oName" maxlength="60" autocomplete="name" required></div>
+          <div><label class="l" for="oEmail">Email (your templates are sent here)</label><input class="field" id="oEmail" type="email" maxlength="120" autocomplete="email" required></div>
+          <div><label class="l" for="oRef">Reference number on your receipt</label><input class="field" id="oRef" maxlength="80" autocomplete="off" required></div>
+          <div><span class="l" id="oRecL">Screenshot of your receipt</span><label class="rdrop" for="oRec"><span id="oRecPv"></span><span id="oRecT">Tap to choose your receipt</span></label><input class="sr" id="oRec" type="file" accept="image/*,application/pdf" aria-labelledby="oRecL oRecT"></div>
+          <div id="oPromoW" hidden><label class="l" for="oPromo">Promo code (optional)</label><input class="field" id="oPromo" maxlength="40" autocomplete="off"></div>
+          <p class="operr" id="oErr" aria-live="polite"></p>
+          <button class="btn" type="submit" id="oBtn">Send my order</button>
+          <p class="msgalt">Need help? <a data-msg href="#" target="_blank" rel="noopener">Message us on Messenger</a></p>
+        </form></li>
     </ol>
+    </div>
+    <div class="odone" id="oDone" hidden>
+      <svg class="ico" viewBox="0 0 32 32" width="64" height="64" aria-hidden="true" style="color:var(--accent)"><use href="#s-heart"/></svg>
+      <h3 style="font-size:24px;margin:0">Thank you! Order sent ♡</h3>
+      <p style="margin:0;color:var(--muted)">Your order number</p><p class="ono" id="oNo"></p>
+      <p style="margin:0;color:var(--muted)" id="oDoneT"></p>
+      <button type="button" class="btn" id="oOk">Done</button>
+    </div>
   </div>
 </dialog>
 <dialog id="npDlg" aria-labelledby="npT">
@@ -1934,10 +2006,10 @@ function cardHTML(t){
   const paid=isPaid(t),img=safeImg(t.image),price=esc(priceOf(t)),on=favs.has(t.id),rt=rateOf(t.id),pop=(settings.shop||{}).popular!==false&&POPULAR.has(t.id);
   const isNew=Date.now()-(typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0)<7*864e5;
   return `<li class="card paper" data-tid="${esc(t.id)}"><span class="tape" aria-hidden="true"></span>
-    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}${pop?'<span class="poprib">Popular</span>':''}${onSale(t)?`<span class="salerib">${CURRENCY}${esc(Number(t.price)-priceOf(t))} off</span>`:''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</div>
-    <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>${rt?`<span class="rate" aria-label="Rated ${rt.avg.toFixed(1)} out of 5 from ${rt.n} review${rt.n===1?'':'s'}"><b aria-hidden="true">★</b>${rt.avg.toFixed(1)} <span aria-hidden="true">(${rt.n})</span></span>`:''}
+    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}${pop?'<span class="poprib">Popular</span>':''}${onSale(t)?`<span class="salerib">${CURRENCY}${esc(Number(t.price)-priceOf(t))} off</span>`:''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${pics(t).length>1?slidesHTML(t,pics(t),false):img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</div>
+    <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>${isSet(t)?`<span class="setpill">Set · ${t.items.length} items · buy all or one</span>`:''}${rt?`<span class="rate" aria-label="Rated ${rt.avg.toFixed(1)} out of 5 from ${rt.n} review${rt.n===1?'':'s'}"><b aria-hidden="true">★</b>${rt.avg.toFixed(1)} <span aria-hidden="true">(${rt.n})</span></span>`:''}
     <div class="row"><span class="price">${priceHTML(t)}</span>
-    ${paid?`<button type="button" class="btn" data-buy="${esc(t.id)}" aria-label="Buy ${esc(t.name)} for ${CURRENCY}${price}">Buy now</button>`
+    ${paid?`<button type="button" class="btn" data-buy="${esc(t.id)}" aria-label="${isSet(t)?'See the set '+esc(t.name):'Buy '+esc(t.name)+' for '+CURRENCY+price}">${isSet(t)?'See the set':'Buy now'}</button>`
     :`<a class="btn" href="${esc(safeUrl(t.link))}" data-view="${esc(t.id)}" target="_blank" rel="noopener" aria-label="Download ${esc(t.name)}">Download</a>`}</div></div></li>`;
 }
 function render(){
@@ -2169,9 +2241,65 @@ function renderTicker(b){
 tkPause.addEventListener('click',()=>{tkPaused=!tkPaused;ticker.classList.toggle('paused',tkPaused);tkPause.setAttribute('aria-pressed',String(tkPaused));tkPause.textContent=tkPaused?'Play':'Pause'});
 let tkW=innerWidth,tkRT=0;addEventListener('resize',()=>{clearTimeout(tkRT);tkRT=setTimeout(()=>{if(innerWidth===tkW)return;tkW=innerWidth;if(!ticker.hidden&&!ticker.classList.contains('slide')){tkKey='';renderTicker(settings.banner||{})}},250)});
 
-/* ---- Buy now window ---- */
-const dlg=$('pay');let item=null,mIdx=0,lastBtn=null;
-const method=()=>settings.payMethods[mIdx]||settings.payMethods[0];
+/* ---- Shop: sets, cart and checkout (orders go to admin > Orders) ---- */
+const dlg=$('pay'),prod=$('prod');let mIdx=0,lastBtn=null,prodT=null;
+const PMS=()=>(settings.payMethods||[]).filter(m=>m&&!m.off);
+const method=()=>PMS()[mIdx]||PMS()[0]||{name:'',acctName:'',number:''};
+const isUsd=()=>method().currency==='USD';
+const isSet=t=>isPaid(t)&&!!t.sell_items&&Array.isArray(t.items)&&t.items.length>0;
+const pics=t=>[safeImg(t.image),...(Array.isArray(t.gallery)?t.gallery:[]).map(safeImg)].filter(Boolean);
+const usdOf=t=>{const p=Number(t.price_usd)||0,sv=Number(t.sale_usd)||0;return sv>0&&sv<p?sv:p};
+const fmtM=(n,usd)=>usd?'$'+Number(n).toFixed(2):CURRENCY+Number(n).toLocaleString('en-PH');
+function slidesHTML(t,list,big){
+  return `<div class="slides" data-slides tabindex="${big?0:-1}" aria-label="${esc(t.name)} pictures, ${list.length} slides"${big?'':` data-open="${esc(t.id)}"`}>${list.map((u,i)=>`<img src="${esc(u)}" alt="${big?esc(t.name)+', picture '+(i+1)+' of '+list.length:''}" loading="lazy" draggable="false">`).join('')}</div><button type="button" class="sarr l" data-sl="-1" aria-label="Previous picture"${big?'':' tabindex="-1"'}>‹</button><button type="button" class="sarr r" data-sl="1" aria-label="Next picture"${big?'':' tabindex="-1"'}>›</button><span class="sdots" aria-hidden="true">${list.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span>`;
+}
+document.addEventListener('scroll',e=>{const el=e.target;if(!el.matches||!el.matches('[data-slides]'))return;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));el.parentNode.querySelectorAll('.sdots i').forEach((d,j)=>d.classList.toggle('on',j===i))},true);
+document.addEventListener('click',e=>{
+  const ar=e.target.closest('[data-sl]');
+  if(ar){e.stopPropagation();const sl=ar.parentNode.querySelector('[data-slides]');sl.scrollBy({left:sl.clientWidth*Number(ar.dataset.sl),behavior:reduce?'auto':'smooth'});return}
+  const op=e.target.closest('[data-open]');if(op){const t=TEMPLATES.find(x=>x.id===op.dataset.open);if(t){lastBtn=op.closest('.card')&&op.closest('.card').querySelector('[data-buy],[data-view]');openProd(t)}}
+});
+document.addEventListener('keydown',e=>{const sl=e.target.closest&&e.target.closest('[data-slides]');if(!sl||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();sl.scrollBy({left:sl.clientWidth*(e.key==='ArrowLeft'?-1:1),behavior:reduce?'auto':'smooth'})});
+
+/* Cart: [{t:template id, i:item id or '' for the whole template}] saved in this browser */
+let CART=[];try{CART=JSON.parse(store.get('printella-cart')||'[]').filter(x=>x&&x.t)}catch(e){}
+const saveCart=()=>{store.set('printella-cart',JSON.stringify(CART));$('cartN').textContent=CART.length;$('cartBtn').hidden=!CART.length};
+const inCart=(t,i)=>CART.some(x=>x.t===t&&x.i===i);
+function cartLine(x){
+  const t=TEMPLATES.find(y=>y.id===x.t);if(!t||!isPaid(t))return null;
+  if(!x.i)return {name:t.name+(isSet(t)?' (whole set)':''),php:priceOf(t),usd:usdOf(t)};
+  const it=(t.items||[]).find(y=>y.id===x.i);if(!it||!t.sell_items)return null;
+  return {name:t.name+': '+it.name,php:Number(it.price)||0,usd:Number(it.usd)||0};
+}
+function addToCart(t,i){
+  if(inCart(t.id,i))return;
+  if(!i)CART=CART.filter(x=>x.t!==t.id);else CART=CART.filter(x=>!(x.t===t.id&&!x.i));
+  CART.push({t:t.id,i});saveCart();
+}
+function openProd(t){
+  prodT=t;const list=pics(t);
+  $('prodTitle').textContent=t.name;$('prodFmt').textContent=t.fmt||'';$('prodFmt').hidden=!t.fmt;
+  $('prodGal').innerHTML=list.length?slidesHTML(t,list,true):`<svg class="ico" viewBox="0 0 120 140" style="width:50%;height:80%;margin:5% 25%" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`;
+  renderProd();
+  if(prod.showModal)prod.showModal();else prod.setAttribute('open','');
+}
+function renderProd(){
+  const t=prodT;if(!t)return;
+  const both=(php,usd)=>fmtM(php,false)+(usd>0?` <span style="font-size:.8em;color:var(--muted)">· ${fmtM(usd,true)}</span>`:'');
+  const heart='<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>';
+  if(!isPaid(t)){$('prodList').innerHTML=`<li class="whole"><span class="pi">${heart}</span><div><h3>${esc(t.name)}</h3><p>Free download</p></div><a class="addb" href="${esc(safeUrl(t.link))}" data-view="${esc(t.id)}" target="_blank" rel="noopener">Download</a></li>`;$('prodSave').hidden=true;$('prodCart').hidden=true;return}
+  const rows=[`<li class="whole"><span class="pi">${safeImg(t.image)?`<img src="${esc(safeImg(t.image))}" alt="">`:heart}</span><div><h3>${isSet(t)?'Whole set':esc(t.name)}</h3><p>${isSet(t)?`All ${t.items.length} items`:esc(t.fmt||'Digital template')}</p><span class="price">${both(priceOf(t),usdOf(t))}</span></div><button type="button" class="addb" data-add="" aria-pressed="${inCart(t.id,'')}">${inCart(t.id,'')?'✓ In cart':'Add to cart'}</button></li>`];
+  if(isSet(t))for(const it of t.items){const on=inCart(t.id,it.id),setOn=inCart(t.id,'');rows.push(`<li><span class="pi">${safeImg(it.image)?`<img src="${esc(safeImg(it.image))}" alt="">`:heart}</span><div><h3>${esc(it.name)}</h3><span class="price">${both(Number(it.price)||0,Number(it.usd)||0)}</span></div><button type="button" class="addb" data-add="${esc(it.id)}" aria-pressed="${on}"${setOn?' disabled title="Included in the whole set"':''}>${setOn?'In the set':on?'✓ In cart':'Add'}</button></li>`)}
+  $('prodList').innerHTML=rows.join('');
+  if(isSet(t)){const sum=t.items.reduce((a,x)=>a+(Number(x.price)||0),0),save=sum-priceOf(t);$('prodSave').hidden=!(save>0);$('prodSave').textContent=`Save ${fmtM(save,false)} when you get the whole set!`}else $('prodSave').hidden=true;
+  $('prodCart').hidden=!CART.length;
+}
+$('prodList').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b||!prodT)return;const i=b.dataset.add;if(inCart(prodT.id,i)){CART=CART.filter(x=>!(x.t===prodT.id&&x.i===i));saveCart()}else addToCart(prodT,i);renderProd()});
+const closeProd=()=>{if(prod.close)prod.close();else prod.removeAttribute('open')};
+$('prodClose').addEventListener('click',closeProd);$('prodMore').addEventListener('click',closeProd);
+prod.addEventListener('click',e=>{if(e.target===prod)closeProd()});
+$('prodCart').addEventListener('click',()=>{closeProd();openPay()});
+prod.addEventListener('close',()=>{if(lastBtn&&!dlg.open)lastBtn.focus()});
 function applySettings(){
   applyContent(settings.content||Printella.DEFAULT_CONTENT);
   if(HOOKS.settings)HOOKS.settings();
@@ -2183,33 +2311,70 @@ function applySettings(){
   $('annBtn').hidden=!ok;if(ok){$('annBtn').textContent=an.btnText;$('annBtn').href=bl.startsWith('#')?bl:safeUrl(bl);if(bl.startsWith('#')){$('annBtn').removeAttribute('target')}else{$('annBtn').target='_blank';$('annBtn').rel='noopener'}}
   document.querySelectorAll('[data-msg]').forEach(a=>a.href=safeUrl(settings.messageLink));
   document.querySelectorAll('[data-page]').forEach(a=>a.href=safeUrl(settings.pageLink));
-  $('pick').innerHTML='<legend class="sr">Payment method</legend>'+settings.payMethods.map((m,i)=>`<label><input type="radio" name="pm" value="${i}"${i===mIdx?' checked':''}><span>${esc(m.name)}</span></label>`).join('');
+  if(mIdx>=PMS().length)mIdx=0;
+  $('pick').innerHTML='<legend class="sr">Payment method</legend>'+PMS().map((m,i)=>`<label><input type="radio" name="pm" value="${i}"${i===mIdx?' checked':''}><span>${esc(m.name)}</span></label>`).join('');
   if(dlg.open)fillMethod();
+  saveCart();
   if(typeof renderFaqs==='function')renderFaqs();
   if(typeof renderFinds==='function')renderFinds();
 }
-function fillMsg(){if(item){const pr=settings.promos||{},hasPromo=pr.show&&(pr.items||[]).some(x=>x&&x.code);$('orderMsg').value=`Hi Printella! I paid ${CURRENCY}${Number(item.price)||0} via ${method().name} for "${item.name}".\nReference no.: \nMy name: \nMy username (for order status): @${hasPromo?'\nPromo code: ':''}`}}
-function fillMethod(){
-  const m=method(),qr=safeImg(m.qr);
-  $('dQr').innerHTML=qr?`<img src="${esc(qr)}" alt="${esc(m.name)} QR code">`:`<p class="ph">${esc(m.name)} QR code goes here</p>`;
-  $('dMethod').textContent=m.name;$('dName').textContent=m.acctName;$('dNum').textContent=m.number;
-  $('copyNum').textContent='Copy';fillMsg();
+function cartState(){
+  const usd=isUsd(),lines=CART.map(x=>({x,l:cartLine(x)}));
+  const ok=lines.filter(o=>o.l),total=ok.reduce((a,o)=>a+(usd?o.l.usd:o.l.php),0),missing=ok.filter(o=>!((usd?o.l.usd:o.l.php)>0));
+  return {usd,lines,ok,total,missing};
 }
-function openPay(t){
-  item=t;const amt=CURRENCY+(Number(t.price)||0);
+function fillMethod(){
+  const m=method(),qr=safeImg(m.qr),c=cartState();
+  $('dQr').innerHTML=qr?`<img src="${esc(qr)}" alt="${esc(m.name)} QR code">`:`<p class="ph">${esc(m.name)} QR code goes here</p>`;
+  $('dMethod').textContent=m.name;$('dName').textContent=m.acctName;$('dNum').textContent=m.number;$('dNumL').textContent=/@|wise/i.test(m.number+m.name)?'Send to':'Number';
+  $('copyNum').textContent='Copy';
+  $('cList').innerHTML=c.lines.map((o,k)=>o.l?`<li><span>${esc(o.l.name)}${(c.usd?o.l.usd:o.l.php)>0?'':`<small class="na">No ${c.usd?'US dollar':'peso'} price yet. Choose another payment method, or remove it.</small>`}</span><span style="display:flex;align-items:center;gap:8px">${(c.usd?o.l.usd:o.l.php)>0?fmtM(c.usd?o.l.usd:o.l.php,c.usd):''}<button type="button" class="rm" data-rm="${k}" aria-label="Remove ${esc(o.l.name)}">×</button></span></li>`:'').join('')||'<li>Your cart is empty.</li>';
+  const amt=fmtM(c.total,c.usd);$('payAmt').textContent=amt;$('dAmt').textContent=amt;
+  const pr=settings.promos||{};$('oPromoW').hidden=!(pr.show&&(pr.items||[]).some(x=>x&&x.code));
+  $('oBtn').disabled=!c.ok.length;
+}
+function openPay(){
+  CART=CART.filter(x=>cartLine(x));saveCart();
   {const sh=settings.shop||{},st=SHOP_ST[sh.status];$('payNote').hidden=!st||sh.status==='open';if(st&&sh.status!=='open')$('payNote').textContent=(sh.statusText||st[1])+' You can still pay now and we will send your template as soon as we can.'}
-  $('payItem').textContent=t.name;$('payAmt').textContent=amt;$('dAmt').textContent=amt;
-  $('didPay').checked=false;$('after').hidden=true;$('copyOk').textContent='';
+  $('oStep').hidden=false;$('oDone').hidden=true;$('oErr').textContent='';
   fillMethod();
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
 }
 function closePay(){if(dlg.close)dlg.close();else{dlg.removeAttribute('open');if(lastBtn)lastBtn.focus()}}
 dlg.addEventListener('close',()=>{if(lastBtn)lastBtn.focus()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const t=TEMPLATES.find(x=>x.id===b.dataset.buy);if(!t)return;lastBtn=b;openPay({...t,price:priceOf(t)})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const t=TEMPLATES.find(x=>x.id===b.dataset.buy);if(!t)return;lastBtn=b;
+  if(isSet(t)||pics(t).length>1){openProd(t);return}
+  addToCart(t,'');openPay()});
+$('cartBtn').addEventListener('click',()=>{lastBtn=$('cartBtn');openPay()});
 $('payClose').addEventListener('click',closePay);
 dlg.addEventListener('click',e=>{if(e.target===dlg)closePay()});
 $('pick').addEventListener('change',e=>{mIdx=+e.target.value;fillMethod()});
-$('didPay').addEventListener('change',e=>{$('after').hidden=!e.target.checked});
+$('cList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;CART.splice(+b.dataset.rm,1);saveCart();fillMethod();if(!CART.length)$('payClose').focus()});
+let recFile=null;
+try{const sv=JSON.parse(store.get('printella-buyer')||'{}');$('oName').value=sv.n||'';$('oEmail').value=sv.e||''}catch(e){}
+$('oRec').addEventListener('change',()=>{const f=$('oRec').files[0];$('oErr').textContent='';if(!f)return;
+  if(f.size>6*1024*1024){recFile=null;$('oRec').value='';$('oRecT').textContent='Tap to choose your receipt';$('oRecPv').innerHTML='';$('oErr').textContent='That picture is too big (max 6 MB). Try a screenshot instead.';return}
+  recFile=f;$('oRecT').textContent=f.name;$('oRecPv').innerHTML=f.type.startsWith('image/')?`<img src="${URL.createObjectURL(f)}" alt="">`:'📄'});
+$('oForm').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('oErr'),c=cartState(),m=method();
+  const name=$('oName').value.trim(),email=$('oEmail').value.trim(),ref=$('oRef').value.trim();
+  if(!c.ok.length){err.textContent='Your cart is empty.';return}
+  if(c.missing.length){err.textContent=`"${c.missing[0].l.name}" has no ${c.usd?'US dollar':'peso'} price yet. Choose another payment method, or remove it.`;return}
+  if(!name){err.textContent='Please type your name.';$('oName').focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Please type a valid email. Your templates are sent there.';$('oEmail').focus();return}
+  if(ref.length<3){err.textContent='Please type the reference number from your receipt.';$('oRef').focus();return}
+  if(!recFile){err.textContent='Please add the screenshot of your receipt.';$('oRec').focus();return}
+  err.textContent='';const btn=$('oBtn');btn.disabled=true;btn.textContent='Sending…';
+  try{
+    const no=await Printella.placeOrder({name,email,method:m.name,reference:ref,promo:$('oPromo').value.trim(),cart:c.ok.map(o=>o.x)},recFile);
+    store.set('printella-buyer',JSON.stringify({n:name,e:email}));
+    $('oNo').textContent=no;$('oDoneT').textContent=getMode()==='live'?`We'll check your payment and email your templates to ${email}. Please check your Spam or Promotions folder too.`:'Preview only: orders are saved for real once the site is connected to Supabase.';
+    CART=[];saveCart();recFile=null;$('oRec').value='';$('oRef').value='';$('oPromo').value='';$('oRecT').textContent='Tap to choose your receipt';$('oRecPv').innerHTML='';
+    $('oStep').hidden=true;$('oDone').hidden=false;$('oOk').focus();
+  }catch(x){console.warn(x);const msg=String(x&&x.message||'');err.textContent=/[A-Za-z]/.test(msg)&&!/fetch|network|jwt|policy|row-level|storage/i.test(msg)&&msg.length<200?msg:"Sorry, your order didn't go through. Check your internet and try again, or message us on Messenger."}
+  finally{btn.disabled=false;btn.textContent='Send my order'}
+});
+$('oOk').addEventListener('click',closePay);
 
 /* ---- Personalize requests (admin > Personalize) ---- */
 const per=$('per');let perBtn=null;
@@ -2253,7 +2418,6 @@ $('perForm').addEventListener('submit',async e=>{
 });
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(err){return false}}
 $('copyNum').addEventListener('click',async()=>{$('copyNum').textContent=await copy(String(method().number).replace(/\s/g,''))?'Copied':'Copy failed'});
-$('copyMsg').addEventListener('click',async()=>{$('orderMsg').select();$('copyOk').textContent=await copy($('orderMsg').value)?'Copied! Now tap Message us and paste it.':"Copy didn't work here. Press and hold the text to copy it."});
 
 /* ---- Suggestion box ---- */
 const idea=$('sIdea');

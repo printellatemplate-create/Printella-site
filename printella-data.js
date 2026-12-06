@@ -21,14 +21,14 @@ const DEFAULT_CONTENT = {
   notesTitle: 'Thank-you notes',
   notesLead: "Sweet messages from our Printella family. If you'd like to leave us a message to inspire us to create more free templates, you can leave yours too!",
   tplTitle: 'Templates',
-  tplLead: 'Free templates download right away. For paid templates, tap Buy now to see how to pay.',
+  tplLead: 'Free templates download right away. For paid templates, add them to your cart and pay with GCash, Maya, MariBank or Wise.',
   buyTitle: 'How to buy a paid template',
   buyLead: "Tap Buy now on any paid template. You'll follow these same 4 steps.",
   steps: [
-    { t: 'Choose how to pay', d: 'Pick GCash, Maya or MariBank.' },
+    { t: 'Choose how to pay', d: 'Pick GCash, Maya, MariBank, or Wise if you are outside the Philippines.' },
     { t: 'Scan or send', d: 'Scan the QR code in your app, or send the exact amount to the account number shown.' },
     { t: 'Screenshot your receipt', d: 'Save a screenshot of your receipt that shows the reference number.' },
-    { t: 'Message us', d: "Tick \"I've sent my payment\", then tap Message us and send your receipt. We'll send your template once we confirm your payment." }
+    { t: 'Send your order', d: "Type your name, email and reference number, add your receipt, then tap Send my order. We'll email your templates once we confirm your payment." }
   ],
   findsTitle: 'Printella Finds',
   findsLead: "Printing and crafting supplies we love and recommend. Tap a find to check it out in the online shop where it's sold.",
@@ -274,7 +274,8 @@ const DEFAULT_SETTINGS = {
   payMethods: [
     { name: 'GCash', acctName: 'Your GCash Name', number: '09XX XXX XXXX', qr: '' },
     { name: 'Maya', acctName: 'Your Maya Name', number: '09XX XXX XXXX', qr: '' },
-    { name: 'MariBank', acctName: 'Your MariBank Name', number: 'XXXX XXXX XXXX', qr: '' }
+    { name: 'MariBank', acctName: 'Your MariBank Name', number: 'XXXX XXXX XXXX', qr: '' },
+    { name: 'Wise', acctName: '', number: '', qr: '', currency: 'USD', off: true }
   ],
   perfectForShow: true,
   findCats: FIND_CATEGORIES.map(name => ({ name, icon: guessCatIcon(name), image: '' })),
@@ -286,8 +287,8 @@ const DEFAULT_FAQS = [
   ['What app do I need to edit the templates?', 'Mostly Canva. You can open and edit our templates with a free Canva account on your phone or computer. Some printables also come as PDF files you can print right away.'],
   ['Do I need Canva Pro?', 'Most templates work with a free Canva account. If a template needs Canva Pro, it says so in the template details.'],
   ['Can I use the templates for my business?', "Yes! Free templates are free to use for physical products only. You're not allowed to sell, resell, reshare or claim the templates as your own."],
-  ['How do I pay for a paid template?', 'Tap Buy now on any paid template. Choose GCash, Maya or MariBank, scan the QR code or send the exact amount to the account shown, then screenshot your receipt and message us.'],
-  ['When will I get my paid template?', 'We send your template through Messenger as soon as we confirm your payment. Include your reference number so we can find it quickly.'],
+  ['How do I pay for a paid template?', 'Add the templates you want to your cart. Choose GCash, Maya, MariBank or Wise, send the exact amount, then add your name, email, reference number and receipt screenshot and tap Send my order.'],
+  ['When will I get my paid template?', 'We email your templates as soon as we confirm your payment. Check your Spam or Promotions folder too. Uploaded files can be downloaded for 7 days, so save them right away.'],
   ["I paid but didn't get my file.", 'For local Philippine clients and buyers, kindly [message us here]. Send your receipt and the name of the template you bought.'],
   ['Can I change the colors, fonts and text?', 'Yes. Everything in the template is editable in Canva, so you can make it match your style or brand.'],
   ['Can I share the template with my friends?', "Please don't. Each purchase is for the buyer only. Your friends can get their own copy here, which helps us keep making new templates."],
@@ -327,12 +328,12 @@ const SAMPLE = {
 const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users', 'planner_requests'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
-  templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'link', 'image', 'featured', 'hidden'],
+  templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'price_usd', 'sale_usd', 'gallery', 'items', 'sell_items', 'link', 'image', 'featured', 'hidden'],
   finds: ['name', 'category', 'show_for', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden', 'style'],
   faqs: ['question', 'answer', 'sort', 'hidden'],
   photos: ['image', 'caption', 'hidden'],
-  orders: ['name', 'item', 'status', 'note', 'hidden'],
+  orders: ['name', 'item', 'status', 'note', 'hidden', 'email'],
   reviews: ['template_id', 'name', 'stars', 'message', 'hidden'],
   subscribers: ['contact', 'hidden', 'unsubscribed'],
   campaigns: ['subject', 'data', 'html', 'status', 'hidden'],
@@ -737,6 +738,58 @@ async function lookupOrder(u) {
   return mem.orders.filter(o => !o.hidden && String(o.name).replace(/^@+/, '').toLowerCase() === k).map(o => ({ item: o.item, status: o.status, note: o.note, updated_at: o.createdAt }));
 }
 
+/* ---- Shop: cart orders, receipts and private template files ---- */
+const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14) + '-' + Math.random().toString(36).slice(2, 14));
+/* Buyer uploads a receipt (private bucket, only the admin can open it) and places the order.
+   Prices are worked out by the database from the templates, never from the browser. Returns the order number. */
+async function placeOrder(o, receiptFile) {
+  if (mode !== 'live') return 'DEMO1234';
+  const ext = ((receiptFile.name || '').match(/\.([a-z0-9]+)$/i) || [])[1] || ({ 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[receiptFile.type] || 'jpg');
+  const path = `r/${rid()}.${ext.toLowerCase().replace('jpeg', 'jpg')}`;
+  const up = await sb.storage.from('receipts').upload(path, receiptFile, { contentType: receiptFile.type || undefined, upsert: false });
+  if (up.error) throw up.error;
+  const { data, error } = await sb.rpc('place_order', { p_name: o.name, p_email: o.email, p_method: o.method, p_reference: o.reference, p_receipt: path, p_promo: o.promo || '', p_cart: o.cart });
+  if (error) throw error;
+  return data;
+}
+/* Admin: open a buyer's receipt (link works for 10 minutes). */
+async function receiptUrl(path) {
+  if (mode !== 'live' || !path) return '';
+  const { data, error } = await sb.storage.from('receipts').createSignedUrl(path, 600);
+  if (error) throw error;
+  return data.signedUrl;
+}
+async function removeReceipt(path) { if (mode === 'live' && path) { const { error } = await sb.storage.from('receipts').remove([path]); if (error) throw error; } }
+/* Admin: upload a paid template file to the private bucket. Saved as "paid-files:<path>". */
+async function uploadPaid(file) {
+  if (mode !== 'live') throw new Error('Uploading files works once your site is connected to Supabase.');
+  const base = String(file.name || 'file').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'file';
+  const ext = ((file.name || '').match(/\.([a-z0-9]+)$/i) || [])[1] || 'bin';
+  const path = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${base}.${ext.toLowerCase()}`;
+  const { error } = await sb.storage.from('paid-files').upload(path, file, { contentType: file.type || undefined, upsert: false });
+  if (error) throw error;
+  return 'paid-files:' + path;
+}
+/* Admin: private links of paid templates (whole set + each item). */
+const memFiles = {};
+async function getFiles(templateId) {
+  if (mode !== 'live') return memFiles[templateId] || { set_link: '', item_links: {} };
+  const { data, error } = await sb.from('template_files').select('*').eq('template_id', templateId).maybeSingle();
+  if (error) throw error;
+  return data || { set_link: '', item_links: {} };
+}
+async function allFiles() {
+  if (mode !== 'live') return Object.entries(memFiles).map(([template_id, f]) => ({ template_id, ...f }));
+  const { data, error } = await sb.from('template_files').select('*');
+  if (error) throw error;
+  return data || [];
+}
+async function saveFiles(templateId, set_link, item_links) {
+  if (mode !== 'live') { memFiles[templateId] = { set_link, item_links }; return; }
+  const { error } = await sb.from('template_files').upsert({ template_id: templateId, set_link, item_links, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
 /* Helpers shared by both pages */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : '#'; }
@@ -766,7 +819,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml
 };
 })();
