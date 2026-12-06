@@ -1257,12 +1257,13 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="vdbelow">
     <div class="vdbox paper" id="vdCalc">
       <h3>Manual calculator</h3>
-      <p class="hint">Type your own costs to get your selling price. Your numbers stay on this device only.</p>
+      <p class="hint">Type your costs and the price computes by itself. Your numbers stay on this device only.</p>
       <div class="vdform">
-        <div class="vdin"><label for="vdCost">How much did you buy it for?</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdCost" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 60"></div></div>
-        <div class="vdin"><label for="vdEffort">Your effort</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdEffort" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 20"></div><small class="h">What your time is worth for cutting, weeding and packing.</small></div>
+        <div class="vdin"><label for="vdCost">Product</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdCost" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 60"></div><small class="h">How much the vinyl or item costs you.</small></div>
+        <div class="vdin"><label for="vdEffort">Effort</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdEffort" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 20"></div><small class="h">What your time is worth for cutting, weeding and packing.</small></div>
         <div class="vdin"><label for="vdElec">Electricity</label><div class="vdf hasp"><span class="p">₱</span><input class="field" id="vdElec" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 5"></div></div>
-        <div class="vdin"><label for="vdMark">Markup</label><div class="vdf"><input class="field" id="vdMark" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50"><span class="u">%</span></div></div>
+        <div class="vdin"><label for="vdWaste">Waste</label><div class="vdf"><input class="field" id="vdWaste" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 10"><span class="u">%</span></div><small class="h">Extra for product that gets wasted, like mistakes and leftover pieces.</small></div>
+        <div class="vdin"><label for="vdMark">Profit</label><div class="vdf"><input class="field" id="vdMark" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50"><span class="u">%</span></div><small class="h">How much you want to earn on top of your costing.</small></div>
       </div>
       <div class="vdprice" aria-live="polite" id="vdRes"></div>
       <button type="button" class="vdreset" id="vdReset">Clear my numbers</button>
@@ -1284,13 +1285,13 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 <script>
 (()=>{
 const $=id=>document.getElementById(id),KEY='pl-decal-calc4',BASE=5,MAX=24;
-const DEF={w:'',h:'',cost:'',effort:'',elec:'',mark:''};
+const DEF={w:'',h:'',cost:'',effort:'',elec:'',waste:10,mark:''};
 let st;try{st={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){st={...DEF}}
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:0};
 const r2=n=>Math.round(n*100)/100;
 const peso=n=>'₱'+r2(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const F={vdCost:'cost',vdEffort:'effort',vdElec:'elec',vdMark:'mark'};
+const F={vdCost:'cost',vdEffort:'effort',vdElec:'elec',vdWaste:'waste',vdMark:'mark'};
 /* Price chart: always ₱5 × width × height. */
 function chart(){
   const n=[...Array(MAX)].map((_,i)=>i+1);
@@ -1308,17 +1309,17 @@ function mark(){
   const cw=C.querySelector(`[data-cw="${w}"]`),rh=C.querySelector(`[data-rh="${h}"]`);if(cw)cw.classList.add('on');if(rh)rh.classList.add('on');
   $('vdBar').innerHTML=w&&h?`<span>${w} × ${h} in</span><b>${peso(BASE*w*h)}</b><small>₱5 × ${w} × ${h}</small>`:'<span>Tap a size on the chart to see its price</span>';
 }
-/* Manual calculator: (bought + effort + electricity) plus markup. */
+/* Manual calculator: product + waste + effort + electricity = costing, then profit on top. Computes as you type. */
 function calc(){
-  const c=num(st.cost),e=num(st.effort),el=num(st.elec),m=num(st.mark),total=c+e+el,price=total*(1+m/100);
-  $('vdRes').innerHTML=!total?'<p class="how">Type your costs above to see your selling price.</p>':`<dl class="vddl">
-    <dt>Bought for</dt><dd>${peso(c)}</dd><dt>Effort</dt><dd>${peso(e)}</dd><dt>Electricity</dt><dd>${peso(el)}</dd>
-    <dt>Total cost</dt><dd>${peso(total)}</dd><dt>Markup (${r2(m)}%)</dt><dd>${peso(price-total)}</dd></dl>
+  const c=num(st.cost),e=num(st.effort),el=num(st.elec),wp=num(st.waste),m=num(st.mark),wa=c*wp/100,total=c+wa+e+el,price=total*(1+m/100);
+  $('vdRes').innerHTML=!total?'<p class="how">Type your costs above and your price shows here.</p>':`<dl class="vddl">
+    <dt>Product</dt><dd>${peso(c)}</dd><dt>Waste (${r2(wp)}%)</dt><dd>${peso(wa)}</dd><dt>Effort</dt><dd>${peso(e)}</dd><dt>Electricity</dt><dd>${peso(el)}</dd>
+    <dt><b>Costing</b></dt><dd>${peso(total)}</dd><dt>Profit (${r2(m)}%)</dt><dd>${peso(price-total)}</dd></dl>
     <div class="row1"><span>Selling price</span><b>${peso(price)}</b></div>`;
 }
 $('vdChart').addEventListener('click',e=>{const c=e.target.closest('button[data-w]');if(!c)return;st.w=+c.dataset.w;st.h=+c.dataset.h;save();mark()});
 $('vdCalc').addEventListener('input',e=>{const k=F[e.target.id];if(!k)return;st[k]=e.target.value;save();calc()});
-$('vdReset').addEventListener('click',()=>{for(const id in F){st[F[id]]='';$(id).value=''}save();calc()});
+$('vdReset').addEventListener('click',()=>{for(const id in F){st[F[id]]=DEF[F[id]];$(id).value=DEF[F[id]]}save();calc()});
 chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 })();
 </script>
