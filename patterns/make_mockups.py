@@ -92,6 +92,8 @@ def paste_sheet(canvas, img, box, border, shadow_strength=70):
     canvas.alpha_composite(paper, (x, y))
 
 
+NAMES = {'cutesy': ['Berry Sweet', 'Sleepy Clouds', 'Bunny Hop', 'Daisy Days', 'Cherry Pop', 'Teddy Picnic', 'Mushroom Meadow', 'Rainbow Dreams', 'Ice Cream Party', 'Kitty Paws'], 'coquette': ['Ribbon Bows & Pearls', 'Pinstripe Bows', 'Pearl Swags', 'Cherry Bows', 'Roses & Ribbons', 'Lace Hearts', 'Red Bow Gingham', 'Love Letters', 'Swan Lake', 'Ballet & Perfume'], 'vintage': ['Ditsy Florals', 'Cabbage Roses', 'Toile', 'Rosebud Stripes', 'Damask', 'Mustard Gingham', 'Wildflower Meadow', 'Botanical Ferns', 'Polka Rosebud', 'Quatrefoil Trellis'], 'gingham_plaid': ['Classic Gingham', 'Mini Gingham', 'Buffalo Check', 'Highland Tartan', 'Pastel Madras', 'Windowpane', 'Glen Plaid', 'Tattersall', 'Candy Stripes', 'Autumn Plaid'], 'ocean': ['Seashell Shore', 'Whale Song', 'Fishy School', 'Wave Scales', 'Coral Reef', 'Sea Turtles', 'Jellyfish Glow', 'Octopus Friends', 'Nautical', 'Under the Sea'], 'y2k': ['Butterfly Bliss', 'Chrome Hearts', 'Star Girl', 'Flower Power', 'Smiley Daze', 'Hot Flames', 'Cyber Waves', 'Pink Leopard', 'Flip Phone Era', 'Sparkle Party'], 'celestial': ['Moon & Stars', 'Moon Phases', 'Constellations', 'Planets', 'Sun & Moon', 'Starry Night', 'Cream Celestial', 'Shooting Stars', 'Dreamy Moon', 'Art Deco Stars'], 'coffee_cafe': ['Coffee Cups', 'Coffee Beans', 'Croissants & Coffee', 'Latte Art', 'Café Gingham', 'Pastry Box', 'Brew Tools', 'Iced Coffee', 'Café Stripes', 'Café Mix']}
+
 PACKS = [
     dict(pdf="cutesy_seamless_patterns_A5.pdf", out="cutesy", title="Cutesy",
          tfont=("fredoka", 330, 600), bg="#fff0f3", ink="#5b4141", accent="#ff8fab", hero=0),
@@ -185,8 +187,99 @@ def make(pack):
     return out
 
 
+def make_inclusions(pack):
+    """A4 'What's included' sheet: all 10 designs with names, plus materials."""
+    pages = render_pages(os.path.join(HERE, pack["pdf"]), 420)
+    canvas = Image.new("RGBA", (PW, PH), pack["bg"])
+    draw = ImageDraw.Draw(canvas)
+    ink = pack["ink"]
+    sub_ink = pack.get("sub_ink", ink)
+    accent = pack["accent"]
+
+    name, size, weight = pack["tfont"]
+    size = int(size * 0.72)
+    tf = font(name, size, weight)
+    title = pack["title"]
+    while draw.textlength(title, font=tf) > PW - 300:
+        size -= 10
+        tf = font(name, size, weight)
+    bbox = draw.textbbox((0, 0), title, font=tf)
+    ty = 130 + (300 - (bbox[3] - bbox[1])) / 2 - bbox[1]
+    if pack.get("title_stroke"):
+        centered(draw, PW / 2 + 8, ty + 10, title, tf, accent, stroke_width=11, stroke_fill=accent)
+        centered(draw, PW / 2, ty, title, tf, ink, stroke_width=11, stroke_fill=pack["title_stroke"])
+    else:
+        centered(draw, PW / 2, ty, title, tf, ink)
+    spaced_text(draw, PW / 2, 470, "SCRAPBOOK PAPER PACK", font("montserrat", 54, 600), sub_ink, 14)
+
+    hf = font("montserrat", 92, 800)
+    spaced_text(draw, PW / 2, 620, "INCLUSIONS", hf, ink, 22)
+    draw.line([(PW / 2 - 560, 680), (PW / 2 - 430, 680)], fill=accent, width=5)
+    draw.line([(PW / 2 + 430, 680), (PW / 2 + 560, 680)], fill=accent, width=5)
+
+    margin, gap = 150, 60
+    tw = int((PW - 2 * margin - 4 * gap) / 5)
+    th = round(tw * 1.4142)
+    nf = font("montserrat", 40, 600)
+    numf = font("montserrat", 34, 800)
+    shadow = pack.get("shadow", 70)
+    for k, img in enumerate(pages):
+        r, i = divmod(k, 5)
+        x = margin + i * (tw + gap)
+        y = 820 + r * (th + 230)
+        paste_sheet(canvas, img, (x, y, tw, th), 8, shadow)
+        draw = ImageDraw.Draw(canvas)
+        cx = x + tw / 2
+        draw.ellipse([cx - 34, y + th + 26, cx + 34, y + th + 94], fill=accent)
+        centered(draw, cx, y + th + 38, str(k + 1), numf, pack["bg"])
+        label = NAMES[pack["out"]][k]
+        words, lines, cur = label.split(), [], ""
+        for w_ in words:
+            t = (cur + " " + w_).strip()
+            if draw.textlength(t, font=nf) > tw + 30 and cur:
+                lines.append(cur)
+                cur = w_
+            else:
+                cur = t
+        lines.append(cur)
+        for li, line in enumerate(lines):
+            centered(draw, cx, y + th + 112 + li * 50, line, nf, ink)
+
+    # details box
+    by = 820 + 2 * (th + 230) + 10
+    box = [margin, by, PW - margin, by + 560]
+    overlay = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    is_dark = pack["bg"].lower() in ("#121831",)
+    od.rounded_rectangle(box, radius=40, fill=(255, 255, 255, 30 if is_dark else 140),
+                         outline=accent, width=5)
+    canvas.alpha_composite(overlay)
+    draw = ImageDraw.Draw(canvas)
+    lf = font("montserrat", 46, 800)
+    vf = font("montserrat", 50, 500)
+    rows = [
+        ("QUANTITY", "10 sheets, 10 different designs"),
+        ("SIZE", "A5 (148 x 210 mm / 5.8 x 8.3 in)"),
+        ("MATERIAL", "80gsm bond paper"),
+        ("DESIGN", "Seamless repeating patterns"),
+    ]
+    for k, (lab, val) in enumerate(rows):
+        yy = by + 70 + k * 115
+        spaced_text(draw, margin + 330, yy + 4, lab, lf, accent if is_dark else ink, 6)
+        draw.text((margin + 640, yy), val, font=vf, fill=ink)
+
+    centered(draw, PW / 2, PH - 290, "Printella", font("greatvibes", 150), sub_ink)
+
+    out = os.path.join(OUT_DIR, f"{pack['out']}_inclusions_A4.png")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    canvas.convert("RGB").save(out, dpi=(300, 300), optimize=True)
+    return out
+
+
 if __name__ == "__main__":
     want = set(sys.argv[1:])
     for pack in PACKS:
-        if not want or pack["out"] in want:
-            print(make(pack))
+        if not want or pack["out"] in want or "inclusions" in want:
+            if "inclusions" not in want:
+                print(make(pack))
+            print(make_inclusions(pack))
