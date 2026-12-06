@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rosie Nulada | Social Media Manager & Chat Support Specialist</title>
+  <meta name="description" content="Rosie Nulada keeps your page posting and your customers smiling. Social Media Manager and Chat Support Specialist based in Laguna, PH, working with brands worldwide.">
+  <meta name="theme-color" content="#2a0b55">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rosie Nulada | Your feed, fed. Your inbox, handled.">
+  <meta property="og:description" content="Social Media Manager & Chat Support Specialist. 10,000+ creators handled, 10.8K followers grown from zero.">
+  <meta property="og:image" content="assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- INTRO: a notification -->
+  <div class="intro" id="intro">
+    <button class="notif" id="introOpen" type="button">
+      <span class="notif__app">r.</span>
+      <span class="notif__body"><small>MESSAGES · now</small><b id="introFrom">Rosie</b><span id="introText"></span></span>
+    </button>
+    <p class="intro__hint">tap to open</p>
+    <button class="intro__skip" id="introSkip" type="button">Skip</button>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top">rosie<span>.</span></a>
+    <nav class="nav__links" id="navLinks" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#inbox">Inbox demo</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#quiz">Find my fit</a>
+    </nav>
+    <a class="btn btn--violet btn--sm nav__cta" href="#apply">Work with me</a>
+    <button class="nav__burger" id="burger" aria-expanded="false" aria-controls="navLinks"><span class="sr-only">Menu</span><i></i></button>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero__copy">
+        <p class="pill"><span class="pulse"></span><span id="heroStatus"></span></p>
+        <h1 class="hero__title" id="heroTitle"></h1>
+        <div class="hero__roles" id="heroRoles"></div>
+        <p class="hero__sub" id="heroSub"></p>
+        <div class="hero__ctas">
+          <a class="btn btn--violet btn--lg" href="#apply">Work with me →</a>
+          <a class="btn btn--ghost btn--lg" href="#quiz">Take the 30-sec quiz</a>
+        </div>
+        <p class="hero__loc" id="heroLoc"></p>
+      </div>
+
+      <div class="hero__media">
+        <article class="post" aria-label="Sample social post">
+          <header class="post__head"><span class="post__av">r.</span><span><b>rosie.manages</b><small>Sponsored by good systems</small></span><span class="post__dots">•••</span></header>
+          <div class="post__img"><img id="heroImg" src="" alt="Rosie Nulada smiling in a pink blouse" fetchpriority="high"><button class="post__heart" id="heart" type="button" aria-label="Like this post">♥</button></div>
+          <div class="post__bar"><button class="post__like" id="likeBtn" type="button" aria-pressed="false" aria-label="Like">♡</button><span>💬</span><span>↗</span><span class="post__save">🔖</span></div>
+          <p class="post__likes"><b id="likes">10,812</b> likes</p>
+          <ul class="post__comments" id="comments" aria-live="off"></ul>
+        </article>
+        <div class="sticker sticker--1" id="st1"></div>
+        <div class="sticker sticker--2" id="st2"></div>
+        <div class="sticker sticker--3" id="st3"></div>
+      </div>
+    </section>
+
+    <ul class="tags" id="tags" aria-label="What I do"></ul>
+
+    <!-- WORK: profile grid -->
+    <section class="section work" id="work">
+      <p class="kicker">01 · the work</p>
+      <h2 class="h2" id="workH"></h2>
+      <div class="profile">
+        <div class="profile__top">
+          <img class="profile__av" id="profAv" src="" alt="">
+          <div class="profile__nums" id="profNums"></div>
+        </div>
+        <div class="ptabs" id="tabs" role="tablist" aria-label="Work categories"></div>
+        <ul class="grid" id="grid"></ul>
+      </div>
+    </section>
+
+    <!-- INBOX DEMO -->
+    <section class="section inbox" id="inbox">
+      <div class="inbox__copy">
+        <p class="kicker" id="ibK"></p>
+        <h2 class="h2" id="ibH"></h2>
+        <p class="lead" id="ibSub"></p>
+        <p class="inbox__note" id="ibNote"></p>
+      </div>
+      <div class="app">
+        <div class="app__list" role="tablist" aria-label="Customer messages" id="threads"></div>
+        <div class="app__chat">
+          <div class="app__chathead" id="chatHead">Pick a message 👈</div>
+          <div class="app__msgs" id="msgs" aria-live="polite"><p class="app__empty">Your customers are waiting. Tap a chat to see how I'd reply.</p></div>
+          <div class="app__typebar"><span id="typebar">Rosie is ready to reply…</span><span class="app__send">➤</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="section services" id="services">
+      <p class="kicker">02 · what I do</p>
+      <h2 class="h2" id="svcH"></h2>
+      <div class="svc__grid" id="svcGrid"></div>
+      <div class="extras"><h3 id="extrasH"></h3><ul id="extras"></ul></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+      <div class="about__pics">
+        <img id="aboutImg" src="" alt="Rosie in a white cap on a city street" loading="lazy">
+        <img id="aboutImg2" src="" alt="Portrait of Rosie" loading="lazy">
+        <span class="about__tape">that's me!</span>
+      </div>
+      <div class="about__copy">
+        <p class="kicker">03 · the human behind the brand</p>
+        <h2 class="h2" id="aboutH"></h2>
+        <div id="aboutBody" class="about__body"></div>
+        <ul class="facts" id="facts"></ul>
+      </div>
+      <ul class="stats" id="stats"></ul>
+    </section>
+
+    <!-- PROOF -->
+    <section class="proof" id="proof">
+      <div class="proof__inner">
+        <div>
+          <p class="kicker kicker--light" id="proofKicker"></p>
+          <h2 class="h2 h2--light" id="proofH"></h2>
+          <p class="proof__line" id="proofLine"></p>
+          <div class="proof__btns" id="proofBtns"></div>
+        </div>
+        <div class="proof__card">
+          <img id="proofLogo" src="" alt="Printella logo" loading="lazy">
+          <p class="proof__num"><span id="proofNum">0</span></p>
+          <p class="proof__label">followers on Facebook</p>
+          <button class="btn btn--violet btn--sm proof__follow" id="followBtn" type="button" aria-pressed="false">+ Follow</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS: highlights -->
+    <section class="section process">
+      <p class="kicker">04 · the game plan</p>
+      <h2 class="h2" id="procH"></h2>
+      <p class="lead" id="procSub"></p>
+      <div class="hl" id="hl" role="tablist" aria-label="Process steps"></div>
+      <div class="hl__panel" id="hlPanel" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="section reviews" id="reviews">
+      <p class="kicker">05 · kind words</p>
+      <h2 class="h2" id="revH"></h2>
+      <div class="chats" id="chats"></div>
+      <div class="tools"><p>Tools I use daily</p><ul id="tools"></ul></div>
+    </section>
+
+    <!-- QUIZ: poll stickers -->
+    <section class="section quiz" id="quiz">
+      <div class="quiz__box">
+        <p class="kicker">06 · find my fit</p>
+        <h2 class="h2 h2--sm" id="quizH"></h2>
+        <div class="quiz__progress"><span id="quizBar"></span></div>
+        <div id="quizStage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- APPLY -->
+    <section class="section apply" id="apply">
+      <div class="apply__head">
+        <p class="kicker">07 · let's do this</p>
+        <h2 class="h2" id="applyH"></h2>
+        <p class="lead" id="applySub"></p>
+      </div>
+      <form class="form" id="form" novalidate>
+        <div class="form__pick full" id="formPick" hidden></div>
+        <label>Your name<input name="name" required autocomplete="name" placeholder="Juan dela Cruz"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@brand.com"></label>
+        <label>Brand / page link<input name="brand" placeholder="facebook.com/yourbrand"></label>
+        <label>What do you need?
+          <select name="need">
+            <option>Social Media Management</option>
+            <option>Chat & Email Support</option>
+            <option>Social Media + Support (both)</option>
+            <option>Creator / Influencer Outreach</option>
+            <option>Not sure yet</option>
+          </select>
+        </label>
+        <label>Platforms<input name="platforms" placeholder="Facebook, Instagram, TikTok…"></label>
+        <label>How much help?
+          <select name="hours">
+            <option>A few hours a week</option><option>Part-time</option><option>Full-time</option><option>Just one project</option>
+          </select>
+        </label>
+        <label class="full">Anything else?<textarea name="msg" rows="4" placeholder="Tell me what's going on with your page or inbox 👀"></textarea></label>
+        <p class="form__err full" id="formErr" role="alert"></p>
+        <div class="form__btns full">
+          <button class="btn btn--violet btn--lg" type="submit">Send my application ✉️</button>
+          <button class="btn btn--ghost btn--lg" type="button" id="copyBtn">Copy message</button>
+        </div>
+        <p class="form__ok full" id="formOk" role="status"></p>
+      </form>
+    </section>
+
+    <!-- ENVELOPE CTA -->
+    <section class="section door" id="hello">
+      <h2 class="h2" id="doorH"></h2>
+      <div class="env" id="env">
+        <div class="env__back"></div>
+        <div class="env__card" id="envCard">
+          <p class="env__hi">hi! let's talk 💜</p>
+          <div class="env__links" id="envLinks"></div>
+        </div>
+        <div class="env__front"></div>
+        <div class="env__flap"></div>
+        <button class="env__btn" id="envBtn" aria-expanded="false" aria-controls="envCard"><span id="envLabel"></span></button>
+      </div>
+      <p class="door__note" id="doorNote"></p>
+    </section>
+  </main>
+
+  <footer class="footer"><p id="footer"></p><a href="#top">Back to top ↑</a></footer>
+
+  <!-- Lightbox -->
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden>
+    <div class="lb__bg" data-close></div>
+    <div class="lb__panel">
+      <button class="round lb__x" data-close aria-label="Close">✕</button>
+      <div class="lb__img"><img id="lbImg" alt=""><button class="round lb__p" id="lbP" aria-label="Previous image">←</button><button class="round lb__n" id="lbN" aria-label="Next image">→</button></div>
+      <div class="lb__txt"><p class="kicker" id="lbTag"></p><h3 id="lbT"></h3><p id="lbL"></p><p class="lb__c" id="lbC"></p></div>
+    </div>
+  </div>
+
+  <script src="content.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>
