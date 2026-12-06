@@ -482,12 +482,14 @@ textarea.field{min-height:90px;resize:vertical}
       </div>
     </div>
     <form class="setcard paper" id="dmForm" novalidate style="margin-top:24px;max-width:900px">
-      <div><h2>Email for approved orders</h2><p class="hint" style="margin:0">This is the email buyers get when you tap <b>Approve &amp; send</b>. Their download buttons (Canva link and PDF link) are added below your message by themselves. You can type <b>{name}</b> for the buyer's name and <b>{total}</b> for the amount they paid.</p></div>
+      <div><h2>Email for approved orders</h2><p class="hint" style="margin:0">This is the email buyers get when you tap <b>Approve &amp; send</b>. Their download buttons (Canva link and PDF link) are added below your message by themselves. You can type <b>{name}</b> for the buyer's name, <b>{total}</b> for the amount they paid and <b>{order}</b> for the order number.</p></div>
+      <div><label class="lbl" for="dmPreset">Ready-made text</label><select class="field" id="dmPreset"><option value="">Choose a ready-made text…</option></select><p class="hint" style="margin:6px 0 0">Picking one fills in all the boxes below. You can still change any word, then tap <b>Save email</b>.</p></div>
       <div><label class="lbl" for="dmSubject">Email subject</label><input class="field" id="dmSubject" maxlength="150"></div>
       <div><label class="lbl" for="dmTitle">Big title</label><input class="field" id="dmTitle" maxlength="80"></div>
       <div><label class="lbl" for="dmMsg">Message (above the buttons)</label><textarea class="field" id="dmMsg" rows="4" maxlength="1500"></textarea></div>
       <div><label class="lbl" for="dmBtn">Button text</label><input class="field" id="dmBtn" maxlength="30" list="dmBtnList" placeholder="Open"><datalist id="dmBtnList"><option value="Open"><option value="Open template"><option value="Get my template"><option value="Download"></datalist><p class="hint" style="margin:6px 0 0">The same text is used on every button, whether the link is Canva, Google Drive or a PDF. Tap the box to see choices, or type your own.</p></div>
       <div><label class="lbl" for="dmNote">Small note (below the buttons)</label><textarea class="field" id="dmNote" rows="4" maxlength="1500"></textarea></div>
+      <div><label class="lbl" for="dmFoot">Last line (order number)</label><input class="field" id="dmFoot" maxlength="200"></div>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Save email</button><button class="btn ghost" type="button" id="dmReset">Use the original text</button></div>
     </form>
   </section>
@@ -1836,11 +1838,20 @@ async function showVotes(){
   const total=Object.values(c).reduce((a,b)=>a+b,0);
   $('plRes').innerHTML=opts.length?opts.map((o,i)=>`<li>${esc(o)}: <b>${c[i]||0}</b></li>`).join('')+`<li style="list-style:none;margin-left:-20px" class="hint">${total} vote${total===1?'':'s'} in total</li>`:'<li>No choices yet.</li>';
 }
-const DM_DEF={subject:'Your Printella templates are here! 🎉',title:'Your templates are here! 🎉',message:'Hi {name}! Your payment of {total} is confirmed. Thank you so much for supporting Printella ♡',button:'Open',note:"Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files."};
-function fillDm(d){d=Object.assign({},DM_DEF,d||{});$('dmSubject').value=d.subject;$('dmTitle').value=d.title;$('dmMsg').value=d.message;$('dmBtn').value=d.button;$('dmNote').value=d.note}
+const DM_DEF={subject:'Your Printella templates are here! 🎉',title:'Your templates are here! 🎉',message:'Hi {name}! Your payment of {total} is confirmed. Thank you so much for supporting Printella ♡',button:'Open',note:"Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files.",footer:'Order no. {order} · Questions? Just reply to this email.'};
+const DM_PRESETS=[
+  ['Original (cute English)',DM_DEF],
+  ['Taglish, friendly',{subject:'Nandito na ang templates mo! 🎉',title:'Salamat sa order mo! 🎉',message:'Hi {name}! Natanggap na namin ang bayad mo na {total}. Maraming salamat sa pagsuporta sa Printella ♡ Tap mo lang ang button sa ibaba para mabuksan ang template mo.',button:'Open',note:'I-save mo agad sa device mo ang files. Para sa personal use mo lang ang bawat purchase, pakiusap huwag i-share ang files.',footer:'Order no. {order} · May tanong? Mag-reply ka lang sa email na ito.'}],
+  ['Short and simple',{subject:'Your Printella order {order}',title:'Thank you, {name}! ♡',message:'Your payment of {total} is confirmed. Your templates are below.',button:'Open',note:'For personal use only. Please do not share the files.',footer:'Order no. {order} · Reply to this email for help.'}],
+  ['With printing tips',{subject:'Your Printella templates are ready to print! 🖨️',title:'Ready to print! 🖨️',message:'Hi {name}! Your payment of {total} is confirmed. Thank you for supporting Printella ♡',button:'Open',note:'Printing tip: print at 100% / actual size on good paper for the best colors. Canva links stay open, please save other files to your device. For personal use only, please don\'t share the files.',footer:'Order no. {order} · Questions? Just reply to this email.'}],
+  ['Formal',{subject:'Printella order {order}: your templates',title:'Your order is complete',message:'Dear {name}, we have received your payment of {total}. Thank you for your purchase. Your templates are listed below.',button:'Open',note:'Each purchase is licensed for personal use only. Please do not share or resell the files.',footer:'Order no. {order} · For questions, please reply to this email.'}]
+];
+$('dmPreset').innerHTML+=DM_PRESETS.map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+$('dmPreset').addEventListener('change',()=>{const v=$('dmPreset').value;if(v==='')return;fillDm(DM_PRESETS[+v][1]);$('dmPreset').value='';toast('Text filled in. Tap Save email to keep it.')});
+function fillDm(d){d=Object.assign({},DM_DEF,d||{});$('dmSubject').value=d.subject;$('dmTitle').value=d.title;$('dmMsg').value=d.message;$('dmBtn').value=d.button;$('dmFoot').value=d.footer;$('dmNote').value=d.note}
 $('dmForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const d={subject:$('dmSubject').value.trim()||DM_DEF.subject,title:$('dmTitle').value.trim()||DM_DEF.title,message:$('dmMsg').value.trim()||DM_DEF.message,button:$('dmBtn').value.trim()||DM_DEF.button,note:$('dmNote').value.trim()};
+  const d={subject:$('dmSubject').value.trim()||DM_DEF.subject,title:$('dmTitle').value.trim()||DM_DEF.title,message:$('dmMsg').value.trim()||DM_DEF.message,button:$('dmBtn').value.trim()||DM_DEF.button,footer:$('dmFoot').value.trim()||DM_DEF.footer,note:$('dmNote').value.trim()};
   try{await saveSettings({deliveryEmail:d});saved('Saved! New approved orders will get this email.')}catch(err){console.warn(err);toast(errText(err))}
 });
 $('dmReset').addEventListener('click',()=>{fillDm(DM_DEF);toast('Original text is back. Tap Save email to keep it.')});

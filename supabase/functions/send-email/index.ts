@@ -161,11 +161,12 @@ Deno.serve(async (req) => {
     const e = (s: string) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
     const items = Array.isArray(o.items) ? o.items : [];
     const money = (n: number) => o.currency === 'USD' ? '$' + Number(n).toFixed(2) : '₱' + Number(n).toLocaleString('en-PH');
-    const shell = (title: string, inner: string) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"></head>
+    const orderNo = String(o.id).replace(/-/g, '').slice(0, 8).toUpperCase();
+    const shell = (title: string, inner: string, foot = `Order no. <b>${e(orderNo)}</b> · Questions? Just reply to this email.`) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"></head>
 <body style="margin:0;padding:0;background:#e3f4f2"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e3f4f2;background-image:linear-gradient(#e3f4f2,#e3f4f2)"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);border-radius:26px;border-bottom:6px solid #a6dcd6;font-family:Nunito,Arial,sans-serif;color:#1d3f3b">
 <tr><td style="padding:28px 26px 30px"><div style="text-align:center"><img src="${SITE}/logo.png" width="76" height="76" alt="Printella" style="display:inline-block;border-radius:50%"><h1 style="font-size:24px;margin:14px 0 6px">${title}</h1></div>${inner}
-<p style="font-size:13px;line-height:1.6;color:#426662;margin:22px 0 0">Order no. <b>${e(String(o.id).replace(/-/g, '').slice(0, 8).toUpperCase())}</b> · Questions? Just reply to this email.</p>
+<p style="font-size:13px;line-height:1.6;color:#426662;margin:22px 0 0">${foot}</p>
 </td></tr></table></td></tr></table></body></html>`;
 
     if (action === 'reject') {
@@ -209,15 +210,15 @@ Deno.serve(async (req) => {
     // Wording the admin can edit (Orders tab → Email for approved orders)
     const pick = (v: unknown, d: string) => String(v ?? '').trim() || d;
     const fill = (t: string, html: boolean) => html
-      ? e(t).replace(/\{name\}/g, e(o.name)).replace(/\{total\}/g, `<b>${money(o.total)}</b>`).replace(/\r?\n/g, '<br>')
-      : t.replace(/\{name\}/g, String(o.name ?? '')).replace(/\{total\}/g, money(o.total));
+      ? e(t).replace(/\{order\}/g, `<b>${e(orderNo)}</b>`).replace(/\{name\}/g, e(o.name)).replace(/\{total\}/g, `<b>${money(o.total)}</b>`).replace(/\r?\n/g, '<br>')
+      : t.replace(/\{order\}/g, orderNo).replace(/\{name\}/g, String(o.name ?? '')).replace(/\{total\}/g, money(o.total));
     const subject = fill(pick(dm.subject, 'Your Printella templates are here! 🎉'), false).slice(0, 150);
     const title = fill(pick(dm.title, 'Your templates are here! 🎉'), true);
     const msg = fill(pick(dm.message, 'Hi {name}! Your payment of {total} is confirmed. Thank you so much for supporting Printella ♡'), true);
     const note = fill(dm.note === undefined ? "Uploaded files can be downloaded for 7 days, so please save them to your device. Canva links stay open. Each purchase is for your own use only, please don't share the files." : String(dm.note).trim(), true);
     const html = shell(title, `<p style="font-size:16px;line-height:1.6;color:#426662;text-align:center">${msg}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${rows.join('')}</table>
-${note ? `<p style="font-size:14px;line-height:1.6;color:#426662;margin:18px 0 0">${note}</p>` : ''}`);
+${note ? `<p style="font-size:14px;line-height:1.6;color:#426662;margin:18px 0 0">${note}</p>` : ''}`, fill(pick(dm.footer, 'Order no. {order} · Questions? Just reply to this email.'), true));
     const r = await resendBatch([{ from: FROM, to: [o.email], reply_to: email, subject, html, text: toText(html) }]);
     if (!r.ok) return json({ error: (r.body as any)?.message || 'Resend did not accept the email.' }, 502);
     await db.from('orders').update({ status: 'sent', delivered_at: new Date().toISOString() }).eq('id', o.id);
