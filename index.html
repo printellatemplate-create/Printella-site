@@ -2015,8 +2015,8 @@ function render(){
   const term='';
   const one=oneTpl&&TEMPLATES.find(t=>t.id===oneTpl);
   $('oneBar').hidden=!one;
-  const list=one?[one]:TEMPLATES.filter(t=>(cat==='all'||filter==='paid'||inCat(t,cat))&&(filter==='all'?!isPaid(t):(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
-  const empty=cat!=='all'&&!term&&filter==='all'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates here yet. Abangan, coming soon!':'New templates are coming soon!');
+  const list=one?[one]:TEMPLATES.filter(t=>(filter!=='free'||cat==='all'||inCat(t,cat))&&(filter==='all'?!isPaid(t):(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
+  const empty=cat!=='all'&&!term&&filter==='free'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates here yet. Abangan, coming soon!':'New templates are coming soon!');
   grid.innerHTML=list.length?list.map(cardHTML).join(''):`<li class="empty">${empty}</li>`;
   count.textContent=one?`Showing 1 of ${TEMPLATES.length} templates`:`Showing ${list.length} of ${TEMPLATES.length}`;
   $('favN').textContent=TEMPLATES.filter(t=>favs.has(t.id)).length;
@@ -2467,18 +2467,22 @@ function renderCountdown(){
 /* ---- Category filter (Templates page) ---- */
 function renderCats(){
   const used=catsList(),mains=mainCats();
-  if(cat!=='all'&&!used.some(c=>c.id===cat)){cat='all';render();return}
+  /* No "All kinds": the Free tab always opens on a category. It starts on the first one with free templates. */
+  if(cat!=='all'&&!used.some(c=>c.id===cat))cat='all';
+  if(cat==='all'&&mains.length){const m=mains.find(c=>TEMPLATES.some(t=>!isPaid(t)&&inCat(t,c.id)))||mains[0];cat=m.id;render();return}
   const cur=used.find(c=>c.id===cat),open=cur?(catParent(cur)||cur):null,kids=open?subCats(open.id):[];
-  $('catSeg').hidden=!used.length||filter==='paid';
-  $('catSeg').innerHTML=[{id:'all',name:'All kinds'},...mains].map(c=>{const n=c.id==='all'?0:subCats(c.id).length,on=open?open.id===c.id:c.id==='all';
+  /* The category choices show only after tapping Free. */
+  const show=filter==='free';
+  $('catSeg').hidden=!used.length||!show;
+  $('catSeg').innerHTML=mains.map(c=>{const n=subCats(c.id).length,on=!!open&&open.id===c.id;
     return `<button type="button" data-catf="${esc(c.id)}" aria-pressed="${on}"${n?` aria-expanded="${on}" aria-controls="subSeg"`:''}>${esc(c.name)}${n?'<span class="caret" aria-hidden="true">▾</span>':''}</button>`}).join('');
-  $('subSeg').hidden=!kids.length||filter==='paid';
+  $('subSeg').hidden=!kids.length||!show;
   $('subSeg').setAttribute('aria-label',open?open.name+' kinds':'More kinds');
-  $('subSeg').innerHTML=kids.length?[{id:open.id,name:'All '+open.name},...kids].map(c=>`<button type="button" data-catf="${esc(c.id)}" aria-pressed="${cat===c.id}">${esc(c.name)}</button>`).join(''):'';
+  $('subSeg').innerHTML=kids.length?kids.map(c=>`<button type="button" data-catf="${esc(c.id)}" aria-pressed="${cat===c.id}">${esc(c.name)}</button>`).join(''):'';
 }
 function setCat(k){oneTpl=null;cat=k;render()}
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-cat]');if(a){setFilter('all');setCat(a.dataset.cat);return}
+  const a=e.target.closest('[data-cat]');if(a){setFilter('free');setCat(a.dataset.cat);return}
   const b=e.target.closest('[data-catf]');if(b)setCat(b.dataset.catf);
 });
 
