@@ -1818,7 +1818,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206steady"></script>
+<script src="printella-data.js?v=20261206tools"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2251,6 +2251,26 @@ document.addEventListener('click',e=>{
   if(filter==='fav')render();
 });
 
+/* ---- Tool use: how many open the Vinyl Decal Calculator / Planner and for how long (anonymous, for admin > Visitors).
+   Time only counts while the tab is in view and the visitor was active in the last 2 minutes. ---- */
+const TOOL_ROUTES=['vinyl-decal','planner'];
+let tuse=null,tuTick=Date.now();
+const tuUuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^(crypto.getRandomValues(new Uint8Array(1))[0]&15)>>c/4).toString(16));
+function tuSend(){if(!tuse)return;try{const ua=navigator.userAgent;Printella.toolPing({id:tuse.id,tool:tuse.tool,visitor:getVid(),device:/iPad|Tablet/i.test(ua)?'Tablet':/Mobi|Android|iPhone/i.test(ua)?'Phone':'Computer',seconds:tuse.secs,used:tuse.used,owner:store.get('printella-is-admin')==='1'})}catch(e){}}
+function tuAdd(){const now=Date.now();if(tuse&&!document.hidden&&now-tuse.act<120000)tuse.secs+=Math.min(now-tuTick,15000)/1000;tuTick=now}
+function toolTrack(r){
+  tuAdd();
+  if(tuse&&tuse.tool!==r){tuSend();tuse=null}
+  if(!tuse&&TOOL_ROUTES.includes(r)){tuse={id:tuUuid(),tool:r,secs:0,used:false,act:Date.now()};tuSend()}
+}
+setInterval(()=>{tuAdd();if(tuse&&!document.hidden&&Math.round(tuse.secs)%20<5)tuSend()},5000);
+document.addEventListener('visibilitychange',()=>{tuAdd();if(tuse){if(document.hidden)tuSend();else tuse.act=Date.now()}});
+addEventListener('pagehide',()=>{tuAdd();tuSend()});
+['pointerdown','keydown','input','scroll','wheel','touchmove'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(!tuse)return;tuAdd();tuse.act=Date.now();
+  if(!tuse.used&&ev!=='scroll'&&ev!=='wheel'&&ev!=='touchmove'){const pg=e.target&&e.target.closest&&e.target.closest('.page');if(pg&&pg.dataset.route===tuse.tool&&e.target.closest('input,select,textarea,button,table,[role=button]')){tuse.used=true;tuSend()}}
+},{passive:true,capture:true}));
+
 /* ---- Tabs ---- */
 const pages=[...document.querySelectorAll('.page')],ROUTES=pages.map(p=>p.dataset.route);
 let curRoute=null;
@@ -2264,6 +2284,7 @@ function route(first){
   if(r==='planner'&&!plAllowed()){if(curRoute!=='home'){curRoute=null;r='home'}else return}
   if(r===curRoute)return;
   curRoute=r;
+  try{toolTrack(r)}catch(e){}
   pages.forEach(p=>p.hidden=p.dataset.route!==r);
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=document.querySelector('nav a[aria-current]');if(cur){const nv=cur.closest('nav');nv.scrollTo({left:cur.offsetLeft-(nv.clientWidth-cur.offsetWidth)/2,behavior:'smooth'})}

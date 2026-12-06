@@ -785,6 +785,24 @@ async function visitStats() {
   return data;
 }
 
+/* Tool use (Vinyl Decal Calculator, Planner): seconds spent on a tool, per open. Anonymous.
+   Sent with keepalive so it still arrives when the visitor closes the tab. Admin reads totals with toolStats(). */
+function toolPing(row) {
+  if (!row || !row.id || !isConfigured()) return;
+  const body = JSON.stringify({ p_id: row.id, p_tool: row.tool, p_visitor: String(row.visitor || '').slice(0, 40), p_device: row.device || '',
+    p_seconds: Math.max(0, Math.round(row.seconds || 0)), p_used: !!row.used, p_owner: !!row.owner });
+  try {
+    fetch(SB_URL + '/rest/v1/rpc/tool_ping', { method: 'POST', keepalive: true, body,
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } }).catch(() => {});
+  } catch (e) {}
+}
+async function toolStats() {
+  if (mode !== 'live') return null;
+  const { data, error } = await sb.rpc('tool_stats');
+  if (error) throw error;
+  return data;
+}
+
 /* Template views: one row each time a visitor opens a template. Totals power the "Popular" ribbons. */
 const memViews = {};
 async function viewTemplate(template_id, visitor, action) {
@@ -906,7 +924,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, toolPing, toolStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml
 };
 })();

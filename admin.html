@@ -388,6 +388,11 @@ textarea.field{min-height:90px;resize:vertical}
 .vdays{display:flex;gap:6px;padding:4px 4px 0}
 .vdays span{flex:1;text-align:center;font-size:11px;color:var(--muted);min-width:0}
 .vtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.tutabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tutabs [aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.tuper{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--soft);margin:0 0 12px}
+.tuper button{border:0;background:none;border-radius:999px;padding:6px 12px;font:700 14px Quicksand,Nunito,sans-serif;color:var(--muted);cursor:pointer}
+.tuper [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .vlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .vlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-weight:700;font-size:15px}
 .vlist li i{grid-column:1/-1;display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
@@ -832,6 +837,15 @@ textarea.field{min-height:90px;resize:vertical}
         <div><h3>📍 Cities &amp; provinces (30 days)</h3><ul class="vlist" id="vPlaces"></ul></div>
       </div>
       <p class="hint" style="margin:0" id="vLocNote">Location is an estimate from the visitor's internet connection. The country is almost always right. The city is often wrong on mobile data (Globe, Smart, DITO): many people show up as Manila or Quezon City even if they live in a province. It's more accurate on WiFi. Counted per visitor, and only for visits after Dec 5, 2026.</p>
+      <div class="dlbox" id="tuBox"><h3>🧮 Who uses your tools</h3>
+        <p class="hint" style="margin:0 0 10px">How many customers opened the <b>Vinyl Decal Calculator</b> and the <b>Planner</b>, and how long they stayed. Time only counts while the page is on their screen and they're active (it stops after 2 minutes of doing nothing). "Really used it" means they typed or tapped something in the tool. Your own devices are not counted.</p>
+        <div class="tutabs" role="group" aria-label="Pick a tool"><button type="button" class="btn ghost sm" data-tu="vinyl-decal" aria-pressed="true">Vinyl Decal Calculator</button><button type="button" class="btn ghost sm" data-tu="planner" aria-pressed="false">Planner</button></div>
+        <div class="tuper" role="group" aria-label="Pick a time"><button type="button" data-tup="today" aria-pressed="false">Today</button><button type="button" data-tup="week" aria-pressed="false">7 days</button><button type="button" data-tup="month" aria-pressed="true">30 days</button><button type="button" data-tup="all" aria-pressed="false">All time</button></div>
+        <div class="vcards" id="tuCards"></div>
+        <div><h3>People per day (last 14 days)</h3><div class="vchart" id="tuChart" role="img"></div></div>
+        <div><h3>Latest uses</h3><ul class="dfeed" id="tuFeed"></ul></div>
+        <p class="hint" style="margin:6px 0 0" id="tuMine"></p>
+      </div>
       <div class="dlbox"><h3>⬇️ What customers download (last 30 days)</h3>
         <p class="hint" style="margin:0 0 10px">Counted when a customer taps <b>Download</b> or <b>Buy now</b> on a template. Your own devices are not counted. (We can see the tap, not whether the file finished downloading from Canva or Drive.)</p>
         <div class="vcards" id="dCards"></div>
@@ -871,7 +885,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206steady"></script>
+<script src="printella-data.js?v=20261206tools"></script>
 <script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
@@ -1826,6 +1840,7 @@ async function loadVisits(){
     const list=(arr)=>{const tot=arr.reduce((a,b)=>a+b.n,0)||1;return arr.length?arr.map(x=>`<li><span>${esc(x.name)}</span><span>${x.n} · ${Math.round(x.n*100/tot)}%</span><i style="--w:${Math.round(x.n*100/tot)}%"></i></li>`).join(''):'<li class="hint">No visits yet.</li>'};
     $('vSources').innerHTML=list(st.sources);$('vDevices').innerHTML=list(st.devices);
     $('vCountries').innerHTML=list(st.countries||[]).replace('No visits yet.','No locations yet. New visits will show here.');$('vPlaces').innerHTML=list(st.places||[]).replace('No visits yet.','No locations yet. New visits will show here.');
+    try{tuData=await P.toolStats()}catch(e){console.warn(e);tuData=null}renderTools();
     try{const ds=await P.downloadStats();if(ds){
       const tn=id=>(data.templates.find(t=>t.id===id)||{}).name||'(deleted template)';
       const card2=(l,n,s)=>`<div class="vcard"><span>${l}</span><b>${n}</b><small>${s}</small></div>`;
@@ -1839,6 +1854,27 @@ async function loadVisits(){
   }catch(err){console.warn(err);$('vCards').innerHTML=`<p class="hint">${esc(errText(err))}</p>`}
   $('vRefresh').disabled=false;
 }
+/* ---- Who uses your tools (Vinyl Decal Calculator, Planner) ---- */
+let tuData=null,tuTool='vinyl-decal',tuPer='month';
+const tuDur=s=>{s=Math.round(Number(s)||0);if(s<60)return s+' sec';const m=Math.round(s/60);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' hr'+(r?' '+r+' min':'')};
+function renderTools(){
+  if(!tuData){$('tuCards').innerHTML='<p class="hint">Couldn\'t load tool use yet.</p>';return}
+  const t=tuData[tuTool]||{},p=(t.periods||{})[tuPer]||{};
+  const c=(l,b,sm)=>`<div class="vcard"><span>${l}</span><b>${b}</b><small>${sm}</small></div>`;
+  $('tuCards').innerHTML=c('Opened it',p.people||0,`people · ${p.opens||0} time${p.opens===1?'':'s'}`)
+    +c('Really used it',p.usedPeople||0,`people · ${p.used||0} time${p.used===1?'':'s'}`)
+    +c('Average time',tuDur(p.avg),`per use · middle ${tuDur(p.median)}`)
+    +c('Total time',tuDur(p.seconds),`longest ${tuDur(p.longest)}`);
+  const days=t.days||[],max=Math.max(1,...days.map(d=>d.people));
+  const lbl=d=>new Date(String(d).slice(0,10)+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+  $('tuChart').innerHTML=days.map(d=>`<div class="vbar" title="${lbl(d.d)}: ${d.people} people, ${tuDur(d.seconds)} in total"><b>${d.people||''}</b><i style="height:${Math.round(d.people/max*100)}%"></i></div>`).join('');
+  $('tuChart').setAttribute('aria-label','People per day: '+days.map(d=>`${lbl(d.d)} ${d.people}`).join(', '));
+  const ago=x=>{const m=Math.round((Date.now()-Date.parse(x))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':new Date(x).toLocaleDateString('en-PH',{month:'short',day:'numeric'})};
+  $('tuFeed').innerHTML=(t.recent||[]).length?t.recent.map(r=>`<li><span class="ic" aria-hidden="true">${r.used?'✍️':'👀'}</span><span><b>${tuDur(r.seconds)}</b> · ${r.used?'Used it':'Only looked'}<br><span class="hint" style="margin:0">${esc(r.device||'')}${r.place?' · 📍 '+esc(r.place):''}</span></span><small>${esc(ago(r.at))}</small></li>`).join(''):'<li class="hint">No one yet. Uses show here as customers open the tool.</li>';
+  $('tuMine').textContent=`Your own devices opened it ${t.mine||0} time${t.mine===1?'':'s'} (not counted above).`;
+}
+document.querySelectorAll('[data-tu]').forEach(b=>b.addEventListener('click',()=>{tuTool=b.dataset.tu;document.querySelectorAll('[data-tu]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderTools()}));
+document.querySelectorAll('[data-tup]').forEach(b=>b.addEventListener('click',()=>{tuPer=b.dataset.tup;document.querySelectorAll('[data-tup]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderTools()}));
 $('vRefresh').addEventListener('click',loadVisits);
 /* This device: is it marked as the owner's? (same flag the website reads) */
 const myVid=()=>{try{return localStorage.getItem('printella-vid')||''}catch(e){return ''}};

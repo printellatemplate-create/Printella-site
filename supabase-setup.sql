@@ -814,3 +814,111 @@ grant execute on function public.place_order(text,text,text,text,text,text,jsonb
 alter table public.template_files
   add column if not exists set_link2 text not null default '' check (char_length(set_link2) <= 1000),
   add column if not exists item_links2 jsonb not null default '{}'::jsonb check (jsonb_typeof(item_links2) = 'object');
+
+-- Tool use tracking (Vinyl Decal Calculator, Planner). Applied as migration "tool_uses".
+-- Tool use (Vinyl Decal Calculator, Planner): one anonymous row each time a visitor opens a tool.
+-- Holds a random browser id, phone/tablet/computer, seconds spent on the tool (only while the tab is in view)
+-- and whether they actually typed or tapped something. Nobody reads the table directly: visitors write
+-- through tool_ping(), the admin reads totals through tool_stats().
+create table if not exists public.tool_uses (
+  id uuid primary key,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  tool text not null check (tool in ('vinyl-decal','planner')),
+  visitor text not null default '' check (char_length(visitor) <= 40),
+  device text not null default '' check (char_length(device) <= 20),
+  seconds integer not null default 0 check (seconds between 0 and 21600),
+  used boolean not null default false,
+  is_owner boolean not null default false
+);
+create index if not exists tool_uses_created_idx on public.tool_uses (created_at);
+alter table public.tool_uses enable row level security;
+drop policy if exists "admin manages tool uses" on public.tool_uses;
+create policy "admin manages tool uses" on public.tool_uses for all to authenticated
+  using ((select private.is_admin())) with check ((select private.is_admin()));
+
+-- Called by the website every 20 s while a tool is open, and when the visitor leaves it.
+-- Seconds can only grow, never past the real time since the row was made (+1 min), and only the
+-- same browser can update its own row within 12 hours.
+create or replace function public.tool_ping(p_id uuid, p_tool text, p_visitor text, p_device text, p_seconds integer, p_used boolean, p_owner boolean)
+returns void
+language plpgsql
+security definer
+set search_path to ''
+as $$
+begin
+  if p_id is null or p_tool not in ('vinyl-decal','planner') then return; end if;
+  insert into public.tool_uses as t (id, tool, visitor, device, seconds, used, is_owner)
+  values (p_id, p_tool, left(coalesce(p_visitor,''), 40), left(coalesce(p_device,''), 20),
+          least(greatest(coalesce(p_seconds,0), 0), 60), coalesce(p_used,false), coalesce(p_owner,false))
+  on conflict (id) do update
+    set seconds = greatest(t.seconds, least(greatest(coalesce(p_seconds,0),0), 21600,
+                    floor(extract(epoch from now() - t.created_at))::int + 60)),
+        used = t.used or coalesce(p_used,false),
+        updated_at = now()
+    where t.visitor = left(coalesce(p_visitor,''), 40) and t.created_at > now() - interval '12 hours';
+end $$;
+revoke all on function public.tool_ping(uuid, text, text, text, integer, boolean, boolean) from public;
+grant execute on function public.tool_ping(uuid, text, text, text, integer, boolean, boolean) to anon, authenticated;
+
+-- Admin only: per tool, customers only (owner devices left out).
+create or replace function public.tool_stats()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $$
+declare r jsonb;
+begin
+  if not (select private.is_admin()) then raise exception 'not allowed'; end if;
+  with tu as (
+    select * from public.tool_uses
+    where not is_owner and visitor not in (select visitor from public.visits where is_owner)
+  ),
+  per as (
+    select tool, p, jsonb_build_object(
+      'opens', count(*),
+      'people', count(distinct visitor),
+      'used', count(*) filter (where used),
+      'usedPeople', count(distinct visitor) filter (where used),
+      'seconds', coalesce(sum(seconds),0),
+      'avg', coalesce(round(avg(seconds) filter (where used)),0),
+      'median', coalesce(percentile_cont(0.5) within group (order by seconds) filter (where used),0)::int,
+      'longest', coalesce(max(seconds),0)
+    ) as j
+    from tu
+    cross join lateral (values
+      ('today', (created_at at time zone 'Asia/Manila')::date = (now() at time zone 'Asia/Manila')::date),
+      ('week', created_at > now() - interval '7 days'),
+      ('month', created_at > now() - interval '30 days'),
+      ('all', true)) v(p, ok)
+    where ok
+    group by tool, p
+  )
+  select jsonb_object_agg(tool, x) into r from (
+    select tl.tool, jsonb_build_object(
+      'periods', coalesce((select jsonb_object_agg(p, j) from per where per.tool = tl.tool), '{}'::jsonb),
+      'days', (select coalesce(jsonb_agg(jsonb_build_object('d', d, 'people', n, 'seconds', s) order by d), '[]'::jsonb) from (
+         select g.d::date d,
+                (select count(distinct visitor) from tu where tu.tool = tl.tool and (tu.created_at at time zone 'Asia/Manila')::date = g.d::date) n,
+                (select coalesce(sum(seconds),0) from tu where tu.tool = tl.tool and (tu.created_at at time zone 'Asia/Manila')::date = g.d::date) s
+         from generate_series((now() at time zone 'Asia/Manila')::date - 13, (now() at time zone 'Asia/Manila')::date, interval '1 day') g(d)) dd),
+      'recent', (select coalesce(jsonb_agg(y order by y->>'at' desc), '[]'::jsonb) from (
+         select jsonb_build_object('at', t.created_at, 'seconds', t.seconds, 'used', t.used,
+                'device', coalesce(nullif(t.device,''), v.device, ''),
+                'place', concat_ws(', ', nullif(v.city,''), nullif(v.region,''), case when v.country <> 'Philippines' then nullif(v.country,'') end)) y
+         from tu t
+         left join lateral (select city, region, country, device from public.visits vv
+                            where vv.visitor = t.visitor and not vv.is_owner order by vv.created_at desc limit 1) v on true
+         where t.tool = tl.tool
+         order by t.created_at desc limit 25) s),
+      'mine', (select count(*) from public.tool_uses m where m.tool = tl.tool
+               and (m.is_owner or m.visitor in (select visitor from public.visits where is_owner)))
+    ) x
+    from (values ('vinyl-decal'), ('planner')) tl(tool)
+  ) z;
+  return r;
+end $$;
+revoke all on function public.tool_stats() from public;
+grant execute on function public.tool_stats() to authenticated;

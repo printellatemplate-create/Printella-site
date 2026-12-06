@@ -122,5 +122,11 @@ Facebook links, payment accounts and QR codes.
 - **Admin → 🛠️ Updating notice** (`settings.data.maintenance` = {on, full, title, text}): a notice bar at the top of the website. With "Full page", people who OPEN the site while it's on get a Google-style "503. We're updating the website" page; people already on the site, the owner's devices and planner users never get it. Turning it off removes the full page by itself.
 - **How to update safely:** (1) for big changes, turn on the Updating notice first; (2) database changes should only add things (add columns/functions; drop and re-create a policy in the same migration); (3) whenever `printella-data.js` changes, bump `?v=` in BOTH `index.html` and `admin.html` so no one gets an old copy with the new page; (4) turn the notice off when done.
 
+## Tool use in Visitors (added 2026-12-06)
+- Opening the **Vinyl Decal Calculator** or the **Planner** saves one anonymous row in `tool_uses` (random browser id, Phone/Tablet/Computer, seconds, `used`, `is_owner`). Nobody reads the table directly: the website calls `tool_ping(...)` (security definer; seconds only grow, never past the real time since the row was made + 1 min; only the same browser can update its row, within 12 hours) and the admin reads `tool_stats()` (admin only).
+- Time only counts while the tab is in view and the visitor did something in the last 2 minutes. `used` = they typed or tapped inside the tool. Code: `toolTrack()` near the router in `index.html`, `toolPing()` (fetch with keepalive, so it arrives when the tab closes) in `printella-data.js`.
+- Admin → Visitors → "🧮 Who uses your tools": pick the tool and Today / 7 days / 30 days / All time; opened, really used, average and middle time, total and longest time, people per day (14 days), latest 25 uses with device and place. Owner devices are left out and shown as a count.
+- On request, this is not mentioned on the Terms & privacy page. To track another page, add its route to `TOOL_ROUTES` in `index.html` and to the `tool in (...)` check in `tool_uses` and `tool_ping`.
+
 ## Still to do
 - Nothing required. Optional: leaked password protection (needs a paid Supabase plan).
