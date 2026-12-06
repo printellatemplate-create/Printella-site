@@ -766,6 +766,10 @@ textarea.field{min-height:90px;resize:vertical}
       <div><label class="lbl" for="sPageLink">Facebook page link</label><input class="field" id="sPageLink" type="url" placeholder="https://www.facebook.com/printellaprints"></div>
       <h3>Payment accounts</h3>
       <div class="paygrid" id="payGrid"></div>
+      <div class="xbox"><h3>Dollar prices (for Wise)</h3><p class="hint" style="margin:0">Dollar prices are worked out from your peso prices with this rate, rounded up to the cent. A template with its own dollar price keeps it.</p>
+        <div class="row" style="align-items:end"><div style="flex:1 1 160px"><label class="lbl" for="rRate">₱ for 1 US dollar</label><input class="field" id="rRate" type="number" min="20" max="200" step="0.01" inputmode="decimal"></div><button class="btn ghost sm" type="button" id="rFetch">Get today's rate</button></div>
+        <label class="chk"><input type="checkbox" id="rAuto"> Update the rate by itself when I open the admin panel (at most twice a day)</label>
+        <p class="hint" id="rInfo" style="margin:0"></p></div>
       <div><button class="btn" type="submit">Save changes</button></div>
     </form>
   </section>
@@ -850,8 +854,8 @@ const FIELDS={
     {k:'fmt',label:'Format / details',type:'text',ph:'Canva · 5×7 in'},
     {k:'price',label:'Price in pesos',type:'number',hint:'Type 0 for a free template.'},
     {k:'sale_price',label:'Sale price (optional)',type:'optnum',ph:'Leave empty for no sale',hint:'Lower than the price, like 99. The website shows the old price crossed out and a "₱50 off" tag. Empty the box to end the sale.'},
-    {k:'price_usd',label:'Price in US dollars (for Wise)',type:'usd',ph:'Like 5.99',hint:'Paid templates only. Leave empty if you only sell in pesos: Wise buyers will not be able to check out this template.'},
-    {k:'sale_usd',label:'Sale price in US dollars (optional)',type:'usd',ph:'Leave empty for no sale'},
+    {k:'price_usd',label:'Price in US dollars (optional)',type:'usd',ph:'Automatic',hint:'Leave empty and the dollar price is worked out from the peso price by itself (rate in Home, payment &amp; links). Type a price only if you want your own.'},
+    {k:'sale_usd',label:'Sale price in US dollars (optional)',type:'usd',ph:'Automatic'},
     {k:'link',label:'Template link (whole template or whole set)',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: kept private and emailed to the buyer only when you approve their order.'},
     {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. The link above fills in by itself.'},
     {k:'image',label:'Preview image',type:'image'},
@@ -1009,7 +1013,7 @@ async function saveItem(col){
   }
   if(col==='photos'&&!out.image){err.textContent='Please choose a photo.';return}
   if(col==='templates'&&out.sale_price!==null&&out.sale_price!==undefined&&!(out.sale_price>0&&out.sale_price<out.price)){err.textContent='The sale price must be more than 0 and lower than the normal price. Leave it empty for no sale.';$('templates-sale_price').focus();return}
-  if(col==='templates'&&out.sale_usd!=null&&!(out.price_usd>0&&out.sale_usd<out.price_usd)){err.textContent='The dollar sale price must be lower than the dollar price. Leave it empty for no sale.';$('templates-sale_usd').focus();return}
+  if(col==='templates'&&out.sale_usd!=null&&!(out.sale_price>0&&out.sale_usd<(out.price_usd||P.toUsd(out.price,SET)))){err.textContent='A dollar sale price needs a peso sale price too, and must be lower than the dollar price. Leave it empty for automatic.';$('templates-sale_usd').focus();return}
   if(col==='templates'){const x=TX.collect(out,err);if(!x)return;var tplFiles=x}
   if(col==='orders'||col==='reviews')out.name=String(out.name||'').replace(/^@+/,'').replace(/\s+/g,'');
   if(col==='reviews'){out.stars=Number(out.stars)||5;if(!out.template_id){err.textContent='Please pick the template.';$('reviews-template_id').focus();return}}
@@ -1056,7 +1060,7 @@ window.TX=(()=>{
   function renderGal(){$('txGalList').innerHTML=gal.map((u,i)=>`<figure>${i===0?'<span class="cov">1st</span>':''}<img src="${esc(safeImg(u))}" alt="Sample ${i+1}"><figcaption><button type="button" data-g="l" data-i="${i}" aria-label="Move left">‹</button><button type="button" data-g="x" data-i="${i}" aria-label="Remove picture ${i+1}">×</button><button type="button" data-g="r" data-i="${i}" aria-label="Move right">›</button></figcaption></figure>`).join('')||'<p class="hint" style="margin:0">No sample pictures yet.</p>'}
   function renderItems(){
     $('txItems').hidden=!$('txSell').checked;
-    $('txItems').innerHTML=items.map((it,i)=>`<div class="tit" data-i="${i}"><div class="r"><div><label class="lbl" for="ti${i}n">Item ${i+1} name</label><input class="field" id="ti${i}n" data-k="name" maxlength="80" value="${esc(it.name)}" placeholder="RSVP card"></div><div><label class="lbl" for="ti${i}p">₱ price</label><input class="field" id="ti${i}p" data-k="price" type="number" min="0" step="1" inputmode="numeric" value="${esc(money(it.price))}"></div><div><label class="lbl" for="ti${i}d">$ price</label><input class="field" id="ti${i}d" data-k="usd" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(money(it.usd))}"></div></div>
+    $('txItems').innerHTML=items.map((it,i)=>`<div class="tit" data-i="${i}"><div class="r"><div><label class="lbl" for="ti${i}n">Item ${i+1} name</label><input class="field" id="ti${i}n" data-k="name" maxlength="80" value="${esc(it.name)}" placeholder="RSVP card"></div><div><label class="lbl" for="ti${i}p">₱ price</label><input class="field" id="ti${i}p" data-k="price" type="number" min="0" step="1" inputmode="numeric" value="${esc(money(it.price))}"></div><div><label class="lbl" for="ti${i}d">$ price</label><input class="field" id="ti${i}d" data-k="usd" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(money(it.usd))}" placeholder="${Number(it.price)>0?'$'+P.toUsd(it.price,SET).toFixed(2)+' auto':'Auto'}"></div></div>
       <div><label class="lbl" for="ti${i}l">File link (private)</label><input class="field" id="ti${i}l" data-k="link" value="${esc(it.link)}" placeholder="https://www.canva.com/design/…"></div>
       <div class="r2"><span class="pv">${it.image?`<img src="${esc(safeImg(it.image))}" alt="">`:'No pic'}</span><label class="btn ghost sm" for="ti${i}f">Upload file</label><input class="sr" type="file" id="ti${i}f" data-f="file" aria-label="Upload file for item ${i+1}"><label class="btn ghost sm" for="ti${i}g">Picture</label><input class="sr" type="file" accept="image/*" id="ti${i}g" data-f="pic" aria-label="Picture for item ${i+1}">${it.image?'<button class="btn ghost sm" type="button" data-ia="pix">No picture</button>':''}<button class="mv" type="button" data-ia="u" aria-label="Move up">↑</button><button class="mv" type="button" data-ia="d" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-ia="x">Remove</button></div><p class="hint" style="margin:0">${it.link.startsWith('paid-files:')?'File uploaded ✓':''}</p></div>`).join('');
   }
@@ -1153,7 +1157,7 @@ function renderList(col){
   $(`l-${col}`).innerHTML=list.length?list.map(x=>{
     const img=safeImg(x.image);
     const meta=col==='templates'
-      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${x.price_usd>0?`<span class="pill paid">$${esc(x.price_usd)}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${Number(x.price)>0?`<span class="pill paid">$${esc((x.price_usd>0?Number(x.price_usd):P.toUsd(x.price,SET)).toFixed(2))}${x.price_usd>0?'':' auto'}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
       :`${x.show_for===false&&x.note?'<span class="pill hid">Perfect for: off</span>':''}${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
@@ -1225,6 +1229,10 @@ $('contentReset').addEventListener('click',()=>{fillContent(DEFAULT_CONTENT);con
 /* ---- Settings ---- */
 let payQr=['','','',''];
 const PMN=[0,1,2,3];
+let SET=DEFAULT_SETTINGS,rateTried=false;
+function fillRate(s){const r=s.usdRate||{};$('rRate').value=r.rate||58;$('rAuto').checked=r.auto!==false;$('rInfo').textContent=r.at?`Last updated ${new Date(r.at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Example: ₱100 = $${P.toUsd(100,s).toFixed(2)}`:`Example: ₱100 = $${P.toUsd(100,s).toFixed(2)}`;
+  if(!rateTried&&getMode()==='live'&&r.auto!==false&&(!r.at||Date.now()-Date.parse(r.at)>12*3600e3)){rateTried=true;P.fetchUsdRate().then(v=>saveSettings({usdRate:{rate:v,auto:true,at:new Date().toISOString()}})).catch(e=>console.warn(e))}}
+$('rFetch').addEventListener('click',async e=>{e.target.disabled=true;try{const v=await P.fetchUsdRate();$('rRate').value=v;toast(`Today: ₱${v} = $1. Tap Save changes to use it.`)}catch(err){toast(err.message)}e.target.disabled=false});
 function buildPay(s){
   const pm=PMN.map(i=>s.payMethods[i]||DEFAULT_SETTINGS.payMethods[i]);
   payQr=pm.map(m=>m.qr||'');
@@ -1276,8 +1284,11 @@ $('setForm').addEventListener('submit',async e=>{
     const qrs=await Promise.all(payQr.map(q=>toStored(q,'qr')));payQr=qrs;
     const payMethods=PMN.map(i=>({name:$(`pm${i}n`).value.trim()||DEFAULT_SETTINGS.payMethods[i].name,acctName:$(`pm${i}a`).value.trim(),number:$(`pm${i}u`).value.trim(),qr:qrs[i]||'',currency:$(`pm${i}c`).value,off:$(`pm${i}h`).checked}));
     if(new Set(payMethods.map(m=>m.name.toLowerCase())).size<payMethods.length){toast('Each payment account needs a different name.');btn.disabled=false;return}
+    const rate=Math.round(Number($('rRate').value)*100)/100;
+    if(!(rate>20&&rate<200)){toast('Type the rate: how many pesos for 1 US dollar, like 58.50.');$('rRate').focus();btn.disabled=false;return}
+    const old=SET.usdRate||{},usdRate={rate,auto:$('rAuto').checked,at:rate===Number(old.rate)?(old.at||''):new Date().toISOString()};
     const announce={title:$('aTitle').value.trim(),text:$('aText').value.trim(),btnText:$('aBtn').value.trim(),btnLink:sel==='custom'?custom:sel};
-    await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods});
+    await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods,usdRate});
     toast(getMode()==='live'?'Saved! Your website is updated.':'Saved for this preview only (demo mode).');
   }catch(err){console.warn(err);toast(errText(err))}
   btn.disabled=false;
@@ -2018,7 +2029,7 @@ function startDash(){
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
-  $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
+  $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';SET=s;buildPay(s);fillRate(s);renderList('templates');
   $('pfAll').checked=s.perfectForShow!==false;$('pfAllState').textContent=$('pfAll').checked?'On':'Off';
   fcats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),icon:catIconKey(c),image:c.image||''}));renderFcats();
   fillExtras(s);

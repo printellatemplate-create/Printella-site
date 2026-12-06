@@ -671,7 +671,7 @@ revoke all on function public.planner_receipts_list(text), public.planner_receip
 grant execute on function public.planner_receipts_list(text), public.planner_receipt_save(text, jsonb), public.planner_receipt_delete(text, uuid) to anon, authenticated;
 
 -- ===== Template sets, cart orders, Wise (added 2026-12-07) =====
--- templates: price_usd / sale_usd (for payment methods in US dollars, like Wise), gallery (extra sample
+-- templates: price_usd / sale_usd (own dollar prices; empty = peso price converted with settings.usdRate.rate), gallery (extra sample
 -- pictures, the cover is templates.image), items ([{id,name,price,usd,image}]) and sell_items (sell items one by one).
 alter table public.templates add column if not exists price_usd numeric(8,2) check (price_usd is null or price_usd >= 0);
 alter table public.templates add column if not exists sale_usd numeric(8,2) check (sale_usd is null or sale_usd >= 0);
@@ -749,7 +749,7 @@ as $$
 declare
   v_cur text; c jsonb; t public.templates%rowtype; it jsonb;
   v_items jsonb := '[]'::jsonb; v_total numeric := 0; v_price numeric; v_label text; v_names text[] := '{}';
-  v_id uuid; v_seen text[] := '{}'; v_key text; v_tid uuid;
+  v_id uuid; v_seen text[] := '{}'; v_key text; v_tid uuid; v_rate numeric; v_base numeric; v_sale numeric;
 begin
   p_name := trim(coalesce(p_name,'')); p_email := lower(trim(coalesce(p_email,'')));
   p_reference := trim(coalesce(p_reference,'')); p_receipt := trim(coalesce(p_receipt,'')); p_promo := trim(coalesce(p_promo,''));
@@ -761,6 +761,9 @@ begin
   if jsonb_typeof(p_cart) is distinct from 'array' or jsonb_array_length(p_cart) < 1 or jsonb_array_length(p_cart) > 40 then raise exception 'Your cart is empty.'; end if;
   v_cur := private.order_currency(p_method);
   if v_cur is null then raise exception 'Please choose how you paid.'; end if;
+  select case when (s.data->'usdRate'->>'rate') ~ '^[0-9]+(\.[0-9]+)?$' and (s.data->'usdRate'->>'rate')::numeric > 1 then (s.data->'usdRate'->>'rate')::numeric else 58 end
+    into v_rate from public.settings s where s.id = 'site';
+  v_rate := coalesce(v_rate, 58);
   if (select count(*) from public.orders o where o.source = 'web' and o.email = p_email and o.created_at > now() - interval '1 hour') >= 5 then
     raise exception 'Too many orders from this email. Please wait a little or message us.';
   end if;
@@ -774,7 +777,10 @@ begin
     if not found then raise exception 'A template in your cart is no longer available.'; end if;
     if coalesce(c->>'i','') = '' then
       if v_cur = 'USD' then
-        v_price := case when t.sale_usd > 0 and t.sale_usd < coalesce(t.price_usd,0) then t.sale_usd else t.price_usd end;
+        -- a set dollar price wins; otherwise the peso price is converted (rounded up to the cent)
+        v_base := case when t.price_usd > 0 then t.price_usd else ceil(t.price / v_rate * 100) / 100 end;
+        v_sale := case when t.sale_usd > 0 then t.sale_usd when t.sale_price > 0 and t.sale_price < t.price then ceil(t.sale_price / v_rate * 100) / 100 end;
+        v_price := case when v_sale > 0 and v_sale < v_base then v_sale else v_base end;
       else
         v_price := case when t.sale_price > 0 and t.sale_price < t.price then t.sale_price else t.price end;
       end if;
@@ -784,7 +790,8 @@ begin
       it := null;
       select x into it from jsonb_array_elements(t.items) x where x->>'id' = c->>'i' limit 1;
       if it is null then raise exception 'An item in your cart is no longer available.'; end if;
-      v_price := case when v_cur = 'USD' then nullif(it->>'usd','')::numeric else nullif(it->>'price','')::numeric end;
+      v_price := nullif(it->>'price','')::numeric;
+      if v_cur = 'USD' then v_price := coalesce(nullif(nullif(it->>'usd','')::numeric, 0), ceil(v_price / v_rate * 100) / 100); end if;
       v_label := t.name || ': ' || coalesce(it->>'name','item');
     end if;
     if v_price is null or v_price <= 0 then

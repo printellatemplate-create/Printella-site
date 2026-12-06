@@ -277,6 +277,7 @@ const DEFAULT_SETTINGS = {
     { name: 'MariBank', acctName: 'Your MariBank Name', number: 'XXXX XXXX XXXX', qr: '' },
     { name: 'Wise', acctName: '', number: '', qr: '', currency: 'USD', off: true }
   ],
+  usdRate: { rate: 58, auto: true, at: '' },
   perfectForShow: true,
   findCats: FIND_CATEGORIES.map(name => ({ name, icon: guessCatIcon(name), image: '' })),
   content: DEFAULT_CONTENT
@@ -438,6 +439,7 @@ function mergeSettings(s) {
   return {
     ...DEFAULT_SETTINGS, ...s,
     announce: { ...DEFAULT_SETTINGS.announce, ...(s.announce || {}) },
+    usdRate: { ...DEFAULT_SETTINGS.usdRate, ...(s.usdRate || {}) },
     banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) },
     categories: (Array.isArray(s.categories) && s.categories.length) ? s.categories : DEFAULT_SETTINGS.categories,
     greeting: { ...DEFAULT_SETTINGS.greeting, ...(s.greeting || {}), holidays: (s.greeting && Array.isArray(s.greeting.holidays)) ? s.greeting.holidays : DEFAULT_SETTINGS.greeting.holidays },
@@ -760,6 +762,22 @@ async function receiptUrl(path) {
   return data.signedUrl;
 }
 async function removeReceipt(path) { if (mode === 'live' && path) { const { error } = await sb.storage.from('receipts').remove([path]); if (error) throw error; } }
+/* Dollar prices: a set dollar price wins; otherwise the peso price is converted with settings.usdRate
+   (rounded up to the cent). The database (place_order) uses the same rule. */
+const usdRateOf = s => { const r = Number(((s || {}).usdRate || {}).rate); return r > 1 ? r : 58; };
+const toUsd = (php, s) => { php = Number(php) || 0; return php > 0 ? Math.ceil(Math.round(php / usdRateOf(s) * 1e8) / 1e6) / 100 : 0; /* rounding guard: same result as the database */ };
+/* Admin: today's rate (1 US dollar in pesos) from free public sources. */
+async function fetchUsdRate() {
+  const srcs = [
+    ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', j => j.usd.php],
+    ['https://latest.currency-api.pages.dev/v1/currencies/usd.json', j => j.usd.php],
+    ['https://open.er-api.com/v6/latest/USD', j => j.rates.PHP]
+  ];
+  for (const [u, get] of srcs) {
+    try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue; const v = Number(get(await r.json())); if (v > 20 && v < 200) return Math.round(v * 100) / 100; } catch (e) {}
+  }
+  throw new Error("Couldn't get today's rate. Check your internet, or type the rate yourself.");
+}
 /* Admin: upload a paid template file to the private bucket. Saved as "paid-files:<path>". */
 async function uploadPaid(file) {
   if (mode !== 'live') throw new Error('Uploading files works once your site is connected to Supabase.');
@@ -819,7 +837,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, saveSettings, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml
 };
 })();

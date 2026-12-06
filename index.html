@@ -2248,7 +2248,8 @@ const method=()=>PMS()[mIdx]||PMS()[0]||{name:'',acctName:'',number:''};
 const isUsd=()=>method().currency==='USD';
 const isSet=t=>isPaid(t)&&!!t.sell_items&&Array.isArray(t.items)&&t.items.length>0;
 const pics=t=>[safeImg(t.image),...(Array.isArray(t.gallery)?t.gallery:[]).map(safeImg)].filter(Boolean);
-const usdOf=t=>{const p=Number(t.price_usd)||0,sv=Number(t.sale_usd)||0;return sv>0&&sv<p?sv:p};
+const usdOf=t=>{const p=Number(t.price_usd)>0?Number(t.price_usd):Printella.toUsd(t.price,settings),sv=Number(t.sale_usd)>0?Number(t.sale_usd):onSale(t)?Printella.toUsd(t.sale_price,settings):0;return sv>0&&sv<p?sv:p};
+const itemUsd=it=>Number(it.usd)>0?Number(it.usd):Printella.toUsd(it.price,settings);
 const fmtM=(n,usd)=>usd?'$'+Number(n).toFixed(2):CURRENCY+Number(n).toLocaleString('en-PH');
 function slidesHTML(t,list,big){
   return `<div class="slides" data-slides tabindex="${big?0:-1}" aria-label="${esc(t.name)} pictures, ${list.length} slides"${big?'':` data-open="${esc(t.id)}"`}>${list.map((u,i)=>`<img src="${esc(u)}" alt="${big?esc(t.name)+', picture '+(i+1)+' of '+list.length:''}" loading="lazy" draggable="false">`).join('')}</div><button type="button" class="sarr l" data-sl="-1" aria-label="Previous picture"${big?'':' tabindex="-1"'}>‹</button><button type="button" class="sarr r" data-sl="1" aria-label="Next picture"${big?'':' tabindex="-1"'}>›</button><span class="sdots" aria-hidden="true">${list.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span>`;
@@ -2269,7 +2270,7 @@ function cartLine(x){
   const t=TEMPLATES.find(y=>y.id===x.t);if(!t||!isPaid(t))return null;
   if(!x.i)return {name:t.name+(isSet(t)?' (whole set)':''),php:priceOf(t),usd:usdOf(t)};
   const it=(t.items||[]).find(y=>y.id===x.i);if(!it||!t.sell_items)return null;
-  return {name:t.name+': '+it.name,php:Number(it.price)||0,usd:Number(it.usd)||0};
+  return {name:t.name+': '+it.name,php:Number(it.price)||0,usd:itemUsd(it)};
 }
 function addToCart(t,i){
   if(inCart(t.id,i))return;
@@ -2289,7 +2290,7 @@ function renderProd(){
   const heart='<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>';
   if(!isPaid(t)){$('prodList').innerHTML=`<li class="whole"><span class="pi">${heart}</span><div><h3>${esc(t.name)}</h3><p>Free download</p></div><a class="addb" href="${esc(safeUrl(t.link))}" data-view="${esc(t.id)}" target="_blank" rel="noopener">Download</a></li>`;$('prodSave').hidden=true;$('prodCart').hidden=true;return}
   const rows=[`<li class="whole"><span class="pi">${safeImg(t.image)?`<img src="${esc(safeImg(t.image))}" alt="">`:heart}</span><div><h3>${isSet(t)?'Whole set':esc(t.name)}</h3><p>${isSet(t)?`All ${t.items.length} items`:esc(t.fmt||'Digital template')}</p><span class="price">${both(priceOf(t),usdOf(t))}</span></div><button type="button" class="addb" data-add="" aria-pressed="${inCart(t.id,'')}">${inCart(t.id,'')?'✓ In cart':'Add to cart'}</button></li>`];
-  if(isSet(t))for(const it of t.items){const on=inCart(t.id,it.id),setOn=inCart(t.id,'');rows.push(`<li><span class="pi">${safeImg(it.image)?`<img src="${esc(safeImg(it.image))}" alt="">`:heart}</span><div><h3>${esc(it.name)}</h3><span class="price">${both(Number(it.price)||0,Number(it.usd)||0)}</span></div><button type="button" class="addb" data-add="${esc(it.id)}" aria-pressed="${on}"${setOn?' disabled title="Included in the whole set"':''}>${setOn?'In the set':on?'✓ In cart':'Add'}</button></li>`)}
+  if(isSet(t))for(const it of t.items){const on=inCart(t.id,it.id),setOn=inCart(t.id,'');rows.push(`<li><span class="pi">${safeImg(it.image)?`<img src="${esc(safeImg(it.image))}" alt="">`:heart}</span><div><h3>${esc(it.name)}</h3><span class="price">${both(Number(it.price)||0,itemUsd(it))}</span></div><button type="button" class="addb" data-add="${esc(it.id)}" aria-pressed="${on}"${setOn?' disabled title="Included in the whole set"':''}>${setOn?'In the set':on?'✓ In cart':'Add'}</button></li>`)}
   $('prodList').innerHTML=rows.join('');
   if(isSet(t)){const sum=t.items.reduce((a,x)=>a+(Number(x.price)||0),0),save=sum-priceOf(t);$('prodSave').hidden=!(save>0);$('prodSave').textContent=`Save ${fmtM(save,false)} when you get the whole set!`}else $('prodSave').hidden=true;
   $('prodCart').hidden=!CART.length;
