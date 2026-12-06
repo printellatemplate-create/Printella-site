@@ -1572,6 +1572,7 @@ textarea.pf{min-height:96px;resize:vertical}
 .plcalx{padding:12px;border-radius:16px;background:var(--soft)}
 .plcalh{margin:0 0 8px;font-weight:800;font-size:14px}
 .plcalx .off{opacity:.5}
+#plCalOpts{margin-top:10px}
 .plcalm{min-height:1em;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
 .plrcpt{margin-top:18px;padding:18px 16px}
 .plrcpt h3{margin:0 0 4px;font-size:20px}
@@ -1725,8 +1726,11 @@ textarea.pf{min-height:96px;resize:vertical}
         <button type="button" class="btn ghost pldel" id="plDel" hidden>Delete</button>
       </div>
       <div class="plcalx">
-        <p class="plcalh">📅 Save it to your calendar (with a reminder)</p>
-        <div class="placts"><a class="btn ghost plsm" id="plGcal" href="#" target="_blank" rel="noopener">Google Calendar</a><button type="button" class="btn ghost plsm" id="plIcs">iPhone / other calendar</button></div>
+        <button type="button" class="btn ghost plsm" id="plCalBtn" aria-expanded="false" aria-controls="plCalOpts">📅 Save to calendar</button>
+        <div id="plCalOpts" hidden>
+          <p class="plcalh">Pick your calendar (it comes with a reminder):</p>
+          <div class="placts" id="plCalList"><button type="button" class="btn ghost plsm" id="plIcs">Apple Calendar</button><a class="btn ghost plsm" id="plGcal" href="#" target="_blank" rel="noopener">Google Calendar</a></div>
+        </div>
         <p class="plcalm" id="plCalMsg" role="status"></p>
       </div>
     </form>
@@ -2924,7 +2928,7 @@ function plOpenEd(it,day){
   $('plDay').value=it?it.day||'':(day||plSel||plToday());$('plDue').value=it?it.due||'':'';$('plSt').value=it?it.status||'todo':'todo';
   $('plPrice').value=it?it.price||'':'';$('plPaid').checked=!!(it&&it.paid);$('plNotes').value=it?it.notes||'':'';
   const col=(it&&it.color)||PL_COLORS[0];document.querySelectorAll('[name=plc]').forEach(r=>r.checked=r.value===col);
-  $('plDel').hidden=!it;$('plCalMsg').textContent='';plEdSync();$('plDel').classList.remove('armed');$('plDel').textContent='Delete';
+  $('plDel').hidden=!it;$('plCalMsg').textContent='';$('plCalOpts').hidden=true;$('plCalBtn').setAttribute('aria-expanded','false');plEdSync();$('plDel').classList.remove('armed');$('plDel').textContent='Delete';
   if(plDlg.showModal)plDlg.showModal();else plDlg.setAttribute('open','');$('plT').focus();
 }
 function plClose(){if(plDlg.close)plDlg.close();else plDlg.removeAttribute('open')}
@@ -3034,18 +3038,18 @@ function plEdSync(){const it=plFormItem();
 $('plGcal').addEventListener('click',e=>{const it=plFormItem();if(!it.title||!it.day){e.preventDefault();$('plCalMsg').textContent='Type the plan and pick a day first.'}});
 const plInApp=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
 const plIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* "Save to calendar" is an option: it shows Apple Calendar and Google Calendar, the one for this device first. */
+const plMac=!plIOS&&/Macintosh/.test(navigator.userAgent);
+if(!plIOS&&!plMac)$('plCalList').appendChild($('plIcs'));
+$('plCalBtn').addEventListener('click',()=>{const o=$('plCalOpts'),open=o.hidden;o.hidden=!open;$('plCalBtn').setAttribute('aria-expanded',open);if(!open)$('plCalMsg').textContent=''});
+/* Apple Calendar: a real .ics link from the calendar-event function (Supabase). Safari blocks data: links, so the page can't make the file itself. */
 $('plIcs').addEventListener('click',()=>{
-  const it=plFormItem(),m=$('plCalMsg');if(!it.title||!it.day){m.textContent='Type the plan and pick a day first.';return}
-  const ic=s=>String(s||'').replace(/[\;,]/g,x=>'\\'+x).replace(/\r?\n/g,'\\n');
-  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const ev=(uid,day,title)=>['BEGIN:VEVENT','UID:'+uid+'@printellatemplate.site','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+plDt(day),'DTEND;VALUE=DATE:'+plNext(day),'SUMMARY:'+ic(title),'DESCRIPTION:'+ic(plDesc(it)),
-    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic(title),'TRIGGER:-PT15H','END:VALARM','END:VEVENT'];
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Printella//Planner//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev(it.id+'-work',it.day,it.title),...(it.due&&it.due!==it.day?ev(it.id+'-due',it.due,'🚩 Deadline: '+it.title):[]),'END:VCALENDAR'].join('\r\n');
-  /* iPhone Safari blocks data: links, so it opens a real .ics link from the calendar-event function (Supabase), which shows "Add to Calendar". */
-  const cfg=window.PRINTELLA_CONFIG||{};
-  if(plIOS&&cfg.supabaseUrl){location.href=cfg.supabaseUrl.replace(/\/+$/,'')+'/functions/v1/calendar-event?'+new URLSearchParams({t:it.title,d:it.day,due:it.due||'',x:plDesc(it),id:String(it.id)})}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=(it.title.replace(/[^\w -]+/g,'').trim().slice(0,40)||'plan')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-  m.textContent=plInApp?'If nothing opens, tap ⋯ and open this page in Safari or Chrome, or use Google Calendar.':(plIOS?'Tap "Add to Calendar" ✓':'Downloaded. Open the file to add it to your calendar ✓');
+  const it=plFormItem(),m=$('plCalMsg'),cfg=window.PRINTELLA_CONFIG||{};
+  if(!it.title||!it.day){m.textContent='Type the plan and pick a day first.';return}
+  if(plInApp){m.textContent='Calendars can\'t open inside Messenger or Facebook. Tap ⋯ and choose "Open in Safari", then try again.';return}
+  if(!cfg.supabaseUrl){m.textContent='Calendar is not available right now. Try Google Calendar.';return}
+  location.href=cfg.supabaseUrl.replace(/\/+$/,'')+'/functions/v1/calendar-event?'+new URLSearchParams({t:it.title,d:it.day,due:it.due||'',x:plDesc(it),id:String(it.id)});
+  m.textContent=plIOS?'Tap "Add to Calendar" (tap "Allow" first if it asks) ✓':'If Calendar does not open by itself, open the downloaded file ✓';
 });
 /* Receipt maker: its own section in the planner (not tied to a plan). Receipts are saved to the planner (history + weekly inventory).
    The receipt is drawn sharp on a canvas and saved as a picture. */
