@@ -27,8 +27,8 @@ const DEFAULT_CONTENT = {
   steps: [
     { t: 'Choose how to pay', d: 'Pick GCash, Maya, MariBank, or Wise if you are outside the Philippines.' },
     { t: 'Scan or send', d: 'Scan the QR code in your app, or send the exact amount to the account number shown.' },
-    { t: 'Screenshot your receipt', d: 'Save a screenshot of your receipt that shows the reference number.' },
-    { t: 'Send your order', d: "Type your name, email and reference number, add your receipt, then tap Send my order. We'll email your templates once we confirm your payment." }
+    { t: 'Screenshot your receipt', d: 'Save a screenshot of your receipt.' },
+    { t: 'Send your order', d: "Type your name and email, add your receipt, then tap Send my order. We'll email your templates once we confirm your payment." }
   ],
   findsTitle: 'Printella Finds',
   findsLead: "Printing and crafting supplies we love and recommend. Tap a find to check it out in the online shop where it's sold.",
@@ -288,7 +288,7 @@ const DEFAULT_FAQS = [
   ['What app do I need to edit the templates?', 'Mostly Canva. You can open and edit our templates with a free Canva account on your phone or computer. Some printables also come as PDF files you can print right away.'],
   ['Do I need Canva Pro?', 'Most templates work with a free Canva account. If a template needs Canva Pro, it says so in the template details.'],
   ['Can I use the templates for my business?', "Yes! Free templates are free to use for physical products only. You're not allowed to sell, resell, reshare or claim the templates as your own."],
-  ['How do I pay for a paid template?', 'Add the templates you want to your cart. Choose GCash, Maya, MariBank or Wise, send the exact amount, then add your name, email, reference number and receipt screenshot and tap Send my order.'],
+  ['How do I pay for a paid template?', 'Add the templates you want to your cart. Choose GCash, Maya, MariBank or Wise, send the exact amount, then add your name, email and receipt screenshot and tap Send my order.'],
   ['When will I get my paid template?', 'We email your templates as soon as we confirm your payment. Check your Spam or Promotions folder too. Uploaded files can be downloaded for 7 days, so save them right away.'],
   ["I paid but didn't get my file.", 'For local Philippine clients and buyers, kindly [message us here]. Send your receipt and the name of the template you bought.'],
   ['Can I change the colors, fonts and text?', 'Yes. Everything in the template is editable in Canva, so you can make it match your style or brand.'],

@@ -755,7 +755,7 @@ begin
   p_reference := trim(coalesce(p_reference,'')); p_receipt := trim(coalesce(p_receipt,'')); p_promo := trim(coalesce(p_promo,''));
   if char_length(p_name) < 1 or char_length(p_name) > 60 then raise exception 'Please type your name.'; end if;
   if p_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or char_length(p_email) > 120 then raise exception 'Please type a valid email.'; end if;
-  if char_length(p_reference) < 3 or char_length(p_reference) > 80 then raise exception 'Please type the reference number.'; end if;
+  if char_length(p_reference) > 80 then raise exception 'Reference number is too long.'; end if;
   if p_receipt !~ '^r/[0-9a-z-]{20,60}\.(jpg|jpeg|png|webp|heic|heif|pdf)$' then raise exception 'Please upload your receipt.'; end if;
   if char_length(p_promo) > 40 then raise exception 'Promo code is too long.'; end if;
   if jsonb_typeof(p_cart) is distinct from 'array' or jsonb_array_length(p_cart) < 1 or jsonb_array_length(p_cart) > 40 then raise exception 'Your cart is empty.'; end if;

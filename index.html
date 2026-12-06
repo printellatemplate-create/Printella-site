@@ -1177,7 +1177,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <h3>Your privacy</h3>
     <ul>
       <li><b>Thank-you notes:</b> the name and message you post are shown publicly on this website.</li>
-      <li><b>Orders:</b> your name, email, reference number and receipt are kept privately and used only to confirm your order and send your templates.</li>
+      <li><b>Orders:</b> your name, email and receipt are kept privately and used only to confirm your order and send your templates.</li>
       <li><b>Your settings:</b> your chosen color, cursor and favorites are saved only on your own device. We don't collect them.</li>
       <li>We don't sell your information to anyone.</li>
         <li>We count website visits anonymously (a random number saved in your browser, where you came from, phone or computer, and your approximate country, province and city) to see how many people visit and where they're from. The approximate location comes from your internet connection through a free location service (geojs.io, or ipapi.co if that one is down). We don't save your IP address or your exact location. No names or personal details are collected.</li>
@@ -1508,7 +1508,6 @@ textarea.pf{min-height:96px;resize:vertical}
         <form class="ofrm" id="oForm" novalidate>
           <div><label class="l" for="oName">Your name</label><input class="field" id="oName" maxlength="60" autocomplete="name" required></div>
           <div><label class="l" for="oEmail">Email (your templates are sent here)</label><input class="field" id="oEmail" type="email" maxlength="120" autocomplete="email" required></div>
-          <div><label class="l" for="oRef">Reference number on your receipt</label><input class="field" id="oRef" maxlength="80" autocomplete="off" required></div>
           <div><span class="l" id="oRecL">Screenshot of your receipt</span><label class="rdrop" for="oRec"><span id="oRecPv"></span><span id="oRecT">Tap to choose your receipt</span></label><input class="sr" id="oRec" type="file" accept="image/*,application/pdf" aria-labelledby="oRecL oRecT"></div>
           <div id="oPromoW" hidden><label class="l" for="oPromo">Promo code (optional)</label><input class="field" id="oPromo" maxlength="40" autocomplete="off"></div>
           <p class="operr" id="oErr" aria-live="polite"></p>
@@ -2358,19 +2357,18 @@ $('oRec').addEventListener('change',()=>{const f=$('oRec').files[0];$('oErr').te
   recFile=f;$('oRecT').textContent=f.name;$('oRecPv').innerHTML=f.type.startsWith('image/')?`<img src="${URL.createObjectURL(f)}" alt="">`:'📄'});
 $('oForm').addEventListener('submit',async e=>{
   e.preventDefault();const err=$('oErr'),c=cartState(),m=method();
-  const name=$('oName').value.trim(),email=$('oEmail').value.trim(),ref=$('oRef').value.trim();
+  const name=$('oName').value.trim(),email=$('oEmail').value.trim();
   if(!c.ok.length){err.textContent='Your cart is empty.';return}
   if(c.missing.length){err.textContent=`"${c.missing[0].l.name}" has no ${c.usd?'US dollar':'peso'} price yet. Choose another payment method, or remove it.`;return}
   if(!name){err.textContent='Please type your name.';$('oName').focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Please type a valid email. Your templates are sent there.';$('oEmail').focus();return}
-  if(ref.length<3){err.textContent='Please type the reference number from your receipt.';$('oRef').focus();return}
   if(!recFile){err.textContent='Please add the screenshot of your receipt.';$('oRec').focus();return}
   err.textContent='';const btn=$('oBtn');btn.disabled=true;btn.textContent='Sending…';
   try{
-    const no=await Printella.placeOrder({name,email,method:m.name,reference:ref,promo:$('oPromo').value.trim(),cart:c.ok.map(o=>o.x)},recFile);
+    const no=await Printella.placeOrder({name,email,method:m.name,reference:'',promo:$('oPromo').value.trim(),cart:c.ok.map(o=>o.x)},recFile);
     store.set('printella-buyer',JSON.stringify({n:name,e:email}));
     $('oNo').textContent=no;$('oDoneT').textContent=getMode()==='live'?`We'll check your payment and email your templates to ${email}. Please check your Spam or Promotions folder too.`:'Preview only: orders are saved for real once the site is connected to Supabase.';
-    CART=[];saveCart();recFile=null;$('oRec').value='';$('oRef').value='';$('oPromo').value='';$('oRecT').textContent='Tap to choose your receipt';$('oRecPv').innerHTML='';
+    CART=[];saveCart();recFile=null;$('oRec').value='';$('oPromo').value='';$('oRecT').textContent='Tap to choose your receipt';$('oRecPv').innerHTML='';
     $('oStep').hidden=true;$('oDone').hidden=false;$('oOk').focus();
   }catch(x){console.warn(x);const msg=String(x&&x.message||'');err.textContent=/[A-Za-z]/.test(msg)&&!/fetch|network|jwt|policy|row-level|storage/i.test(msg)&&msg.length<200?msg:"Sorry, your order didn't go through. Check your internet and try again, or message us on Messenger."}
   finally{btn.disabled=false;btn.textContent='Send my order'}
@@ -3150,7 +3148,7 @@ const BUB_MSGS=[
   '🍵 Tea or water break? You deserve it.','👀 Rest your eyes: look 20 feet away for 20 seconds.','🙆 Stretch your shoulders and neck. Ahh, better!',
   '🍙 Did you eat already? Kain ka muna!','🌬️ Take a deep breath in… and out. You\'re doing great.','🪑 Fix your posture and relax your shoulders. 😊',
   '☀️ Step outside for a little sunshine break.','😴 Late night? Remember to sleep. Orders can wait till morning.','✂️ Careful with the cutter! Safety first, cutie.',
-  '🖨️ Tip: do a test print before the big batch!','🧾 Tip: save every receipt and reference number.','📦 Tip: a cute thank-you card makes buyers come back!',
+  '🖨️ Tip: do a test print before the big batch!','🧾 Tip: save a screenshot of every receipt.','📦 Tip: a cute thank-you card makes buyers come back!',
   "Proud ako sa'yo, kahit maliit na step pa 'yan. 💛",
   "Hindi ka late. You're right on your own timeline. ⏰",
   "Pahinga muna, bes. Rest is productive too. 🌙",
