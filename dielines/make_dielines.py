@@ -244,7 +244,7 @@ def blind_box():
     tuck = 1.5         # tuck flap depth
     dust = 2.0         # dust flap depth (square rectangles)
     ds = 0.0           # dust flap side slant (0 = square)
-    sh = 0.15          # tuck shoulder slot (cut along tuck fold at each end)
+    sh = 0.0           # tuck shoulder inset (0 = tuck flush with the lid, straight sides)
     rt = 0.0           # tuck corner radius (0 = square corners)
     taper = 0.3        # small glue flap taper so its fold corner is visible on the cut line
 
