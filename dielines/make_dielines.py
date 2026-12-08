@@ -237,16 +237,11 @@ def place(page_mm, paths_for_bbox, layers, label_lines, label_origin_cm, size=7)
 
 # --------------------------------------------------------------------------- ITEM 1: blind box
 def blind_box():
-    """Straight tuck end, 6 x 6 x 8 cm. Fold-to-fold panel sizes are the finished size.
-
-    Fit allowances for ~0.3 mm card stock (T = board thickness):
-      * tuck flap: full 6.0 cm at its fold (snug = friction hold), sides taper straight to
-        5.7 cm at the tip so it slides down inside the front wall (inside width ~5.94 cm).
-      * dust flaps: 1 mm narrower on the FRONT side so the tuck can pass between the dust flap
-        and the front wall; back side shares one straight slit with the end flap.
-      * dust flaps: back edge slants 1 mm at the tip so it clears the back wall thickness.
-      * glue flap: starts 0.5 mm in from top/bottom and tapers 4 mm, so it never blocks the
-        folded dust flaps or end flaps.
+    """Straight tuck end, 6 x 6 x 8 cm. Every piece is a plain rectangle (no slanted lines),
+    so the net can be rebuilt from rectangles in Canva. Fold-to-fold sizes = finished size.
+      * tuck flap: 6.0 x 1.5 cm, flush with the end flap.
+      * dust flaps: 5.9 x 2.0 cm, 1 mm short on the FRONT side so the tuck can pass.
+      * glue flap: 1.5 x 7.8 cm, 1 mm short at top and bottom so it never blocks the dust flaps.
     """
     g = 1.5            # glue flap
     w = 6.0            # panel width (W = D = 6)
@@ -255,10 +250,10 @@ def blind_box():
     tuck = 1.5         # tuck flap depth
     dust = 2.0         # dust flap depth (rectangles)
     df = 0.1           # dust flap clearance on the front side (2 x T + play)
-    tt = 0.15          # tuck taper per side at the tip
-    taper = 0.4        # glue flap taper (about 15 deg)
-    go = 0.05          # glue flap set 0.5 mm in from top/bottom at its fold (clears folded dust flaps)
-    db = 0.1           # dust flap back edge slants 1 mm at the tip (clears back wall thickness)
+    tt = 0.0           # tuck taper per side (0 = straight rectangle, flush with the lid)
+    taper = 0.0        # glue flap taper (0 = straight rectangle)
+    go = 0.1           # glue flap set 1 mm in from top/bottom at its fold (clears folded dust flaps)
+    db = 0.0           # dust flap back edge slant (0 = straight) (clears back wall thickness)
 
     xA, xB, xC, xD, xE = g, g + w, g + 2 * w, g + 3 * w, g + 4 * w   # 1.5 7.5 13.5 19.5 25.5
 
@@ -305,7 +300,7 @@ def blind_box():
                   Polygon([(xD, h), (xE - df, h), (xE - df, h + dust), (xD + db, h + dust)]),
                   Polygon([(xD, 0), (xD + db, -dust), (xE - df, -dust), (xE - df, 0)])]
 
-    bleed = unary_union(printable + [glue]).buffer(0.3, join_style=2, mitre_limit=3)
+    bleed = unary_union(printable + [glue]).buffer(1e-4, join_style=2).buffer(0.3 - 1e-4, join_style=2, mitre_limit=3)
     safe = [pp.buffer(-0.3, join_style=2) for pp in printable]   # glue flap stays unprinted
 
     layers = [

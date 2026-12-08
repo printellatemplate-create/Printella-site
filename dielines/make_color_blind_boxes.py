@@ -122,7 +122,7 @@ def guide_page():
         ("2. Itupi lahat ng putol-putol na linya dito sa guide, PAPASOK", False),
         ("    (nasa labas dapat ang kulay). Gumamit ng ruler para diretso.", False),
         ("    Ang bawat tupi ay mula sa isang kanto ng cut line papunta sa katapat na kanto.", False),
-        ("    TUCK: itupi kung saan nagsisimulang kumitid ang dulo (1.5 cm mula sa dulo).", False),
+        ("    TUCK: sukatin 1.5 cm mula sa dulo ng TOP / BOTTOM, doon itupi.", False),
         ("3. Lagyan ng glue ang GLUE flap. Idikit sa loob ng gilid ng LEFT SIDE.", False),
         ("    Magiging square na tubo: FRONT - RIGHT SIDE - BACK - LEFT SIDE.", False),
         ("4. Ilalim: itupi papasok ang 2 DUST FLAP, saka isara ang BOTTOM", False),
@@ -137,6 +137,69 @@ def guide_page():
     return zlib.compress(("\n".join(s) + "\n" + t.stream()).encode("latin-1"))
 
 
+DF, GO = 0.1, 0.1   # dust flap front clearance, glue flap end clearance (match make_dielines)
+PIECES = [  # (name, x0, y0, x1, y1) in net coordinates, cm, y up
+    ("GLUE flap", 0, GO, XA, H - GO),
+    ("FRONT", XA, 0, XB, H),
+    ("RIGHT SIDE", XB, 0, XC, H),
+    ("BACK", XC, 0, XD, H),
+    ("LEFT SIDE", XD, 0, XE, H),
+    ("TOP", XC, H, XD, H + LID),
+    ("TOP - TUCK", XC, H + LID, XD, H + LID + TUCK),
+    ("BOTTOM", XC, -LID, XD, 0),
+    ("BOTTOM - TUCK", XC, -LID - TUCK, XD, -LID),
+    ("DUST FLAP - right side, top", XB + DF, H, XC, H + DUST),
+    ("DUST FLAP - left side, top", XD, H, XE - DF, H + DUST),
+    ("DUST FLAP - right side, bottom", XB + DF, -DUST, XC, 0),
+    ("DUST FLAP - left side, bottom", XD, -DUST, XE - DF, 0),
+]
+NET_TOP = H + LID + TUCK      # 15.5: top edge of the net
+
+
+def canva_page():
+    """Table of every rectangle: size and position from the net's top-left corner (Canva style)."""
+    _, _, _, net, dx, dy = geometry()
+    page_h = A3[1] / 10
+    t = Text(0, 0)
+    y = page_h - 2.0
+    t.left(2, y, 16, "SUKAT PARA SA CANVA - BLIND BOX 6 x 6 x 8 cm", bold=True)
+    y -= 0.8
+    notes = [
+        "Lahat ng piraso ay rectangle (walang pahilis). Lahat ng sukat ay sa CENTIMETERS (cm).",
+        "X = layo mula sa KALIWANG gilid ng net.  Y = layo mula sa ITAAS na gilid ng net (pababa, gaya sa Canva).",
+        f"Buong net: {net[0]:.1f} cm lapad x {net[1]:.1f} cm taas.",
+        f"Sa A3 landscape (42 x 29.7 cm), ilagay ang kaliwang-itaas na kanto ng net sa X = {0+dx:.2f} cm, "
+        f"Y = {page_h-(NET_TOP+dy):.2f} cm para naka-gitna.",
+        "Magkadikit ang mga rectangle: ang gilid na pinagdudugtungan ng dalawang piraso = TUPI (fold).",
+        "Ang gilid na walang katabi = GUPIT (cut).",
+    ]
+    for n in notes:
+        t.left(2, y, 9.5, n)
+        y -= 0.5
+    y -= 0.5
+    cols = [2, 10.5, 15, 19.5, 24]
+    for c, head in zip(cols, ["PIRASO", "LAPAD (W)", "TAAS (H)", "X", "Y"]):
+        t.left(c, y, 10, head, bold=True)
+    s = [f"0 0 0 RG 0.5 w {fmt(2*CM)} {fmt((y-0.2)*CM)} m {fmt(28*CM)} {fmt((y-0.2)*CM)} l S"]
+    y -= 0.65
+    for name, x0, y0, x1, y1 in PIECES:
+        vals = [name, f"{x1-x0:.1f} cm", f"{y1-y0:.1f} cm", f"{x0:.1f} cm", f"{NET_TOP-y1:.1f} cm"]
+        for c, v in zip(cols, vals):
+            t.left(c, y, 10, v, bold=(c == 2))
+        y -= 0.55
+    y -= 0.4
+    extra = [
+        "Bakit 5.9 cm ang DUST FLAP? 1 mm na puwang sa gilid ng FRONT para dumaan ang TUCK - walang sisingit.",
+        "Bakit 7.8 cm ang GLUE flap? 1 mm na mas maikli sa itaas at ibaba para hindi tumama sa DUST FLAP.",
+        "Ang TUCK ay 6.0 cm (kasing-lapad ng TOP/BOTTOM). Kung masikip isuksok, gupitan nang konti ang 2 kanto sa dulo.",
+        "PRINT AT 100% (Actual size), DO NOT FIT TO PAGE.",
+    ]
+    for e in extra:
+        t.left(2, y, 9.5, e)
+        y -= 0.5
+    return zlib.compress(("\n".join(s) + "\n" + t.stream()).encode("latin-1"))
+
+
 def colour_page(name, hexcol):
     cut, _, bleed, net, dx, dy = geometry()
     r, g, b = (int(hexcol[i:i + 2], 16) / 255 for i in (0, 2, 4))
@@ -145,7 +208,7 @@ def colour_page(name, hexcol):
         f"BLIND BOX - {name.upper()}",
         "Finished size: 6 x 6 x 8 cm (W x D x H)",
         f"Flat net: {net[0]:.1f} x {net[1]:.1f} cm (colour runs 3 mm past the cut line)",
-        "Cut on the black line only. Fold: see page 1 (guide).",
+        "Cut on the black line only. Fold: see page 1 (guide). Canva sizes: page 2.",
         "PRINT AT 100%, DO NOT FIT TO PAGE - A3 landscape (net does not fit A4)",
     ]
     for i, l in enumerate(lines):
@@ -158,7 +221,7 @@ def colour_page(name, hexcol):
 
 def main():
     Wpt, Hpt = (v / 10 * CM for v in A3)
-    streams = [guide_page()] + [colour_page(n, h) for n, h in COLOURS]
+    streams = [guide_page(), canva_page()] + [colour_page(n, h) for n, h in COLOURS]
     CAT, PAGES, F1, F2 = 1, 2, 3, 4
     objs = {CAT: f"<< /Type /Catalog /Pages {PAGES} 0 R >>",
             F1: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
