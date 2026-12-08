@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tindahan ni Lola</string>
+    <string name="title_activity_main">Tindahan ni Lola</string>
+    <string name="package_name">com.printella.tindahannilola</string>
+    <string name="custom_url_scheme">com.printella.tindahannilola</string>
+</resources>

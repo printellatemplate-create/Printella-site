@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f5a4a">
+<title>Tindahan ni Lola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Kalam:wght@400;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lola's afternoon — warm, soft, a little makulit
+   IDEA: you stand behind lola's counter; the whole screen is the store, seen in soft 2.5D
+   PICTURE: mint-painted walls, diamond grill, sachet strips, glass candy jars, bilao, enamel arinola on a gantsilyo doily
+   COLOUR and TYPE: mint green, narra wood, golden-hour sky, capiz white, sign-painter red; Fredoka UI + Kalam handwriting
+   LAYOUT: one 2:1 board filling the landscape screen; HUD, bubble, actions and sheets float over it */
+:root{--mint:#a9cdb5;--wood:#b57843;--dk:#3a2a1c;--paper:#fffaf0;--red:#c8432f;--gold:#f2b632;--green:#3f7d4e;--u:min(1vw,2vh)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#2f5a4a;color:var(--dk);font:600 calc(var(--u)*1.75)/1.3 Fredoka,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;border:0;border-radius:999px;min-height:40px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#8fbaa0 0 62.5%,#b57843 62.5%)}
+.board{position:relative;width:min(100vw,200vh);height:min(50vw,100vh);user-select:none;-webkit-user-select:none}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.prod{cursor:pointer}.prod:active{filter:brightness(1.15)}
+#cust{transition:transform .7s cubic-bezier(.3,1.25,.5,1)}#cust.out{transform:translateX(-420px)}
+#hand{transition:transform .45s ease,opacity .45s;cursor:pointer}#hand.hide{transform:translateY(50px);opacity:0;pointer-events:none}
+#shutter{transition:transform 1.3s ease-in-out;cursor:grab}#shutter.dragging{transition:none}#shutter.up{transform:translateY(-216px)}
+#lid{transition:transform .4s;transform-box:view-box;transform-origin:662px 272px}#lid.open{transform:rotate(-38deg)}
+#arin{cursor:pointer;transform-box:view-box;transform-origin:700px 322px}#arin.wig{animation:wig .4s}
+@keyframes wig{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.soft{background:rgba(255,250,240,.94);border-radius:calc(var(--u)*2);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.5) rgba(40,25,10,.25)}
+#hud{position:absolute;left:1%;top:2.5%;display:flex;gap:calc(var(--u)*.8);align-items:center;flex-wrap:wrap;max-width:45%}
+.pill{padding:calc(var(--u)*.5) calc(var(--u)*1.4);white-space:nowrap;font-size:calc(var(--u)*1.6)}
+.pill b{color:var(--green)}.st{color:#e0a020;letter-spacing:1px}
+.ib{width:calc(var(--u)*5);height:calc(var(--u)*5);min-height:40px;min-width:40px;display:grid;place-items:center;padding:0}
+.ib svg{width:55%;height:55%}.ib[aria-pressed=false]{opacity:.5}
+#bub{position:absolute;left:47%;right:1.5%;top:3%;max-height:36%;overflow:auto;padding:calc(var(--u)*1) calc(var(--u)*1.6)}
+#bub .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#who{color:#a8683a;font-weight:700}
+.chip{font-size:calc(var(--u)*1.35);border-radius:999px;padding:1px 8px;background:#f1e4c8;white-space:nowrap}
+#say{display:block;font-weight:500;margin-top:2px}
+#bub.mad{background:#ffe9e4;animation:shake .4s}#bub.hidden{display:none}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pat{height:6px;border-radius:3px;background:#eadcc0;margin-top:6px;overflow:hidden}.pat i{display:block;height:100%;transition:width .25s,background .25s}
+#act{position:absolute;left:18%;right:18%;bottom:2.2%;display:flex;gap:calc(var(--u)*1);justify-content:center;flex-wrap:wrap}
+#act button{padding:0 calc(var(--u)*2.4);min-height:calc(var(--u)*5);font-size:calc(var(--u)*1.8);box-shadow:0 calc(var(--u)*.5) 0 rgba(40,25,10,.35)}
+#act button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(40,25,10,.35)}
+.go{background:var(--green);color:#fff}.cr{background:var(--paper)}.yl{background:var(--gold)}.rd{background:var(--red);color:#fff}
+#hint{position:absolute;left:24%;right:24%;bottom:15%;text-align:center;font-size:calc(var(--u)*1.5);padding:4px 10px;pointer-events:none}
+#hint:empty{display:none}
+#cashp{position:absolute;right:1%;top:29%;width:37%;padding:calc(var(--u)*1)}
+#cashp.hidden{display:none}
+.cash{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*.6);margin-top:calc(var(--u)*.6)}
+.mon{background:#f6ecd6;border-radius:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-height:calc(var(--u)*6.5)}
+.mon svg{width:100%;height:calc(var(--u)*6)}.mon:disabled{opacity:.35}
+#bodega{position:absolute;left:16%;right:16%;bottom:15%;padding:calc(var(--u)*.8) calc(var(--u)*1.2)}#bodega.hidden{display:none}
+#bodega .bl{display:flex;gap:6px;overflow-x:auto;padding-top:4px}
+.bi{flex:none;display:flex;flex-direction:column;align-items:center;background:#f6ecd6;border-radius:12px;padding:2px 8px;font-size:calc(var(--u)*1.3);min-height:calc(var(--u)*7)}.bi[aria-pressed=true]{background:var(--gold)}
+.cats{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px}.cats button{flex:none;background:#f1e4c8;padding:0 12px;font-size:14px}.cats button[aria-pressed=true]{background:#a8683a;color:#fff}
+.mon.brk{background:#fde2b5;font-size:calc(var(--u)*1.3);padding:4px}.mon.brk[aria-pressed=true]{background:var(--gold)}
+.float{position:absolute;font-weight:700;color:#e0567a;pointer-events:none;animation:up 1s forwards;font-size:calc(var(--u)*2.4)}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+</style>
+<div id="app"><div class="board" id="board">
+  <svg viewBox="0 0 800 400" id="svg" aria-label="Sa loob ng tindahan ni Lola">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#9fd3e6"/><stop id="s2" offset="1" stop-color="#fde7c2"/></linearGradient>
+      <linearGradient id="ctr" x1="0" y1="0" x2="0" y2="1"><stop id="cs1" offset="0" stop-color="#d9a066"/><stop id="cs2" offset="1" stop-color="#a86c3a"/></linearGradient>
+      <linearGradient id="wallg" x1="0" y1="0" x2="0" y2="1"><stop id="ws1" offset="0" stop-color="#b9dac4"/><stop id="ws2" offset="1" stop-color="#93bea2"/></linearGradient>
+      <radialGradient id="hl" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+      <pattern id="plank" width="34" height="400" patternUnits="userSpaceOnUse"><rect width="34" height="400" fill="url(#wallg)"/><path id="pl1" d="M33.5 0V400" stroke="#86b296" stroke-width="1.5"/><path id="pl2" d="M2 0V400" stroke="#cbe6d4" stroke-width="1"/></pattern>
+      <pattern id="grill" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="translate(170 28) rotate(45)"><path d="M0 0H18M0 0V18" fill="none" stroke="#4a7f82" stroke-width="1"/></pattern>
+      <mask id="gm"><rect x="170" y="28" width="460" height="224" fill="#fff"/><rect x="262" y="212" width="76" height="44" rx="8" fill="#000"/></mask>
+      <clipPath id="wc"><rect x="170" y="28" width="460" height="224"/></clipPath>
+    </defs>
+    <!-- outside the window -->
+    <rect x="170" y="28" width="460" height="224" fill="url(#sky)"/>
+    <circle id="sun" cx="520" cy="88" r="34" fill="url(#glow)"/><circle id="sunc" cx="520" cy="88" r="15" fill="#fff0b0"/>
+    <path d="M170 182Q300 150 400 172T630 160V252H170z" fill="#9cc79a"/><path d="M170 200Q320 178 450 196T630 190V252H170z" fill="#7fb37f"/>
+    <g fill="#6a4a2a"><path d="M452 205q4-60 14-86l4 1q-8 30-11 85z"/><path d="M540 208q-2-52-12-76l4-1q12 26 13 77z"/></g>
+    <g fill="#4f8f5a"><path d="M468 120q-26-6-40 10q22-4 40-6zM468 120q24-10 40 4q-22-2-40-1zM468 120q-8-22-26-26q14 12 22 28zM468 120q14-20 34-18q-18 8-30 20z"/><path d="M530 132q-24-4-36 12q20-6 36-9zM530 132q22-10 38 2q-20-2-36 0zM530 132q-4-22-22-28q12 12 18 30z"/></g>
+    <rect x="170" y="214" width="460" height="38" fill="#cdb796"/><path d="M170 228H630" stroke="#e8dcc4" stroke-width="3" stroke-dasharray="22 16"/>
+    <g transform="translate(470,196)"><rect x="0" y="0" width="58" height="26" rx="8" fill="#3f86b8"/><rect x="6" y="4" width="22" height="12" rx="3" fill="#cfe8f4"/><rect x="32" y="-10" width="30" height="36" rx="6" fill="#d24a3a"/><rect x="36" y="-6" width="22" height="12" rx="3" fill="#cfe8f4"/><circle cx="12" cy="28" r="7" fill="#2a2a2a"/><circle cx="52" cy="28" r="7" fill="#2a2a2a"/><text x="14" y="22" font-size="6" fill="#fff" font-weight="700" font-family="Fredoka">BRGY</text></g>
+    <g id="line"></g><g id="cust" class="out"></g>
+    <rect x="170" y="28" width="460" height="224" fill="url(#grill)" mask="url(#gm)" opacity=".55"/>
+    <rect x="260" y="210" width="80" height="46" rx="9" fill="none" stroke="#2f6f73" stroke-width="5"/>
+    <g clip-path="url(#wc)"><g id="shutter"><rect x="170" y="28" width="460" height="224" fill="#a9b4b9"/>
+      <path d="M170 36H630M170 52H630M170 68H630M170 84H630M170 100H630M170 116H630M170 132H630M170 148H630M170 164H630M170 180H630M170 196H630M170 212H630M170 228H630M170 244H630" stroke="#8b979d" stroke-width="4"/>
+      <g transform="rotate(-3 400 140)"><rect x="330" y="112" width="140" height="50" rx="6" fill="#f6e7c8"/><text x="400" y="146" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="26" fill="#c8432f">Sarado po!</text></g><g opacity=".85"><path d="M400 178l-8 9h16z" fill="#fffaf0"/><text x="400" y="200" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#fffaf0">I-swipe pataas para buksan</text></g></g></g>
+    <!-- walls -->
+    <path d="M0 0H800V28H0zM0 28H170V262H0zM630 28H800V262H630z" fill="url(#plank)"/>
+    <rect x="800" y="0" width="600" height="262" fill="url(#plank)"/><path class="wtop" d="M800 0H1400V8H800z" fill="#86b296"/><rect class="wtop" x="796" y="0" width="6" height="262" fill="#86b296" opacity=".7"/>
+    <rect x="-600" y="0" width="600" height="262" fill="url(#plank)"/><path class="wtop" d="M-600 0H0V8H-600z" fill="#86b296"/><rect class="wtop" x="-3" y="0" width="6" height="262" fill="#86b296" opacity=".7"/>
+    <g transform="translate(-150,62)"><circle r="22" fill="#fffaf0" stroke="#8a5330" stroke-width="4"/><path d="M0 0V-14M0 0l10 6" stroke="#3a2a1c" stroke-width="2.5" stroke-linecap="round"/><circle r="2" fill="#c8432f"/></g>
+    <g transform="translate(-60,40) rotate(2)"><rect x="-26" y="0" width="52" height="64" rx="2" fill="#8a5330"/><rect x="-21" y="5" width="42" height="54" fill="#e8dcc0"/><circle cx="0" cy="26" r="11" fill="#c9a07a"/><path d="M-11 22a11 11 0 0 1 22 0q-11-8-22 0z" fill="#3a2a1c"/><path d="M-16 59q16-22 32 0z" fill="#b85c8a"/><text x="0" y="74" font-size="6" text-anchor="middle" font-family="Kalam" fill="#3a2a1c">Lola, 1968</text></g>
+    <g transform="rotate(-1.5 1000 26)"><rect x="900" y="10" width="200" height="34" rx="4" fill="#e6c79a"/><text x="1000" y="33" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="17" fill="#c8432f">Salamat sa pagtangkilik!</text></g>
+    <path class="wtop" d="M0 0H800V8H0z" fill="#86b296"/>
+    <rect x="162" y="20" width="476" height="10" rx="3" fill="#8a5330"/><rect x="162" y="20" width="10" height="238" fill="#8a5330"/><rect x="628" y="20" width="10" height="238" fill="#8a5330"/>
+    <rect x="162" y="20" width="476" height="4" fill="#a86c3a"/>
+    <!-- calendar -->
+    <g id="cal"></g>
+    <!-- sign -->
+    <g id="sign"></g>
+    <!-- sampaguita garland -->
+    <path d="M584 44q-6 30 4 58" stroke="#5a8a4a" stroke-width="1.5" fill="none"/>
+<g id="samp"></g>
+    <g id="shelves"></g>
+    <g id="deco"></g>
+    <g id="prods"></g>
+    <!-- counter -->
+    <rect x="-600" y="252" width="2000" height="148" fill="url(#ctr)"/>
+    <rect id="ctrEdge" x="-600" y="252" width="2000" height="7" fill="#e6b680"/>
+    <g id="seams" stroke="#9a6236" stroke-width="1.6" opacity=".55"></g>
+    <g id="secs"></g>
+    <g id="hand" class="hide"></g>
+    <g id="book" style="cursor:pointer" role="button" aria-label="Listahan ng utang" transform="translate(70,8)">
+      <ellipse cx="50" cy="312" rx="42" ry="7" fill="rgba(60,30,10,.25)"/>
+      <path d="M14 270l36 5 36-5v38l-36 5-36-5z" fill="#fffaf0"/><path d="M50 275v38" stroke="#d8c9a8"/>
+      <path d="M20 282h24M20 290h24M20 298h20M56 282h24M56 290h20" stroke="#9cbccb" stroke-width="1.5"/>
+      <text x="68" y="303" font-size="9" font-family="Kalam" font-weight="700" fill="#c8432f">₱</text>
+      <text x="50" y="330" text-anchor="middle" font-size="12" font-family="Kalam" font-weight="700" fill="#4a2a14">Listahan</text></g>
+    <g id="bilaoArt" transform="translate(400,302)">
+      <ellipse cx="0" cy="10" rx="96" ry="30" fill="rgba(60,30,10,.25)"/>
+      <ellipse cx="0" cy="4" rx="92" ry="32" fill="#a9824a"/><ellipse cx="0" cy="0" rx="90" ry="30" fill="#ddb46c"/>
+      <ellipse cx="0" cy="0" rx="70" ry="23" fill="none" stroke="#c49a55" stroke-width="2"/><ellipse cx="0" cy="0" rx="46" ry="15" fill="none" stroke="#c49a55" stroke-width="2"/>
+      <ellipse cx="0" cy="0" rx="90" ry="30" fill="url(#hl)" opacity=".5"/></g>
+    <g id="bil"></g>
+    <!-- arinola on gantsilyo doily -->
+    <ellipse cx="700" cy="330" rx="74" ry="20" fill="#fff6e6" stroke="#fff" stroke-width="3" stroke-dasharray="2 5"/>
+    <ellipse cx="700" cy="330" rx="60" ry="15" fill="none" stroke="#f0e2c8" stroke-width="2" stroke-dasharray="4 4"/>
+    <g id="arin" role="button" aria-label="Arinola ni Lola">
+      <g transform="translate(360,-22)">
+        <ellipse cx="340" cy="350" rx="40" ry="7" fill="rgba(0,0,0,.18)"/>
+        <path d="M378 306q18 4 10 22" stroke="#2f5d9a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M302 296h76l-7 44q-31 10-62 0z" fill="#f7f7f2" stroke="#2f5d9a" stroke-width="2"/>
+        <path d="M308 300h20l-4 38q-10-2-12-4z" fill="url(#hl)" opacity=".8"/>
+        <circle cx="330" cy="322" r="5" fill="#f49ac1"/><circle cx="340" cy="318" r="5" fill="#f2b632"/><circle cx="350" cy="322" r="5" fill="#f49ac1"/><circle cx="340" cy="324" r="3" fill="#3f7d4e"/>
+        <g id="peek"></g>
+        <ellipse cx="340" cy="296" rx="40" ry="8" fill="none" stroke="#2f5d9a" stroke-width="4"/>
+      </g>
+      <g id="lid"><ellipse cx="700" cy="270" rx="38" ry="7" fill="#f7f7f2" stroke="#2f5d9a" stroke-width="2"/><circle cx="700" cy="262" r="5" fill="#2f5d9a"/></g>
+    </g>
+    <g id="pet" role="button" aria-label="Si Mingming na pusa" style="cursor:pointer"></g>
+    <g id="fx" pointer-events="none"></g><g id="spots"></g><g id="ghost" pointer-events="none"></g>
+  </svg>
+  <div id="hud">
+    <button class="ib soft" id="home" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+    <span class="pill soft">Lv <b id="lv">1</b> <span class="xpb"><i id="xpi"></i></span> · Araw <b id="lvl">1</b> · ₱<b id="money">0</b> · <span class="st" id="rep">★★★</span></span>
+    <button class="ib soft" data-sh="hamon" aria-label="Mga hamon"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 4V2h6v2M8.5 11l2 2 4-4M8.5 17h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <button class="ib soft" data-sh="shop" aria-label="Tindahan ng extra"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 7h18v4H3zM12 7v14M12 7q-6-6-6-1t6 1q6-6 6-1t-6 1" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+    <button class="ib soft" data-sh="suki" aria-label="Mga suki"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#e0567a"/></svg></button>
+    <button class="ib soft" id="hSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="bub" class="soft hidden"><div class="hd"><span id="who"></span><span class="chip" id="tier"></span><span class="chip" id="mood"></span></div><span id="say"></span><div class="pat" id="patw"><i id="pat"></i></div></div>
+  <div id="cashp" class="soft hidden"></div>
+  <div id="hint" class="soft"></div>
+  <div id="bodega" class="soft hidden"></div>
+  <div id="act"></div>
+  <button class="arrow" id="toWall" aria-label="Kanan"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toWallL">Iba pang estante</span></button>
+  <button class="arrow" id="toWin" aria-label="Bumalik sa bintana"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toWinL">Bintana</span></button>
+</div></div>
+
+<style>
+#title{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none}
+#title.hidden{display:none}
+#title .tb{position:relative;width:min(100vw,200vh);height:min(50vw,100vh);pointer-events:none}
+.sign{position:absolute;left:24%;right:24%;top:3%;text-align:center;background:linear-gradient(#f3dcae,#e2bd83);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.8) calc(var(--u)*1) calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*.8) 0 #8a5330,0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.3);transform:rotate(-1.5deg);pointer-events:auto}
+.sign h1{margin:0;font:700 calc(var(--u)*6.4)/1 Kalam,cursive;color:var(--red);text-shadow:calc(var(--u)*.3) calc(var(--u)*.3) 0 #f2b632,calc(var(--u)*.55) calc(var(--u)*.55) 0 #3a2a1c}
+.sign p{margin:calc(var(--u)*.4) 0 0;font:700 calc(var(--u)*1.7)/1.2 Fredoka;color:#4a2a14}
+.menu{position:absolute;right:3%;top:30%;width:22%;padding:calc(var(--u)*1.1) calc(var(--u)*1.4) calc(var(--u)*1.1) calc(var(--u)*2.8);background:repeating-linear-gradient(#fffdf6 0 calc(var(--u)*4.2),#c9dceb calc(var(--u)*4.2) calc(var(--u)*4.2 + 1px));border-radius:calc(var(--u)*.8);box-shadow:0 calc(var(--u)*1.5) calc(var(--u)*3) rgba(0,0,0,.3);transform:rotate(2deg);pointer-events:auto;border-left:calc(var(--u)*.4) solid #e8a0a0}
+.menu button{display:block;width:100%;text-align:left;background:none;font:700 calc(var(--u)*2.2)/1.2 Kalam,cursive;color:#2f4f7a;padding:0;min-height:calc(var(--u)*4.2)}
+.menu button.main{color:var(--red);font-size:calc(var(--u)*2.6)}
+.menu small{display:block;font:500 calc(var(--u)*1.4) Fredoka;color:#7a6450;margin-top:calc(var(--u)*.6)}
+.tico{position:absolute;right:2.5%;top:4%;display:flex;gap:8px;pointer-events:auto}
+#rotate{position:fixed;inset:0;z-index:50;background:#2f5a4a;color:#fffaf0;display:none;place-items:center;text-align:center;padding:24px;font:600 20px/1.4 Fredoka}
+#rotate div{max-width:320px}#rotate svg{width:96px;height:96px;margin-bottom:12px;animation:tilt 2s infinite}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:900px){#rotate{display:grid}}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(30,20,10,.55);display:none;place-items:center;padding:12px}
+.modal.on{display:grid}
+.modal>div{width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--paper);border-radius:22px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:15px;font-weight:500}
+.modal h2{margin:0 0 8px;font:700 26px/1.1 Fredoka;color:#a8683a}
+.modal b{font-weight:700}
+.letter{background:#fff8e2 repeating-linear-gradient(transparent 0 25px,#e7dcc2 25px 26px);border-radius:12px;padding:8px 14px;font:400 19px/26px Kalam,cursive;margin:8px 0;color:#2f3f6a}
+.stars{font-size:42px;color:#e0a020;letter-spacing:4px;text-align:center}
+.row{display:flex;align-items:center;gap:10px;background:#f6ecd6;border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.row div{flex:1}.row span{display:block;font-size:13px;color:#7a6450}
+.row button{padding:0 14px;white-space:nowrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btns button{flex:1 1 120px;padding:0 14px}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.opt button{flex:1 1 110px;background:#f1e4c8;padding:0 10px}
+.opt button[aria-pressed=true]{background:var(--green);color:#fff}
+.hearts{color:#e0567a}
+</style>
+<div id="title"><div class="tb">
+  <div class="sign"><h1>Tindahan ni Lola</h1><p>Ang sari-sari store sa kanto</p></div>
+  <div class="tico"><button class="ib soft" id="tMus" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></button><button class="ib soft" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+  <div class="menu">
+    <button class="main" id="tGo">Simulan</button>
+    <button id="tNew">Bagong laro</button>
+    <button id="tSet">Settings</button>
+    <small>Chapter 1 · Prototype · laruang pera lang</small>
+  </div>
+</div></div>
+<div id="rotate"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fffaf0" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><p>Paki-ikot ang phone mo, apo.<br>Pahiga ang Tindahan ni Lola.</p></div></div>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+
+<script src="game.js"></script>
+<style>
+/* ---- Lola style UI: chalkboard, paper notes, wooden signs ---- */
+.soft{border-radius:6px}
+#hud .pill{background:#2f4a3a;color:#f4f1e6;border:3px solid #8a5330;border-radius:5px;font:700 calc(var(--u)*2)/1.15 Kalam,cursive;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 3px 0 rgba(0,0,0,.25)}
+#hud .pill b{color:#ffe28a;font-weight:700}#hud .st{color:#ffd36a}
+.ib.soft{background:linear-gradient(#c48a52,#a86c3a);color:#fff7e0;border:2px solid #6a3c1c;border-radius:8px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#bub{background:#fffdf3 repeating-linear-gradient(transparent 0 calc(var(--u)*2.5),#e8eef4 calc(var(--u)*2.5) calc(var(--u)*2.5 + 1px));border-radius:3px;transform:rotate(-.6deg);box-shadow:0 6px 16px rgba(40,25,10,.28);padding-top:calc(var(--u)*1.4)}
+#bub::before{content:"";position:absolute;top:-8px;left:42%;width:70px;height:18px;background:rgba(242,214,140,.75);transform:rotate(3deg)}
+#bub.mad{background-color:#fff1ec}
+#who{font:700 calc(var(--u)*2)/1 Kalam,cursive;color:#a8432f}
+#say{font:400 calc(var(--u)*2.05)/1.25 Kalam,cursive;color:#23304f}
+.chip{background:none;border:1.5px solid #c9b48a;border-radius:4px;font:600 calc(var(--u)*1.3) Fredoka}
+.pat{height:12px;border:2px solid #3a2a1c;border-radius:3px;background:#fff;margin-top:8px}
+.pat i{--c:#3f7d4e;background:repeating-linear-gradient(90deg,var(--c) 0 9px,transparent 9px 12px)!important}
+#act button,.btns button,.row button,.opt button,.cats button{border-radius:7px!important;font-family:Kalam,cursive!important;font-weight:700!important}
+#act button{font-size:calc(var(--u)*2.2);border:2px solid #5a3418;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 4px 0 #5a3418}
+#act .go,.btns .go,.row .go{background:linear-gradient(#4f9160,#2f6a3e);color:#fff}
+#act .cr,.btns .cr,.row .cr{background:linear-gradient(#f6e3bf,#e2c792);color:#3a2a1c}
+#act .yl{background:linear-gradient(#f7c94a,#e0a020);color:#3a2a1c}
+#hint{background:#2f4a3a;color:#f4f1e6;font:400 calc(var(--u)*1.8) Kalam,cursive;border:2px solid #8a5330;border-radius:5px}
+#cashp,#bodega{background:#fffdf3;border:2px solid #c9b48a;border-radius:6px}
+.sk{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-family:Kalam,cursive}
+.sk .big{font-size:calc(var(--u)*3);font-weight:700;color:#c8432f;background:#fff3c4;border:2px dashed #e0a020;border-radius:6px;padding:0 10px;line-height:1.2}
+.modal>div{border-radius:6px;background:#fffdf3}
+.modal h2{font-family:Kalam,cursive;color:#a8432f}
+.qpop{color:#3a2a1c;background:#fffdf3;border:1.5px solid #c9b48a;border-radius:5px;padding:2px 8px;font:400 calc(var(--u)*1.7) Kalam,cursive;max-width:30%;animation:up 2.2s forwards}
+/* readable fonts */
+#hud .pill,#say,#hint,#act button,.btns button,.row button,.opt button,.cats button,.sk,.qpop{font-family:Nunito,system-ui,sans-serif!important}
+#say{font-weight:700!important;font-size:calc(var(--u)*1.9)!important;color:#2a2a2a!important}
+#who{font-family:Nunito,sans-serif!important;font-weight:800!important}
+#hud .pill{font-weight:800!important;font-size:calc(var(--u)*1.55)!important;padding:calc(var(--u)*.5) calc(var(--u)*1)}
+#act button{font-weight:800!important;font-size:calc(var(--u)*1.9)!important}
+.modal>div{font-family:Nunito,sans-serif}
+#hint.tut{background:#fff3c4;color:#3a2a1c;border:2px solid #e0a020;font-weight:700;font-size:calc(var(--u)*1.7);left:12%;right:12%;padding:6px 12px}
+#hint.tut::before{content:"Lola: ";color:#c8432f;font-weight:800}
+#adv{position:fixed;inset:0;z-index:60;background:#1d1d1d;color:#fff;display:none;place-items:center;text-align:center;font:700 18px Nunito,sans-serif}
+#adv.on{display:grid}#adv small{display:block;opacity:.7;font-weight:600;margin-top:6px}#adv button{margin-top:14px;background:#fff;color:#222;padding:0 20px;border-radius:8px}
+.mis{display:flex;gap:10px;align-items:center;background:#f6ecd6;border-radius:8px;padding:8px 12px;margin-bottom:8px}.mis div{flex:1}.mis .bar{height:8px;background:#e3d3b0;border-radius:4px;overflow:hidden;margin-top:4px}.mis .bar i{display:block;height:100%;background:#3f7d4e}
+.mis.done{background:#e3f1dd}
+.ev{background:#2f4a3a;color:#f4f1e6;border-radius:6px;padding:8px 12px;margin:8px 0;font-weight:700}
+.arrow{position:absolute;top:65%;display:none;flex-direction:column;align-items:center;gap:2px;background:rgba(58,42,28,.78);color:#fff7e0;border-radius:10px;padding:8px 6px;min-height:0;font:800 calc(var(--u)*1.1)/1.1 Nunito,sans-serif;width:calc(var(--u)*6.2)}
+.arrow svg{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4)}.arrow.on{display:flex}
+#toWall{right:.6%}#toWin{left:.6%}
+.board.cam1 #bub{left:12%;right:52%;top:auto;bottom:14%;transform:none}
+.board.cam1 #hint{left:50%;right:2%}
+.drow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.drow button{flex:1 1 90px;min-height:36px;font-size:14px;padding:0 10px}
+.xpb{display:inline-block;width:calc(var(--u)*7);height:8px;background:#1f3328;border:1px solid #6a8a76;border-radius:4px;overflow:hidden;vertical-align:middle}.xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b632,#ffd36a);transition:width .5s}
+.xpbig{height:14px;background:#efe2c4;border-radius:7px;overflow:hidden;border:2px solid #c9b48a}.xpbig i{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#ffd36a)}
+.modal>div{font-size:calc(15px*var(--k,1))}
+</style>
+<div id="adv"><div><div style="font-size:13px;opacity:.6">PATALASTAS</div><div id="advbody" style="margin-top:8px">Halimbawang ad</div><small id="advcount"></small><button id="advx" disabled>Isara</button></div></div>
+</body>
+</html>
