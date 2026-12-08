@@ -517,7 +517,7 @@ function sky(){
 function stats(){$('lvl').textContent=S.day<=CH_DAYS?S.day+'/'+CH_DAYS:S.day;$('xpi').style.width=(today.total?Math.min(100,today.n/today.total*100):0)+'%';$('money').textContent=cashTotal();const r=Math.round(S.rep);$('rep').textContent='★'.repeat(r)+'☆'.repeat(5-r)}
 function say(t,who,mad){const b=$('bub');if(!t){b.classList.add('hidden');return}b.classList.remove('hidden','mad');void b.offsetWidth;if(mad)b.classList.add('mad');
   $('who').textContent=who||'';$('say').textContent=t;const live=cur&&who===cur.p.n;
-  $('patw').style.display=$('tier').style.display=$('mood').style.display=live?'':'none';if(live)$('tier').textContent=tierOf(S.rel[cur.p.n]||0)}
+  $('patw').style.display=$('tier').style.display=$('mood').style.display=live?'':'none';if(live)$('tier').textContent=cur.p===LOLA?'Lola mo ♥♥♥':tierOf(S.rel[cur.p.n]||0)}
 const hint=t=>{$('hint').classList.remove('tut');$('hint').textContent=t||''};
 function pop(t,x,y,q){const h=document.createElement('div');h.className='float'+(q?' qpop':'');h.textContent=t;h.style.left=x;h.style.top=y;$('board').appendChild(h);setTimeout(()=>h.remove(),1000)}
 const rep=d=>{S.rep=Math.max(0,Math.min(5,S.rep+d));stats()};

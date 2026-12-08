@@ -112,9 +112,9 @@ function init() {
   /* ---------- the store ---------- */
   const wallM = M({ map: planks('#b9dac4', '#86b296', '#d4ecdc') });
   const woodM = M({ color: '#8a5330' });
-  box(.7, 3, .16, wallM, -2.65, 1.5, 2); box(.7, 3, .16, wallM, 2.65, 1.5, 2);
-  box(4.6, .55, .16, wallM, 0, 2.72, 2); box(4.6, .95, .16, wallM, 0, .475, 2);
-  box(.16, 3, 4, wallM, -3.0, 1.5, 0); box(.16, 3, 4, wallM, 3.0, 1.5, 0); box(6, 3, .16, wallM, 0, 1.5, -2);
+  box(.7, 3.3, .16, wallM, -2.65, 1.65, 2); box(.7, 3.3, .16, wallM, 2.65, 1.65, 2);
+  box(4.6, .85, .16, wallM, 0, 2.875, 2); box(4.6, .95, .16, wallM, 0, .475, 2);
+  box(.16, 3.3, 4, wallM, -3.0, 1.65, 0); box(.16, 3.3, 4, wallM, 3.0, 1.65, 0); box(6, 3.6, .16, wallM, 0, 1.8, -2);
   box(4.9, .09, .55, M({ color: '#c48a52' }), 0, .99, 2.2);           // counter ledge
   box(4.78, .1, .1, woodM, 0, 2.47, 2.08); box(.1, 1.55, .1, woodM, -2.34, 1.72, 2.08); box(.1, 1.55, .1, woodM, 2.34, 1.72, 2.08);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.9), M({ map: interior, roughness: 1 }));
@@ -243,7 +243,7 @@ function init() {
     sun.color.set(n ? '#9fb4ff' : '#ffd49a'); sun.intensity = n ? .55 : 2.4; sun.position.set(n ? 6 : -7, 9, 8);
     lampL.intensity = n ? 14 : 0; lampG.material.emissiveIntensity = n ? 3 : 0;
     bulbL.intensity = n ? 3 : 6;
-    shutter.position.y = n ? 1.72 : 3.2; grill.visible = !n;
+    shutter.visible = n; grill.visible = !n;
     sprites.forEach(s => { s.material.color.set(n ? '#8d93b8' : '#ffffff'); });
     if (lola) lola.visible = !n; if (kid) kid.visible = !n; if (walker) walker.visible = !n;
     R.toneMappingExposure = n ? 1.25 : 1.05;
@@ -252,7 +252,7 @@ function init() {
   /* ---------- camera ---------- */
   const look = new THREE.Vector3(), pos = new THREE.Vector3();
   const ptr = { x: 0, y: 0 };
-  addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; });
+  addEventListener('pointermove', e => { if (mode !== 'day') return; ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; });
   let dolly = null, t0 = performance.now(), running = false, visible = false, overModal = false;
   function frame(rest) {
     // keep the store left of the menu: shift the look target right on wide screens
@@ -297,7 +297,7 @@ function init() {
 
   window.Diorama = {
     show(m, modal) {
-      dolly = null; overModal = !!modal; cast(); setMode(m || 'day');
+      dolly = null; overModal = !!modal; ptr.x = ptr.y = 0; cast(); setMode(m || 'day');
       cv.classList.toggle('night', !!modal); visible = true; start();
       requestAnimationFrame(() => cv.classList.add('on'));
     },
