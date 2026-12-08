@@ -237,66 +237,73 @@ def place(page_mm, paths_for_bbox, layers, label_lines, label_origin_cm, size=7)
 
 # --------------------------------------------------------------------------- ITEM 1: blind box
 def blind_box():
+    """Straight tuck end, 6 x 6 x 8 cm. Fold-to-fold panel sizes are the finished size.
+
+    Fit allowances for ~0.3 mm card stock (T = board thickness):
+      * tuck flap: full 6.0 cm at its fold (snug = friction hold), sides taper straight to
+        5.7 cm at the tip so it slides down inside the front wall (inside width ~5.94 cm).
+      * dust flaps: 1 mm narrower on the FRONT side so the tuck can pass between the dust flap
+        and the front wall; back side shares one straight slit with the end flap.
+      * dust flaps: back edge slants 1 mm at the tip so it clears the back wall thickness.
+      * glue flap: starts 0.5 mm in from top/bottom and tapers 4 mm, so it never blocks the
+        folded dust flaps or end flaps.
+    """
     g = 1.5            # glue flap
     w = 6.0            # panel width (W = D = 6)
     h = 8.0            # body height
     lid = 6.0          # end flap depth
     tuck = 1.5         # tuck flap depth
-    dust = 2.0         # dust flap depth (square rectangles)
-    ds = 0.0           # dust flap side slant (0 = square)
-    sh = 0.0           # tuck shoulder inset (0 = tuck flush with the lid, straight sides)
-    rt = 0.0           # tuck corner radius (0 = square corners)
-    taper = 0.3        # small glue flap taper so its fold corner is visible on the cut line
+    dust = 2.0         # dust flap depth (rectangles)
+    df = 0.1           # dust flap clearance on the front side (2 x T + play)
+    tt = 0.15          # tuck taper per side at the tip
+    taper = 0.4        # glue flap taper (about 15 deg)
+    go = 0.05          # glue flap set 0.5 mm in from top/bottom at its fold (clears folded dust flaps)
+    db = 0.1           # dust flap back edge slants 1 mm at the tip (clears back wall thickness)
 
     xA, xB, xC, xD, xE = g, g + w, g + 2 * w, g + 3 * w, g + 4 * w   # 1.5 7.5 13.5 19.5 25.5
 
     def tuck_out(p, x0, x1, y_fold, sign):
-        """Continue path p (currently at (x0, y_fold)) around a tuck flap ending at (x1, y_fold)."""
+        """Continue path p (at (x0, y_fold)) around a tuck flap ending at (x1, y_fold)."""
         yt = y_fold + sign * tuck
-        p.L((x0 + sh, y_fold))
-        p.corner((x0 + sh, yt), (x1 - sh, yt), rt)
-        p.corner((x1 - sh, yt), (x1 - sh, y_fold), rt)
-        p.L((x1 - sh, y_fold), (x1, y_fold))
+        d = 1 if x1 > x0 else -1
+        p.L((x0 + d * tt, yt), (x1 - d * tt, yt), (x1, y_fold))
 
     # outer contour, one closed path (counter-clockwise from glue flap bottom)
+    # panels: A = FRONT, B = RIGHT SIDE, C = BACK (carries both end flaps), D = LEFT SIDE
     p = Path((xA, 0))
-    p.L((0, taper), (0, h - taper), (xA, h))                    # glue flap
-    p.L((xB, h))                                                # panel A top (cut)
-    p.L((xB + ds, h + dust), (xC - ds, h + dust), (xC, h))   # dust flap on B (top)
-    p.L((xC, h + lid))                                          # top end flap on C
+    p.L((xA, go), (0, go + taper), (0, h - go - taper), (xA, h - go), (xA, h))  # glue flap
+    p.L((xB + df, h))                                           # FRONT top (cut) + 1 mm clearance
+    p.L((xB + df, h + dust), (xC - db, h + dust), (xC, h))           # dust flap on RIGHT SIDE (top)
+    p.L((xC, h + lid))                                          # top end flap on BACK
     tuck_out(p, xC, xD, h + lid, +1)
     p.L((xD, h))
-    p.L((xD + ds, h + dust), (xE - ds, h + dust), (xE, h))   # dust flap on D (top)
-    p.L((xE, 0))                                                # panel D free edge
-    p.L((xE - ds, -dust), (xD + ds, -dust), (xD, 0))         # dust flap on D (bottom)
-    p.L((xD, -lid))                                             # bottom end flap on C
+    p.L((xD + db, h + dust), (xE - df, h + dust), (xE - df, h))      # dust flap on LEFT SIDE (top)
+    p.L((xE, h), (xE, 0), (xE - df, 0))                         # LEFT SIDE free edge
+    p.L((xE - df, -dust), (xD + db, -dust), (xD, 0))                 # dust flap on LEFT SIDE (bottom)
+    p.L((xD, -lid))                                             # bottom end flap on BACK
     tuck_out(p, xD, xC, -lid, -1)
     p.L((xC, 0))
-    p.L((xC - ds, -dust), (xB + ds, -dust), (xB, 0))         # dust flap on B (bottom)
-    p.L((xA, 0))                                                # panel A bottom (cut)
+    p.L((xC - db, -dust), (xB + df, -dust), (xB + df, 0))            # dust flap on RIGHT SIDE (bottom)
+    p.L((xA, 0))                                                # FRONT bottom (cut)
     p.Z()
     cuts = [p]
 
-    folds = [line((x, 0), (x, h)) for x in (xA, xB, xC, xD)]
-    folds += [line((xB, h), (xE, h)), line((xB, 0), (xE, 0))]
-    folds += [line((xC + sh, h + lid), (xD - sh, h + lid)), line((xC + sh, -lid), (xD - sh, -lid))]
+    folds = [line((xA, go), (xA, h - go))] + [line((x, 0), (x, h)) for x in (xB, xC, xD)]
+    folds += [line((xB + df, h), (xE - df, h)), line((xB + df, 0), (xE - df, 0))]
+    folds += [line((xC, h + lid), (xD, h + lid)), line((xC, -lid), (xD, -lid))]
 
-    # panel polygons (for bleed + safe zone)
     def tuck_poly(y_fold, sign):
-        q = Path((xC + sh, y_fold))
         yt = y_fold + sign * tuck
-        q.corner((xC + sh, yt), (xD - sh, yt), rt)
-        q.corner((xD - sh, yt), (xD - sh, y_fold), rt)
-        q.L((xD - sh, y_fold)).Z()
-        return Polygon(q.sample())
+        return Polygon([(xC, y_fold), (xC + tt, yt), (xD - tt, yt), (xD, y_fold)])
 
-    glue = Polygon([(xA, 0), (0, taper), (0, h - taper), (xA, h)])
+    glue = Polygon([(xA, go), (0, go + taper), (0, h - go - taper), (xA, h - go)])
     printable = [Polygon(rect(x, 0, x + w, h)) for x in (xA, xB, xC, xD)]
     printable += [Polygon(rect(xC, h, xD, h + lid)), Polygon(rect(xC, -lid, xD, 0))]
     printable += [tuck_poly(h + lid, +1), tuck_poly(-lid, -1)]
-    for x in (xB, xD):
-        printable.append(Polygon([(x, h), (x + w, h), (x + w - ds, h + dust), (x + ds, h + dust)]))
-        printable.append(Polygon([(x, 0), (x + ds, -dust), (x + w - ds, -dust), (x + w, 0)]))
+    printable += [Polygon([(xB + df, h), (xC, h), (xC - db, h + dust), (xB + df, h + dust)]),
+                  Polygon([(xB + df, 0), (xB + df, -dust), (xC - db, -dust), (xC, 0)]),
+                  Polygon([(xD, h), (xE - df, h), (xE - df, h + dust), (xD + db, h + dust)]),
+                  Polygon([(xD, 0), (xD + db, -dust), (xE - df, -dust), (xE - df, 0)])]
 
     bleed = unary_union(printable + [glue]).buffer(0.3, join_style=2, mitre_limit=3)
     safe = [pp.buffer(-0.3, join_style=2) for pp in printable]   # glue flap stays unprinted

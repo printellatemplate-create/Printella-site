@@ -122,7 +122,7 @@ def guide_page():
         ("2. Itupi lahat ng putol-putol na linya dito sa guide, PAPASOK", False),
         ("    (nasa labas dapat ang kulay). Gumamit ng ruler para diretso.", False),
         ("    Ang bawat tupi ay mula sa isang kanto ng cut line papunta sa katapat na kanto.", False),
-        ("    TUCK: sukatin 1.5 cm mula sa dulo ng TOP / BOTTOM, doon itupi.", False),
+        ("    TUCK: itupi kung saan nagsisimulang kumitid ang dulo (1.5 cm mula sa dulo).", False),
         ("3. Lagyan ng glue ang GLUE flap. Idikit sa loob ng gilid ng LEFT SIDE.", False),
         ("    Magiging square na tubo: FRONT - RIGHT SIDE - BACK - LEFT SIDE.", False),
         ("4. Ilalim: itupi papasok ang 2 DUST FLAP, saka isara ang BOTTOM", False),
