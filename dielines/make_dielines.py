@@ -44,6 +44,8 @@ class Path:
 
     def corner(self, corner, nxt, r):
         """Line toward `corner`, round it with radius r, finishing on the way to `nxt` (90 deg corners)."""
+        if r <= 0:
+            return self.L(corner)
         cx, cy = corner
         px, py = self.cur
         d_in = _unit(px - cx, py - cy)
@@ -240,10 +242,11 @@ def blind_box():
     h = 8.0            # body height
     lid = 6.0          # end flap depth
     tuck = 1.5         # tuck flap depth
-    dust = 2.0         # dust flap depth (45 deg sides)
+    dust = 2.0         # dust flap depth (square rectangles)
+    ds = 0.0           # dust flap side slant (0 = square)
     sh = 0.15          # tuck shoulder slot (cut along tuck fold at each end)
-    rt = 0.6           # tuck corner radius
-    taper = 0.5        # glue flap taper
+    rt = 0.0           # tuck corner radius (0 = square corners)
+    taper = 0.3        # small glue flap taper so its fold corner is visible on the cut line
 
     xA, xB, xC, xD, xE = g, g + w, g + 2 * w, g + 3 * w, g + 4 * w   # 1.5 7.5 13.5 19.5 25.5
 
@@ -259,17 +262,17 @@ def blind_box():
     p = Path((xA, 0))
     p.L((0, taper), (0, h - taper), (xA, h))                    # glue flap
     p.L((xB, h))                                                # panel A top (cut)
-    p.L((xB + dust, h + dust), (xC - dust, h + dust), (xC, h))   # dust flap on B (top)
+    p.L((xB + ds, h + dust), (xC - ds, h + dust), (xC, h))   # dust flap on B (top)
     p.L((xC, h + lid))                                          # top end flap on C
     tuck_out(p, xC, xD, h + lid, +1)
     p.L((xD, h))
-    p.L((xD + dust, h + dust), (xE - dust, h + dust), (xE, h))   # dust flap on D (top)
+    p.L((xD + ds, h + dust), (xE - ds, h + dust), (xE, h))   # dust flap on D (top)
     p.L((xE, 0))                                                # panel D free edge
-    p.L((xE - dust, -dust), (xD + dust, -dust), (xD, 0))         # dust flap on D (bottom)
+    p.L((xE - ds, -dust), (xD + ds, -dust), (xD, 0))         # dust flap on D (bottom)
     p.L((xD, -lid))                                             # bottom end flap on C
     tuck_out(p, xD, xC, -lid, -1)
     p.L((xC, 0))
-    p.L((xC - dust, -dust), (xB + dust, -dust), (xB, 0))         # dust flap on B (bottom)
+    p.L((xC - ds, -dust), (xB + ds, -dust), (xB, 0))         # dust flap on B (bottom)
     p.L((xA, 0))                                                # panel A bottom (cut)
     p.Z()
     cuts = [p]
@@ -292,8 +295,8 @@ def blind_box():
     printable += [Polygon(rect(xC, h, xD, h + lid)), Polygon(rect(xC, -lid, xD, 0))]
     printable += [tuck_poly(h + lid, +1), tuck_poly(-lid, -1)]
     for x in (xB, xD):
-        printable.append(Polygon([(x, h), (x + w, h), (x + w - dust, h + dust), (x + dust, h + dust)]))
-        printable.append(Polygon([(x, 0), (x + dust, -dust), (x + w - dust, -dust), (x + w, 0)]))
+        printable.append(Polygon([(x, h), (x + w, h), (x + w - ds, h + dust), (x + ds, h + dust)]))
+        printable.append(Polygon([(x, 0), (x + ds, -dust), (x + w - ds, -dust), (x + w, 0)]))
 
     bleed = unary_union(printable + [glue]).buffer(0.3, join_style=2, mitre_limit=3)
     safe = [pp.buffer(-0.3, join_style=2) for pp in printable]   # glue flap stays unprinted
