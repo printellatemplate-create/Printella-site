@@ -76,22 +76,22 @@ const STAGES=[
    f = features switched on from this day, ev = scripted event, nw = what Lola tells you is new. */
 const CH_DAYS=12;
 const LEVELS=[
- {c:4,pat:.55,mx:1,lv:1,f:[],nw:'Isa-isang bilihin lang muna. Tapikin ang paninda, iabot, tapos bilangin ang sukli.'},
- {c:5,pat:.65,mx:1,lv:1,f:['plastik'],nw:'Bago: plastik. Pakinggan ang suki: kapag marami o mabigat, gusto nila ng supot.'},
- {c:5,pat:.7,mx:2,lv:1,f:['kwento'],nw:'Bago: kwentuhan at dalawang bilihin. Mahalaga ang magandang sagot sa suki.'},
- {c:6,pat:.75,mx:2,lv:2,f:['utang','reklamo','biro'],nw:'Bago: utang sa Listahan, at mga makulit na reklamo. Dumating na rin sina Marites at Lorna.'},
- {c:6,pat:.8,mx:2,lv:2,f:[],ev:'ulan',nw:'Uulan daw ngayon. Kaunti ang suki, pero hahanapin ang kape at mami.'},
- {c:7,pat:.85,mx:2,lv:2,f:['peke'],nw:'Bago: pekeng pera. Mas maputla ang kulay at walang mukha. Pindutin ang "Peke \'yan!"'},
- {c:7,pat:.9,mx:2,lv:3,f:[],nw:'Bukas na ang bigasan! Per kilo ang bigas, at may bagong rekado at panlinis.'},
- {c:8,pat:.95,mx:3,lv:3,f:[],ev:'brownout',nw:'May brownout mamaya. Ihanda ang kandila at posporo. Hanggang tatlong bilihin na ang order.'},
- {c:8,pat:1,mx:3,lv:3,f:[],nw:'Mas mabilis mainip ang suki ngayon. Ayusin ang estante para madaling hanapin.'},
- {c:9,pat:1,mx:3,lv:4,f:[],nw:'Dumating na ang printer! Xerox at print, at may load card na rin.'},
- {c:10,pat:1.05,mx:3,lv:4,f:[],ev:'fiesta',nw:'Fiesta bukas! Maraming suki. Mag-stock ng softdrinks, yelo at chichirya.'},
- {c:10,pat:1.1,mx:3,lv:4,f:[],fin:1,nw:'Huling araw ng kabanata. May espesyal na bisita mamayang hapon…'}];
+ {c:6,pat:.55,mx:1,lv:1,f:[],nw:'Isa-isang bilihin lang muna. Tapikin ang paninda, iabot, tapos bilangin ang sukli.'},
+ {c:7,pat:.65,mx:1,lv:1,f:['plastik'],nw:'Bago: plastik. Pakinggan ang suki: kapag marami o mabigat, gusto nila ng supot.'},
+ {c:8,pat:.7,mx:2,lv:1,f:['kwento'],nw:'Bago: kwentuhan at dalawang bilihin. Mahalaga ang magandang sagot sa suki.'},
+ {c:9,pat:.75,mx:2,lv:2,f:['utang','reklamo','biro'],nw:'Bago: utang sa Listahan, at mga makulit na reklamo. Dumating na rin sina Marites at Lorna.'},
+ {c:9,pat:.8,mx:2,lv:2,f:[],ev:'ulan',nw:'Uulan daw ngayon. Kaunti ang suki, pero hahanapin ang kape at mami.'},
+ {c:10,pat:.85,mx:2,lv:2,f:['peke'],nw:'Bago: pekeng pera. Mas maputla ang kulay at walang mukha. Pindutin ang "Peke \'yan!"'},
+ {c:10,pat:.9,mx:2,lv:3,f:[],nw:'Bukas na ang bigasan! Per kilo ang bigas, at may bagong rekado at panlinis.'},
+ {c:11,pat:.95,mx:3,lv:3,f:[],ev:'brownout',nw:'May brownout mamaya. Ihanda ang kandila at posporo. Hanggang tatlong bilihin na ang order.'},
+ {c:12,pat:1,mx:3,lv:3,f:[],nw:'Mas mabilis mainip ang suki ngayon. Ayusin ang estante para madaling hanapin.'},
+ {c:13,pat:1,mx:3,lv:4,f:[],nw:'Dumating na ang printer! Xerox at print, at may load card na rin.'},
+ {c:15,pat:1.05,mx:3,lv:4,f:[],ev:'fiesta',nw:'Fiesta bukas! Maraming suki. Mag-stock ng softdrinks, yelo at chichirya.'},
+ {c:15,pat:1.1,mx:3,lv:4,f:[],fin:1,nw:'Huling araw ng kabanata. May espesyal na bisita mamayang hapon…'}];
 const DAYNAME=['Unang araw sa counter','Supot at sukli','Kwentuhan sa kanto','Ang Listahan','Tag-ulan','Matalas na mata','Bukas na ang bigasan','Brownout!','Siksikan sa hapon','Xerox, print, load','Fiesta sa barangay','Pagbabalik ni Lola'];
 const LOLA_KW={q:'Apo! Nakauwi na ako. Dumaan muna ako bago umuwi. Ang ganda na ng tindahan, ha? Kumusta ka naman dito?',a:[['Masaya po, Lola. Ang dami kong natutunan!','Ipinagmamalaki kita, apo. Sa\'yo na muna ang tindahan, ha? Pabili nga pala…',2,20],['Mahirap po pala, pero kinaya ko!','Ganyan talaga, apo. Kaya mo \'yan. Teka, pabili nga…',2,15]]};
 const ALLF=['plastik','kwento','utang','reklamo','biro','peke'];
-const L=()=>S.day<=CH_DAYS?LEVELS[S.day-1]:{c:Math.min(14,10+Math.floor((S.day-CH_DAYS)/3)),pat:1.15,mx:3,lv:S.lvl,f:[],free:1};
+const L=()=>S.day<=CH_DAYS?LEVELS[S.day-1]:{c:Math.min(20,15+Math.floor((S.day-CH_DAYS)/3)),pat:1.15,mx:3,lv:S.lvl,f:[],free:1};
 const feat=k=>{if(S.day>CH_DAYS)return true;for(let d=0;d<S.day;d++)if(LEVELS[d].f.includes(k))return true;return false};
 const goals=()=>{const l=L();return{serve:Math.ceil(l.c*.6),happy:Math.ceil(l.c*.6)}};
 const UPS=[
@@ -158,6 +158,7 @@ const RK={
  wala:["Ay, wala ba? Sayang… sa susunod na lang.","Lagi na lang walang ganyan dito!","Ano ba 'yan, wala na naman. Sa kabila na lang ako.","Hay, sige na nga, sa susunod na lang."],
  tagal:["Ang tagal naman! Sa kabilang tindahan na lang ako.","Inabot na ako ng siyam-siyam dito!","Naku, nilanggam na ako sa paghihintay!","Male-late na ako, ang bagal!"],
  bilis:["Bilisan mo naman, may niluluto pa ako!","Dali-dali, nasusunog na ang sinaing ko!","Bilis-bilis, may dyip pa akong hahabulin!"],
+ pasko:["Maligayang Pasko, apo! Nagsimbang gabi ka na ba?","Ang ganda ng parol ninyo, apo!","Ilang tulog na lang, Pasko na!","Pang-noche buena ko 'to, apo. Bibingka na lang ang kulang.","Mangangaroling ang mga bata mamaya, apo. Maghanda ka ng barya!"],
  random:["Ang daming langaw dito, apo!","Bakit ang mahal na ng lahat ngayon?","Kahapon walang barya si Lola, sana ngayon meron!","Ang alikabok ng daan, kakaligo ko lang!"],
  init:["Ang init-init dito, wala bang bentilador?"],
  tahimik:["Ang tahimik naman dito, wala bang radyo?"],
@@ -184,7 +185,8 @@ const tierOf=r=>r>=10?'Kapamilya ♥♥♥':r>=4?'Suki ♥♥':'Kakilala ♥';
 const TRACKS=[
  {n:'Hapon kay Lola',bpm:80,w:'sine',g:.06,m:[69,0,72,0,76,74,72,0,69,0,67,69,0,0,0,0,72,0,74,76,0,79,76,74,72,0,69,0,0,0,0,0],b:[45,45,41,41,48,48,43,43]},
  {n:'Merienda',bpm:96,w:'triangle',g:.05,m:[72,0,76,79,0,76,74,72,74,0,76,72,69,0,0,0,72,0,76,79,81,79,76,74,72,0,74,76,72,0,0,0],b:[48,55,45,52,48,55,43,50]},
- {n:'Fiesta sa Kanto',bpm:132,w:'square',g:.016,m:[72,76,79,76,72,76,79,84,81,79,77,76,74,0,74,0,71,74,77,74,71,74,77,79,76,74,72,71,72,0,0,0],b:[48,43,48,43,41,48,43,48]}];
+ {n:'Fiesta sa Kanto',bpm:132,w:'square',g:.016,m:[72,76,79,76,72,76,79,84,81,79,77,76,74,0,74,0,71,74,77,74,71,74,77,79,76,74,72,71,72,0,0,0],b:[48,43,48,43,41,48,43,48]},
+ {n:'Pasko sa Kanto',bpm:120,w:'triangle',g:.05,m:[76,76,76,0,76,76,76,0,76,79,72,74,76,0,0,0,77,77,77,77,77,76,76,76,76,74,74,76,74,0,79,0],b:[48,48,53,48,48,53,43,48]}];
 
 /* ---------- spots (where paninda can be displayed) ---------- */
 const SPOTS=[];
@@ -229,7 +231,7 @@ function tryMove(id,p){const sp=SPOTS.find(s=>s.id===id);if(!sp)return;let nx=Ma
 const fresh=()=>{const st={};ITEMS.forEach(i=>st[i.id]=i.lv===1?i.st:0);const s={lvl:1,day:1,best:{},hearts:0,rep:3,cash:{1:10,5:8,10:10,20:10,50:3,100:3,200:1},stock:st,up:{},rel:{},buzz:{},utang:{},disp:{},plastik:50};return s};
 let S;try{S=JSON.parse(localStorage.getItem('tindahanNiLola3'))}catch(e){}
 if(!S||!S.disp)S=fresh();if(S.day<=12){const t=[1,1,1,2,2,2,3,3,3,4,4,4][S.day-1];while(S.lvl<t){S.lvl++;ITEMS.filter(i=>i.lv===S.lvl).forEach(i=>S.stock[i.id]+=i.st)}}if(S.plastik==null)S.plastik=50;for(let i=6;i<12;i++)delete S.disp['v'+i];
-let SET={mus:1,track:0,snd:1,vib:1,ts:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('tnlSet'))||{})}catch(e){}
+const DEC=new Date().getMonth()===11;let SET={mus:1,track:DEC?3:0,snd:1,vib:1,ts:1,pasko:DEC?1:0};try{Object.assign(SET,JSON.parse(localStorage.getItem('tnlSet'))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem('tindahanNiLola3',JSON.stringify(S));localStorage.setItem('tnlSet',JSON.stringify(SET))}catch(e){}};
 const $=id=>document.getElementById(id);
 const item=id=>ITEMS.find(i=>i.id===id);
@@ -244,7 +246,7 @@ function autoPlace(){ITEMS.filter(i=>avail(i)&&i.d!=='b'&&i.d!=='p'&&!shown(i.id
 autoPlace();
 let line=[];
 function newGuest(cp){const busy=[cp&&cp.n,...line.map(g=>g.p.n)];let c=PEOPLE.filter(p=>p.lv<=S.lvl&&!busy.includes(p.n));if(!c.length)c=PEOPLE.filter(p=>p.lv<=S.lvl);return{p:c[rnd(c.length)],wait:0}}
-function drawLine(){$('line').innerHTML=line.slice(0,3).map((g,i)=>[g,i]).reverse().map(([g,i])=>`<g transform="translate(${452+i*44},${224-i*4}) scale(${(.5-i*.05)*(g.p.kid?.82:1)}) translate(-200,-252)" opacity="${1-i*.1}">${person(g.p,g.wait>1?'mad':g.wait?'meh':'ok')}</g>`).join('')}
+function drawLine(){$('line').innerHTML=''} /* the queue stays off-screen: one suki at the window at a time */
 let phase='title',queue=0,cur=null,tray=[],give=[],sel=null,drag=null,today={earn:0,bad:0,n:0,ok:0,happy:0,total:0},AC;
 
 /* ================= SOUND ================= */
@@ -265,11 +267,11 @@ setInterval(()=>{if(!SET.mus||!AC||AC.state!=='running')return;const T=TRACKS[SE
   while(mNext<AC.currentTime+.25){const m=T.m[mStep%T.m.length];if(m)note(440*2**((m-69)/12),mNext,dt*1.6,T.w,T.g);
     if(mStep%4===0)note(440*2**((T.b[(mStep/4|0)%T.b.length]-69)/12),mNext,dt*3.5,'sine',.06);mNext+=dt;mStep++}},60);
 function applyTs(){const k={0:.9,1:1,2:1.15}[SET.ts]||1;document.documentElement.style.setProperty('--u',`calc(min(1vw,2vh)*${k})`);document.documentElement.style.setProperty('--k',k)}
-function syncSet(){applyTs();['tMus','hMus'].forEach(i=>$(i)&&$(i).setAttribute('aria-pressed',!!SET.mus));save()}
+function syncSet(){applyTs();document.body.classList.toggle('pasko',!!SET.pasko);['tMus','hMus'].forEach(i=>$(i)&&$(i).setAttribute('aria-pressed',!!SET.mus));save()}
 function modal(h){$('mbody').innerHTML=h;$('modal').classList.add('on')}
 function settings(){
   const b=(k,v,t)=>`<button data-s="${k}:${v}" aria-pressed="${SET[k]==v}">${t}</button>`;
-  modal(`<h2>Settings</h2><b>Music</b><div class="opt">${b('mus',1,'Bukas')}${b('mus',0,'Patay')}</div><b>Pumili ng kanta</b><div class="opt">${TRACKS.map((t,i)=>b('track',i,t.n)).join('')}</div><b>Tunog</b><div class="opt">${b('snd',1,'Bukas')}${b('snd',0,'Patay')}</div><b>Vibrate</b><div class="opt">${b('vib',1,'Bukas')}${b('vib',0,'Patay')}</div><b>Laki ng letra</b><div class="opt">${b('ts',0,'Maliit')}${b('ts',1,'Katamtaman')}${b('ts',2,'Malaki')}</div>${GOOGLE_CLIENT_ID?`<b>I-save ang laro</b><div class="opt"><button id="gSave">I-save sa Google account</button><button id="gLoad">Kunin ang naka-save</button></div><p id="gMsg" style="margin:4px 0;font-size:13px;color:#7a6450">Gamitin ang parehong Gmail sa bagong Android phone para makuha ang laro mo.</p>`:''}<div class="btns"><button class="go" id="mclose">Sige</button></div>`)}
+  modal(`<h2>Settings</h2><b>Music</b><div class="opt">${b('mus',1,'Bukas')}${b('mus',0,'Patay')}</div><b>Pumili ng kanta</b><div class="opt">${TRACKS.map((t,i)=>b('track',i,t.n)).join('')}</div><b>Tunog</b><div class="opt">${b('snd',1,'Bukas')}${b('snd',0,'Patay')}</div><b>Vibrate</b><div class="opt">${b('vib',1,'Bukas')}${b('vib',0,'Patay')}</div><b>Pasko sa kanto</b><div class="opt">${b('pasko',1,'Christmas lights')}${b('pasko',0,'Wala muna')}</div><b>Laki ng letra</b><div class="opt">${b('ts',0,'Maliit')}${b('ts',1,'Katamtaman')}${b('ts',2,'Malaki')}</div>${GOOGLE_CLIENT_ID?`<b>I-save ang laro</b><div class="opt"><button id="gSave">I-save sa Google account</button><button id="gLoad">Kunin ang naka-save</button></div><p id="gMsg" style="margin:4px 0;font-size:13px;color:#7a6450">Gamitin ang parehong Gmail sa bagong Android phone para makuha ang laro mo.</p>`:''}<div class="btns"><button class="cr" id="apoEdit">Ayusin si Apo</button><button class="go" id="mclose">Sige</button></div>`)}
 
 /* ================= ART ================= */
 function money(v,fake){
@@ -293,7 +295,7 @@ const prMin=it=>Math.max(1,Math.ceil(it.c)),prMax=it=>Math.ceil(it.p*1.6);
 const short=id=>SHORT[id]||item(id).n.split(' (')[0];
 const ICON={
  tasty:()=>`<path d="M-11 0v-10q0-6 11-6t11 6v10z" fill="#f4e1b0"/><path d="M-11-10q0-6 11-6t11 6" fill="#c98a3a"/><rect x="-11" y="-7" width="22" height="7" fill="#e85d5d" opacity=".85"/><path d="M-11 0v-10q0-6 11-6t11 6v10z" fill="url(#gl)"/>`,
- tubig:()=>`<rect x="-5" y="-26" width="10" height="26" rx="3" fill="rgba(200,230,250,.85)" stroke="#8ab8d4"/><rect x="-3" y="-30" width="6" height="5" fill="#4f7fb0"/><rect x="-5" y="-17" width="10" height="7" fill="#4f7fb0"/><path d="M-3-24v20" stroke="#fff" stroke-width="1.5"/>`,
+ tubig:()=>`<ellipse cx="0" cy="0" rx="6" ry="1.4" fill="rgba(0,0,0,.18)"/><path d="M-3-28h6v2q2.5 1.5 2.5 4v20.5q0 1.5-1.5 1.5h-8q-1.5 0-1.5-1.5v-20.5q0-2.5 2.5-4z" fill="rgba(190,225,248,.75)" stroke="#8ab8d4" stroke-width=".6"/><path d="M-5.5-20h11M-5.5-6h11" stroke="#a6cfe8" stroke-width=".8"/><rect x="-5.5" y="-16" width="11" height="6" fill="#2f78c4"/><path d="M-3-14.2h6" stroke="#fff" stroke-width=".9"/><rect x="-3.2" y="-31" width="6.4" height="3.4" rx=".8" fill="#2f78c4"/><path d="M-3.4-24v20" stroke="#fff" stroke-opacity=".8" stroke-width="1.3"/>`,
  kondensada:()=>`<rect x="-7" y="-14" width="14" height="14" rx="2" fill="#f4efe0"/><rect x="-7" y="-10" width="14" height="6" fill="#3f6ab0"/><ellipse cx="0" cy="-14" rx="7" ry="2" fill="#d7dde2"/><rect x="-7" y="-14" width="14" height="14" rx="2" fill="url(#gl)"/>`,
  sotanghon:()=>`<rect x="-10" y="-13" width="20" height="13" rx="2" fill="rgba(255,255,255,.85)" stroke="#d8d2c4"/><path d="M-7-9q2-2 4 0t4 0t4 0t4 0M-7-5q2-2 4 0t4 0t4 0t4 0" stroke="#e8dcc0" fill="none"/><rect x="-10" y="-13" width="20" height="4" fill="#3f7d4e"/>`,
  barsabon:()=>`<rect x="-11" y="-11" width="22" height="11" rx="2" fill="#6ab0e0"/><rect x="-8" y="-8" width="16" height="5" rx="1" fill="#fff"/><rect x="-11" y="-11" width="22" height="11" rx="2" fill="url(#gl)"/>`,
@@ -309,13 +311,13 @@ const ICON={
  kandila:()=>`<rect x="-3" y="-24" width="6" height="24" rx="1.5" fill="#fbf7ec"/><rect x="-3" y="-24" width="2" height="24" fill="#fff"/><path d="M0-24v-3" stroke="#3a2a1c"/>`,
  posporo:()=>`<rect x="-8" y="-10" width="16" height="10" rx="1.5" fill="#f2b632"/><rect x="-8" y="-10" width="16" height="3" fill="#c8432f"/><rect x="-8" y="-2" width="16" height="2" fill="#5a3418"/><circle cx="0" cy="-5" r="2" fill="#fff"/>`,
  bigas:()=>`<ellipse cx="0" cy="-1" rx="10" ry="2" fill="rgba(60,30,10,.2)"/><path d="M-9 0q-2-14 2-19h14q4 5 2 19z" fill="#efe4c8"/><path d="M-9 0q-2-14 2-19h14q4 5 2 19z" fill="url(#gl)"/><path d="M-7-19q7-5 14 0" fill="#fbf8f0"/><g fill="#fff"><ellipse cx="-3" cy="-20" rx="1.2" ry=".7"/><ellipse cx="1" cy="-21" rx="1.2" ry=".7"/><ellipse cx="4" cy="-20" rx="1.2" ry=".7"/></g><rect x="-7" y="-12" width="14" height="6" fill="#3f7d4e"/><text x="0" y="-7.6" font-size="4.6" text-anchor="middle" fill="#fff" font-weight="700" font-family="Fredoka">BIGAS</text>`,
- pandesal:()=>`<ellipse cx="0" cy="-1" rx="9" ry="2" fill="rgba(60,30,10,.2)"/><ellipse cx="0" cy="-6" rx="8.5" ry="6" fill="#c47a36"/><ellipse cx="-1" cy="-8" rx="6.5" ry="3.6" fill="#e3a560"/><g fill="#f6dcb0"><circle cx="-3" cy="-9" r=".9"/><circle cx="1" cy="-10" r=".8"/><circle cx="3" cy="-8" r=".9"/><circle cx="-1" cy="-7" r=".7"/></g>`,
+ pandesal:()=>`<ellipse cx="0" cy="-.5" rx="9.5" ry="2" fill="rgba(60,30,10,.25)"/><path d="M-9-4q0-8 9-8.5t9 8.5q0 3.5-9 3.5t-9-3.5z" fill="url(#breadg)"/><path d="M-6-9q6 2.5 12 0" stroke="#9a5a22" stroke-width=".8" fill="none" opacity=".5"/><g fill="#f3e3c4"><circle cx="-4" cy="-9.5" r=".7"/><circle cx="-1" cy="-11" r=".6"/><circle cx="2.5" cy="-10.5" r=".7"/><circle cx="5" cy="-8.5" r=".6"/><circle cx="0" cy="-8" r=".5"/><circle cx="-6" cy="-7" r=".5"/><circle cx="3.5" cy="-7.2" r=".5"/></g>`,
  ensaymada:()=>`<ellipse cx="0" cy="-1" rx="10" ry="2" fill="rgba(60,30,10,.2)"/><path d="M-10-3q0-10 10-10t10 10z" fill="#e9b04f"/><path d="M-6-6q6-7 12 0M-3-9q3-3 6 0" stroke="#c98a2a" fill="none" stroke-width="1.4"/><g fill="#fff"><circle cx="-4" cy="-10" r=".9"/><circle cx="2" cy="-11" r=".9"/><circle cx="5" cy="-7" r=".9"/><circle cx="-7" cy="-6" r=".9"/><circle cx="0" cy="-7" r=".8"/></g><path d="M-10-3h20" stroke="#fff4dc" stroke-width="2"/>`,
  asukal:()=>`<path d="M-7 0q-3-10 2-14h10q5 4 2 14z" fill="#fdf8ee" stroke="#d9cfb8"/><path d="M-6-4q6 2 12 0" stroke="#efe6d2" stroke-width="5"/><path d="M-2-14l2-4 2 4" stroke="#c8432f" stroke-width="1.5" fill="none"/><path d="M-5-12q1 6 0 10" stroke="#fff" stroke-width="2" opacity=".9"/>`,
- itlog:()=>`<ellipse cx="0" cy="-7" rx="6" ry="7.5" fill="#f3e0c3"/><ellipse cx="1.5" cy="-5" rx="4" ry="5" fill="#e6cfa8" opacity=".6"/><ellipse cx="-2" cy="-10" rx="2" ry="3" fill="#fff" opacity=".85"/>`,
- sardinas:()=>`<rect x="-12" y="-13" width="24" height="13" rx="3" fill="#d24a3a"/><rect x="-12" y="-13" width="24" height="13" rx="3" fill="url(#gl)"/><ellipse cx="0" cy="-13" rx="12" ry="2.6" fill="#dfe5ea"/><path d="M-7-6q4-4 9 0l3-2v4l-3-2q-5 4-9 0z" fill="#fff"/><circle cx="-4" cy="-6.2" r=".7" fill="#d24a3a"/>`,
+ itlog:k=>`<ellipse cx="0" cy="0" rx="7" ry="1.8" fill="rgba(60,30,10,.25)"/><path d="M0-17C4.6-17 7.6-9.5 7.6-5.6C7.6-1.2 4.4 1 0 1S-7.6-1.2-7.6-5.6C-7.6-9.5-4.6-17 0-17z" fill="url(#eggg)"${(k||0)%3===1?' style="filter:brightness(1.07)"':(k||0)%3===2?' style="filter:brightness(.94)"':''}/><g fill="#9a6a3e" opacity=".35"><circle cx="2.5" cy="-9" r=".45"/><circle cx="-3" cy="-5" r=".35"/><circle cx="4" cy="-4" r=".4"/><circle cx="-1" cy="-12" r=".3"/></g><ellipse cx="-2.6" cy="-11" rx="1.6" ry="2.8" fill="#fff" opacity=".55" transform="rotate(-18 -2.6 -11)"/>`,
+ sardinas:()=>`<ellipse cx="0" cy="0" rx="12" ry="2" fill="rgba(0,0,0,.22)"/><rect x="-11" y="-13" width="22" height="13" rx="2" fill="#c63b2c"/><rect x="-11" y="-9.5" width="22" height="6" fill="#f6ead0"/><path d="M-7-6.5q4-3.4 8.5 0l3-1.8v3.6l-3-1.8q-4.5 3.4-8.5 0z" fill="#8fa2b0"/><circle cx="-4.5" cy="-6.6" r=".6" fill="#2b2118"/><rect x="-11" y="-13" width="22" height="13" rx="2" fill="url(#cyl)"/><ellipse cx="0" cy="-13" rx="11" ry="2.4" fill="url(#canm)"/><ellipse cx="0" cy="-13" rx="8.5" ry="1.6" fill="none" stroke="#8f979e" stroke-width=".6"/><circle cx="6" cy="-13.4" r="1" fill="none" stroke="#6f777e" stroke-width=".7"/>`,
  noodles:()=>`<rect x="-11" y="-15" width="22" height="15" rx="3" fill="#f08a2a"/><rect x="-11" y="-15" width="22" height="15" rx="3" fill="url(#gl)"/><path d="M-7-6q7 6 14 0z" fill="#fff6e0"/><path d="M-5-7q1-3 2 0t2 0t2 0t2 0" stroke="#e9b04f" fill="none" stroke-width="1.2"/><path d="M-9-12h18" stroke="#c8432f" stroke-width="2"/>`,
- cornedbeef:()=>`<path d="M-9 0l-2-15h22l-2 15z" fill="#c8432f"/><path d="M-10-10h20v4h-20z" fill="#fff4e0"/><path d="M-9 0l-2-15h22l-2 15z" fill="url(#gl)"/><ellipse cx="0" cy="-15" rx="11" ry="2" fill="#dfe5ea"/>`,
+ cornedbeef:()=>`<ellipse cx="0" cy="0" rx="11" ry="2" fill="rgba(0,0,0,.22)"/><path d="M-9 0l-2-15h22l-2 15z" fill="#b83a2e"/><path d="M-10.3-10.5h20.6l-.5 4.5h-19.6z" fill="#f6ead0"/><path d="M-5-8.2h10" stroke="#b83a2e" stroke-width="1.3"/><path d="M-9 0l-2-15h22l-2 15z" fill="url(#cyl)"/><path d="M-9.4-3h18.8" stroke="#8a2a20" stroke-width=".6" opacity=".6"/><ellipse cx="0" cy="-15" rx="11" ry="2" fill="url(#canm)"/><path d="M8-15.5l4-1.5" stroke="#8f979e" stroke-width="1.2"/>`,
  toyo:()=>`<path d="M-6 0q-3-9 1-13h10q4 4 1 13z" fill="#4a2410"/><path d="M-4-11q-1 6 0 9" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M-2-13l2-3 2 3" stroke="#d8c9a8" stroke-width="1.5" fill="none"/>`,
  suka:()=>`<rect x="-5" y="-24" width="10" height="24" rx="3" fill="#f4eed8" opacity=".9" stroke="#cfc6a8"/><rect x="-5" y="-14" width="10" height="14" rx="3" fill="#efe2b0"/><rect x="-2.5" y="-29" width="5" height="6" rx="1" fill="#c8432f"/><rect x="-5" y="-12" width="10" height="5" fill="#3f7d4e"/><path d="M-3-22v18" stroke="#fff" stroke-width="1.5"/>`,
  asin:()=>`<rect x="-7" y="-16" width="14" height="16" rx="2" fill="#fff"/><rect x="-7" y="-16" width="14" height="5" fill="#4f7fb0"/><text x="0" y="-3" font-size="5" text-anchor="middle" font-weight="700" fill="#4f7fb0" font-family="Fredoka">ASIN</text><rect x="-7" y="-16" width="14" height="16" rx="2" fill="url(#gl)"/>`,
@@ -323,7 +325,7 @@ const ICON={
  mantika:()=>`<path d="M-6 0q-3-11 1-15h10q4 4 1 15z" fill="#f2c230"/><path d="M-4-12q-1 6 0 10" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M-2-15l2-3 2 3" stroke="#d8c9a8" stroke-width="1.5" fill="none"/>`,
  bawang:()=>`<path d="M0-15q-8 3-8 9q0 6 8 6t8-6q0-6-8-9z" fill="#f5efe6"/><path d="M0-15v15M-4-12q-2 6 0 11M4-12q2 6 0 11" stroke="#d9c9e0" stroke-width="1.2" fill="none"/><path d="M0-15l0-4" stroke="#c8b89a" stroke-width="2"/>`,
  sabon:()=>`<rect x="-11" y="-12" width="22" height="12" rx="3" fill="#f5b3c8"/><rect x="-7" y="-9.5" width="14" height="6" rx="2" fill="#fff"/><circle cx="0" cy="-6.5" r="1.8" fill="#e0567a"/><rect x="-11" y="-12" width="22" height="12" rx="3" fill="url(#gl)"/>`,
- softdrinks:()=>`<path d="M-3-38h6v8q4 4 4 10v20h-14v-20q0-6 4-10z" fill="#5a2e1a"/><path d="M-5-26q-1 10 0 24" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><rect x="-3.5" y="-41" width="7" height="4" rx="1" fill="#d0453a"/><rect x="-7" y="-18" width="14" height="7" fill="#f4e9d2"/>`,
+ softdrinks:()=>`<ellipse cx="0" cy="0" rx="7.5" ry="1.6" fill="rgba(0,0,0,.25)"/><path d="M-2.8-37h5.6v7q4.6 3.6 4.6 10v18.5q0 1.5-1.5 1.5h-11.8q-1.5 0-1.5-1.5v-18.5q0-6.4 4.6-10z" fill="#3a1a0c"/><path d="M-2.8-37h5.6v7q4.6 3.6 4.6 10v18.5q0 1.5-1.5 1.5h-11.8q-1.5 0-1.5-1.5v-18.5q0-6.4 4.6-10z" fill="url(#glassg)"/><rect x="-7.4" y="-17" width="14.8" height="7" fill="#c8302a"/><path d="M-5-13.5q5-2.5 10 0" stroke="#fff" stroke-width="1.2" fill="none"/><path d="M-4.4-27q-1.6 9-.6 23" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" fill="none"/><rect x="-3.4" y="-40" width="6.8" height="3.4" rx=".8" fill="#d0453a"/><path d="M-3.4-38.4h6.8" stroke="#a82e24" stroke-width=".6" stroke-dasharray=".8 .6"/>`,
  yelo:()=>`<path d="M-8-20q8-4 16 0l2 20h-20z" fill="rgba(225,243,252,.92)" stroke="#9cc4d6"/><rect x="-5" y="-13" width="5" height="5" fill="#fff"/><rect x="1" y="-8" width="5" height="5" fill="#fff"/><path d="M-2-22l2-3 2 3" stroke="#9cc4d6" fill="none"/>`,
  pampaputi:()=>`<path d="M-6 0v-18q0-4 4-5h4q4 1 4 5v18z" fill="#fff"/><rect x="-2" y="-27" width="5" height="5" rx="1" fill="#4f7fb0"/><path d="M3-20q6 0 5 6" stroke="#ddd" stroke-width="2" fill="none"/><rect x="-6" y="-12" width="12" height="6" fill="#8ad0e0"/><path d="M-4-18v14" stroke="#e6eef2" stroke-width="2"/>`,
  loadcard:()=>`<rect x="-10" y="-14" width="20" height="14" rx="2" fill="#6a5acd"/><text x="0" y="-5" font-size="5.5" text-anchor="middle" fill="#fff" font-weight="700" font-family="Fredoka">LOAD</text><rect x="-10" y="-14" width="20" height="14" rx="2" fill="url(#gl)"/>`,
@@ -341,7 +343,9 @@ const ICON={
  polvoron:k=>{const c=['#f4f0e6','#f2b632','#e85d75'][k%3];return `<path d="M-9-9l3 3-3 3zM9-9l-3 3 3 3z" fill="${c}"/><ellipse cx="0" cy="-6" rx="6" ry="4.6" fill="${c}" stroke="#d8c9a8" stroke-width=".6"/><circle cx="0" cy="-6" r="2" fill="#d9a066"/>`},
  biskwit:()=>`<circle cx="0" cy="-6" r="6" fill="#d59a4a"/><circle cx="0" cy="-6" r="4.5" fill="none" stroke="#b97a32" stroke-dasharray="1.5 1.5"/><circle cx="-1.5" cy="-7" r=".8" fill="#7a4a2a"/><circle cx="2" cy="-5" r=".8" fill="#7a4a2a"/>`,
 };
-['sinandomeng','malagkit'].forEach(k=>ICON[k]=ICON.dinorado);['printa4','printlong','b2b'].forEach(k=>ICON[k]=ICON.xerox);
+['sinandomeng','malagkit'].forEach(k=>ICON[k]=ICON.dinorado);
+const CRIMP='<path d="M-8-17.1h16M-8-1h16" stroke="rgba(0,0,0,.28)" stroke-width="1.6" stroke-dasharray=".9 .9"/><rect x="-8" y="-18" width="16" height="18" rx="1.5" fill="url(#foil)"/>';
+ITEMS.filter(i=>i.d==='h').forEach(i=>{const f=ICON[i.id];if(f)ICON[i.id]=k=>f(k)+CRIMP});['printa4','printlong','b2b'].forEach(k=>ICON[k]=ICON.xerox);
 const SACH=(c,inner)=>`<rect x="-8" y="-18" width="16" height="18" rx="1.5" fill="${c}"/><rect x="-8" y="-18" width="16" height="3" fill="rgba(0,0,0,.15)"/>${inner}<rect x="-8" y="-18" width="16" height="18" rx="1.5" fill="url(#gl)"/>`;
 Object.assign(ICON,{
  monay:()=>`<path d="M-8 0q-2-10 8-10t8 10z" fill="#e2b06a"/><path d="M0-10v10" stroke="#c98a3a" stroke-width="1.5"/><path d="M-8 0q-2-10 8-10t8 10z" fill="url(#gl)"/>`,
@@ -576,7 +580,7 @@ function next(){
     if(gq.wait){cur.pat=Math.max(40,cur.pat-gq.wait*8);pre+=PICK(RK.waited)+' '}
     if(todOf()==='gabi'&&S.lightOn===false&&EV!=='brownout'){cur.pat-=10;pre+=PICK(['Ang dilim naman dito, buksan mo ang ilaw! ','Hindi ko makita ang paninda, ang dilim! '])}
     if(petBonus())cur.pat=Math.min(100,cur.pat+5);else if((S.food||0)<20&&Math.random()<.3)pre+='Payat na ang pusa mo, pakainin mo naman! ';
-    if(!gq.wait&&Math.random()<.22){const env=[...RK.random.filter(x=>!petBonus()||!/langaw/.test(x)),...(S.fanOn!==false?[]:RK.init),...(S.up.radyo?[]:RK.tahimik)];pre+=PICK(env)+' ';cur.pat-=5}
+    if(!gq.wait&&Math.random()<.22){const env=[...(SET.pasko?[...RK.pasko,...RK.pasko]:[]),...RK.random.filter(x=>!petBonus()||!/langaw/.test(x)),...(S.fanOn!==false?[]:RK.init),...(S.up.radyo?[]:RK.tahimik)];pre+=PICK(env)+' ';cur.pat-=5}
     const owe=S.utang[p.n]||0;
     if(owe&&Math.random()<.3){addCash(split(owe));delete S.utang[p.n];S.rel[p.n]+=1;pre+=`Heto na pala ang ₱${owe} na utang ko. Salamat sa tiwala! `;clink();stats();save()}
     drawCust();$('cust').classList.remove('out');sky();drawFx();
@@ -597,7 +601,7 @@ function kwento(i){
   if(a[4]==='libre'&&S.stock.kendi>0){S.stock.kendi--;buzz('Ate Bea','Junjun',1,'family');drawProds()}
   if(a[2]<0)bonk();else tone(880,.08);
   phase='chat';say(a[1],cur.p.n,a[2]<0);draw();
-  line.forEach(g=>g.wait++);drawLine();if(line.length&&Math.random()<.7)setTimeout(()=>pop(PICK(RK.pila),'54%','34%','q'),500);
+  line.forEach(g=>g.wait++);drawLine();
   setTimeout(()=>{if(phase!=='chat')return;phase='order';say(`Ay, oo nga pala. Pabili po! ${orderText(cur.order)}.`,cur.p.n);draw()},1900)}
 function reklamo(ok){
   if(ok){cur.disc=2*cur.order.length;rep(.2);mood(15);phase='order';say(`Ayan! Ang bait mo talaga. O sige, ${orderText(cur.order)}.`,cur.p.n)}
@@ -970,6 +974,27 @@ setInterval(()=>{
     else{cur.pat=30;today.bad++;drawCust('mad');rep(-.2);bonk();say(rk('bilis'),cur.p.n,true)}}
   const pb=$('pat');pb.style.width=Math.max(0,cur.pat)+'%';pb.style.setProperty('--c',cur.pat<30?'#c8432f':cur.pat<55?'#e0a020':'#3f7d4e')},200);
 
+/* ===== Si Apo: the player minds Lola's store; this look is used for the 3D apo behind the counter ===== */
+const APO_ST=[['short','Maikli'],['spiky','Tayo-tayo'],['pony','Nakatali'],['bob','Bob'],['pigtail','Dalawang tali'],['curly','Kulot'],['cap','May cap']];
+const APO_H=['#1a120c','#3a2216','#6a3a1e','#a8714a'],APO_B=['#3f7d4e','#c8432f','#4f7fb0','#f2b632','#8a6ad0','#f49ac1','#2f3640'],APO_S=['#eab08a','#d9956a','#c98a5e','#a8714a','#8a5a3a'];
+const apoDef=()=>({n:'Apo',st:'short',h:'#1a120c',b:'#3f7d4e',s:'#c98a5e'});
+let apoDraft=null,apoNext=null;
+function apoSheet(next){
+  if(next)apoNext=next;apoDraft=apoDraft||Object.assign(apoDef(),S.apo||{});const a=apoDraft;
+  const sw=(k,arr)=>arr.map(c=>`<button class="sw" data-ap="${k}:${c}" aria-pressed="${a[k]===c}" style="background:${c}" aria-label="Kulay ${c}"></button>`).join('');
+  modal(`<div class="mhead"><span class="kick">Ikaw si Apo</span><h2>Ikaw ang bantay ng tindahan</h2></div><p style="margin:0 0 8px">Tindahan ito ni Lola Iska, pero ikaw, ang apo niya, ang magbabantay. Ano ang pangalan mo?</p>
+  <input id="apoN" maxlength="14" value="${a.n.replace(/"/g,'')}" autocomplete="off" aria-label="Pangalan mo">
+  <b>Buhok</b><div class="opt">${APO_ST.map(([k,t])=>`<button data-ap="st:${k}" aria-pressed="${a.st===k}">${t}</button>`).join('')}</div>
+  <div class="sws"><span>Kulay ng buhok</span>${sw('h',APO_H)}</div><div class="sws"><span>Damit</span>${sw('b',APO_B)}</div><div class="sws"><span>Balat</span>${sw('s',APO_S)}</div>
+  <div class="btns"><button class="go" id="apoOk">Ako na ang bahala, La!</button></div>`)}
+function apoSave(){const a=apoDraft||apoDef();const v=$('apoN')?$('apoN').value.trim().replace(/[<>&"]/g,''):'';a.n=(v||'Apo').slice(0,14);S.apo=a;apoDraft=null;save();$('modal').classList.remove('on');const n=apoNext;apoNext=null;if(n)n()}
+/* ===== Labas: step outside and look around the street (needs the 3D view) ===== */
+let labasFrom=null;
+function labas(){
+  if(!window.Diorama||!window.Diorama.labas)return;if(phase!=='title'&&phase!=='closed'){hint('Isara muna ang tindahan bago lumabas.');return}
+  labasFrom=phase;ac();$('title').classList.add('hidden');$('hud').style.display='none';$('labasUI').classList.remove('hidden');window.Diorama.labas('tindahan');
+  document.querySelectorAll('#labasUI [data-lk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lk==='tindahan'))}
+function labasBack(){$('labasUI').classList.add('hidden');if(labasFrom==='title'){showTitle();return}window.Diorama.hide();$('hud').style.display='';stats()}
 function showTitle(){
   phase='title';cam(0);$('title').classList.remove('hidden');$('hud').style.display='none';$('act').innerHTML='';say('');hint('');$('cashp').classList.add('hidden');$('bodega').classList.add('hidden');
   $('shutter').classList.add('up');cur={p:LOLA,pat:100};drawCust('happy');$('cust').classList.remove('out');today.total=0;sky();drawSpots();
@@ -978,11 +1003,17 @@ function toGame(){ac();window.Diorama&&window.Diorama.enter();$('title').classLi
 function full(){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-a],[data-r],[data-g],[data-sec],[data-sw],#fan,#printer,#pet,#hand,#arin,#book');if(!t)return;const d=t.dataset;
-  if(d.s){const [k,v]=d.s.split(':');SET[k]=+v;ac();syncSet();settings();return}
+  if(d.ap){const [k,v]=d.ap.split(':');if($('apoN'))apoDraft.n=$('apoN').value;apoDraft[k]=v;tone(660,.05);apoSheet();return}
+  if(d.lk){window.Diorama.look(d.lk);document.querySelectorAll('#labasUI [data-lk]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  if(d.s){const [k,v]=d.s.split(':');SET[k]=+v;ac();syncSet();if(k==='pasko'&&phase==='title'&&window.Diorama)window.Diorama.show('day');settings();return}
   switch(t.id){
-   case 'tGo':toGame();return;
+   case 'tGo':if(!S.apo){apoSheet(toGame);return}toGame();return;
+   case 'apoEdit':apoSheet(settings);return;
+   case 'apoOk':apoSave();return;
+   case 'tLabas':case 'hLabas':labas();return;
+   case 'labasBack':labasBack();return;
    case 'tNew':modal(`<div class="mhead"><span class="kick">Bagong laro</span><h2>Magsimula ulit?</h2></div><p>Mabubura ang tindahan mo: pera, paninda, suki, at mga bituin. Hindi na ito maibabalik.</p><div class="btns"><button class="rd" id="tNewOk">Burahin at magsimula</button><button class="cr" id="mclose">Huwag na</button></div>`);return;
-   case 'tNewOk':S=fresh();autoPlace();save();$('modal').classList.remove('on');toGame();return;
+   case 'tNewOk':S=fresh();autoPlace();save();$('modal').classList.remove('on');apoSheet(toGame);return;
    case 'tFull':full();return;
    case 'tMus':case 'hMus':SET.mus=SET.mus?0:1;ac();syncSet();return;
    case 'tSet':case 'hSet':settings();return;
@@ -1048,6 +1079,7 @@ document.addEventListener('click',e=>{
   else if(d.u){const u=UPS.find(x=>x.id===d.u);if(spend(u.cost)){S.up[u.id]=1;autoPlace();yay();save();stats();drawProds();sheet('upgrades')}}
 });
 $('secs').insertAdjacentHTML('afterend','<g id="gear"></g>');addEventListener('tnl-owned',e=>{if(e.detail==='remove_ads'&&!S.noAds){S.noAds=1;save()}});
-window.TNL={person,petSVG:()=>CATG+petSVG(curWear(),S.food==null?70:S.food),LOLA,PEOPLE,get S(){return S},get phase(){return phase},get cur(){return cur},get today(){return today},get give(){return give},deco:c=>decoOpt(c)[3],face};
+document.body.classList.toggle('pasko',!!SET.pasko);
+window.TNL={get apo(){return S.apo},get pasko(){return !!SET.pasko},person,petSVG:()=>CATG+petSVG(curWear(),S.food==null?70:S.food),LOLA,PEOPLE,get S(){return S},get phase(){return phase},get cur(){return cur},get today(){return today},get give(){return give},deco:c=>decoOpt(c)[3],face};
 fit();staticBits();applyDeco();syncSet();stats();drawProds();showTitle();
 }

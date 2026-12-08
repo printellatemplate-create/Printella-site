@@ -30,10 +30,20 @@ The usual giveaways were all there: three stacked `<style>` blocks overriding ea
 
 ## 2D + 3D
 - **Title screen is a real 3D diorama** (Three.js, bundled offline): the sari-sari store with mint planks, a corrugated-tin roof, the painted sign, a diamond grill with the *abutan* hole, shelves inside, a bench, potted plants, an electric post with tangled wires, banderitas, a palm tree, neighbours' houses, and a tricycle passing by. It's lit like golden hour.
-- **The people are the game's own 2D art** (Lola, Junjun, Aling Nena, Mingming), used as billboards in the 3D world, the same "HD-2D" idea as in Octopath Traveler.
+- **People are low-poly 3D** and built from each suki's look in the game data. Mingming the cat stays a 2D sprite.
 - **Simulan** flies the camera into the window, then cross-fades into the 2D store. You're now behind the counter.
 - **End of day:** the summary appears over the same diorama **at night**: shutter down ("Sarado po!"), streetlight on, stars.
 - If a phone can't run WebGL, it falls back to the original 2D title.
+
+## Update: Apo, Labas, Pasko
+- **You are Apo.** It's still *Tindahan ni Lola*, but her grandchild minds the store. On the first start, "Ikaw si Apo" asks for your name, hair, shirt and skin colour (you can change these later in Settings → *Ayusin si Apo*). That apo stands behind the counter in 3D.
+- **People are real 3D now:** legs, tsinelas, arms, hair styles from the game's data, and faces drawn on. They breathe, look around, sit, talk, wave, jump and walk. Mingming stays 2D.
+- **Lumabas sa kanto** (title menu, and the house button in the HUD when the store is closed): you stand on the street and drag to look around, with name tags on the suki hanging out. Lolo Pido and Mang Tonyo play dama on the bench, the kids play, Marites and Lorna chismis across the street.
+- **Across the street:** a *Water Refilling* station and an *Ukay-Ukay*, both rolled down and not open yet (they're set up for a future update), plus neighbours' houses. They also show through the window in the 2D store.
+- **Pasko:** blinking Christmas lights on the roof, pillars, palm tree and window, three lit parols, and a dusk sky. In 2D there are lights along the counter and the window, plus a hanging parol. There's a new song, *Pasko sa Kanto* (Jingle Bells, public domain), and Christmas lines from the suki. All of this is on by default in December and can be toggled in Settings.
+- **Busier days:** 6 to 15 customers a day across Kabanata 1 (it was 4 to 10), and up to 20 a day in free play. The waiting line is no longer drawn: only one suki stands at the window at a time.
+- **More realistic products:** egg-shaped eggs with speckles and shading, pandesal with crumbs, metal can lids and shading, a glass softdrink bottle, a bottled water ridge, and crimped foil on every sachet.
+- **Multiplayer was not added.** Real players hanging out together needs an always-on server (and accounts, moderation, and privacy rules for a game kids play), so it was left out to keep costs at zero. Labas uses the game's own suki instead. If you want it later, see "Still to do".
 
 ## Still to do (recommended order)
 1. **Test on a real low-end Android phone** (e.g. a ₱4,000 phone). If the 3D title stutters, lower `setPixelRatio` in `diorama.js` to 1 and turn off shadows.
@@ -41,7 +51,9 @@ The usual giveaways were all there: three stacked `<style>` blocks overriding ea
 3. **Cloud save:** replace the Drive web sign-in with **Google Play Games Services, Saved Games** (works inside the app). Until then, progress is saved on the phone.
 4. **Kabanata 2** ideas: a *karinderya* corner, sari-sari delivery by bike, a typhoon week, Pasko with *noche buena* items, and Lola's own backstory (the 1968 photo on the wall).
 5. **Localization:** an English toggle would widen the audience (OFWs' kids, Fil-Ams).
-6. **Analytics:** add something simple and privacy-friendly to see where players quit (which day).
+6. **Open the shops across the street** in a later chapter: water refilling (refill gallons, delivery) and ukay-ukay (sorting bales, haggling).
+7. **Multiplayer (optional, later):** visiting friends' storefronts by player ID could use Google Play Games Services for sign-in, plus a small backend. Budget for hosting, and for moderation, before adding it.
+8. **Analytics:** add something simple and privacy-friendly to see where players quit (which day).
 
 ## Files
 - `original/`: your game exactly as it was in the artifact (untouched backup)
