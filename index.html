@@ -1469,6 +1469,18 @@ dialog.zoomd{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:no
 .plist .price{font-size:18px}
 .addb{min-height:42px;padding:6px 16px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--accent-l),var(--accent));color:var(--on-accent);font:700 15px Quicksand,Nunito,sans-serif;box-shadow:0 3px 0 var(--deep);cursor:pointer;white-space:nowrap}
 .addb[aria-pressed=true]{background:var(--paper);box-shadow:0 3px 0 var(--line);color:var(--ink)}
+.plike{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}
+.plike[hidden]{display:none}
+.plike h3{margin:0 0 10px;font-size:18px}
+.plike ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.plike ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plike button{display:flex;flex-direction:column;gap:4px;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.plike .lpic{aspect-ratio:1;border-radius:14px;background:var(--soft);overflow:hidden;display:grid;place-items:center;transition:transform .2s}
+.plike button:hover .lpic,.plike button:focus-visible .lpic{transform:translateY(-3px)}
+.plike .lpic img{width:100%;height:100%;object-fit:cover;-webkit-touch-callout:none;user-select:none}
+.plike .lpic svg{width:60%;height:70%}
+.plike b{font:700 14px/1.25 var(--ufont);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plike small{font:700 13px var(--ufont);color:var(--muted)}
 .psave{margin:10px 0 0;font-weight:800;color:var(--deep);font-size:14px}
 .ptools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .ptools .btn{flex:1 1 180px}
@@ -1714,6 +1726,7 @@ textarea.pf{min-height:96px;resize:vertical}
     <p id="prodVid" hidden></p>
     <ul class="plist" id="prodList"></ul>
     <p class="psave" id="prodSave" hidden></p>
+    <div class="plike" id="prodLike" hidden><h3>You may also like</h3><ul id="prodLikeList"></ul></div>
     <div class="ptools"><button type="button" class="btn ghost" id="prodMore">Keep shopping</button><button type="button" class="btn" id="prodCart">Go to cart</button></div>
   </div>
 </dialog>
@@ -2585,9 +2598,19 @@ function openProd(t){
   $('prodGal').innerHTML=list.length?(list.length>1?slidesHTML(t,list,true):`<img src="${esc(list[0])}" alt="${esc(t.name)}" style="width:100%;height:100%;object-fit:contain">`):`<svg class="ico" viewBox="0 0 120 140" style="width:50%;height:80%;margin:5% 25%" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`;
   $('prodHint').hidden=!list.length;
   $('prodVid').innerHTML=vidBtn(t);$('prodVid').hidden=!vidUrl(t);
-  renderProd();
-  if(prod.showModal)prod.showModal();else prod.setAttribute('open','');
+  renderProd();renderLike(t);
+  if(prod.showModal){if(!prod.open)prod.showModal()}else prod.setAttribute('open','');
+  prod.querySelector('.dl').scrollTop=0;prod.scrollTop=0;
 }
+/* "You may also like": up to 4 templates of the same kind (free with free, paid with paid), same category first, then newest. */
+function renderLike(t){
+  const ms=x=>typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt)||0,k=kindOf(t),main=(catParent(catsList().find(c=>c.id===k))||{}).id||k;
+  const score=x=>{const xk=kindOf(x);if(!k||!xk)return 0;if(xk===k)return 3;const xm=(catParent(catsList().find(c=>c.id===xk))||{}).id||xk;return xm===main?2:0};
+  const list=TEMPLATES.filter(x=>x.id!==t.id&&isPaid(x)===isPaid(t)).sort((a,b)=>score(b)-score(a)||ms(b)-ms(a)).slice(0,4);
+  $('prodLike').hidden=!list.length;
+  $('prodLikeList').innerHTML=list.map(x=>{const img=pics(x)[0];return `<li><button type="button" data-like="${esc(x.id)}"><span class="lpic">${img?`<img src="${esc(img)}" alt="" loading="lazy" draggable="false">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(x)]}</svg>`}</span><b>${esc(x.name)}</b><small>${priceHTML(x)}</small></button></li>`}).join('');
+}
+$('prodLikeList').addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b)return;const x=TEMPLATES.find(y=>y.id===b.dataset.like);if(x)openProd(x)});
 function renderProd(){
   const t=prodT;if(!t)return;
   const both=(php,usd)=>fmtM(php,false)+(usd>0?` <span style="font-size:.8em;color:var(--muted)">· ${fmtM(usd,true)}</span>`:'');
