@@ -68,14 +68,14 @@ def lights(p, x0, x1, y, wire, cols, sag=3.0, n=6):
         p.ellipse(bx, by - 2.4, 0.95, 1.4, c)
 
 
-def bunting(p, x0, x1, y, cols, n=5, depth=6.0, rope="#7A5A3A"):
-    p.polyline([(x0, y), ((x0 + x1) / 2, y - 2), (x1, y)], 0.35, rope)
+def bunting(p, x0, x1, y, cols, n=5, depth=6.0, rope="#7A5A3A", sag=2.0):
+    p.polyline([(x0 + (x1 - x0) * t / 20, y - sag * math.sin(math.pi * t / 20)) for t in range(21)], 0.35, rope)
     w = (x1 - x0) / n
     for k in range(n):
         xa = x0 + k * w + 0.6
         xb = xa + w - 1.2
-        ya = y - 2 * math.sin(math.pi * (xa - x0) / (x1 - x0))
-        yb = y - 2 * math.sin(math.pi * (xb - x0) / (x1 - x0))
+        ya = y - sag * math.sin(math.pi * (xa - x0) / (x1 - x0))
+        yb = y - sag * math.sin(math.pi * (xb - x0) / (x1 - x0))
         p.poly([(xa, ya), (xb, yb), ((xa + xb) / 2, (ya + yb) / 2 - depth)], cols[k % len(cols)])
 
 
@@ -107,6 +107,14 @@ def garland(p, x0, x1, y, green, balls, sag=4.0):
         p.circle(bx - 0.6, by - 4.0, 0.5, W, alpha=0.7)
 
 
+def top_band(p, color, y=77.0, accent=None):
+    """solid band from y to past the top fold so hanging decorations never sit on the fold"""
+    for x0 in SIDE:
+        p.rect(x0, y, 63 if x0 == 180 else 60, 7, color)
+        if accent:
+            p.rect(x0, y, 63 if x0 == 180 else 60, 0.6, accent)
+
+
 def side_corners(p, fn, xs=(0, 120)):
     for x0 in xs:
         fn(p, x0)
@@ -119,8 +127,9 @@ def d01():
     def scene(p):
         bg(p, red, deep)
         dots(p, 140, W, 101, alpha=0.18, r0=0.2, r1=0.6)
+        top_band(p, green, 77.5)
         for x0 in SIDE:
-            garland(p, x0 - 1, x0 + 61, 81, green, (gold, cream, gold))
+            garland(p, x0 - 1, x0 + 61, 77.5, green, (gold, cream, gold), sag=2.5)
         p.rect(-3, -4, 248, 7.5, green)
         for k in range(48):
             M.holly(p, k * 5.0 + 2.5, 3.6, 4.2, "#2F8A5A", gold) if k % 2 else p.circle(k * 5 + 2.5, 3.6, 0.7, gold)
@@ -149,8 +158,9 @@ def d02():
     def scene(p):
         bg(p, mint, pink)
         dots(p, 90, W, 202, alpha=0.6, r0=0.4, r1=1.1)
+        top_band(p, lilac, 77.0)
         for x0 in SIDE:
-            bunting(p, x0 + 1, x0 + 59, 80, (pink, lilac, peach, mint), n=6, depth=5.5, rope=ink)
+            bunting(p, x0 + 1, x0 + 59, 76.6, (pink, lilac, peach, mint), n=6, depth=5.5, rope=ink, sag=1.2)
         wave(p, 6, [(2, 1.2, 0), (5, 0.8, 1)], W)
         rnd = random.Random(5)
         for k in range(16):
@@ -185,8 +195,9 @@ def d03():
         wave(p, 7, [(1, 1.5, 1), (4, 1.0, 0)], ice)
         for k in range(24):
             M.snowflake(p, (k * 10.3) % 240 + 3, 22 + (k * 37) % 58, 2.2 + (k % 3), W, alpha=0.9)
+        top_band(p, navy, 77.0)
         for x0 in SIDE:
-            lights(p, x0, x0 + 60, 80.5, navy, (red, "#F5B700", "#2E9E5B", "#3D7DD8"), n=6)
+            lights(p, x0, x0 + 60, 77.0, navy, (red, "#F5B700", "#2E9E5B", "#3D7DD8"), n=6, sag=1.5)
 
     def front(p):
         p.ellipse(30, 21.5, 20, 2.2, "#BFE3F5")
@@ -290,8 +301,9 @@ def d06():
             y = -4 + rnd.randint(0, 17) * 5
             x = rnd.uniform(0, 240)
             p.rect(x, y, 0.4, 5, wood2)
+        top_band(p, "#5A3018", 77.0)
         for x0 in SIDE:
-            bunting(p, x0, x0 + 60, 81, (red, green, gold), n=6, depth=6, rope="#3E2414")
+            bunting(p, x0 + 1, x0 + 59, 76.6, (red, green, gold), n=6, depth=6, rope="#3E2414", sag=1.2)
         p.rect(-3, -4, 248, 8, "#5A3018")
         for k in range(10):
             M.gift(p, k * 24 + 8, 2.5, 6, 1.0, [red, green, gold][k % 3], [gold, red, green][k % 3])
@@ -433,10 +445,9 @@ def d10():
         for k in range(14):
             M.pine(p, k * 17.5 + 4, 12, rnd.uniform(12, 18), "#2D4A43", snow=snow)
         wave(p, 9, [(2, 1.2, 0), (5, 0.6, 1)], snow)
+        top_band(p, "#2B2238", 77.0)
         for x0 in SIDE:
-            for k in range(6):
-                lights(p, x0, x0 + 60, 81, "#2B2238", ("#FFD36B", "#FF8A65", "#FFF3B0"), sag=2.5, n=6)
-                break
+            lights(p, x0, x0 + 60, 77.0, "#2B2238", ("#FFD36B", "#FF8A65", "#FFF3B0"), sag=1.5, n=6)
 
     def front(p):
         # smoke curl
@@ -537,10 +548,11 @@ def d13():
         for x0 in SIDE:
             for k, xx in enumerate((6, 54)):
                 L = rnd.uniform(4, 10)
-                p.line(x0 + xx, 82, x0 + xx, 76 - L, 0.3, gold)
+                p.line(x0 + xx, 78, x0 + xx, 76 - L, 0.3, gold)
                 M.ornament(p, x0 + xx, 66 - L, 10, cols[(k + int(x0)) % 5], gold, kinds[k % 3], pattern="dots")
         p.rect(-3, -4, 248, 6.5, gold)
         p.rect(-3, 2.5, 248, 0.6, cream)
+        top_band(p, gold, 78.0)
 
     def front(p):
         p.rect(0, 80.5, 60, 2, gold)
@@ -613,8 +625,9 @@ def d15():
         for k in range(61):
             p.rect(k * 4, 3.2, 2.0, 2.0, "#4A3A2E")
         p.rect(-3, -4, 248, 7.2, "#E9F1FA")
+        top_band(p, "#0B1330", 77.0)
         for x0 in SIDE:
-            lights(p, x0, x0 + 60, 81, "#0B1330", (gold, red, "#62C370", W), n=6)
+            lights(p, x0, x0 + 60, 77.0, "#0B1330", (gold, red, "#62C370", W), n=6, sag=1.5)
 
     def front(p):
         M.moon(p, 11, 56, 4.2, "#FFF2C2")
@@ -797,10 +810,10 @@ def d20():
         for x0 in SIDE:
             for k in range(4):
                 M.moon(p, x0 + 52, 72, 3.2, "#FFF2C2", n1) if k == 0 and x0 == 120 else None
-            p.rect(x0, 80, 60, 2, gold)
+            p.rect(x0, 78, 63 if x0 == 180 else 60, 6, gold)
             for k in range(12):
-                p.line(x0 + 2.5 + k * 5, 80, x0 + 2.5 + k * 5, 80 - (3 + (k * 7) % 5), 0.25, gold)
-                p.star(x0 + 2.5 + k * 5, 80 - (3 + (k * 7) % 5) - 1, 0.9, None, 5, gold)
+                p.line(x0 + 2.5 + k * 5, 78, x0 + 2.5 + k * 5, 78 - (3 + (k * 7) % 5), 0.25, gold)
+                p.star(x0 + 2.5 + k * 5, 78 - (3 + (k * 7) % 5) - 1, 0.9, None, 5, gold)
 
     def front(p):
         M.moon(p, 30, 47, 12, "#FFF2C2", n2)
