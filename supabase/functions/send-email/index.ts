@@ -188,22 +188,29 @@ Deno.serve(async (req) => {
     const rows: string[] = [], missing: string[] = [];
     const btn = (href: string, label: string) => `<a href="${e(href)}" style="display:inline-block;margin:3px 0 3px 6px;background:#a6dcd6;background-image:linear-gradient(#a6dcd6,#a6dcd6);color:#1d3f3b;text-decoration:none;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;border-bottom:4px solid #689590;white-space:nowrap">${label}</a>`;
     // Turns a saved link into a button; null if the link is not usable
-    const toBtn = async (raw: string) => {
+    const toBtn = async (raw: string, video = false) => {
       let link = raw;
       const path = link.startsWith('paid-files:') ? link.slice(11) : '';
       if (path) {
-        const { data: s, error } = await db.storage.from('paid-files').createSignedUrl(path, 7 * 24 * 3600, { download: true });
+        // Files download (7 days); a tutorial video opens to play in the browser (30 days)
+        const { data: s, error } = video
+          ? await db.storage.from('paid-files').createSignedUrl(path, 30 * 24 * 3600)
+          : await db.storage.from('paid-files').createSignedUrl(path, 7 * 24 * 3600, { download: true });
         if (error || !s) return null;
         link = s.signedUrl;
       } else if (!/^https:\/\//i.test(link)) return null;
-      return btn(await goLink(link), btnLabel);
+      return btn(await goLink(link), video ? '▶ Tutorial' : btnLabel);
     };
+    const videoDone = new Set<string>();
     for (const x of items as any[]) {
       const f: any = byT.get(String(x.t)) || {};
       const links = (x.i ? [(f.item_links || {})[x.i], (f.item_links2 || {})[x.i]] : [f.set_link, f.set_link2]).map(v => String(v || '').trim()).filter(Boolean);
       const btns: string[] = [];
       for (const l of links) { const b = await toBtn(l); if (b) btns.push(b); }
       if (!btns.length) { missing.push(x.name); continue; }
+      // Buyers-only tutorial video of this template (once per template)
+      const vid = String(f.video || '').trim();
+      if (vid && !videoDone.has(String(x.t))) { videoDone.add(String(x.t)); const vb = await toBtn(vid, true); if (vb) btns.push(vb); }
       rows.push(`<tr><td style="padding:12px 0;border-bottom:2px dashed #cdebe7;font-size:16px;font-weight:700">${e(x.name)}</td><td align="right" style="padding:9px 0 9px 10px;border-bottom:2px dashed #cdebe7">${btns.join('')}</td></tr>`);
     }
     if (missing.length) return json({ error: 'No file link yet for: ' + missing.join(', ') + '. Add it in the Templates tab, then approve again.' }, 400);

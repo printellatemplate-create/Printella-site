@@ -898,7 +898,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261209steady"></script>
+<script src="printella-data.js?v=20261209buyvid"></script>
 <script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
@@ -919,7 +919,7 @@ const FIELDS={
     {k:'sale_usd',label:'Sale price in US dollars (optional)',type:'usd',ph:'Automatic'},
     {k:'link',label:'Template link / Canva link (whole template or whole set)',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: kept private and emailed to the buyer only when you approve their order.'},
     {k:'link2',label:'PDF link (paid templates only, optional)',type:'url',ph:'https://drive.google.com/…',hint:'A second link sent with the Canva link, like the PDF version. The buyer gets both buttons in the email. Leave empty if you only have one link.'},
-    {k:'video',label:'Video tutorial (optional)',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'Upload the video below, or paste a Google Drive or YouTube link. Works for free and paid templates. For Google Drive, set sharing to <b>Anyone with the link</b>. Visitors see a ▶ How to make it button.'},
+    {k:'video',label:'Video tutorial (optional)',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'Upload the video below, or paste a Google Drive or YouTube link. Works for free and paid templates. For Google Drive, set sharing to <b>Anyone with the link</b>. Visitors see ▶ How to make it (free) or ▶ Watch preview (paid).'},
     {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. Free templates: fills in the Template link. Paid templates: fills in the PDF link.'},
     {k:'image',label:'Preview image',type:'image'},
     {k:'kind',label:'Category',type:'select',hint:'Add or rename categories in the Categories tab. The category also picks the drawing when there is no image.',opts:[['planner','Planner'],['card','Invitation / card'],['social','Social media'],['list','Checklist'],['kit','Business kit / bundle']]},
@@ -1058,7 +1058,7 @@ function editItem(col,id){
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
   if(col==='finds'&&window.showPerfectFor)showPerfectFor();
-  if(col==='templates'){$('templates-price').dataset.sc=Number(it.price)>0?'paid':'free';fillKindSelect(it.kind||'');TX.edit(it)}
+  if(col==='templates'){$('templates-price').dataset.sc=Number(it.price)>0?'paid':'free';fillKindSelect(it.kind||'');TX.edit(it);if(window.vidMode)vidMode()}
   $(`${col}-${FIELDS[col][0].k}`).focus();$(`f-${col}`).scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function saveItem(col){
@@ -1128,11 +1128,11 @@ window.TX=(()=>{
       <div class="rl"><div><label class="lbl" for="ti${i}l">Canva link (private)</label><input class="field" id="ti${i}l" data-k="link" value="${esc(it.link)}" placeholder="https://www.canva.com/design/…"></div><div><label class="lbl" for="ti${i}m">PDF link (optional)</label><input class="field" id="ti${i}m" data-k="link2" value="${esc(it.link2||'')}" placeholder="Upload file fills this in"></div></div>
       <div class="r2"><span class="pv">${it.image?`<img src="${esc(safeImg(it.image))}" alt="">`:'No pic'}</span><label class="btn ghost sm" for="ti${i}f">Upload file</label><input class="sr" type="file" id="ti${i}f" data-f="file" aria-label="Upload file for item ${i+1}"><label class="btn ghost sm" for="ti${i}g">Picture</label><input class="sr" type="file" accept="image/*" id="ti${i}g" data-f="pic" aria-label="Picture for item ${i+1}">${it.image?'<button class="btn ghost sm" type="button" data-ia="pix">No picture</button>':''}<button class="mv" type="button" data-ia="u" aria-label="Move up">↑</button><button class="mv" type="button" data-ia="d" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-ia="x">Remove</button></div><p class="hint" style="margin:0">${it.link.startsWith('paid-files:')||String(it.link2||'').startsWith('paid-files:')?'File uploaded ✓':''}</p></div>`).join('');
   }
-  function reset(){ensure();gal=[];items=[];$('txSell').checked=false;$('txGalH').textContent='';renderGal();renderItems()}
+  function reset(){ensure();if($('tvPriv')){$('tvPriv').value='';$('tvPrivH').textContent='Uploaded videos stay private. The link in the email works for 30 days. Up to 50 MB; for longer videos use a Google Drive link.'}if(window.vidMode)setTimeout(vidMode);gal=[];items=[];$('txSell').checked=false;$('txGalH').textContent='';renderGal();renderItems()}
   function edit(it){
     ensure();gal=[...(it.gallery||[])];items=(it.items||[]).map(x=>({id:x.id,name:x.name||'',price:x.price??'',usd:x.usd??'',image:x.image||'',link:'',link2:''}));
     $('txSell').checked=!!it.sell_items;renderGal();renderItems();
-    if(Number(it.price)>0)P.getFiles(it.id).then(f=>{if(editing.templates!==it.id)return;FILES[it.id]=f;if(!$('templates-link').value)$('templates-link').value=f.set_link||'';if(!$('templates-link2').value)$('templates-link2').value=f.set_link2||'';items.forEach(x=>{x.link=(f.item_links||{})[x.id]||'';x.link2=(f.item_links2||{})[x.id]||''});renderItems()}).catch(e=>console.warn(e));
+    if($('tvPriv'))$('tvPriv').value='';if(Number(it.price)>0)P.getFiles(it.id).then(f=>{if(editing.templates!==it.id)return;FILES[it.id]=f;if($('tvPriv')&&!$('tvPriv').value)$('tvPriv').value=f.video||'';if(!$('templates-link').value)$('templates-link').value=f.set_link||'';if(!$('templates-link2').value)$('templates-link2').value=f.set_link2||'';items.forEach(x=>{x.link=(f.item_links||{})[x.id]||'';x.link2=(f.item_links2||{})[x.id]||''});renderItems()}).catch(e=>console.warn(e));
   }
   function collect(out,err){
     const paid=out.price>0,sell=paid&&$('txSell').checked;
@@ -1156,16 +1156,19 @@ window.TX=(()=>{
     let set_link='';
     if(paid){set_link=out.link||'';out.link=''}
     else if(String(out.link).startsWith('paid-files:')){err.textContent='This file was uploaded as a private paid file. Upload it again now that the price is 0.';return null}
-    return {paid,set_link,item_links:links,set_link2,item_links2:links2};
+    const video=paid&&$('tvPriv')?$('tvPriv').value.trim():'';
+    if(video&&!video.startsWith('paid-files:')&&safeUrl(video)==='#'){err.textContent='The full tutorial video link must start with https://';$('tvPriv').focus();return null}
+    return {paid,set_link,item_links:links,set_link2,item_links2:links2,video};
   }
   async function store(out){
     out.gallery=await Promise.all((out.gallery||[]).map(u=>toStored(u,'templates')));
     out.items=await Promise.all((out.items||[]).map(async x=>({...x,image:await toStored(x.image,'templates')})));
   }
-  async function saveLinks(id,out,x){if(!x||!x.paid)return;await P.saveFiles(id,x.set_link,x.item_links,x.set_link2,x.item_links2);FILES[id]={set_link:x.set_link,item_links:x.item_links,set_link2:x.set_link2,item_links2:x.item_links2};renderList('templates')}
+  async function saveLinks(id,out,x){if(!x||!x.paid)return;await P.saveFiles(id,x.set_link,x.item_links,x.set_link2,x.item_links2,x.video||'');FILES[id]={set_link:x.set_link,item_links:x.item_links,set_link2:x.set_link2,item_links2:x.item_links2,video:x.video||''};renderList('templates')}
   async function loadFiles(){try{(await P.allFiles()).forEach(f=>FILES[f.template_id]=f);renderList('templates')}catch(e){console.warn(e)}}
   const linkOk=x=>!!(FILES[x.id]&&(FILES[x.id].set_link||FILES[x.id].set_link2));
-  return {reset,edit,collect,store,saveLinks,loadFiles,linkOk};
+  const hasVideo=x=>!!(FILES[x.id]&&FILES[x.id].video);
+  return {reset,edit,collect,store,saveLinks,loadFiles,linkOk,hasVideo};
 })();
 
 /* ---- Website orders (window.ORD) ---- */
@@ -1228,7 +1231,7 @@ function renderList(col){
     if(x.sec)return `<li class="lsec"><h3>${x.sec} <span class="count">${x.n}</span></h3>${x.n?'':'<p class="hint" style="margin:0">None yet.</p>'}</li>`;
     const img=safeImg(x.image);
     const meta=col==='templates'
-      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.video?' · <span class="pill">▶ Video</span>':''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${Number(x.price)>0?`<span class="pill paid">$${esc((x.price_usd>0?Number(x.price_usd):P.toUsd(x.price,SET)).toFixed(2))}${x.price_usd>0?'':' auto'}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.video?` · <span class="pill">▶ ${Number(x.price)>0?'Preview':'Video'}</span>`:''}${Number(x.price)>0&&TX.hasVideo(x)?' · <span class="pill paid">🔒 Buyer video</span>':''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${Number(x.price)>0?`<span class="pill paid">$${esc((x.price_usd>0?Number(x.price_usd):P.toUsd(x.price,SET)).toFixed(2))}${x.price_usd>0?'':' auto'}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
       :`${x.show_for===false&&x.note?'<span class="pill hid">Perfect for: off</span>':''}${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
@@ -2146,7 +2149,24 @@ for(const col of LISTS){buildForm(col);resetForm(col)}
 /* Video tutorial: upload a video file instead of pasting a link (goes to Supabase Storage, folder videos/). */
 {
   const box=$('templates-video').parentElement;
-  box.insertAdjacentHTML('beforeend',`<div class="upl" style="margin-top:8px"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn ghost sm" for="tvUp">⬆️ Upload video</label><input class="sr" id="tvUp" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" aria-describedby="tvUpH"><button class="btn ghost sm" type="button" id="tvX">Remove video</button><a class="btn ghost sm" id="tvSee" href="#" target="_blank" rel="noopener" hidden>▶ Watch</a></div><p class="hint" id="tvUpH" style="margin:6px 0 0">MP4 is best (plays on all phones). Up to 50 MB.</p></div>`);
+  box.insertAdjacentHTML('beforeend',`<div class="upl" style="margin-top:8px"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn ghost sm" for="tvUp">⬆️ Upload video</label><input class="sr" id="tvUp" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" aria-describedby="tvUpH"><button class="btn ghost sm" type="button" id="tvX">Remove video</button><a class="btn ghost sm" id="tvSee" href="#" target="_blank" rel="noopener" hidden>▶ Watch</a></div><p class="hint" id="tvUpH" style="margin:6px 0 0">MP4 is best (plays on all phones). Up to 50 MB.</p></div>
+  <div class="xbox" id="tvPrivBox" hidden style="margin-top:12px"><h3>🔒 Full tutorial video (buyers only)</h3><p class="hint" style="margin:0">Not shown on your website. Buyers get it in the approved-order email as a <b>▶ Tutorial</b> button next to their files. The video above is the short preview everyone can watch.</p>
+  <label class="sr" for="tvPriv">Full tutorial video link</label><input class="field" id="tvPriv" type="url" placeholder="Upload below, or paste a Google Drive / YouTube link">
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn ghost sm" for="tvPrivUp">⬆️ Upload full video</label><input class="sr" id="tvPrivUp" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" aria-describedby="tvPrivH"><button class="btn ghost sm" type="button" id="tvPrivX">Remove</button></div>
+  <p class="hint" id="tvPrivH" style="margin:0">Uploaded videos stay private. The link in the email works for 30 days. Up to 50 MB; for longer videos use a Google Drive link.</p></div>`);
+  /* Free: one video everyone sees. Paid: a short preview for everyone + the full tutorial for buyers. */
+  const vidMode=()=>{const paid=Number($('templates-price').value)>0;$('tvPrivBox').hidden=!paid;const l=document.querySelector('label[for="templates-video"]');if(l)l.textContent=paid?'Preview video (optional, everyone can watch)':'Video tutorial (optional, everyone can watch)'};
+  window.vidMode=vidMode;$('templates-price').addEventListener('input',vidMode);vidMode();
+  $('tvPrivX').addEventListener('click',()=>{$('tvPriv').value='';$('tvPrivH').textContent='Removed. Tap Save to keep the change.'});
+  $('tvPrivUp').addEventListener('change',async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;const h=$('tvPrivH');
+    if(!/^video\//.test(f.type)&&!/\.(mp4|m4v|mov|webm)$/i.test(f.name)){h.textContent='That file is not a video.';return}
+    if(f.size>50*1024*1024){h.textContent=`That video is ${(f.size/1048576).toFixed(0)} MB. The most is 50 MB: make it shorter or smaller, or paste a Google Drive link instead.`;return}
+    h.textContent=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB)… please wait, don't close this page.`;$('templates-save').disabled=true;
+    try{$('tvPriv').value=await uploadPaid(f);h.textContent=`Uploaded ${f.name} (private ✓). Tap ${editing.templates?'Save changes':'Add'} to keep it.`}
+    catch(err){console.warn(err);h.textContent=err.message||errText(err)}
+    $('templates-save').disabled=false;
+  });
   const sync=()=>{const u=$('templates-video').value.trim();$('tvSee').hidden=safeUrl(u)==='#';$('tvSee').href=safeUrl(u)};
   $('templates-video').addEventListener('input',sync);
   setInterval(sync,1000);

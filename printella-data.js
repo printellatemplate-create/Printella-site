@@ -894,9 +894,9 @@ async function allFiles() {
   if (error) throw error;
   return data || [];
 }
-async function saveFiles(templateId, set_link, item_links, set_link2 = '', item_links2 = {}) {
-  if (mode !== 'live') { memFiles[templateId] = { set_link, item_links, set_link2, item_links2 }; return; }
-  const { error } = await sb.from('template_files').upsert({ template_id: templateId, set_link, item_links, set_link2, item_links2, updated_at: new Date().toISOString() });
+async function saveFiles(templateId, set_link, item_links, set_link2 = '', item_links2 = {}, video = '') {
+  if (mode !== 'live') { memFiles[templateId] = { set_link, item_links, set_link2, item_links2, video }; return; }
+  const { error } = await sb.from('template_files').upsert({ template_id: templateId, set_link, item_links, set_link2, item_links2, video, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 

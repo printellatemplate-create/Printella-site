@@ -812,6 +812,8 @@ end $$;
 revoke all on function public.place_order(text,text,text,text,text,text,jsonb) from public;
 grant execute on function public.place_order(text,text,text,text,text,text,jsonb) to anon, authenticated;
 
+-- Full tutorial video for paid templates (buyers only): a link or paid-files:<path>, sent in the approved-order email.
+alter table public.template_files add column if not exists video text not null default '' check (char_length(video) <= 1000);
 -- Second private link (like the PDF version) sent next to the Canva link. Applied as migration "template_files_second_link".
 alter table public.template_files
   add column if not exists set_link2 text not null default '' check (char_length(set_link2) <= 1000),

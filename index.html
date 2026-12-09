@@ -1751,6 +1751,7 @@ textarea.pf{min-height:96px;resize:vertical}
     <div class="dhead"><h2 id="vidTitle">How to make it</h2><button type="button" class="x" id="vidClose" aria-label="Close">×</button></div>
     <p class="for" id="vidName"></p>
     <div class="vframe" id="vidBox"></div>
+    <p class="zhint" id="vidPaidNote" hidden>🎬 The full step-by-step tutorial video is emailed to buyers together with the template.</p>
     <p class="zhint">Video not playing? <a id="vidOpen" href="#" target="_blank" rel="noopener">Open it in a new tab</a></p>
   </div>
 </dialog>
@@ -1881,7 +1882,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261209steady"></script>
+<script src="printella-data.js?v=20261209buyvid"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2578,7 +2579,7 @@ function vidEmbed(u){
   m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);if(m)return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`;
   return '';
 }
-const vidBtn=t=>vidUrl(t)?`<button type="button" class="vidb" data-vid="${esc(t.id)}" aria-label="Watch how to make ${esc(t.name)}">▶ How to make it</button>`:'';
+const vidBtn=t=>vidUrl(t)?(isPaid(t)?`<button type="button" class="vidb" data-vid="${esc(t.id)}" aria-label="Watch a preview of ${esc(t.name)}">▶ Watch preview</button>`:`<button type="button" class="vidb" data-vid="${esc(t.id)}" aria-label="Watch how to make ${esc(t.name)}">▶ How to make it</button>`):'';
 const pics=t=>[safeImg(t.image),...(Array.isArray(t.gallery)?t.gallery:[]).map(safeImg)].filter(Boolean);
 const usdOf=t=>{const p=Number(t.price_usd)>0?Number(t.price_usd):Printella.toUsd(t.price,settings),sv=Number(t.sale_usd)>0?Number(t.sale_usd):onSale(t)?Printella.toUsd(t.sale_price,settings):0;return sv>0&&sv<p?sv:p};
 const itemUsd=it=>Number(it.usd)>0?Number(it.usd):Printella.toUsd(it.price,settings);
@@ -2678,6 +2679,7 @@ vidDlg.addEventListener('close',()=>{$('vidBox').innerHTML=''});
 vidDlg.addEventListener('click',e=>{if(e.target===vidDlg)vidDlg.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(!b)return;const t=ALL_TPL.find(x=>x.id===b.dataset.vid),u=t&&vidUrl(t);if(!u)return;
   $('vidName').textContent=t.name;$('vidOpen').href=u;
+  $('vidTitle').textContent=isPaid(t)?'Preview':'How to make it';$('vidPaidNote').hidden=!isPaid(t);
   if(isVidFile(u)){$('vidBox').innerHTML=`<video src="${esc(u)}" controls playsinline preload="metadata" controlslist="nodownload" title="Video tutorial: ${esc(t.name)}"></video>`;vidDlg.showModal?vidDlg.showModal():vidDlg.setAttribute('open','');return}
   const em=vidEmbed(u);if(!em){window.open(u,'_blank','noopener');return}
   $('vidBox').innerHTML=`<iframe src="${esc(em)}" title="Video tutorial: ${esc(t.name)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
