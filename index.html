@@ -2284,8 +2284,8 @@ function render(){
   const term='';
   const one=oneTpl&&TEMPLATES.find(t=>t.id===oneTpl);
   $('oneBar').hidden=!one;
-  const list=one?[one]:TEMPLATES.filter(t=>(filter!=='free'||cat==='all'||inCat(t,cat))&&(filter==='all'?!isPaid(t):(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
-  const empty=cat!=='all'&&!term&&filter==='free'?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates here yet. Abangan, coming soon!':'New templates are coming soon!');
+  const list=one?[one]:TEMPLATES.filter(t=>((filter!=='free'&&filter!=='paid')||cat==='all'||inCat(t,cat))&&(filter==='all'?!isPaid(t):(filter==='fav'?favs.has(t.id):(filter==='paid')===isPaid(t)))&&(!term||(String(t.name)+' '+String(t.fmt||'')).toLowerCase().includes(term)));
+  const empty=cat!=='all'&&!term&&(filter==='free'||filter==='paid')?'No templates in this category yet. Abangan, coming soon!':filter==='fav'&&!term?'No favorites yet. Tap the heart on any template to save it here.':(TEMPLATES.length?'No templates here yet. Abangan, coming soon!':'New templates are coming soon!');
   grid.innerHTML=list.length?list.map(cardHTML).join(''):`<li class="empty">${empty}</li>`;
   count.textContent=one?`Showing 1 of ${TEMPLATES.length} templates`:`Showing ${list.length} of ${TEMPLATES.length}`;
   $('favN').textContent=TEMPLATES.filter(t=>favs.has(t.id)).length;
@@ -2295,7 +2295,7 @@ function render(){
   $('homeGrid').innerHTML=home.length?home.map(cardHTML).join(''):'<li class="empty">New templates are coming soon!</li>';
   if(HOOKS.render)HOOKS.render();
 }
-function setFilter(f){oneTpl=null;filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));render()}
+function setFilter(f){oneTpl=null;if(f!==filter)cat='all';filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));render()}
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.f)));
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.go)));
 document.addEventListener('click',e=>{
@@ -2829,15 +2829,18 @@ function renderCountdown(){
 
 /* ---- Category filter (Templates page) ---- */
 function renderCats(){
-  const used=catsList(),mains=mainCats();
-  /* No "All kinds": the Free tab always opens on a category. It starts on the first one with free templates. */
-  if(cat!=='all'&&!used.some(c=>c.id===cat))cat='all';
-  if(cat==='all'&&mains.length){const m=mains.find(c=>TEMPLATES.some(t=>!isPaid(t)&&inCat(t,c.id)))||mains[0];cat=m.id;render();return}
+  /* Free and Paid each have their own categories (a paid category has paid: true). */
+  const paidTab=filter==='paid',mine=c=>!!c.paid===paidTab;
+  const used=catsList().filter(mine),mains=mainCats().filter(mine);
+  if(cat!=='all'&&!used.some(c=>c.id===cat)){cat='all';render();return}
+  /* No "All kinds" on Free: it always opens on a category, the first one with free templates.
+     Paid starts on "All paid" so paid templates without a category still show. */
+  if(!paidTab&&cat==='all'&&mains.length){const m=mains.find(c=>TEMPLATES.some(t=>!isPaid(t)&&inCat(t,c.id)))||mains[0];cat=m.id;render();return}
   const cur=used.find(c=>c.id===cat),open=cur?(catParent(cur)||cur):null,kids=open?subCats(open.id):[];
-  /* The category choices show only after tapping Free. */
-  const show=filter==='free';
+  /* The category choices show only after tapping Free or Paid. */
+  const show=filter==='free'||paidTab;
   $('catSeg').hidden=!used.length||!show;
-  $('catSeg').innerHTML=mains.map(c=>{const n=subCats(c.id).length,on=!!open&&open.id===c.id;
+  $('catSeg').innerHTML=(paidTab?`<button type="button" data-catf="all" aria-pressed="${cat==='all'}">All paid</button>`:'')+mains.map(c=>{const n=subCats(c.id).length,on=!!open&&open.id===c.id;
     return `<button type="button" data-catf="${esc(c.id)}" aria-pressed="${on}"${n?` aria-expanded="${on}" aria-controls="subSeg"`:''}>${esc(c.name)}${n?'<span class="caret" aria-hidden="true">▾</span>':''}</button>`}).join('');
   $('subSeg').hidden=!kids.length||!show;
   $('subSeg').setAttribute('aria-label',open?open.name+' kinds':'More kinds');
