@@ -501,6 +501,8 @@ let lastSettings = null;
 /* This browser's copy of the last settings (live mode only), so the page can open with the owner's real
    banner, words and theme instead of the sample defaults while the database is read. */
 function cachedSettings() { if (mode !== 'live' && !isConfigured()) return null; const c = cacheGet('settings'); return c ? mergeSettings(c) : null; }
+/* This browser's copy of a public list (like templates), same use as cachedSettings(). */
+function cachedList(table) { if (mode !== 'live' && !isConfigured()) return null; const c = cacheGet(table); return Array.isArray(c) ? c.map(d => ({ ...d })) : null; }
 function watchSettings(cb) {
   if (mode === 'live') {
     let alive = true, timer = 0, fails = 0, lastSig = '';
@@ -927,7 +929,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, cachedSettings, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, toolPing, toolStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, cachedSettings, cachedList, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, toolPing, toolStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml
 };
 })();

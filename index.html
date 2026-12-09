@@ -112,6 +112,8 @@ a{color:inherit}
 .upd-page .acts a,.upd-page .acts button{display:inline-block;border-radius:6px;padding:9px 18px;font:500 14px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none;border:1px solid #dadce0;background:#fff;color:#1a73e8}
 .upd-page .acts button{background:#1a73e8;border-color:#1a73e8;color:#fff}
 </style>
+<script>/* Moving banner: if it showed last time, keep its space and colors from the very first paint. */
+try{var k0=JSON.parse(localStorage.getItem('printella-tk')||'null');if(k0&&k0.h){document.documentElement.classList.add('tk-on');var st0=document.createElement('style');st0.textContent='#ticker{background:'+String(k0.bg).replace(/[<{}]/g,'')+';color:'+String(k0.c).replace(/[<{}]/g,'')+'}';document.head.appendChild(st0)}}catch(e){}</script>
 </head>
 <body>
 <div class="upd" id="updBar" role="status" hidden><div class="wrap"><span class="upd-ic" aria-hidden="true">🛠️</span><div class="upd-tx"><b id="updTitle">We're updating the website</b><span id="updText"></span></div><button type="button" class="upd-x" id="updX" aria-label="Hide this message">×</button></div></div>
@@ -244,7 +246,7 @@ nav a.navico svg{width:24px;height:24px;stroke-width:2.2}
 .mufab.on svg{animation:bob 1.6s ease-in-out infinite}
 .mufab[hidden]{display:none}
 .ticker{position:relative;z-index:31;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 10px,transparent 10px 20px),var(--accent);color:var(--on-accent);font:700 16px/1.3 var(--ufont)}
-.ticker[hidden]{display:none}
+.ticker[hidden],html:not(.tk-on) .ticker:not(.tk-live){display:none}
 .tk-in{display:flex;align-items:center;gap:10px;min-height:44px}
 .tk-badge{flex:none;padding:4px 12px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:14px;box-shadow:0 2px 6px var(--glow);white-space:nowrap}
 .tk-badge[hidden]{display:none}
@@ -388,13 +390,15 @@ html[data-theme] .xlights{display:block}
 @media(max-width:600px){.xh-deco{width:42px;height:42px}.xh-deco.d1{left:-8px}.xh-deco.d2{right:-6px}.xh-orn i:nth-child(n+6){display:none}}
 @media (prefers-reduced-motion:reduce){.xh-orn i,.xlights .b{animation:none}}
 </style>
-<div class="ticker" id="ticker" role="region" aria-label="News" hidden>
+<div class="ticker" id="ticker" role="region" aria-label="News">
   <div class="wrap tk-in">
     <span class="tk-badge" id="tkBadge"></span>
     <div class="tk-view"><div class="tk-track" id="tkTrack"></div></div>
     <button type="button" class="tk-pause" id="tkPause" aria-pressed="false">Pause</button>
   </div>
 </div>
+<script>/* Show the banner exactly as last time right away, so it doesn't disappear on refresh (the main code refreshes it after). */
+try{var k=JSON.parse(localStorage.getItem('printella-tk')||'null'),t=document.getElementById('ticker');if(k&&k.h){t.style.background=k.bg;t.style.color=k.c;t.dataset.design=k.d||'';var g=document.getElementById('tkBadge');g.textContent=k.b||'';g.hidden=!k.b;var r=document.getElementById('tkTrack');r.innerHTML=k.h;if(k.s)t.classList.add('slide');else if(k.dur)r.style.setProperty('--tkdur',k.dur)}}catch(e){}</script>
 <header>
   <div class="xlights" id="xLights" aria-hidden="true"></div>
   <div class="wrap bar">
@@ -1877,7 +1881,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261209banner"></script>
+<script src="printella-data.js?v=20261209steady"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2509,7 +2513,7 @@ const tkStar='<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href=
    each linking to its own template. Then the banner goes back to the owner's own messages. */
 const AUTO_BANNER={on:true,days:7,label:'NEW RELEASE',text:'{name} is now available under Paid Templates. Get yours today!',keep:false};
 function tickerBanner(){
-  if(!settingsReady||!tplReady)return {show:false};
+  if(!settingsReady||!tplReady)return null;
   const b=settings.banner||{},a=Object.assign({},AUTO_BANNER,b.auto||{});
   if(!a.on)return b;
   const days=Math.min(60,Math.max(1,Number(a.days)||7)),since=Date.now()-days*864e5,ms=t=>typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0;
@@ -2521,13 +2525,14 @@ function tickerBanner(){
   return Object.assign({},b,{show:true,label:a.label===undefined?AUTO_BANNER.label:a.label,items:[...auto,...own]});
 }
 function renderTicker(b){
+  if(!b)return; /* not loaded yet: keep what is showing */
   const items=(Array.isArray(b.items)?b.items:String(b.items||'').split('\n')).map(x=>x&&typeof x==='object'?x:String(x).trim()).filter(x=>typeof x==='object'?x.t:x).slice(0,15);
   const show=!!b.show&&items.length>0;
   const thTick=themeId&&(settings.theme||{}).tickMatch!==false?Printella.XMAS_THEMES[themeId].tick:null;
   const key=JSON.stringify([show,items,b.label,b.style,b.speed,b.link,b.design,thTick]);
   if(key===tkKey)return;tkKey=key;
   if(tkTimer){clearInterval(tkTimer);tkTimer=null}
-  ticker.hidden=!show;if(!show){tkTrack.innerHTML='';return}
+  ticker.classList.add('tk-live');ticker.hidden=!show;if(!show){tkTrack.innerHTML='';store.set('printella-tk','null');return}
   const dz=thTick?['',thTick[0],thTick[1]]:(Printella.BANNER_DESIGNS[b.design]||Printella.BANNER_DESIGNS.stripes);ticker.style.background=dz[1];ticker.style.color=dz[2];ticker.dataset.design=b.design||'stripes';
   $('tkBadge').textContent=b.label||'';$('tkBadge').hidden=!b.label;
   ticker.setAttribute('aria-label',b.label||'News');
@@ -2555,6 +2560,7 @@ function renderTicker(b){
     tkTrack.innerHTML=group+hidGroup.repeat(reps*2-1);
     tkTrack.style.setProperty('--tkdur',Math.max(8,(w*reps)/(70*speed)).toFixed(1)+'s');
   }
+  store.set('printella-tk',JSON.stringify({bg:ticker.style.background,c:ticker.style.color,d:ticker.dataset.design||'',b:b.label||'',h:tkTrack.innerHTML,s:slide?1:0,dur:tkTrack.style.getPropertyValue('--tkdur')}));
 }
 tkPause.addEventListener('click',()=>{tkPaused=!tkPaused;ticker.classList.toggle('paused',tkPaused);tkPause.setAttribute('aria-pressed',String(tkPaused));tkPause.textContent=tkPaused?'Play':'Pause'});
 let tkW=innerWidth,tkRT=0;addEventListener('resize',()=>{clearTimeout(tkRT);tkRT=setTimeout(()=>{if(innerWidth===tkW)return;tkW=innerWidth;if(!ticker.hidden&&!ticker.classList.contains('slide')){tkKey='';renderTicker(tickerBanner())}},250)});
@@ -3780,6 +3786,8 @@ function watchUpdates(){
 }
 
 /* ---- Load data ---- */
+/* Returning visitors: start with this browser's copy of the templates too, so the banner and cards show right away. */
+{const c=settingsReady&&Printella.cachedList&&Printella.cachedList('templates');if(c&&c.length){ALL_TPL=c;setTpls();tplReady=true}}
 applySettings();render();
 await connect(false);
 const demo=getMode()!=='live';
