@@ -781,6 +781,16 @@ textarea.field{min-height:90px;resize:vertical}
       <div id="bCustomWrap" hidden><label class="lbl" for="bCustom">Link</label><input class="field" id="bCustom" type="url" placeholder="https://…"></div>
       <fieldset class="bdz"><legend class="lbl">Banner design</legend><div class="bdgrid" id="bDesigns"></div></fieldset>
       <div><span class="lbl">Preview</span><div class="bprev" id="bPrev"><span class="bpb" id="bPrevTag">Coming soon</span><span id="bPrevText">New templates are on the way, abangan!</span></div><p class="hint">Designs that use your website color follow the color each visitor picks.</p></div>
+      <div class="xbox" id="bAutoBox"><h3>✨ Automatic: new paid templates</h3>
+        <label class="chk"><input type="checkbox" class="tgl" role="switch" id="bAuto"> <span><b>Show my new paid templates by themselves</b><small class="hint" style="display:block;margin:0;font-weight:600">When you add a paid template, the banner shows it right away (tapping it opens that template). After the days below, the banner goes back to your own messages. Turn off to use only your own messages.</small></span></label>
+        <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div><label class="lbl" for="bAutoDays">Show a new template for</label><select class="field" id="bAutoDays"><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div>
+          <div><label class="lbl" for="bAutoLabel">Little tag</label><input class="field" id="bAutoLabel" maxlength="24" placeholder="NEW RELEASE"></div>
+        </div>
+        <div><label class="lbl" for="bAutoText">Message</label><input class="field" id="bAutoText" maxlength="160"><p class="hint">Type <b>{name}</b> where the template name goes. Up to 3 newest paid templates show.</p></div>
+        <label class="chk"><input type="checkbox" id="bAutoKeep"> Also keep showing my own messages after the new templates</label>
+        <p class="hint" id="bAutoNow" style="margin:0;font-weight:700"></p>
+      </div>
       <div><label class="lbl" for="bItems">Messages (one per line)</label><textarea class="field" id="bItems" maxlength="1200" placeholder="Christmas planner, abangan this December!&#10;New wedding invitation set coming soon&#10;Free calendar 2027 next week"></textarea><p class="hint">Each line is one message. Up to 12 lines.</p></div>
       <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div><label class="lbl" for="bStyle">How it moves</label><select class="field" id="bStyle"><option value="scroll">Scrolls across (ticker)</option><option value="slide">Slides in one at a time</option></select></div>
@@ -1317,6 +1327,16 @@ function bannerPreview(){
   $('bPrevTag').textContent=$('bLabel').value.trim()||'Coming soon';$('bPrevTag').hidden=!$('bLabel').value.trim();
   $('bPrevText').textContent='✦ '+($('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).join('   ✦ ')||'Your message here');
 }
+/* Automatic banner for new paid templates (same rule as tickerBanner() on the website) */
+const BAUTO={on:true,days:7,label:'NEW RELEASE',text:'{name} is now available under Paid Templates. Get yours today!',keep:false};
+function bAutoFill(a){a=Object.assign({},BAUTO,a||{});$('bAuto').checked=!!a.on;$('bAutoDays').value=String([3,7,14,30].includes(Number(a.days))?Number(a.days):7);$('bAutoLabel').value=a.label;$('bAutoText').value=a.text;$('bAutoKeep').checked=!!a.keep;bAutoNow()}
+function bAutoNow(){
+  if(!$('bAuto').checked){$('bAutoNow').textContent='Automatic is off: the banner shows only your own messages.';return}
+  const since=Date.now()-(Number($('bAutoDays').value)||7)*864e5,ms=t=>typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0;
+  const f=data.templates.filter(t=>!t.hidden&&Number(t.price)>0&&ms(t)>=since).sort((x,y)=>ms(y)-ms(x)).slice(0,3);
+  $('bAutoNow').textContent=f.length?'Showing now: '+f.map(t=>t.name).join(', ')+'.':'No new paid templates right now, so your own messages show.';
+}
+['bAuto','bAutoDays'].forEach(id=>$(id).addEventListener('change',bAutoNow));
 ['bDesigns','bLabel','bItems'].forEach(id=>{$(id).addEventListener('input',bannerPreview);$(id).addEventListener('change',bannerPreview)});
 $('updForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -1331,8 +1351,9 @@ $('banForm').addEventListener('submit',async e=>{
   const bsel=$('bLink').value,bcustom=$('bCustom').value.trim();
   if(bsel==='custom'&&bcustom&&safeUrl(bcustom)==='#'){toast('Banner link must start with https://');return}
   const items=$('bItems').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);
-  if($('bShow').checked&&!items.length){toast('Write at least one message for the banner.');$('bItems').focus();return}
-  const banner={show:$('bShow').checked,label:$('bLabel').value.trim(),items,style:$('bStyle').value,speed:$('bSpeed').value,link:bsel==='custom'?bcustom:bsel,design:(document.querySelector('input[name=bdesign]:checked')||{}).value||'stripes'};
+  if($('bShow').checked&&!items.length&&!$('bAuto').checked){toast('Write at least one message for the banner.');$('bItems').focus();return}
+  const auto={on:$('bAuto').checked,days:Number($('bAutoDays').value)||7,label:$('bAutoLabel').value.trim(),text:$('bAutoText').value.trim()||BAUTO.text,keep:$('bAutoKeep').checked};
+  const banner={auto,show:$('bShow').checked,label:$('bLabel').value.trim(),items,style:$('bStyle').value,speed:$('bSpeed').value,link:bsel==='custom'?bcustom:bsel,design:(document.querySelector('input[name=bdesign]:checked')||{}).value||'stripes'};
   const btn=e.submitter||$('banForm').querySelector('[type=submit]');btn.disabled=true;
   try{await saveSettings({banner});toast(getMode()==='live'?(banner.show?'Saved! The banner is now on your website.':'Saved! The banner is hidden.'):'Saved for this preview only (demo mode).')}
   catch(err){console.warn(err);toast(errText(err))}
@@ -2129,7 +2150,7 @@ function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
   try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
-  watch('templates',l=>{data.templates=l;emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews')});
+  watch('templates',l=>{data.templates=l;emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews');bAutoNow()});
   watch('finds',l=>{data.finds=l;renderList('finds');renderFcats()});
   watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('orders',l=>{data.orders=l;renderList('orders')});
@@ -2145,7 +2166,7 @@ function startDash(){
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   {const mt=Object.assign({},DEFAULT_SETTINGS.maintenance,s.maintenance||{});$('uOn').checked=!!mt.on;$('uFull').checked=!!mt.full;$('uTitle').value=mt.title||'';$('uText').value=mt.text||'';$('c-upd').textContent=mt.on?'On':'Off'}
-  const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
+  const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';bAutoFill(bn.auto);{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';SET=s;buildPay(s);fillRate(s);renderList('templates');
   $('pfAll').checked=s.perfectForShow!==false;$('pfAllState').textContent=$('pfAll').checked?'On':'Off';
   fcats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),icon:catIconKey(c),image:c.image||''}));renderFcats();

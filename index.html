@@ -1021,7 +1021,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .faq details p a{color:var(--ink);font-weight:800}
 </style>
 <section class="wrap faq" id="sec-faq" aria-labelledby="h-faq">
-  <svg class="deco ico hide-sm" style="right:0;top:10px;color:var(--accent)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-flower"/></svg>
+  <svg class="deco ico hide-sm" style="right:8px;top:10px;color:var(--accent)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-flower"/></svg>
   <h2 class="sec-h" id="h-faq" data-c="faqTitle">Questions</h2>
   <div id="faqList"></div>
 </section>
@@ -2480,8 +2480,22 @@ renderFaqs();
 const ticker=$('ticker'),tkTrack=$('tkTrack'),tkPause=$('tkPause');
 let tkTimer=null,tkKey='',tkPaused=false;
 const tkStar='<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-sparkle"/></svg>';
+/* Automatic banner (admin > Moving banner > Automatic): new paid templates show by themselves for a few days,
+   each linking to its own template. Then the banner goes back to the owner's own messages. */
+const AUTO_BANNER={on:true,days:7,label:'NEW RELEASE',text:'{name} is now available under Paid Templates. Get yours today!',keep:false};
+function tickerBanner(){
+  const b=settings.banner||{},a=Object.assign({},AUTO_BANNER,b.auto||{});
+  if(!a.on)return b;
+  const days=Math.min(60,Math.max(1,Number(a.days)||7)),since=Date.now()-days*864e5,ms=t=>typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0;
+  const fresh=TEMPLATES.filter(t=>isPaid(t)&&ms(t)>=since).sort((x,y)=>ms(y)-ms(x)).slice(0,3);
+  if(!fresh.length)return b;
+  const msg=String(a.text||AUTO_BANNER.text);
+  const auto=fresh.map(t=>({t:msg.includes('{name}')?msg.split('{name}').join(t.name):t.name+' · '+msg,h:'#t-'+encodeURIComponent(t.id)}));
+  const own=a.keep&&b.show?(Array.isArray(b.items)?b.items:[]):[];
+  return Object.assign({},b,{show:true,label:a.label===undefined?AUTO_BANNER.label:a.label,items:[...auto,...own]});
+}
 function renderTicker(b){
-  const items=(Array.isArray(b.items)?b.items:String(b.items||'').split('\n')).map(x=>String(x).trim()).filter(Boolean).slice(0,12);
+  const items=(Array.isArray(b.items)?b.items:String(b.items||'').split('\n')).map(x=>x&&typeof x==='object'?x:String(x).trim()).filter(x=>typeof x==='object'?x.t:x).slice(0,15);
   const show=!!b.show&&items.length>0;
   const thTick=themeId&&(settings.theme||{}).tickMatch!==false?Printella.XMAS_THEMES[themeId].tick:null;
   const key=JSON.stringify([show,items,b.label,b.style,b.speed,b.link,b.design,thTick]);
@@ -2492,8 +2506,8 @@ function renderTicker(b){
   $('tkBadge').textContent=b.label||'';$('tkBadge').hidden=!b.label;
   ticker.setAttribute('aria-label',b.label||'News');
   const ln=String(b.link||'').trim(),href=/^#[a-z-]+$/.test(ln)?ln:(ln&&safeUrl(ln)!=='#'?safeUrl(ln):'');
-  const ext=href&&!href.startsWith('#');
-  const one=(t,hid)=>href?`<a class="tk-item" href="${esc(href)}"${ext?' target="_blank" rel="noopener"':''}${hid?' aria-hidden="true" tabindex="-1"':''}>${tkStar}${esc(t)}</a>`:`<span class="tk-item"${hid?' aria-hidden="true"':''}>${tkStar}${esc(t)}</span>`;
+  const one=(it,hid)=>{const t=typeof it==='string'?it:it.t,h=typeof it==='string'||!it.h?href:it.h,x=h&&!h.startsWith('#');
+    return h?`<a class="tk-item" href="${esc(h)}"${x?' target="_blank" rel="noopener"':''}${hid?' aria-hidden="true" tabindex="-1"':''}>${tkStar}${esc(t)}</a>`:`<span class="tk-item"${hid?' aria-hidden="true"':''}>${tkStar}${esc(t)}</span>`};
   const slide=b.style==='slide'||reduce;
   ticker.classList.toggle('slide',slide);
   const speed={slow:.6,normal:1,fast:1.6}[b.speed]||1;
@@ -2517,7 +2531,7 @@ function renderTicker(b){
   }
 }
 tkPause.addEventListener('click',()=>{tkPaused=!tkPaused;ticker.classList.toggle('paused',tkPaused);tkPause.setAttribute('aria-pressed',String(tkPaused));tkPause.textContent=tkPaused?'Play':'Pause'});
-let tkW=innerWidth,tkRT=0;addEventListener('resize',()=>{clearTimeout(tkRT);tkRT=setTimeout(()=>{if(innerWidth===tkW)return;tkW=innerWidth;if(!ticker.hidden&&!ticker.classList.contains('slide')){tkKey='';renderTicker(settings.banner||{})}},250)});
+let tkW=innerWidth,tkRT=0;addEventListener('resize',()=>{clearTimeout(tkRT);tkRT=setTimeout(()=>{if(innerWidth===tkW)return;tkW=innerWidth;if(!ticker.hidden&&!ticker.classList.contains('slide')){tkKey='';renderTicker(tickerBanner())}},250)});
 
 /* ---- Shop: sets, cart and checkout (orders go to admin > Orders) ---- */
 const dlg=$('pay'),prod=$('prod');let mIdx=0,lastBtn=null,prodT=null;
@@ -2614,7 +2628,7 @@ function applySettings(){
   applyContent(settings.content||Printella.DEFAULT_CONTENT);
   if(HOOKS.settings)HOOKS.settings();
   applyTheme();
-  renderTicker(settings.banner||{});
+  renderTicker(tickerBanner());
   const an=Object.assign({},DEFAULT_SETTINGS.announce,settings.announce||{});
   $('annTitle').textContent=an.title||'Welcome to Printella!';$('annText').textContent=an.text||'';$('annText').hidden=!an.text;
   const bl=String(an.btnLink||'').trim(),ok=an.btnText&&(/^#[a-z-]+$/.test(bl)||safeUrl(bl)!=='#');
@@ -3720,7 +3734,7 @@ const demo=getMode()!=='live';
 $('sampleNote').hidden=!demo;$('findSample').hidden=!demo;
 watchSettings(s=>{settings=s;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings();renderMaint()});
 watchUpdates();
-watch('templates',list=>{ALL_TPL=list;setTpls();render();loadPopular();if(wantTpl)setTimeout(goTpl,60)},{publicOnly:true});
+watch('templates',list=>{ALL_TPL=list;setTpls();render();renderTicker(tickerBanner());loadPopular();if(wantTpl)setTimeout(goTpl,60)},{publicOnly:true});
 watch('reviews',list=>{REVIEWS=list.filter(r=>!r.hidden);render()},{publicOnly:true});
 watch('finds',list=>{FINDS=list.filter(f=>!f.hidden);renderFinds()},{publicOnly:true});
 watch('notes',renderNotes,{publicOnly:true});
