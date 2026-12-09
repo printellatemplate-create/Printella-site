@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tindahan ni Lola – Customer Prototype</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app canvas { display: block; }
+  .bar { position: fixed; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 8px; background: rgba(30, 22, 16, .72); border-radius: 12px; color: #fff; font-size: 13px; align-items: center; max-width: 94vw; }
+  #top { top: 12px; }
+  #store-ui, #inspect-ui { bottom: 14px; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 7px 12px; background: #f3e6d2; color: #3a2a1c; cursor: pointer; }
+  button.on { background: #e9805f; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  #serve { background: #5bb56b; color: #fff; font-weight: 600; padding: 10px 20px; font-size: 15px; }
+  .sep { width: 1px; height: 22px; background: rgba(255,255,255,.25); margin: 0 4px; }
+  label { display: flex; align-items: center; gap: 4px; }
+  #bubble { position: fixed; transform: translate(-50%, -100%); background: #fffdf8; color: #3a2a1c; border-radius: 14px; padding: 10px 14px; min-width: 150px; max-width: 230px; box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #bubble.show { opacity: 1; }
+  #bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fffdf8; }
+  #b-name { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #c0603f; font-weight: 700; }
+  #b-text { font-weight: 600; margin: 2px 0 4px; }
+  #b-order { margin: 0; padding-left: 16px; }
+  .meter { height: 6px; background: #eee3d3; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  #b-bar { height: 100%; width: 100%; background: #5bb56b; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="top" class="bar">
+  <button data-mode="store">Store view</button>
+  <button data-mode="inspect">Inspect customer</button>
+</div>
+
+<div id="bubble">
+  <div id="b-name"></div>
+  <div id="b-text"></div>
+  <ul id="b-order"></ul>
+  <div class="meter"><div id="b-bar"></div></div>
+</div>
+
+<div id="store-ui" class="bar">
+  <button id="serve" disabled>Iabot ang order (Serve)</button>
+  <span class="sep"></span>
+  <span id="score"></span>
+</div>
+
+<div id="inspect-ui" class="bar">
+  <button data-view="front">Front</button>
+  <button data-view="side">Side</button>
+  <button data-view="back">Back</button>
+  <button data-view="top">Top</button>
+  <label><input type="checkbox" id="spin"> Spin</label>
+  <span class="sep"></span>
+  <button data-expr="happy">Happy</button>
+  <button data-expr="neutral">Neutral</button>
+  <button data-expr="annoyed">Annoyed</button>
+  <button data-expr="surprised">Surprised</button>
+  <span class="sep"></span>
+  <button data-anim="idle">Idle</button>
+  <button data-anim="walk">Walk</button>
+  <button data-anim="wave">Wave</button>
+  <button data-anim="handOver">Hand over</button>
+  <button data-anim="impatient">Impatient</button>
+</div>
+
+<script>/*__BUNDLE__*/</script>
+</body>
+</html>
