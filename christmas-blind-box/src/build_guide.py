@@ -126,7 +126,7 @@ def page1(p):
     pos = [(x0 + (i % 4) * (cw + gx), ytop - ch - (i // 4) * (ch + gy)) for i in range(8)]
     caps = [
         ("The unfolded box", "Print one design at 100 %. Four body panels in a row, square lids, dust flaps, glue tab and a seal strip."),
-        ("Cut the edges", "Cut along the outside edge (red) and around the seal strip. Never cut a blue fold line."),
+        ("Cut the edges", "Cut exactly along the edge of the printed colour (the red line) and around the seal strip. Never cut a fold line."),
         ("Crease the folds", "Score each blue line with a ruler and an empty ballpoint pen, then fold it with the print outside."),
         ("Fold the panels", "Fold LEFT, FRONT, RIGHT and BACK at the three body creases so they form a square tube."),
         ("Glue the tab", "Glue the grey tab and press it inside the right edge of the BACK panel. Hold 30 seconds."),
@@ -265,7 +265,7 @@ PAGES = [
         ("Check the scale first", [
             "Print page 1 of the Dielines PDF on plain paper. The black scale bar must measure exactly 50 mm and each body panel exactly 60 mm wide.",
             "If it does not, your print dialog is still scaling. Fix the setting before printing on cardstock.",
-            "The artwork extends 2 mm past the cut edges (bleed) so small cutting errors never show white edges. The cut edge itself is at least 5 mm from the paper edge.",
+            "The printed artwork stops exactly on the cut lines (no bleed), so the edge of the colour IS the cut line. The cut edge is at least 5 mm from the paper edge.",
         ]),
     ]),
     ("CUTTING & FOLDING", [
@@ -273,7 +273,11 @@ PAGES = [
             "PDF 1 (artwork) and PDF 2 (dielines) use exactly the same page position for the box, so the cut lines in PDF 2 sit exactly on the artwork in PDF 1.",
             "The artwork has no printed lines, so use one of the cutting methods below.",
         ]),
-        ("Method A: template on top (easiest)", [
+        ("Easiest: cut on the colour edge", [
+            "The artwork has no bleed: the edge of the printed colour is exactly the cut line. Simply cut along it.",
+            "The folds are exactly where one printed area meets the next (panel to panel, panel to flap). Score there with a ruler.",
+        ]),
+        ("Method A: template on top", [
             "Print page 2 of the Dielines PDF on plain paper.",
             "Lay it on top of your printed artwork. Line up all four paper edges exactly and hold both sheets up to a window to check.",
             "Staple or tape the two sheets together in the white waste areas only.",
@@ -323,12 +327,12 @@ PAGES = [
     ("TROUBLESHOOTING", [
         ("Printing problems", [
             "Box comes out too small or panels are not 60 mm: the printer scaled the page. Choose Actual Size / 100 % and turn off Fit to Page.",
-            "Edges of the lids are cut off: your printer has a large unprintable margin. Only the 2 mm bleed should be lost. If more is missing, update the printer driver or use a print shop.",
+            "Edges of the lids are cut off: your printer has a large unprintable margin (more than 5 mm). Update the printer driver or use a print shop.",
             "Card jams or smears: use the rear/manual tray, set paper type to Cardstock, or step down to 160–200 gsm.",
             "Colours look dull: choose High / Best quality and Matte Photo or Cardstock paper type.",
         ]),
         ("Cutting & folding problems", [
-            "White slivers at the edges: you cut outside the line. The bleed covers about 2 mm, so stay on the red line.",
+            "White slivers at the edges: you cut slightly outside the colour edge. Trim exactly on the edge of the print.",
             "Cracked folds or white lines on corners: score before folding, and fold slowly. With thick card, fold along the grain where possible.",
             "Folds are wavy: score against a metal ruler, not freehand.",
         ]),
@@ -342,7 +346,7 @@ PAGES = [
         ("Specifications", [
             "Finished size: 60 × 60 × 80 mm (W × D × H). Flat template 252 × 200 mm, centred on A4 landscape.",
             "Panels 4 × (60 × 80 mm) · square lids 60 × 60 mm · dust flaps 58 × 25 mm · glue tab 12 × 76 mm · seal strip 44 × 14 mm.",
-            "Bleed 2 mm (0.5 mm between neighbouring flaps) · safe zone 3 mm.",
+            "No bleed: artwork ends exactly on the cut and fold lines · safe zone 3 mm.",
         ]),
     ]),
 ]

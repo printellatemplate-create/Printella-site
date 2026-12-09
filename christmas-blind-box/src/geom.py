@@ -32,8 +32,8 @@ DUST_DEPTH = 25.0      # dust flap depth
 DUST_INSET = 1.0       # dust flaps narrowed 1 mm each side (fold clearance)
 LID = 60.0             # square lids: 60 x 60
 
-BLEED = 2.0            # artwork bleed past exterior cut edges
-GAP_BLEED = 0.5        # bleed toward a neighbour across a 1 mm cut gap
+BLEED = 0.0            # no bleed: printed edge = exact cut line (client request)
+GAP_BLEED = 0.0
 SAFE = 3.0             # keep text / key art this far inside every edge
 
 SEAL_W, SEAL_H = 44.0, 14.0
@@ -65,7 +65,7 @@ BOT_DUST_L = (_px("left") + DUST_INSET, Y_BODY - DUST_DEPTH, BOX_D - 2 * DUST_IN
 BOT_DUST_R = (_px("right") + DUST_INSET, Y_BODY - DUST_DEPTH, BOX_D - 2 * DUST_INSET, DUST_DEPTH)
 
 _fx = _px("front") + BOX_W / 2.0
-SEAL = (_fx - SEAL_W / 2.0, (Y_TOP + BLEED + PAGE_H) / 2.0 - SEAL_H / 2.0, SEAL_W, SEAL_H)
+SEAL = (_fx - SEAL_W / 2.0, (Y_TOP + 2.0 + PAGE_H) / 2.0 - SEAL_H / 2.0, SEAL_W, SEAL_H)
 
 # ---------------------------------------------------------------- cut outline
 def _outline():
@@ -107,14 +107,14 @@ def grow(r, l=0.0, b=0.0, rt=0.0, t=0.0):
 
 ART = {
     # body: no bleed on the tab fold except 1 mm (hidden inside the box)
-    "body": grow(BODY, l=1.0, b=BLEED, rt=BLEED, t=BLEED),
+    "body": grow(BODY, l=0.0, b=BLEED, rt=BLEED, t=BLEED),
     "top_lid": grow(TOP_LID, l=GAP_BLEED, rt=BLEED, t=BLEED),
     "bottom_lid": grow(BOTTOM_LID, l=GAP_BLEED, rt=GAP_BLEED, b=BLEED),
     "top_dust_l": grow(TOP_DUST_L, l=BLEED, rt=BLEED, t=BLEED),
     "top_dust_r": grow(TOP_DUST_R, l=BLEED, rt=GAP_BLEED, t=BLEED),
     "bot_dust_l": grow(BOT_DUST_L, l=BLEED, rt=GAP_BLEED, b=BLEED),
     "bot_dust_r": grow(BOT_DUST_R, l=GAP_BLEED, rt=BLEED, b=BLEED),
-    "seal": grow(SEAL, 1.5, 1.5, 1.5, 1.5),
+    "seal": SEAL,
 }
 
 
@@ -189,7 +189,7 @@ def verify(verbose=True):
             ix = min(g[0] + g[2], br[0] + br[2]) - max(g[0], br[0])
             iy = min(g[1] + g[3], br[1] + br[3]) - max(g[1], br[1])
             assert not (ix > eps and iy > eps), f"bleed of {an} enters {bn}"
-    ok(True, "flap/lid bleed never enters a neighbouring flap (0.5 mm bleed across 1 mm gaps)")
+    ok(True, "artwork of each flap/lid stays inside its own piece")
     ok(min(xs) >= 5 and min(ys) >= 5 and PAGE_W - max(xs) >= 5 and PAGE_H - max(ys) >= 5,
        f"trim lines >= 5 mm from paper edge (min margin {min(min(xs), min(ys), PAGE_W-max(xs), PAGE_H-max(ys)):.1f} mm)")
     if verbose:

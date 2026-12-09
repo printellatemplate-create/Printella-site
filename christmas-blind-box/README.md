@@ -4,7 +4,7 @@ Finished box 60 × 60 × 80 mm · A4 landscape · 20 designs.
 
 | File | Contents |
 |---|---|
-| `output/1_Christmas_Blind_Box_Collection_ARTWORK.pdf` | 20 pages, one design per page, no cut/fold lines, 2 mm bleed |
+| `output/1_Christmas_Blind_Box_Collection_ARTWORK.pdf` | 20 pages, one design per page, no cut/fold lines, no bleed (colour edge = cut line) |
 | `output/2_Christmas_Blind_Box_DIELINES.pdf` | p1 technical dieline with dimensions, p2 cutting template, p3 mirrored reverse-side template |
 | `output/3_Christmas_Blind_Box_ASSEMBLY_GUIDE.pdf` | p1 visual folding guide, p2–5 printing, cutting, gluing, troubleshooting |
 
