@@ -61,6 +61,9 @@ function grid(items) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>`;
 }
 
+// A hidden code that is different every time, so Gmail doesn't fold the email away as "repeated" (the ••• button).
+const uid = () => `<span style="display:none!important;font-size:0;line-height:0;max-height:0;max-width:0;opacity:0;overflow:hidden;color:transparent">${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}</span>`;
+
 function buildEmail(d, templates) {
   d = { ...DEFAULT_EMAIL, ...(d || {}) };
   const byId = new Map((templates || []).map(t => [t.id, t]));
@@ -74,7 +77,7 @@ function buildEmail(d, templates) {
 :root{color-scheme:light only}
 @media (max-width:620px){.wrap{width:100%!important}.px{padding-left:16px!important;padding-right:16px!important}.col a{padding:6px 6px 8px!important}.col div{font-size:14px!important}.h1{font-size:28px!important}}</style></head>
 <body style="margin:0;padding:0;background:#e3f4f2">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(d.preheader)}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(d.preheader)}</div>${uid()}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#e3f4f2;background-image:radial-gradient(#c3e6e1 1.6px,transparent 2px);background-size:22px 22px"><tr><td align="center" style="padding:28px 10px 36px">
 <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background-color:#ffffff;border-radius:30px;border:2px solid #cbebe7;border-bottom:7px solid #a6dcd6;box-shadow:0 18px 40px rgba(29,63,59,.16),0 4px 10px rgba(29,63,59,.08);font-family:Nunito,'Arial Rounded MT Bold',Arial,sans-serif;color:#1d3f3b">
 <tr><td align="center" style="padding:0 24px 6px;background-color:#d7f0ec;border-radius:28px 28px 0 0">
@@ -121,6 +124,7 @@ ${d.persOn ? `<tr><td class="px" style="padding:12px 32px 30px">
   <a href="${SITE}" style="display:inline-block;margin:0 3px 6px;padding:6px 14px;background-color:#ffffff;border-radius:999px;font-weight:800;text-decoration:none;box-shadow:0 3px 0 #a6dcd6">Website</a>
   <div style="margin-top:10px">You're getting this because you joined the Printella list on our website.<br>Don't want these emails? <a href="{{UNSUB_URL}}" style="font-weight:800">Unsubscribe</a> anytime.</div>
   <div style="margin-top:8px">♡ ${esc(d.address)}</div>
+  ${uid()}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }

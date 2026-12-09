@@ -899,7 +899,7 @@ textarea.field{min-height:90px;resize:vertical}
 
 <script src="supabase-config.js"></script>
 <script src="printella-data.js?v=20261209buyvid"></script>
-<script src="printella-email.js?v=20261209light"></script>
+<script src="printella-email.js?v=20261209b"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -1612,7 +1612,8 @@ function emRefreshSaved(){
     if((c.data.picks||[]).some(id=>!ids.has(id)))continue; // templates not loaded yet
     emFixed.add(c.id);
     const html=EM.buildEmail({...EM.DEFAULT_EMAIL,...c.data},tpls);
-    if(html!==c.html)update('campaigns',c.id,{html}).catch(e=>{console.warn(e);emFixed.delete(c.id)});
+    const core=h=>String(h||'').replace(/<span style="display:none!important;font-size:0[^>]*>[a-z0-9]*<\/span>/g,'');
+    if(core(html)!==core(c.html))update('campaigns',c.id,{html}).catch(e=>{console.warn(e);emFixed.delete(c.id)});
   }
 }
 function renderEmails(){
