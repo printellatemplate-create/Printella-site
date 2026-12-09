@@ -1461,7 +1461,7 @@ dialog.zoomd{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:no
 .zarr{position:absolute;top:50%;z-index:2;width:46px;height:46px;margin-top:-23px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#333;font:800 26px/1 Quicksand,sans-serif;cursor:pointer}
 .zarr.l{left:10px}.zarr.r{right:10px}
 .vframe{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;margin:6px 0 14px}
-.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vframe iframe,.vframe video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .cartbtn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 16px Quicksand,Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--deep)}
 .cartbtn[hidden]{display:none}
 .cartbtn svg{width:22px;height:22px}
@@ -2572,6 +2572,7 @@ const method=()=>PMS()[mIdx]||PMS()[0]||{name:'',acctName:'',number:''};
 const isUsd=()=>method().currency==='USD';
 const isSet=t=>isPaid(t)&&!!t.sell_items&&Array.isArray(t.items)&&t.items.length>0;
 const vidUrl=t=>{const u=safeUrl(t&&t.video);return u==='#'?'':u};
+const isVidFile=u=>/\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(u)||/\/storage\/v1\/object\/public\/printella\/videos\//.test(u);
 function vidEmbed(u){
   let m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{10,})/);if(m)return `https://drive.google.com/file/d/${m[1]}/preview`;
   m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);if(m)return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`;
@@ -2676,8 +2677,10 @@ $('vidClose').addEventListener('click',()=>vidDlg.close?vidDlg.close():vidDlg.re
 vidDlg.addEventListener('close',()=>{$('vidBox').innerHTML=''});
 vidDlg.addEventListener('click',e=>{if(e.target===vidDlg)vidDlg.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(!b)return;const t=ALL_TPL.find(x=>x.id===b.dataset.vid),u=t&&vidUrl(t);if(!u)return;
+  $('vidName').textContent=t.name;$('vidOpen').href=u;
+  if(isVidFile(u)){$('vidBox').innerHTML=`<video src="${esc(u)}" controls playsinline preload="metadata" controlslist="nodownload" title="Video tutorial: ${esc(t.name)}"></video>`;vidDlg.showModal?vidDlg.showModal():vidDlg.setAttribute('open','');return}
   const em=vidEmbed(u);if(!em){window.open(u,'_blank','noopener');return}
-  $('vidName').textContent=t.name;$('vidOpen').href=u;$('vidBox').innerHTML=`<iframe src="${esc(em)}" title="Video tutorial: ${esc(t.name)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('vidBox').innerHTML=`<iframe src="${esc(em)}" title="Video tutorial: ${esc(t.name)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   vidDlg.showModal?vidDlg.showModal():vidDlg.setAttribute('open','')});
 function applySettings(){
   applyContent(settings.content||Printella.DEFAULT_CONTENT);

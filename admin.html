@@ -919,7 +919,7 @@ const FIELDS={
     {k:'sale_usd',label:'Sale price in US dollars (optional)',type:'usd',ph:'Automatic'},
     {k:'link',label:'Template link / Canva link (whole template or whole set)',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: kept private and emailed to the buyer only when you approve their order.'},
     {k:'link2',label:'PDF link (paid templates only, optional)',type:'url',ph:'https://drive.google.com/…',hint:'A second link sent with the Canva link, like the PDF version. The buyer gets both buttons in the email. Leave empty if you only have one link.'},
-    {k:'video',label:'Video tutorial link (optional)',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'A Google Drive (or YouTube) video showing how to put this template together. Works for free and paid templates. On Google Drive, set sharing to <b>Anyone with the link</b>. Visitors see a ▶ How to make it button.'},
+    {k:'video',label:'Video tutorial (optional)',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'Upload the video below, or paste a Google Drive or YouTube link. Works for free and paid templates. For Google Drive, set sharing to <b>Anyone with the link</b>. Visitors see a ▶ How to make it button.'},
     {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. Free templates: fills in the Template link. Paid templates: fills in the PDF link.'},
     {k:'image',label:'Preview image',type:'image'},
     {k:'kind',label:'Category',type:'select',hint:'Add or rename categories in the Categories tab. The category also picks the drawing when there is no image.',opts:[['planner','Planner'],['card','Invitation / card'],['social','Social media'],['list','Checklist'],['kit','Business kit / bundle']]},
@@ -2143,6 +2143,25 @@ addEventListener('beforeunload',e=>{if(contentDirty||catsDirty){e.preventDefault
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
+/* Video tutorial: upload a video file instead of pasting a link (goes to Supabase Storage, folder videos/). */
+{
+  const box=$('templates-video').parentElement;
+  box.insertAdjacentHTML('beforeend',`<div class="upl" style="margin-top:8px"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn ghost sm" for="tvUp">⬆️ Upload video</label><input class="sr" id="tvUp" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" aria-describedby="tvUpH"><button class="btn ghost sm" type="button" id="tvX">Remove video</button><a class="btn ghost sm" id="tvSee" href="#" target="_blank" rel="noopener" hidden>▶ Watch</a></div><p class="hint" id="tvUpH" style="margin:6px 0 0">MP4 is best (plays on all phones). Up to 50 MB.</p></div>`);
+  const sync=()=>{const u=$('templates-video').value.trim();$('tvSee').hidden=safeUrl(u)==='#';$('tvSee').href=safeUrl(u)};
+  $('templates-video').addEventListener('input',sync);
+  setInterval(sync,1000);
+  $('tvX').addEventListener('click',()=>{$('templates-video').value='';$('tvUpH').textContent='Video removed. Tap Save to keep the change.';sync()});
+  $('tvUp').addEventListener('change',async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    const h=$('tvUpH');
+    if(!/^video\//.test(f.type)&&!/\.(mp4|m4v|mov|webm)$/i.test(f.name)){h.textContent='That file is not a video.';return}
+    if(f.size>50*1024*1024){h.textContent=`That video is ${(f.size/1048576).toFixed(0)} MB. The most is 50 MB: make it shorter or smaller, or upload it to Google Drive and paste the link above.`;return}
+    h.textContent=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB)… please wait, don't close this page.`;$('templates-save').disabled=true;
+    try{const url=await upload(f,'videos');$('templates-video').value=url;sync();h.textContent=`Uploaded ${f.name}. Tap ${editing.templates?'Save changes':'Add'} to keep it.`}
+    catch(err){console.warn(err);h.textContent=err.message||errText(err)}
+    $('templates-save').disabled=false;
+  });
+}
 $('pfAll').addEventListener('change',async e=>{
   const on=e.target.checked;$('pfAllState').textContent=on?'On':'Off';e.target.disabled=true;
   try{await saveSettings({perfectForShow:on});toast(getMode()!=='live'?'Saved for this preview only (demo mode).':on?'"Perfect for" is on for your website.':'"Perfect for" is hidden on your website.')}
