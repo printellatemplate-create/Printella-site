@@ -899,7 +899,7 @@ textarea.field{min-height:90px;resize:vertical}
 
 <script src="supabase-config.js"></script>
 <script src="printella-data.js?v=20261209buyvid"></script>
-<script src="printella-email.js?v=20261205c"></script>
+<script src="printella-email.js?v=20261209dark"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -1603,7 +1603,20 @@ $('emSend').addEventListener('click',async()=>{
   b.disabled=false;b.classList.remove('armed');b.textContent='🚀 Send to all subscribers';
 });
 $('emNew').addEventListener('click',()=>{emId=null;emD={...EM.DEFAULT_EMAIL,address:emD.address};emFill();$('emStatus').textContent='';$('emSubject').focus()});
+/* Keep saved drafts (and emails with people left to send to) on the newest email layout. */
+const emFixed=new Set();
+function emRefreshSaved(){
+  const tpls=emTpls(),ids=new Set(data.templates.map(t=>t.id));
+  for(const c of data.campaigns){
+    if(emFixed.has(c.id)||!c.data||(c.status!=='draft'&&c.status!=='partial'))continue;
+    if((c.data.picks||[]).some(id=>!ids.has(id)))continue; // templates not loaded yet
+    emFixed.add(c.id);
+    const html=EM.buildEmail({...EM.DEFAULT_EMAIL,...c.data},tpls);
+    if(html!==c.html)update('campaigns',c.id,{html}).catch(e=>{console.warn(e);emFixed.delete(c.id)});
+  }
+}
 function renderEmails(){
+  emRefreshSaved();
   const L=data.campaigns.filter(c=>!c.hidden);
   $('l-email').innerHTML=L.length?L.map(c=>{const ms=c.sent_at?Date.parse(c.sent_at):(typeof c.createdAt==='number'?c.createdAt:Date.parse(c.createdAt))||0,when=ms?new Date(ms).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
     const st=c.status==='sent'?`<span class="stpill sent">Sent to ${c.sent_count}</span>`:c.status==='partial'?`<span class="stpill partial">Sent to ${c.sent_count} · ${c.failed_count} left</span>`:c.status==='sending'?'<span class="stpill partial">Sending…</span>':'<span class="stpill draft">Draft</span>';
@@ -2203,7 +2216,7 @@ function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
   try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
-  watch('templates',l=>{data.templates=l;emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews');bAutoNow()});
+  watch('templates',l=>{data.templates=l;emRefreshSaved();emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews');bAutoNow()});
   watch('finds',l=>{data.finds=l;renderList('finds');renderFcats()});
   watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('orders',l=>{data.orders=l;renderList('orders')});
