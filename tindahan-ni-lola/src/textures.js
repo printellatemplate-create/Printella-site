@@ -140,7 +140,7 @@ export function makeFaceCanvas() {
   return { canvas: c, texture: tex };
 }
 
-// expr: 'happy' | 'neutral' | 'annoyed' | 'surprised'; blink: 0..1 (1 = closed)
+// expr: 'happy' | 'neutral' | 'annoyed' | 'surprised' | 'sad'; blink: 0..1 (1 = closed)
 export function drawFace(canvas, { expr = 'happy', blink = 0 } = {}) {
   const g = canvas.getContext('2d');
   const { eyeL, eyeR } = FACE_LAYOUT;
@@ -244,6 +244,7 @@ export function drawFace(canvas, { expr = 'happy', blink = 0 } = {}) {
     if (expr === 'annoyed') { innerY = e.y - 62; outerY = e.y - 86; }
     if (expr === 'surprised') { innerY -= 14; outerY -= 14; }
     if (expr === 'happy') { innerY -= 2; outerY += 2; }
+    if (expr === 'sad') { innerY = e.y - 92; outerY = e.y - 70; }
     g.beginPath();
     g.moveTo(e.x - inner * 40, outerY);
     g.quadraticCurveTo(e.x, Math.min(innerY, outerY) - 10, e.x + inner * 32, innerY);
@@ -268,6 +269,9 @@ export function drawFace(canvas, { expr = 'happy', blink = 0 } = {}) {
     g.quadraticCurveTo(256, 386, 276, 380);
   } else if (expr === 'annoyed') {
     g.arc(256, 402, 24, Math.PI * 1.2, Math.PI * 1.8);
+  } else if (expr === 'sad') {
+    g.moveTo(238, 392);
+    g.quadraticCurveTo(256, 378, 274, 392);
   } else if (expr === 'surprised') {
     g.fillStyle = '#7a2e22';
     g.ellipse(256, 385, 12, 15, 0, 0, Math.PI * 2);
