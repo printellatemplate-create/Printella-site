@@ -1877,7 +1877,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261209video"></script>
+<script src="printella-data.js?v=20261209banner"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -1896,7 +1896,9 @@ const root=document.documentElement;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heartNum=n=>`<span class="num"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><b>${n}</b></span>`;
-let settings=DEFAULT_SETTINGS;
+let settings=(Printella.cachedSettings&&Printella.cachedSettings())||DEFAULT_SETTINGS;
+/* The moving banner waits for the real settings and templates, so the sample banner never flashes. */
+let settingsReady=settings!==DEFAULT_SETTINGS,tplReady=false;
 /* Categories come from admin > Categories. Each one has a drawing used when a template has no picture. */
 const allCats=()=>(settings.categories||DEFAULT_SETTINGS.categories).filter(c=>c&&c.id&&c.name);
 const catParent=c=>{if(!c||!c.parent||c.parent===c.id)return null;const p=allCats().find(x=>x.id===c.parent);return p&&!p.parent?p:null};
@@ -2507,6 +2509,7 @@ const tkStar='<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href=
    each linking to its own template. Then the banner goes back to the owner's own messages. */
 const AUTO_BANNER={on:true,days:7,label:'NEW RELEASE',text:'{name} is now available under Paid Templates. Get yours today!',keep:false};
 function tickerBanner(){
+  if(!settingsReady||!tplReady)return {show:false};
   const b=settings.banner||{},a=Object.assign({},AUTO_BANNER,b.auto||{});
   if(!a.on)return b;
   const days=Math.min(60,Math.max(1,Number(a.days)||7)),since=Date.now()-days*864e5,ms=t=>typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0;
@@ -3781,9 +3784,9 @@ applySettings();render();
 await connect(false);
 const demo=getMode()!=='live';
 $('sampleNote').hidden=!demo;$('findSample').hidden=!demo;
-watchSettings(s=>{settings=s;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings();renderMaint()});
+watchSettings(s=>{settings=s;settingsReady=true;setTpls();if(mIdx>=settings.payMethods.length)mIdx=0;applySettings();renderMaint()});
 watchUpdates();
-watch('templates',list=>{ALL_TPL=list;setTpls();render();renderTicker(tickerBanner());loadPopular();if(wantTpl)setTimeout(goTpl,60)},{publicOnly:true});
+watch('templates',list=>{ALL_TPL=list;tplReady=true;setTpls();render();renderTicker(tickerBanner());loadPopular();if(wantTpl)setTimeout(goTpl,60)},{publicOnly:true});
 watch('reviews',list=>{REVIEWS=list.filter(r=>!r.hidden);render()},{publicOnly:true});
 watch('finds',list=>{FINDS=list.filter(f=>!f.hidden);renderFinds()},{publicOnly:true});
 watch('notes',renderNotes,{publicOnly:true});
