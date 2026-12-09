@@ -893,6 +893,11 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .sarr.l{left:8px}.sarr.r{right:8px}
 .thumb:hover .sarr,.sarr:focus-visible,.pbig .sarr{opacity:1}
 @media(hover:none){.sarr{display:none}.pbig .sarr{display:block}}
+.tpv{position:absolute;inset:0;display:grid;place-items:center;padding:0;border:0;border-radius:16px;background:none;cursor:zoom-in;overflow:hidden}
+.tpv img{width:100%;height:100%;object-fit:cover;border-radius:16px}
+.tpv svg{width:58%;height:80%}
+.vidb{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;border:2px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:700 14px var(--ufont);cursor:pointer;justify-self:start;align-self:start}
+.vidb:hover{border-color:var(--deep)}
 .setpill{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--soft);font:700 13px Quicksand,sans-serif;color:var(--ink);justify-self:start;align-self:start}
 .tag{position:absolute;top:10px;right:10px;padding:3px 12px;border-radius:999px;font:700 14px var(--ufont);background:var(--paper);color:var(--ink)}
 .tag.paid{background:var(--accent);color:var(--on-accent)}
@@ -1428,6 +1433,21 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 
 <style>
 dialog.wide{width:min(620px,calc(100vw - 20px))}
+.pbig .slides img,.pbig>img{cursor:zoom-in}
+.zhint{margin:-6px 0 12px;font-size:14px;color:var(--muted);text-align:center}
+.zhint a{color:var(--ink);font-weight:700}
+#prodVid{text-align:center;margin:-4px 0 12px}
+dialog.zoomd{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:rgba(20,12,18,.96);color:#fff;padding:0}
+.zbar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 12px;font:700 15px var(--ufont)}
+.zbar .zt{flex:1;opacity:.75;font-size:13px;text-align:center}
+.zwrap{position:absolute;inset:64px 0 0;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom}
+.zwrap img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;user-select:none}
+.zwrap.z img{flex:none;max-width:none;max-height:none;width:220%;cursor:zoom-out}
+@media(min-width:900px){.zwrap.z img{width:160%}}
+.zarr{position:absolute;top:50%;z-index:2;width:46px;height:46px;margin-top:-23px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#333;font:800 26px/1 Quicksand,sans-serif;cursor:pointer}
+.zarr.l{left:10px}.zarr.r{right:10px}
+.vframe{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;margin:6px 0 14px}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cartbtn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 16px Quicksand,Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--deep)}
 .cartbtn[hidden]{display:none}
 .cartbtn svg{width:22px;height:22px}
@@ -1686,9 +1706,24 @@ textarea.pf{min-height:96px;resize:vertical}
     <div class="dhead"><h2 id="prodTitle"></h2><button type="button" class="x" id="prodClose" aria-label="Close">×</button></div>
     <p class="for" id="prodFmt"></p>
     <div class="pbig" id="prodGal"></div>
+    <p class="zhint" id="prodHint">🔍 Tap the picture to zoom in</p>
+    <p id="prodVid" hidden></p>
     <ul class="plist" id="prodList"></ul>
     <p class="psave" id="prodSave" hidden></p>
     <div class="ptools"><button type="button" class="btn ghost" id="prodMore">Keep shopping</button><button type="button" class="btn" id="prodCart">Go to cart</button></div>
+  </div>
+</dialog>
+<dialog id="zoomDlg" class="zoomd" aria-label="Picture up close">
+  <div class="zbar"><span id="zoomN" aria-live="polite"></span><span class="zt">Tap the picture to zoom · drag to move</span><button type="button" class="x" id="zoomClose" aria-label="Close">×</button></div>
+  <div class="zwrap" id="zoomWrap"><img id="zoomImg" alt=""></div>
+  <button type="button" class="zarr l" id="zoomPrev" aria-label="Previous picture">‹</button><button type="button" class="zarr r" id="zoomNext" aria-label="Next picture">›</button>
+</dialog>
+<dialog id="vidDlg" class="wide" aria-labelledby="vidTitle">
+  <div class="dl">
+    <div class="dhead"><h2 id="vidTitle">How to make it</h2><button type="button" class="x" id="vidClose" aria-label="Close">×</button></div>
+    <p class="for" id="vidName"></p>
+    <div class="vframe" id="vidBox"></div>
+    <p class="zhint">Video not playing? <a id="vidOpen" href="#" target="_blank" rel="noopener">Open it in a new tab</a></p>
   </div>
 </dialog>
 <dialog id="pay" aria-labelledby="payTitle">
@@ -1818,7 +1853,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206tools"></script>
+<script src="printella-data.js?v=20261209video"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -2217,8 +2252,8 @@ function cardHTML(t){
   const paid=isPaid(t),img=safeImg(t.image),price=esc(priceOf(t)),on=favs.has(t.id),rt=rateOf(t.id),pop=(settings.shop||{}).popular!==false&&POPULAR.has(t.id);
   const isNew=Date.now()-(typeof t.createdAt==='number'?t.createdAt:Date.parse(t.createdAt)||0)<7*864e5;
   return `<li class="card paper" data-tid="${esc(t.id)}"><span class="tape" aria-hidden="true"></span>
-    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}${pop?'<span class="poprib">Popular</span>':''}${onSale(t)?`<span class="salerib">${CURRENCY}${esc(Number(t.price)-priceOf(t))} off</span>`:''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${pics(t).length>1?slidesHTML(t,pics(t),false):img?`<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</div>
-    <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>${isSet(t)?`<span class="setpill">Set · ${t.items.length} items · buy all or one</span>`:''}${rt?`<span class="rate" aria-label="Rated ${rt.avg.toFixed(1)} out of 5 from ${rt.n} review${rt.n===1?'':'s'}"><b aria-hidden="true">★</b>${rt.avg.toFixed(1)} <span aria-hidden="true">(${rt.n})</span></span>`:''}
+    <div class="thumb">${isNew?'<span class="newrib">New!</span>':''}${pop?'<span class="poprib">Popular</span>':''}${onSale(t)?`<span class="salerib">${CURRENCY}${esc(Number(t.price)-priceOf(t))} off</span>`:''}<button type="button" class="fav" data-fav="${esc(t.id)}" aria-pressed="${on}" aria-label="Save ${esc(t.name)} to favorites"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg></button><span class="tag${paid?' paid':''}">${paid?'Paid':'Free'}</span>${pics(t).length>1?slidesHTML(t,pics(t),false):`<button type="button" class="tpv" data-open="${esc(t.id)}" aria-label="See ${esc(t.name)} up close">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`}</button>`}</div>
+    <div class="body"><h3>${esc(t.name)}</h3><p class="meta">${esc(t.fmt)}</p>${isSet(t)?`<span class="setpill">Set · ${t.items.length} items · buy all or one</span>`:''}${vidBtn(t)}${rt?`<span class="rate" aria-label="Rated ${rt.avg.toFixed(1)} out of 5 from ${rt.n} review${rt.n===1?'':'s'}"><b aria-hidden="true">★</b>${rt.avg.toFixed(1)} <span aria-hidden="true">(${rt.n})</span></span>`:''}
     <div class="row"><span class="price">${priceHTML(t)}</span>
     ${paid?`<button type="button" class="btn" data-buy="${esc(t.id)}" aria-label="${isSet(t)?'See the set '+esc(t.name):'Buy '+esc(t.name)+' for '+CURRENCY+price}">${isSet(t)?'See the set':'Buy now'}</button>`
     :`<a class="btn" href="${esc(safeUrl(t.link))}" data-view="${esc(t.id)}" target="_blank" rel="noopener" aria-label="Download ${esc(t.name)}">Download</a>`}</div></div></li>`;
@@ -2279,11 +2314,14 @@ function route(first){
   if(h.startsWith('t-')){wantTpl=oneTpl=h.slice(2);h='templates';filter='all';cat='all';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f==='all')));if(ALL_TPL.length)render();setTimeout(goTpl,first?0:60)}
   else{if(h==='freebie'){wantFw=true;h='home';setTimeout(goFw,first?0:60)}
   if(oneTpl){oneTpl=null;wantTpl=null;if(ALL_TPL.length)render()}}
+  /* Some apps (like Facebook's and Messenger's browsers) reload without the #page part: go back to the page this tab was on. */
+  if(first&&h===''){try{const nav=performance.getEntriesByType('navigation')[0];const last=sessionStorage.getItem('printella-route');if(nav&&nav.type==='reload'&&last&&last!=='home'&&ROUTES.includes(last)){h=last;history.replaceState(null,'',location.pathname+location.search+'#'+last)}}catch(e){}}
   let r=h===''?'home':h;
   if(!ROUTES.includes(r))return;
   if(r==='planner'&&!plAllowed()){if(curRoute!=='home'){curRoute=null;r='home'}else return}
   if(r===curRoute)return;
   curRoute=r;
+  try{sessionStorage.setItem('printella-route',r)}catch(e){}
   try{toolTrack(r)}catch(e){}
   pages.forEach(p=>p.hidden=p.dataset.route!==r);
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -2481,6 +2519,13 @@ const PMS=()=>(settings.payMethods||[]).filter(m=>m&&!m.off);
 const method=()=>PMS()[mIdx]||PMS()[0]||{name:'',acctName:'',number:''};
 const isUsd=()=>method().currency==='USD';
 const isSet=t=>isPaid(t)&&!!t.sell_items&&Array.isArray(t.items)&&t.items.length>0;
+const vidUrl=t=>{const u=safeUrl(t&&t.video);return u==='#'?'':u};
+function vidEmbed(u){
+  let m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{10,})/);if(m)return `https://drive.google.com/file/d/${m[1]}/preview`;
+  m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);if(m)return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`;
+  return '';
+}
+const vidBtn=t=>vidUrl(t)?`<button type="button" class="vidb" data-vid="${esc(t.id)}" aria-label="Watch how to make ${esc(t.name)}">▶ How to make it</button>`:'';
 const pics=t=>[safeImg(t.image),...(Array.isArray(t.gallery)?t.gallery:[]).map(safeImg)].filter(Boolean);
 const usdOf=t=>{const p=Number(t.price_usd)>0?Number(t.price_usd):Printella.toUsd(t.price,settings),sv=Number(t.sale_usd)>0?Number(t.sale_usd):onSale(t)?Printella.toUsd(t.sale_price,settings):0;return sv>0&&sv<p?sv:p};
 const itemUsd=it=>Number(it.usd)>0?Number(it.usd):Printella.toUsd(it.price,settings);
@@ -2514,7 +2559,9 @@ function addToCart(t,i){
 function openProd(t){
   prodT=t;const list=pics(t);
   $('prodTitle').textContent=t.name;$('prodFmt').textContent=t.fmt||'';$('prodFmt').hidden=!t.fmt;
-  $('prodGal').innerHTML=list.length?slidesHTML(t,list,true):`<svg class="ico" viewBox="0 0 120 140" style="width:50%;height:80%;margin:5% 25%" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`;
+  $('prodGal').innerHTML=list.length?(list.length>1?slidesHTML(t,list,true):`<img src="${esc(list[0])}" alt="${esc(t.name)}" style="width:100%;height:100%;object-fit:contain">`):`<svg class="ico" viewBox="0 0 120 140" style="width:50%;height:80%;margin:5% 25%" aria-hidden="true">${THUMBS[drawFor(t)]}</svg>`;
+  $('prodHint').hidden=!list.length;
+  $('prodVid').innerHTML=vidBtn(t);$('prodVid').hidden=!vidUrl(t);
   renderProd();
   if(prod.showModal)prod.showModal();else prod.setAttribute('open','');
 }
@@ -2535,6 +2582,28 @@ $('prodClose').addEventListener('click',closeProd);$('prodMore').addEventListene
 prod.addEventListener('click',e=>{if(e.target===prod)closeProd()});
 $('prodCart').addEventListener('click',()=>{closeProd();openPay()});
 prod.addEventListener('close',()=>{if(lastBtn&&!dlg.open)lastBtn.focus()});
+/* ---- Zoom: tap a picture in the template window to see it big ---- */
+const zoomDlg=$('zoomDlg');let zList=[],zI=0;
+function zShow(){const w=$('zoomWrap');w.classList.remove('z');$('zoomImg').src=zList[zI]||'';$('zoomImg').alt=(prodT?prodT.name+', ':'')+'picture '+(zI+1)+' of '+zList.length;$('zoomN').textContent=zList.length>1?`${zI+1} / ${zList.length}`:'';$('zoomPrev').hidden=$('zoomNext').hidden=zList.length<2}
+$('prodGal').addEventListener('click',e=>{if(e.target.closest('[data-sl]')||e.target.tagName!=='IMG'||!prodT)return;zList=pics(prodT);const all=[...$('prodGal').querySelectorAll('img')];zI=Math.max(0,all.indexOf(e.target));zShow();zoomDlg.showModal?zoomDlg.showModal():zoomDlg.setAttribute('open','')});
+$('zoomImg').addEventListener('click',e=>{const w=$('zoomWrap'),r=e.target.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;w.classList.toggle('z');if(w.classList.contains('z')){w.scrollLeft=fx*w.scrollWidth-w.clientWidth/2;w.scrollTop=fy*w.scrollHeight-w.clientHeight/2}});
+$('zoomPrev').addEventListener('click',()=>{zI=(zI-1+zList.length)%zList.length;zShow()});
+$('zoomNext').addEventListener('click',()=>{zI=(zI+1)%zList.length;zShow()});
+$('zoomClose').addEventListener('click',()=>zoomDlg.close?zoomDlg.close():zoomDlg.removeAttribute('open'));
+zoomDlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&zList.length>1)$('zoomPrev').click();if(e.key==='ArrowRight'&&zList.length>1)$('zoomNext').click()});
+/* drag to move when zoomed in with a mouse */
+{let d=null;const w=$('zoomWrap');w.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&w.classList.contains('z'))d={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop,m:0}});
+addEventListener('pointermove',e=>{if(!d)return;d.m=Math.max(d.m,Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y));w.scrollLeft=d.l-(e.clientX-d.x);w.scrollTop=d.t-(e.clientY-d.y)});
+addEventListener('pointerup',()=>{if(d&&d.m>6){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};w.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>w.removeEventListener('click',stop,true),50)}d=null})}
+/* ---- Video tutorial (Google Drive or YouTube link set in admin > Templates) ---- */
+const vidDlg=$('vidDlg');
+$('vidClose').addEventListener('click',()=>vidDlg.close?vidDlg.close():vidDlg.removeAttribute('open'));
+vidDlg.addEventListener('close',()=>{$('vidBox').innerHTML=''});
+vidDlg.addEventListener('click',e=>{if(e.target===vidDlg)vidDlg.close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(!b)return;const t=ALL_TPL.find(x=>x.id===b.dataset.vid),u=t&&vidUrl(t);if(!u)return;
+  const em=vidEmbed(u);if(!em){window.open(u,'_blank','noopener');return}
+  $('vidName').textContent=t.name;$('vidOpen').href=u;$('vidBox').innerHTML=`<iframe src="${esc(em)}" title="Video tutorial: ${esc(t.name)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  vidDlg.showModal?vidDlg.showModal():vidDlg.setAttribute('open','')});
 function applySettings(){
   applyContent(settings.content||Printella.DEFAULT_CONTENT);
   if(HOOKS.settings)HOOKS.settings();

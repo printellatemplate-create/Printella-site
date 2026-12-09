@@ -126,6 +126,7 @@ textarea.field{min-height:90px;resize:vertical}
 .item h3{font-size:16px;margin:0;overflow-wrap:anywhere}
 .item p{margin:0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.lsec{padding:10px 4px 0;border-bottom:2px dashed var(--line)}.lsec h3{margin:0 0 6px;font-size:18px}.lsec .count{display:inline-block;min-width:24px;padding:0 8px;border-radius:999px;background:var(--soft);font-size:13px;text-align:center}
 .pill{display:inline-block;padding:1px 10px;border-radius:999px;font:700 12px Quicksand,sans-serif;background:var(--paper);margin-right:6px}
 .pill.paid{background:var(--accent)}
 .pill.hid{background:var(--warn)}
@@ -885,7 +886,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261206tools"></script>
+<script src="printella-data.js?v=20261209video"></script>
 <script src="printella-email.js?v=20261205c"></script>
 <script>
 (async()=>{
@@ -906,6 +907,7 @@ const FIELDS={
     {k:'sale_usd',label:'Sale price in US dollars (optional)',type:'usd',ph:'Automatic'},
     {k:'link',label:'Template link / Canva link (whole template or whole set)',type:'url',ph:'https://www.canva.com/design/…',hint:'Your Canva template link, Google Drive link, or a file you upload below. Free templates: buyers tap Download to open this. Paid templates: kept private and emailed to the buyer only when you approve their order.'},
     {k:'link2',label:'PDF link (paid templates only, optional)',type:'url',ph:'https://drive.google.com/…',hint:'A second link sent with the Canva link, like the PDF version. The buyer gets both buttons in the email. Leave empty if you only have one link.'},
+    {k:'video',label:'Video tutorial link (optional)',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'A Google Drive (or YouTube) video showing how to put this template together. Works for free and paid templates. On Google Drive, set sharing to <b>Anyone with the link</b>. Visitors see a ▶ How to make it button.'},
     {k:'file',label:'Or upload the template file',type:'file',accept:'.pdf,.zip,.png,.jpg,.jpeg,.docx,.xlsx,.pptx',hint:'PDF, ZIP or picture, up to 50 MB. Free templates: fills in the Template link. Paid templates: fills in the PDF link.'},
     {k:'image',label:'Preview image',type:'image'},
     {k:'kind',label:'Category',type:'select',hint:'Add or rename categories in the Categories tab. The category also picks the drawing when there is no image.',opts:[['planner','Planner'],['card','Invitation / card'],['social','Social media'],['list','Checklist'],['kit','Business kit / bundle']]},
@@ -1084,7 +1086,7 @@ window.TX=(()=>{
   const isPaidForm=()=>Number($('templates-price').value)>0;
   function ensure(){
     if($('txGal'))return;
-    $('templates-err').insertAdjacentHTML('beforebegin',`<div class="xbox" id="txGal"><h3>Sample pictures (swipe slides)</h3><p class="hint" style="margin:0">The preview image above is the cover. Add the sample pages here: buyers swipe through them on the card and in the template window. Up to 15 pictures.</p><div class="gal" id="txGalList"></div><div class="row"><label class="btn ghost sm" for="txGalIn">Add pictures</label><input class="sr" type="file" accept="image/*" multiple id="txGalIn" aria-label="Add sample pictures"></div><p class="hint" id="txGalH" style="margin:0"></p></div>
+    $('templates-err').insertAdjacentHTML('beforebegin',`<div class="xbox" id="txGal"><h3>Sample pictures (swipe slides)</h3><p class="hint" style="margin:0">Optional, for free and paid templates. The preview image above is the cover. Add more pictures here: visitors swipe through them on the card and in the template window. Up to 15 pictures.</p><div class="gal" id="txGalList"></div><div class="row"><label class="btn ghost sm" for="txGalIn">Add pictures</label><input class="sr" type="file" accept="image/*" multiple id="txGalIn" aria-label="Add sample pictures"></div><p class="hint" id="txGalH" style="margin:0"></p></div>
 <div class="xbox" id="txSet"><h3>Set: sell items one by one too</h3><label class="chk"><input type="checkbox" id="txSell"> Buyers can buy single items from this set</label><p class="hint" style="margin:-6px 0 0">The price above is for the <b>whole set</b>. Add each item with its own price and its own file link. Paid templates only.</p><div id="txItems" style="display:grid;gap:10px"></div><div><button class="btn ghost sm" type="button" id="txAdd">+ Add an item</button></div></div>`);
     $('txGalIn').addEventListener('change',async e=>{
       const fs=[...e.target.files];e.target.value='';
@@ -1207,10 +1209,13 @@ function renderList(col){
       :`<li class="empty">${data.photos.length?'Nothing matches that search.':'No photos yet. Add your first one with the form.'}</li>`;
     return;
   }
-  $(`l-${col}`).innerHTML=list.length?list.map(x=>{
+  const rows=col==='templates'?(()=>{const fr=list.filter(x=>!(Number(x.price)>0)),pd=list.filter(x=>Number(x.price)>0);
+    return [{sec:'🎁 Free templates',n:fr.length},...fr,{sec:'💳 Paid templates',n:pd.length},...pd]})():list;
+  $(`l-${col}`).innerHTML=list.length?rows.map(x=>{
+    if(x.sec)return `<li class="lsec"><h3>${x.sec} <span class="count">${x.n}</span></h3>${x.n?'':'<p class="hint" style="margin:0">None yet.</p>'}</li>`;
     const img=safeImg(x.image);
     const meta=col==='templates'
-      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${Number(x.price)>0?`<span class="pill paid">$${esc((x.price_usd>0?Number(x.price_usd):P.toUsd(x.price,SET)).toFixed(2))}${x.price_usd>0?'':' auto'}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.video?' · <span class="pill">▶ Video</span>':''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${Number(x.price)>0?`<span class="pill paid">$${esc((x.price_usd>0?Number(x.price_usd):P.toUsd(x.price,SET)).toFixed(2))}${x.price_usd>0?'':' auto'}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
       :`${x.show_for===false&&x.note?'<span class="pill hid">Perfect for: off</span>':''}${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
@@ -2088,8 +2093,12 @@ $('thForm').addEventListener('submit',async e=>{
 /* ---- Tabs ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function selectTab(name){
+  if(!$('t-'+name))return;
   tabs.forEach(t=>{const on=t.id==='t-'+name;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on});
+  try{sessionStorage.setItem('printella-admin-tab',name)}catch(e){}
 }
+/* After a refresh, open the same tab again. */
+try{const t=sessionStorage.getItem('printella-admin-tab');if(t)selectTab(t)}catch(e){}
 tabs.forEach((t,i)=>{
   t.addEventListener('click',()=>selectTab(t.id.slice(2)));
   t.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();selectTab(n.id.slice(2))});

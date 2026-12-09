@@ -330,7 +330,7 @@ const SAMPLE = {
 const TABLES = ['templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users', 'planner_requests'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
-  templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'price_usd', 'sale_usd', 'gallery', 'items', 'sell_items', 'link', 'image', 'featured', 'hidden'],
+  templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'price_usd', 'sale_usd', 'gallery', 'items', 'sell_items', 'link', 'video', 'image', 'featured', 'hidden'],
   finds: ['name', 'category', 'show_for', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden', 'style'],
   faqs: ['question', 'answer', 'sort', 'hidden'],

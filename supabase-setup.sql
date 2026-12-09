@@ -678,6 +678,8 @@ alter table public.templates add column if not exists sale_usd numeric(8,2) chec
 alter table public.templates add column if not exists gallery jsonb not null default '[]'::jsonb check (jsonb_typeof(gallery) = 'array');
 alter table public.templates add column if not exists items jsonb not null default '[]'::jsonb check (jsonb_typeof(items) = 'array');
 alter table public.templates add column if not exists sell_items boolean not null default false;
+-- Video tutorial (Google Drive link) showing how to put the template together. Shown on the website for free and paid templates.
+alter table public.templates add column if not exists video text not null default '' check (char_length(video) <= 500);
 
 -- Paid file links (whole set + each item): admin only. Uploaded files are "paid-files:<path>" in the private bucket.
 create table if not exists public.template_files (

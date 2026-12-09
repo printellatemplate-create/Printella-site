@@ -130,3 +130,9 @@ Facebook links, payment accounts and QR codes.
 
 ## Still to do
 - Nothing required. Optional: leaked password protection (needs a paid Supabase plan).
+
+## Video tutorials, picture zoom, Free/Paid list, refresh (added 2026-12-09)
+- `templates.video` (text): a Google Drive or YouTube link set in admin → Templates ("Video tutorial link"). Free and paid. The website shows "▶ How to make it" on the card and in the template window; Drive/YouTube links play in a window (`vidEmbed()` in `index.html`), other links open in a new tab. Drive videos need sharing "Anyone with the link".
+- Website: tapping a template picture (one picture or the drawing) opens the template window instead of nothing; tapping the big picture there opens a full-screen zoom (tap to zoom in/out, drag/scroll to move, arrows for more pictures). Extra pictures ("Sample pictures") work for free templates too.
+- Admin → Templates list is split into "Free templates" and "Paid templates".
+- Refresh keeps the page: the website saves the current page in sessionStorage (`printella-route`) and restores it if a reload lost the `#page` part (in-app browsers); admin remembers its tab (`printella-admin-tab`).
