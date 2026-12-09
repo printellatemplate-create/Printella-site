@@ -213,3 +213,5 @@ def render(p, d):
         with p.clip_rect(*r):
             fill_region(p, r, d, seed=13 * i + d["num"])
     seal(p, d)
+    # glue tab: plain solid tint (no illustration) so its edge is visible for cutting
+    p.rect(*G.TAB, light(d["pal"]["frame"], 0.45))

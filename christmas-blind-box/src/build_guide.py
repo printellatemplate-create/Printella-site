@@ -303,12 +303,12 @@ PAGES = [
     ("GLUING & FINAL ASSEMBLY", [
         ("1  Form the tube", [
             "Fold LEFT, FRONT, RIGHT and BACK into a square tube, printed side out.",
-            "Apply glue to the front face of the glue tab (the narrow blank strip on the LEFT panel, same side as the artwork).",
+            "Apply glue to the front face of the glue tab (the narrow plain-coloured strip on the left of the LEFT panel).",
             "Tuck the tab inside the free right-hand edge of the BACK panel. Line the edges up exactly, so the corner is straight, top and bottom are level, and the box stands square.",
             "Press for 30 seconds or clip it. Let it set for 5 minutes.",
         ]),
         ("2  Close the bottom", [
-            "Turn the box upside down. Fold both bottom dust flaps inward (they are 1 mm narrower than the box, so they slide in easily).",
+            "Turn the box upside down. Fold both bottom dust flaps inward. Press them flat against the inside of the box.",
             "Spread glue on the outside faces of the two bottom dust flaps.",
             "Fold the square bottom lid (attached to the FRONT panel) over them and press flat. It covers the whole 60 × 60 mm base.",
             "Put a heavy book on it for a few minutes.",
@@ -345,7 +345,7 @@ PAGES = [
         ]),
         ("Specifications", [
             "Finished size: 60 × 60 × 80 mm (W × D × H). Flat template 252 × 200 mm, centred on A4 landscape.",
-            "Panels 4 × (60 × 80 mm) · square lids 60 × 60 mm · dust flaps 58 × 25 mm · glue tab 12 × 76 mm · seal strip 44 × 14 mm.",
+            "Panels 4 × (60 × 80 mm) · square lids 60 × 60 mm · dust flaps 60 × 25 mm · glue tab 12 × 76 mm · seal strip 44 × 14 mm.",
             "No bleed: artwork ends exactly on the cut and fold lines · safe zone 3 mm.",
         ]),
     ]),

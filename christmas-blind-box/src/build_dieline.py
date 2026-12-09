@@ -53,9 +53,9 @@ def page_technical(p):
         p.text(x + w / 2, y + h / 2 + 2, name.upper(), "sansbold", 3.6, INK)
         p.text(x + w / 2, y + h / 2 - 3, f"{w:.0f} × {h:.0f} mm", "sans", 2.4, DIM)
     lbl = [(G.TOP_LID, "TOP LID", "60 × 60 mm (square)"), (G.BOTTOM_LID, "BOTTOM LID", "60 × 60 mm (square)"),
-           (G.TOP_DUST_L, "TOP DUST FLAP", "58 × 25 mm"), (G.TOP_DUST_R, "TOP DUST FLAP", "58 × 25 mm"),
-           (G.BOT_DUST_L, "BOTTOM DUST FLAP · GLUE", "58 × 25 mm"),
-           (G.BOT_DUST_R, "BOTTOM DUST FLAP · GLUE", "58 × 25 mm"), (G.SEAL, "SEAL STRIP", "44 × 14 mm")]
+           (G.TOP_DUST_L, "TOP DUST FLAP", "60 × 25 mm"), (G.TOP_DUST_R, "TOP DUST FLAP", "60 × 25 mm"),
+           (G.BOT_DUST_L, "BOTTOM DUST FLAP · GLUE", "60 × 25 mm"),
+           (G.BOT_DUST_R, "BOTTOM DUST FLAP · GLUE", "60 × 25 mm"), (G.SEAL, "SEAL STRIP", "44 × 14 mm")]
     for (x, y, w, h), a, b in lbl:
         p.text(x + w / 2, y + h / 2 + 0.6, a, "sansbold", 2.4, INK)
         p.text(x + w / 2, y + h / 2 - 3.0, b, "sans", 2.1, DIM)

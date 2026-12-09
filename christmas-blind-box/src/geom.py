@@ -13,9 +13,9 @@ Flat layout (printed side facing you):
  * Four body panels, 60 wide x 80 high.  Panels P1..P4 = left, front, right, back.
  * Glue tab on the left edge of P1, glued to the inside of P4's right edge.
  * Top: a SQUARE 60 x 60 lid hinged on the back panel + two straight
-   rectangular dust flaps (58 x 25) on the side panels.
+   rectangular dust flaps (60 x 25, flush with the panel) on the side panels.
  * Bottom: a SQUARE 60 x 60 lid hinged on the front panel + two straight
-   rectangular dust flaps (58 x 25) on the side panels.
+   rectangular dust flaps (60 x 25, flush with the panel) on the side panels.
  * A separate 44 x 14 seal strip (cut out from the same sheet) closes the lid.
  * Every edge is a straight horizontal or vertical line, every corner 90 deg.
 """
@@ -29,7 +29,7 @@ BOX_H = 80.0   # height
 TAB_W = 12.0           # glue tab width
 TAB_INSET = 2.0        # tab is shortened 2 mm at each end (clears the flaps)
 DUST_DEPTH = 25.0      # dust flap depth
-DUST_INSET = 1.0       # dust flaps narrowed 1 mm each side (fold clearance)
+DUST_INSET = 0.0       # dust flaps full width, flush with panel edges (client request)
 LID = 60.0             # square lids: 60 x 60
 
 BLEED = 0.0            # no bleed: printed edge = exact cut line (client request)
@@ -115,6 +115,7 @@ ART = {
     "bot_dust_l": grow(BOT_DUST_L, l=BLEED, rt=GAP_BLEED, b=BLEED),
     "bot_dust_r": grow(BOT_DUST_R, l=GAP_BLEED, rt=BLEED, b=BLEED),
     "seal": SEAL,
+    "tab": TAB,
 }
 
 
@@ -141,7 +142,7 @@ def verify(verbose=True):
     ok(abs(BOX_W - BOX_D) < eps, "footprint is square (60 x 60) so square lids close exactly")
     for nm, r in (("top dust L", TOP_DUST_L), ("top dust R", TOP_DUST_R),
                   ("bottom dust L", BOT_DUST_L), ("bottom dust R", BOT_DUST_R)):
-        ok(abs(r[2] - 58) < eps and abs(r[3] - 25) < eps, f"{nm} = 58.0 x 25.0 mm, 90 deg corners")
+        ok(abs(r[2] - 60) < eps and abs(r[3] - 25) < eps, f"{nm} = 60.0 x 25.0 mm, flush, 90 deg corners")
     ok(TAB[2] == 12 and TAB[3] == 76, "glue tab = 12.0 x 76.0 mm (2 mm clearance at each end)")
     # every outline segment axis aligned
     pts = OUTLINE + [OUTLINE[0]]
