@@ -261,7 +261,8 @@ a.tk-item:hover{text-decoration:underline}
 .ticker.slide .tk-item.out{transform:translateX(-105%);opacity:0}
 .tk-pause{flex:none;min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.6);color:#33283d;font:700 13px var(--ufont);cursor:pointer}
 @media(max-width:600px){.tk-badge{font-size:12px;padding:3px 9px}.ticker{font-size:15px}}
-@media(max-width:780px){nav{order:3;width:100%;overflow-x:auto}nav a{white-space:nowrap}}
+/* Phones and iPads: menu gets its own row under the logo, so Customize stays at the top right. */
+@media(max-width:1120px){nav{order:3;width:100%;overflow-x:auto}nav a{white-space:nowrap}}
 
 /* ===== Night mode, background patterns ===== */
 html.night{--bg:#1c1a2e;--paper:#272442;--ink:#fbf4ff;--muted:#d4cbe8;--soft:#38315a;--line:#51497c;--check:rgba(255,255,255,.03);--glow:rgba(0,0,0,.45);--stroke:var(--accent);color-scheme:dark}
@@ -1020,7 +1021,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .faq details p a{color:var(--ink);font-weight:800}
 </style>
 <section class="wrap faq" id="sec-faq" aria-labelledby="h-faq">
-  <svg class="deco ico hide-sm" style="right:-40px;top:10px;color:var(--accent)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-flower"/></svg>
+  <svg class="deco ico hide-sm" style="right:0;top:10px;color:var(--accent)" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-flower"/></svg>
   <h2 class="sec-h" id="h-faq" data-c="faqTitle">Questions</h2>
   <div id="faqList"></div>
 </section>
@@ -2200,6 +2201,11 @@ $('cuteSw').addEventListener('click',()=>{cute=!cute;store.set('printella-cute',
 const cz=$('cz');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cz.open){cz.open=false;cz.querySelector('summary').focus()}});
 document.addEventListener('click',e=>{if(cz.open&&!cz.contains(e.target))cz.open=false});
+/* Keep the Customize panel inside the screen, wherever the button ends up. */
+function czFit(){const pn=cz.querySelector('.panel');if(!cz.open||!pn)return;pn.style.left='';pn.style.right='';
+  const b=cz.getBoundingClientRect(),w=pn.offsetWidth,vw=document.documentElement.clientWidth,L=Math.max(8,Math.min(b.right-w,vw-w-8));
+  if(Math.abs(L-(b.right-w))>1){pn.style.right='auto';pn.style.left=(L-b.left)+'px'}}
+cz.addEventListener('toggle',czFit);addEventListener('resize',czFit);
 
 const fx=$('fx');let lastTrail=0;
 function pop(x,y,dx,dy,size,dur){
