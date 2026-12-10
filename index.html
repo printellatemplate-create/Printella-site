@@ -112,6 +112,14 @@ a{color:inherit}
 .upd-page .acts a,.upd-page .acts button{display:inline-block;border-radius:6px;padding:9px 18px;font:500 14px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none;border:1px solid #dadce0;background:#fff;color:#1a73e8}
 .upd-page .acts button{background:#1a73e8;border-color:#1a73e8;color:#fff}
 </style>
+<script>/* Christmas theme, color and night mode from last time, set before the first paint, so the page
+   never flashes the default teal (on refresh, and when coming back with the browser's Back button). */
+(function(){try{var L=localStorage,R=document.documentElement,q=new URLSearchParams(location.search).get('theme');
+if(!q){var t=L.getItem('printella-theme')||'',css=L.getItem('printella-theme-css')||'';
+if(t&&/^[a-z]+$/.test(t)&&css.indexOf('html[data-theme='+t+']')===0&&!/<\//.test(css)){R.setAttribute('data-theme',t);var s=document.createElement('style');s.id='themeCss0';s.textContent=css;document.head.appendChild(s);
+var o=L.getItem('printella-xcolor');if(o&&o!=='theme'&&/^[a-z]+$/.test(o)){R.setAttribute('data-tc','own');R.setAttribute('data-palette',o)}}}
+var c=L.getItem('printella-color');if(c&&/^[a-z]+$/.test(c)&&!R.hasAttribute('data-tc'))R.setAttribute('data-palette',c);
+if(L.getItem('printella-night')==='1')R.classList.add('night')}catch(e){}})();</script>
 <script>/* Moving banner: if it showed last time, keep its space and colors from the very first paint. */
 try{var k0=JSON.parse(localStorage.getItem('printella-tk')||'null');if(k0&&k0.h){document.documentElement.classList.add('tk-on');var st0=document.createElement('style');st0.textContent='#ticker{background:'+String(k0.bg).replace(/[<{}]/g,'')+';color:'+String(k0.c).replace(/[<{}]/g,'')+'}';document.head.appendChild(st0)}}catch(e){}</script>
 </head>
@@ -196,13 +204,14 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12
 .bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;min-height:70px;padding-block:8px}
 .logo{display:flex;align-items:center;gap:8px;font:400 28px/1 "Cherry Bomb One",ui-rounded,"Arial Rounded MT Bold",sans-serif;text-decoration:none;margin-right:auto;color:var(--ink)}
 .logo img{width:52px;height:52px;border-radius:50%;box-shadow:0 3px 10px var(--glow)}
-nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
 nav li{flex:none}
-nav a{display:block;padding:9px 14px;border-radius:999px;text-decoration:none;font:700 16px var(--ufont)}
+nav a{display:block;padding:9px 14px;border-radius:999px;text-decoration:none;font:700 16px var(--ufont);white-space:nowrap}
 nav a:hover{background:var(--soft)}
 nav a.navico{display:grid;place-items:center;padding:7px 12px}
 nav a.navico svg{width:24px;height:24px;stroke-width:2.2}
-@media (min-width:1000px){nav ul{gap:2px}nav a{padding:9px 8px}nav a.navico{padding:7px 8px}}
+/* Wide screens (laptop, desktop): the menu sits in one row between the logo and Customize, with room to breathe. */
+@media (min-width:1280px){header .bar{max-width:1400px;padding-inline:clamp(24px,3vw,48px);flex-wrap:nowrap}nav{flex:0 1 auto;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav ul{gap:4px}nav a{padding:9px 12px}nav a.navico{padding:7px 10px}}
 .cz{position:relative}
 .cz summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:999px;background:var(--soft);font:700 16px var(--ufont);cursor:pointer}
 .cz summary::-webkit-details-marker{display:none}
@@ -265,7 +274,14 @@ a.tk-item:hover{text-decoration:underline}
 .tk-pause{flex:none;min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.6);color:#33283d;font:700 13px var(--ufont);cursor:pointer}
 @media(max-width:600px){.tk-badge{font-size:12px;padding:3px 9px}.ticker{font-size:15px}}
 /* Phones and iPads: menu gets its own row under the logo, so Customize stays at the top right. */
-@media(max-width:1120px){nav{order:3;width:100%;overflow-x:auto}nav a{white-space:nowrap}}
+/* Phones, tablets and small laptops: the menu gets its own row under the logo. If it doesn't all fit
+   (phones), it scrolls sideways and the edges fade, so visitors can tell there are more tabs. */
+@media(max-width:1279px){nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:-6px;padding-inline:6px}
+nav::-webkit-scrollbar{display:none}}
+@media(max-width:600px){nav ul{gap:2px}nav a{padding:9px 12px}}
+nav.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+nav.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+nav.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 
 /* ===== Night mode, background patterns ===== */
 html.night{--bg:#1c1a2e;--paper:#272442;--ink:#fbf4ff;--muted:#d4cbe8;--soft:#38315a;--line:#51497c;--check:rgba(255,255,255,.03);--glow:rgba(0,0,0,.45);--stroke:var(--accent);color-scheme:dark}
@@ -2237,12 +2253,17 @@ function setTheme(id){
 }
 function applyTheme(){
   const id=thPreview?(thPreview==='off'?'':thPreview):Printella.themeActive(settings.theme);
-  if(!thPreview)store.set('printella-theme',id);
+  if(!thPreview){store.set('printella-theme',id);store.set('printella-theme-css',id?Printella.themeCss(id):'')}
   setTheme(id);
 }
+/* Back/Forward can show a saved copy of the page from before the theme changed: bring it up to date. */
+addEventListener('pageshow',e=>{if(!e.persisted||thPreview)return;setTheme(store.get('printella-theme')||'')});
 if(thPreview&&(TH[thPreview]||thPreview==='off'))document.body.insertAdjacentHTML('beforeend',`<p class="thprev">👀 Preview: ${thPreview==='off'?'no Christmas theme':esc(TH[thPreview].name)} (only you see this)</p>`);
 setTheme(thPreview?(thPreview==='off'?'':thPreview):(store.get('printella-theme')||''));
 let thW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==thW){thW=innerWidth;buildLights()}});
+/* Menu edge fades: show which side has more tabs to swipe to. */
+{const nv=document.querySelector('header nav');const nf=()=>{const m=nv.scrollWidth-nv.clientWidth;nv.classList.toggle('fade-l',m>2&&nv.scrollLeft>2);nv.classList.toggle('fade-r',m>2&&nv.scrollLeft<m-2)};
+nv.addEventListener('scroll',nf,{passive:true});addEventListener('resize',nf);addEventListener('load',nf);new MutationObserver(nf).observe(nv,{subtree:true,attributes:true,attributeFilter:['hidden']});nf()}
 
 /* ---- Cozy background music ----
    Every song is played live by the browser (Web Audio), so there are no music files to load.
