@@ -1503,6 +1503,19 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 .composer textarea.field{border-radius:20px;min-height:56px;resize:vertical;padding-top:14px}
 .composer .opts{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-left:58px}
 .composer .opts .chipsrow{margin:0}
+.composer .pick{margin:14px 0 0;padding-left:58px;font:700 15px Quicksand,Nunito,sans-serif;color:var(--ink)}
+.composer .pick+.opts{margin-top:8px}
+.composer .cats button[aria-pressed=true]::before{content:'✓ ';font-weight:900}
+.composer .addpic{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:2px dashed var(--accent);background:var(--card,#fff);color:var(--ink);font:700 15px Quicksand,Nunito,sans-serif;cursor:pointer}
+.composer .addpic:hover{background:var(--soft)}
+.composer .addpic:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.composer .addpic .ico{width:18px;height:18px}
+.composer .newimg{position:relative;width:fit-content;margin-top:10px}
+.composer .newimg img{display:block;max-width:min(320px,70vw);max-height:240px;width:auto;height:auto;border-radius:16px;border:2px solid var(--soft)}
+.composer .newimg .x{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.post .pimg{display:block;margin:12px 0 0;padding:0;border:0;background:var(--soft);border-radius:18px;overflow:hidden;cursor:zoom-in;max-width:100%;min-height:120px;min-width:160px}
+.post .pimg.ok{min-height:0;min-width:0;background:none}
+.post .pimg img{display:block;max-width:100%;max-height:460px;width:auto;height:auto;object-fit:contain}
 .composer .hint2{margin:10px 0 0;padding-left:58px;color:var(--muted);font-size:14px}
 .composer .cmsg{margin:6px 0 0;padding-left:58px;font-weight:700;min-height:1.3em}
 .ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 19px Quicksand,sans-serif;flex:none;text-transform:uppercase}
@@ -1529,7 +1542,7 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 .reply .btn{min-height:44px;padding:8px 18px;font-size:15px}
 .cmtoast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:70;max-width:92vw;text-align:center}
 .cmtoast[hidden]{display:none}
-@media(max-width:780px){.cm-hero,.cm-two{grid-template-columns:minmax(0,1fr)}.codebox{grid-template-columns:minmax(0,1fr)}.composer .opts,.composer .hint2,.composer .cmsg{padding-left:0}}
+@media(max-width:780px){.cm-hero,.cm-two{grid-template-columns:minmax(0,1fr)}.codebox{grid-template-columns:minmax(0,1fr)}.composer .opts,.composer .hint2,.composer .cmsg,.composer .pick{padding-left:0}}
 </style>
 <section class="wrap cm" aria-labelledby="h-cm">
   <svg class="deco ico hide-sm" style="right:2%;top:-10px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>
@@ -2116,7 +2129,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261210community"></script>
+<script src="printella-data.js?v=20261210postpics"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -4077,7 +4090,8 @@ const {esc,safeUrl,safeImg,circle,REACTIONS,AVATARS,avatarSrc,richText,videoEmbe
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const KEY='printella-community-code',ME='printella-community-me',WB='printella-community-welcome',CURRENCY='₱';
-let C=P.DEFAULT_CIRCLE,msgLink=P.DEFAULT_SETTINGS.messageLink,code=store.get(KEY)||'',D=null,tab='home',tplCat='All',tplQ='',postCat='All',newCat='',loading=false;
+let C=P.DEFAULT_CIRCLE,msgLink=P.DEFAULT_SETTINGS.messageLink,code=store.get(KEY)||'',D=null,tab='home',tplCat='All',tplQ='',postCat='All',newCat='',newText='',newImg='',loading=false;
+const postImgs=new Map();/* post id -> picture (or a promise while it loads) */
 const RX=REACTIONS;
 const ic=(id,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 32 32" aria-hidden="true"><use href="#${id}"/></svg>`;
 
@@ -4105,7 +4119,8 @@ function errMsg(e){
     case 'not_ready':return 'The Community is opening soon! Please check back later.';
     case 'too_many_waiting':return 'You have 5 posts waiting for approval. Please wait for Printella to check them first.';
     case 'slow_down':return "You've posted a lot today. Please try again later.";
-    case 'bad_text':return 'Please write something first (not too long).';
+    case 'bad_text':return 'Please write something or add a picture first (not too long).';
+    case 'bad_image':return "That picture is too big or didn't work. Please try another one.";
     case 'not_found':return 'That post is no longer here.';
     case 'device_limit':return `This code is already being used on ${e.until||2} devices, so it can't be used here. Got a new phone or cleared your browser? Message us and we'll reset it for you.`;
     case 'bad_device':return 'Please allow this website to save data in your browser (turn off private browsing), then try again.';
@@ -4340,7 +4355,8 @@ function postCard(p){
   const cm=D.comments.filter(c=>c.post_id===p.id);
   return `<article class="post paper${p.approved?'':' waiting'}"><div class="phead">${avatar(p.author,p.is_admin,false,picOf(p.author))}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}${formerTag(p)}<small>${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
     ${p.mine?`<button type="button" class="del" data-delp="${esc(p.id)}">Delete</button>`:''}</div>
-    <div class="txt">${richText(p.body)}</div>
+    ${p.body?`<div class="txt">${richText(p.body)}</div>`:''}
+    ${p.has_image?`<button type="button" class="pimg" data-zoomp="${esc(p.id)}" aria-label="See the picture up close"><img data-pimg="${esc(p.id)}" alt="Picture shared by ${esc(p.author)}"></button>`:''}
     ${p.approved?rxBar('post',p.id):'<p class="hint2" style="margin:10px 0 0;color:var(--muted);font-size:14px">Only you can see this until Printella approves it.</p>'}
     ${p.approved?`<ul class="cmts"${cm.length?'':' hidden'}>${cm.map(c=>`<li class="cmt">${avatar(c.author,c.is_admin,1,picOf(c.author))}<div><div class="bub"><div class="who">${esc(c.author)}${c.is_admin?badge:''}${formerTag(c)}<small>${esc(ago(c.created_at))}</small>${c.mine?`<button type="button" class="del" data-delc="${esc(c.id)}">Delete</button>`:''}</div><div class="txt">${richText(c.body)}</div></div>${rxBar('comment',c.id,1)}</div></li>`).join('')}</ul>
     <form class="reply" data-reply="${esc(p.id)}"><label class="sr" for="rp-${esc(p.id)}">Write a reply</label><input class="field" id="rp-${esc(p.id)}" maxlength="1000" placeholder="Write a reply…" autocomplete="off"><button class="btn" type="submit">Reply</button></form>`:''}
@@ -4377,13 +4393,44 @@ function render(){
     const cats=['All',...C.postCats];if(!cats.includes(postCat))postCat='All';
     const list=D.posts.filter(p=>postCat==='All'||p.category===postCat);
     h+=`<form class="composer paper" id="cmPostForm" novalidate><span class="tape" aria-hidden="true"></span>
-      <div class="crow">${avatar(D.member.username,false,false,D.member.avatar)}<div><label class="sr" for="cmPostText">Write a post</label><textarea class="field" id="cmPostText" maxlength="2000" placeholder="What would you like to ask or share, ${esc(D.member.username)}?"></textarea></div></div>
-      <div class="opts"><div class="chipsrow" role="group" aria-label="Post category">${C.postCats.map(c=>`<button type="button" data-ncat="${esc(c)}" aria-pressed="${c===newCat}">${esc(c)}</button>`).join('')}</div><button class="btn" type="submit" id="cmPostBtn">Post</button></div>
-      <p class="hint2">Your post shows after Printella approves it. Replies show right away.</p><p class="cmsg" id="cmPostMsg" aria-live="polite"></p></form>
+      <div class="crow">${avatar(D.member.username,false,false,D.member.avatar)}<div><label class="sr" for="cmPostText">Write a post</label><textarea class="field" id="cmPostText" maxlength="2000" placeholder="What would you like to ask or share, ${esc(D.member.username)}?">${esc(newText)}</textarea>
+        <div class="newimg" id="cmNewImg"${newImg?'':' hidden'}>${newImg?`<img src="${esc(newImg)}" alt="The picture you're adding">`:''}<button type="button" class="x" id="cmImgDel" aria-label="Remove the picture">×</button></div></div></div>
+      <p class="pick" id="cmPickLbl">Pick what your post is about:</p>
+      <div class="opts"><div class="chipsrow cats" role="group" aria-labelledby="cmPickLbl">${C.postCats.map(c=>`<button type="button" data-ncat="${esc(c)}" aria-pressed="${c===newCat}">${esc(c)}</button>`).join('')}</div></div>
+      <div class="opts"><label class="addpic"><input type="file" id="cmImgFile" accept="image/*" class="sr"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11a3 3 0 0 1 3-3h3l2-3h6l2 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="16" cy="17" r="5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>${newImg?'Change picture':'Add a picture'}</span></label><button class="btn" type="submit" id="cmPostBtn">Post</button></div>
+      <p class="hint2">You can add one picture (no videos). Your post shows after Printella approves it. Replies show right away.</p><p class="cmsg" id="cmPostMsg" aria-live="polite"></p></form>
       <div class="chipsrow" role="group" aria-label="Show posts about">${cats.map(c=>`<button type="button" data-pcat="${esc(c)}" aria-pressed="${c===postCat}">${esc(c)}</button>`).join('')}</div>
       ${list.length?list.map(postCard).join(''):empty(D.posts.length?'No posts in this category yet.':'No posts yet. Be the first to say hi!')}`;
   }
   $('cmPanel').innerHTML=h;
+  showPostImages();
+}
+/* Post pictures load one by one after the posts show, and are kept for the next refresh. */
+function showPostImages(){
+  document.querySelectorAll('#cmPanel img[data-pimg]').forEach(async img=>{
+    const id=img.dataset.pimg;
+    let v=postImgs.get(id);
+    if(v===undefined){v=circle.postImage(code,id).catch(()=>null);postImgs.set(id,v)}
+    const src=await v;postImgs.set(id,src);
+    if(src&&safeImg(src)&&img.isConnected){img.src=src;img.closest('.pimg').classList.add('ok')}
+    else if(img.isConnected)img.closest('.pimg').hidden=true;
+  });
+}
+/* A post picture: longest side at most 1280px, saved as a small JPEG. */
+function fitPhoto(file,max=1280){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{const img=new Image();img.onload=()=>{
+      for(const side of [max,1024,800]){
+        const k=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+        for(const q of [.82,.72,.6]){const out=c.toDataURL('image/jpeg',q);if(out.length<400000)return res(out)}
+      }
+      rej(new Error('big'));
+    };img.onerror=()=>rej(new Error('notimg'));img.src=r.result};
+    r.onerror=()=>rej(r.error);r.readAsDataURL(file);
+  });
 }
 function setTab(t){tab=t;render();const top=$('cmTabs').getBoundingClientRect().top;if(top<0||top>innerHeight)$('cmTabs').scrollIntoView({behavior:'smooth',block:'start'})}
 $('cmTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b)setTab(b.dataset.ct)});
@@ -4391,6 +4438,11 @@ $('cmPanel').addEventListener('click',async e=>{
   const g=e.target.closest('[data-go-ct]');if(g){setTab(g.dataset.goCt);return}
   const tc=e.target.closest('[data-tcat]');if(tc){tplCat=tc.dataset.tcat;render();return}
   const pc=e.target.closest('[data-pcat]');if(pc){postCat=pc.dataset.pcat;render();return}
+  if(e.target.closest('#cmImgDel')){newImg='';newText=$('cmPostText').value;render();$('cmPostText').focus();return}
+  const zp=e.target.closest('[data-zoomp]');
+  if(zp){const src=postImgs.get(zp.dataset.zoomp);if(typeof src!=='string')return;
+    const zd=$('zoomDlg');$('zoomWrap').classList.remove('z');$('zoomImg').src=src;$('zoomImg').alt=zp.querySelector('img').alt;$('zoomN').textContent='';$('zoomPrev').hidden=$('zoomNext').hidden=true;
+    zd.showModal?zd.showModal():zd.setAttribute('open','');return}
   const nc=e.target.closest('[data-ncat]');if(nc){newCat=nc.dataset.ncat;document.querySelectorAll('[data-ncat]').forEach(b=>b.setAttribute('aria-pressed',String(b===nc)));return}
   const dp=e.target.closest('[data-delp],[data-delc]');
   if(dp){
@@ -4398,14 +4450,21 @@ $('cmPanel').addEventListener('click',async e=>{
     try{await circle.deleteMine(code,dp.dataset.delp?'post':'comment',dp.dataset.delp||dp.dataset.delc);toast('Deleted.');await reload()}catch(err){toast(errMsg(err))}
   }
 });
-$('cmPanel').addEventListener('input',e=>{if(e.target.id==='cmQ'){tplQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('cmQ');q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}});
+$('cmPanel').addEventListener('change',async e=>{
+  if(e.target.id!=='cmImgFile')return;
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  newText=$('cmPostText').value;$('cmPostMsg').textContent='Getting your picture ready…';
+  try{newImg=await fitPhoto(f);render();$('cmPostMsg').textContent='Picture added! Tap Post when you are ready.'}
+  catch(err){$('cmPostMsg').textContent="That picture didn't work. Please try another one."}
+});
+$('cmPanel').addEventListener('input',e=>{if(e.target.id==='cmPostText')newText=e.target.value;if(e.target.id==='cmQ'){tplQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('cmQ');q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}});
 $('cmPanel').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=e.target;
   if(f.id==='cmPostForm'){
-    const t=$('cmPostText').value.trim();if(!t){$('cmPostMsg').textContent='Please write something first.';$('cmPostText').focus();return}
-    $('cmPostBtn').disabled=true;$('cmPostMsg').textContent='Posting…';
-    try{await circle.post(code,newCat,t);postCat='All';await reload();toast('Thank you! Your post will show after Printella approves it.')}
+    const t=$('cmPostText').value.trim();if(!t&&!newImg){$('cmPostMsg').textContent='Please write something or add a picture first.';$('cmPostText').focus();return}
+    $('cmPostBtn').disabled=true;$('cmPostMsg').textContent=newImg?'Posting your picture…':'Posting…';
+    try{await circle.post(code,newCat,t,newImg);newText='';newImg='';postCat='All';await reload();toast('Thank you! Your post will show after Printella approves it.')}
     catch(err){$('cmPostMsg').textContent=errMsg(err);$('cmPostBtn').disabled=false}
     return;
   }
@@ -4469,7 +4528,7 @@ addEventListener('hashchange',()=>{if(onCommunity()&&code)reload(true)});
 /* Refresh every minute while the Community page is open, unless the member is typing. */
 setInterval(()=>{
   if(!D||!onCommunity()||document.hidden)return;
-  const typing=[...$('cmPanel').querySelectorAll('input,textarea')].some(i=>i.id!=='cmQ'&&(i.value.trim()||i===document.activeElement));
+  const typing=!!newImg||[...$('cmPanel').querySelectorAll('input,textarea')].some(i=>i.id!=='cmQ'&&i.type!=='file'&&(i.value.trim()||i===document.activeElement));
   if(!typing)reload(true);
 },60000);
 })();

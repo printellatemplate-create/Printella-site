@@ -1092,6 +1092,8 @@ function demoWho({ p_code, p_username, p_pin, p_device }) {
   if (p_pin) return m && demoPins[m.id] === p_pin ? { m, via: 'pin' } : { error: 'bad_login' };
   return m && mem.circle_devices.some(d => d.member_id === m.id && d.device === p_device) ? { m, via: 'device' } : { error: 'not_recognized' };
 }
+/* Demo mode: post pictures, kept apart like the circle_post_images table. */
+const demoPostImages = {};
 const demoCircle = {
   circle_load({ p_code, p_device }) {
     const m = demoMember(p_code, p_device);
@@ -1112,18 +1114,24 @@ const demoCircle = {
       people: Object.fromEntries(mem.circle_members.filter(u => u.avatar && (visPosts.some(p => p.member_id === u.id) || mem.circle_comments.some(c => c.member_id === u.id && !c.hidden && okPost.has(c.post_id)))).map(u => [u.username, u.avatar])),
       items: mem.circle_items.filter(i => !i.hidden).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toMs(b.createdAt) - toMs(a.createdAt))
         .map(i => ({ id: i.id, created_at: iso(i.createdAt), kind: i.kind, title: i.title, body: i.body || '', category: i.category || '', image: i.image || '', canva_link: i.canva_link || '', drive_link: i.drive_link || '', video_link: i.video_link || '', pinned: !!i.pinned })),
-      posts: visPosts.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)).map(p => ({ id: p.id, created_at: iso(p.createdAt), author: p.is_admin ? 'Printella' : uname(p.member_id), former: isFormer(p), is_admin: !!p.is_admin, category: p.category || '', body: p.body, approved: !!p.approved, mine: p.member_id === m.id })),
+      posts: visPosts.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)).map(p => ({ id: p.id, created_at: iso(p.createdAt), author: p.is_admin ? 'Printella' : uname(p.member_id), former: isFormer(p), is_admin: !!p.is_admin, category: p.category || '', body: p.body, approved: !!p.approved, has_image: !!demoPostImages[p.id], mine: p.member_id === m.id })),
       comments: mem.circle_comments.filter(c => !c.hidden && okPost.has(c.post_id)).sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt)).map(c => ({ id: c.id, created_at: iso(c.createdAt), post_id: c.post_id, author: c.is_admin ? 'Printella' : uname(c.member_id), former: isFormer(c), is_admin: !!c.is_admin, body: c.body, mine: c.member_id === m.id })),
       reactions: Object.values(groups)
     };
   },
-  circle_post({ p_code, p_device, p_category, p_body }) {
-    const m = demoMember(p_code, p_device), b = String(p_body || '').trim();
-    if (!b || b.length > 2000) throw circleError('bad_text');
+  circle_post({ p_code, p_device, p_category, p_body, p_image }) {
+    const m = demoMember(p_code, p_device), b = String(p_body || '').trim(), img = String(p_image || '').trim();
+    if ((!b && !img) || b.length > 2000) throw circleError('bad_text');
+    if (img && (img.length > 450000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img))) throw circleError('bad_image');
     if (mem.circle_posts.filter(p => p.member_id === m.id && !p.approved && !p.hidden).length >= 5) throw circleError('too_many_waiting');
     const id = 'local' + idn++;
     mem.circle_posts.push({ id, member_id: m.id, is_admin: false, category: String(p_category || '').slice(0, 40), body: b, approved: false, hidden: false, createdAt: Date.now() });
+    if (img) demoPostImages[id] = img;
     emit('circle_posts'); return id;
+  },
+  circle_post_image({ p_code, p_device, p_post }) {
+    const m = demoMember(p_code, p_device), p = mem.circle_posts.find(x => x.id === p_post);
+    return p && !p.hidden && (p.approved || p.member_id === m.id) ? demoPostImages[p_post] || null : null;
   },
   circle_comment({ p_code, p_device, p_post, p_body }) {
     const m = demoMember(p_code, p_device), b = String(p_body || '').trim();
@@ -1249,12 +1257,22 @@ const circleAdmin = {
   setAccess: (memberId, expiresAt, on) => circleAdminCall('circle_admin_set_access', { p_member: memberId, p_expires_at: expiresAt || null, p_on: !!on }),
   deleteProfile: memberId => circleAdminCall('circle_admin_delete_profile', { p_member: memberId }),
   resetPin: memberId => circleAdminCall('circle_admin_reset_pin', { p_member: memberId }),
-  pins: () => circleAdminCall('circle_admin_pins')
+  pins: () => circleAdminCall('circle_admin_pins'),
+  /* One post picture, or null. Read on its own so the posts list stays light. */
+  postImage: async postId => {
+    if (mode === 'live') {
+      const { data, error } = await sb.from('circle_post_images').select('image').eq('post_id', postId).maybeSingle();
+      if (error) throw error;
+      return data ? data.image : null;
+    }
+    return demoPostImages[postId] || null;
+  }
 };
 const who = code => ({ p_code: memberCode(code), p_device: deviceId() });
 const circle = {
   load: code => circleCall('circle_load', who(code)),
-  post: (code, category, body) => circleCall('circle_post', { ...who(code), p_category: category, p_body: body }),
+  post: (code, category, body, image) => circleCall('circle_post', { ...who(code), p_category: category, p_body: body, p_image: image || '' }),
+  postImage: (code, postId) => circleCall('circle_post_image', { ...who(code), p_post: postId }),
   comment: (code, postId, body) => circleCall('circle_comment', { ...who(code), p_post: postId, p_body: body }),
   react: (code, type, id, emoji) => circleCall('circle_react', { ...who(code), p_type: type, p_id: id, p_emoji: emoji }),
   setAvatar: (code, avatar) => circleCall('circle_set_avatar', { ...who(code), p_avatar: avatar }),

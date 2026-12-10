@@ -166,3 +166,12 @@ Migration `supabase/migrations/20261210130000_community_membership_identity.sql`
 - PIN: members set a 6-digit PIN inside the Community (hashed in `private.circle_pins`; 5 wrong = locked 15 min). "Lost your code? Log in with your username and PIN" on the join page. Admin: Reset PIN.
 - Welcome back banner after renewal: "X new templates since you left" (once per membership).
 - Admin > Community page > "Show a Former member tag" switch (`settings.circle.formerBadge`, off by default).
+
+## Community: pictures in posts and a category guide (added 2026-12-10)
+Migration `supabase/migrations/20261210160000_community_post_pictures.sql` (applied to the live project, also appended to `supabase-setup.sql`).
+- Post box: "Pick what your post is about:" above the category buttons; the chosen one shows a ✓. Members tap a button (no hashtags).
+- "Add a picture": one picture per post, no videos. The browser shrinks it (longest side 1280px or less, JPEG, under 400 KB). A post can be just a picture.
+- Pictures are in their own table `circle_post_images` (post_id, image data URL), not in `circle_posts`, so loading the Community stays light. `circle_load` gives `has_image`; the page then calls `circle_post_image(code, device, post)` for each picture (only for posts the member can see). Visitors can't read the table; the admin can.
+- `circle_post` has a new optional `p_image` (the old 4-value call still works). Error `bad_image` for a wrong or too big picture.
+- Member page: tap a post picture to see it up close (reuses the zoom window). Admin > Community posts shows the picture on waiting and shown posts (tap to open it bigger). Deleting a post deletes its picture.
+

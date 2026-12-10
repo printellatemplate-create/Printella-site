@@ -889,6 +889,9 @@ textarea.field{min-height:90px;resize:vertical}
   .post-a .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
   .post-a .ph b{color:var(--ink);font:700 16px Quicksand,sans-serif}
   .post-a .body{white-space:pre-line;overflow-wrap:anywhere;margin:0}
+  .post-a .pimg{display:block;max-width:min(100%,360px);min-height:80px;border-radius:12px;background:var(--soft,#f6e6ee);overflow:hidden}
+  .post-a .pimg img{display:block;max-width:100%;max-height:320px}
+  .post-a .pimg a{display:block}
   .cmts-a{list-style:none;margin:4px 0 0;padding:10px 0 0;border-top:2px dashed var(--line);display:grid;gap:8px}
   .cmts-a li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 12px;border-radius:12px;background:var(--paper)}
   .cmts-a li.off{opacity:.6}
@@ -1014,7 +1017,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261210community"></script>
+<script src="printella-data.js?v=20261210postpics"></script>
 <script src="printella-email.js?v=20261209b"></script>
 <script>
 (async()=>{
@@ -1517,6 +1520,21 @@ function rxAdmin(type,id){
   return `<div class="rxa" role="group" aria-label="Reactions">${REACTIONS.map(([k,l,svg])=>{const n=rs.filter(r=>r.emoji===k).length,mine=rs.some(r=>r.emoji===k&&r.reactor==='admin');
     return `<button type="button" data-rxa="${type}|${esc(id)}|${k}" aria-pressed="${mine}" title="${esc(l)}" aria-label="${esc(l)}${n?', '+n:''}">${svg}${n||''}</button>`}).join('')}</div>`;
 }
+/* Post pictures are kept in their own table; each one is read once, then remembered. */
+const postPics=new Map();
+function showAdminPostImages(){
+  document.querySelectorAll('[data-apimg]').forEach(async box=>{
+    const id=box.dataset.apimg;
+    if(!postPics.has(id))postPics.set(id,circleAdmin.postImage(id).catch(()=>null));
+    const src=await postPics.get(id);
+    if(src&&box.isConnected&&safeImg(src)){box.innerHTML=`<a href="#" data-bigpic="${esc(id)}" title="See it bigger"><img src="${esc(src)}" alt="Picture in this post"></a>`;box.hidden=false}
+  });
+}
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-bigpic]');if(!a)return;e.preventDefault();
+  const src=await postPics.get(a.dataset.bigpic);if(!src)return;
+  const w=open('','_blank');if(w){w.document.title='Community picture';w.document.body.style.cssText='margin:0;background:#222;display:grid;place-items:center;min-height:100vh';const i=w.document.createElement('img');i.src=src;i.style.cssText='max-width:100%;max-height:100vh';w.document.body.appendChild(i)}
+});
 function renderPosts(){
   const um=Object.fromEntries(data.circle_members.map(m=>[m.id,m]));
   const who=x=>x.is_admin?'<span class="adm-b">Printella</span>':(um[x.member_id]?`@${esc(um[x.member_id].username)} <small style="font-weight:600">(${esc(um[x.member_id].name)})</small>`:'<i>Former member</i>');
@@ -1525,20 +1543,21 @@ function renderPosts(){
   document.querySelectorAll('[data-rp] input').forEach(i=>{if(i.value)typed[i.form.dataset.rp]=i.value;if(i===document.activeElement)focusId=i.form.dataset.rp});
   const pend=data.circle_posts.filter(p=>!p.approved&&!p.is_admin);
   $('c-posts').textContent=pend.length;
-  $('l-pending').innerHTML=pend.length?pend.map(p=>`<li class="post-a wait"><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(cWhen(p.createdAt))}</span></div><p class="body">${esc(p.body)}</p>
+  $('l-pending').innerHTML=pend.length?pend.map(p=>`<li class="post-a wait"><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(cWhen(p.createdAt))}</span></div>${p.body?`<p class="body">${esc(p.body)}</p>`:''}<div class="pimg" data-apimg="${esc(p.id)}" hidden></div>
     <div class="acts" style="justify-content:start"><button class="btn sm" type="button" data-pa="approve" data-id="${esc(p.id)}">Approve</button><button class="btn del sm" type="button" data-pa="del" data-id="${esc(p.id)}">Delete</button></div></li>`).join('')
     :'<li class="empty">Nothing waiting for approval.</li>';
   const shown=data.circle_posts.filter(p=>p.approved||p.is_admin);
   $('l-posts').innerHTML=shown.length?shown.map(p=>{
     const cm=data.circle_comments.filter(c=>c.post_id===p.id).sort((a,b)=>cMs(a.createdAt)-cMs(b.createdAt));
     return `<li class="post-a"${p.hidden?' style="opacity:.6"':''}><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(cWhen(p.createdAt))}</span>${p.hidden?'<span class="pill hid">Hidden</span>':''}</div>
-      <p class="body">${esc(p.body)}</p>${rxAdmin('post',p.id)}
+      ${p.body?`<p class="body">${esc(p.body)}</p>`:''}<div class="pimg" data-apimg="${esc(p.id)}" hidden></div>${rxAdmin('post',p.id)}
       <div class="acts" style="justify-content:start"><button class="btn ghost sm" type="button" data-pa="hide" data-id="${esc(p.id)}">${p.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-pa="del" data-id="${esc(p.id)}">Delete</button></div>
       ${cm.length?`<ul class="cmts-a">${cm.map(c=>`<li class="${c.hidden?'off':''}"><div><small>${who(c)} · ${esc(cWhen(c.createdAt))}${c.hidden?' · Hidden':''}</small><p>${esc(c.body)}</p>${rxAdmin('comment',c.id)}</div>
         <div class="acts"><button class="btn ghost sm" type="button" data-ca="hide" data-id="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-ca="del" data-id="${esc(c.id)}">Delete</button></div></li>`).join('')}</ul>`:''}
       <form class="rply" data-rp="${esc(p.id)}" novalidate><label class="sr" for="rp-${esc(p.id)}">Reply as Printella</label><input class="field" id="rp-${esc(p.id)}" maxlength="1000" placeholder="Reply as Printella…"><button class="btn sm" type="submit">Reply</button></form></li>`;
   }).join(''):'<li class="empty">No posts yet.</li>';
   for(const [id,v] of Object.entries(typed)){const f=document.querySelector(`[data-rp="${CSS.escape(id)}"] input`);if(f)f.value=v}
+  showAdminPostImages();
   if(focusId){const f=document.querySelector(`[data-rp="${CSS.escape(focusId)}"] input`);if(f)f.focus()}
 }
 $('p-posts').addEventListener('click',async e=>{
