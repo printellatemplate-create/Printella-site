@@ -1514,6 +1514,7 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 .composer .newimg img{display:block;max-width:min(320px,70vw);max-height:240px;width:auto;height:auto;border-radius:16px;border:2px solid var(--soft)}
 .composer .newimg .x{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .post .pimg{display:block;margin:12px 0 0;padding:0;border:0;background:var(--soft);border-radius:18px;overflow:hidden;cursor:zoom-in;max-width:100%;min-height:120px;min-width:160px}
+.post.pinned{box-shadow:0 0 0 3px var(--accent)}
 .post .pimg.ok{min-height:0;min-width:0;background:none}
 .post .pimg img{display:block;max-width:100%;max-height:460px;width:auto;height:auto;object-fit:contain}
 .composer .hint2{margin:10px 0 0;padding-left:58px;color:var(--muted);font-size:14px}
@@ -4353,7 +4354,7 @@ const badge='<span class="badge"><svg viewBox="0 0 32 32" aria-hidden="true"><pa
 const formerTag=x=>C.formerBadge&&x.former&&!x.is_admin&&x.author!=='Former member'?' <span class="pill2 former">Former member</span>':'';
 function postCard(p){
   const cm=D.comments.filter(c=>c.post_id===p.id);
-  return `<article class="post paper${p.approved?'':' waiting'}"><div class="phead">${avatar(p.author,p.is_admin,false,picOf(p.author))}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}${formerTag(p)}<small>${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
+  return `<article class="post paper${p.approved?'':' waiting'}${p.pinned?' pinned':''}"><div class="phead">${avatar(p.author,p.is_admin,false,picOf(p.author))}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}${formerTag(p)}<small>${p.pinned?'<span class="pill2 pin">📌 Pinned</span>':''}${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
     ${p.mine?`<button type="button" class="del" data-delp="${esc(p.id)}">Delete</button>`:''}</div>
     ${p.body?`<div class="txt">${richText(p.body)}</div>`:''}
     ${p.has_image?`<button type="button" class="pimg" data-zoomp="${esc(p.id)}" aria-label="See the picture up close"><img data-pimg="${esc(p.id)}" alt="Picture shared by ${esc(p.author)}"></button>`:''}
@@ -4372,7 +4373,7 @@ function render(){
   let h='';
   if(tab==='home'){
     const pins=U.filter(u=>u.pinned),latestU=pins.length?pins:U.slice(0,1);
-    const recent=D.posts.filter(p=>p.approved).slice(0,2);
+    const shownPosts=D.posts.filter(p=>p.approved),recent=[...shownPosts.filter(p=>p.pinned),...shownPosts.filter(p=>!p.pinned).slice(0,2)];
     h+=`<div class="cm-h"><h3>Latest news</h3>${U.length?'<button type="button" data-go-ct="updates">See all updates</button>':''}</div>${latestU.length?latestU.map(updCard).join(''):empty('News from Printella will show here.')}`;
     h+=`<div class="cm-h"><h3>New templates</h3>${T.length?'<button type="button" data-go-ct="templates">See all templates</button>':''}</div>${T.length?`<ul class="cgrid2">${T.slice(0,3).map(tplCard).join('')}</ul>`:empty('Member-only templates are coming soon!')}`;
     if(V.length)h+=`<div class="cm-h"><h3>Newest video</h3><button type="button" data-go-ct="videos">See all videos</button></div><ul class="cgrid2">${V.slice(0,1).map(vidCard).join('')}</ul>`;

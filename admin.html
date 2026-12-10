@@ -129,6 +129,7 @@ textarea.field{min-height:90px;resize:vertical}
 .lsec{padding:10px 4px 0;border-bottom:2px dashed var(--line)}.lsec h3{margin:0 0 6px;font-size:18px}.lsec .count{display:inline-block;min-width:24px;padding:0 8px;border-radius:999px;background:var(--soft);font-size:13px;text-align:center}
 .pill{display:inline-block;padding:1px 10px;border-radius:999px;font:700 12px Quicksand,sans-serif;background:var(--paper);margin-right:6px}
 .pill.paid{background:var(--accent)}
+.pill.pin{background:var(--accent,#f3b6cc)}
 .pill.hid{background:var(--warn)}
 .empty{padding:28px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
 .note-item{grid-template-columns:minmax(0,1fr) auto}
@@ -934,7 +935,7 @@ textarea.field{min-height:90px;resize:vertical}
       <div class="sechead"><h2>Post as Printella</h2></div>
       <form class="post-a" id="adminPost" novalidate>
         <div><label class="lbl" for="ap-text">Your post</label><textarea class="field" id="ap-text" maxlength="2000" placeholder="Hello, Ka-Printella! …"></textarea></div>
-        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label class="lbl" for="ap-cat">Category</label><select class="field" id="ap-cat"></select></div><button class="btn" type="submit">Post now</button></div>
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label class="lbl" for="ap-cat">Category</label><select class="field" id="ap-cat"></select></div><label style="display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700"><input type="checkbox" id="ap-pin"> 📌 Pin to the top</label><button class="btn" type="submit">Post now</button></div>
         <p class="hint" style="margin:0">Shows to members right away. For big news, you can also use <b>Community content → Update</b>.</p>
       </form>
       <div class="sechead"><h2>Posts members can see</h2></div>
@@ -1546,12 +1547,12 @@ function renderPosts(){
   $('l-pending').innerHTML=pend.length?pend.map(p=>`<li class="post-a wait"><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(cWhen(p.createdAt))}</span></div>${p.body?`<p class="body">${esc(p.body)}</p>`:''}<div class="pimg" data-apimg="${esc(p.id)}" hidden></div>
     <div class="acts" style="justify-content:start"><button class="btn sm" type="button" data-pa="approve" data-id="${esc(p.id)}">Approve</button><button class="btn del sm" type="button" data-pa="del" data-id="${esc(p.id)}">Delete</button></div></li>`).join('')
     :'<li class="empty">Nothing waiting for approval.</li>';
-  const shown=data.circle_posts.filter(p=>p.approved||p.is_admin);
+  const shown=data.circle_posts.filter(p=>p.approved||p.is_admin).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
   $('l-posts').innerHTML=shown.length?shown.map(p=>{
     const cm=data.circle_comments.filter(c=>c.post_id===p.id).sort((a,b)=>cMs(a.createdAt)-cMs(b.createdAt));
-    return `<li class="post-a"${p.hidden?' style="opacity:.6"':''}><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(cWhen(p.createdAt))}</span>${p.hidden?'<span class="pill hid">Hidden</span>':''}</div>
+    return `<li class="post-a"${p.hidden?' style="opacity:.6"':''}><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(cWhen(p.createdAt))}</span>${p.pinned?'<span class="pill pin">📌 Pinned</span>':''}${p.hidden?'<span class="pill hid">Hidden</span>':''}</div>
       ${p.body?`<p class="body">${esc(p.body)}</p>`:''}<div class="pimg" data-apimg="${esc(p.id)}" hidden></div>${rxAdmin('post',p.id)}
-      <div class="acts" style="justify-content:start"><button class="btn ghost sm" type="button" data-pa="hide" data-id="${esc(p.id)}">${p.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-pa="del" data-id="${esc(p.id)}">Delete</button></div>
+      <div class="acts" style="justify-content:start"><button class="btn ghost sm" type="button" data-pa="pin" data-id="${esc(p.id)}">${p.pinned?'Unpin':'📌 Pin to top'}</button><button class="btn ghost sm" type="button" data-pa="hide" data-id="${esc(p.id)}">${p.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-pa="del" data-id="${esc(p.id)}">Delete</button></div>
       ${cm.length?`<ul class="cmts-a">${cm.map(c=>`<li class="${c.hidden?'off':''}"><div><small>${who(c)} · ${esc(cWhen(c.createdAt))}${c.hidden?' · Hidden':''}</small><p>${esc(c.body)}</p>${rxAdmin('comment',c.id)}</div>
         <div class="acts"><button class="btn ghost sm" type="button" data-ca="hide" data-id="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-ca="del" data-id="${esc(c.id)}">Delete</button></div></li>`).join('')}</ul>`:''}
       <form class="rply" data-rp="${esc(p.id)}" novalidate><label class="sr" for="rp-${esc(p.id)}">Reply as Printella</label><input class="field" id="rp-${esc(p.id)}" maxlength="1000" placeholder="Reply as Printella…"><button class="btn sm" type="submit">Reply</button></form></li>`;
@@ -1571,6 +1572,7 @@ $('p-posts').addEventListener('click',async e=>{
     }
     const col=b.dataset.pa?'circle_posts':'circle_comments',act=b.dataset.pa||b.dataset.ca,it=data[col].find(x=>x.id===b.dataset.id);if(!it)return;
     if(act==='approve'){await update(col,it.id,{approved:true});toast('Approved! Members can see it now.')}
+    else if(act==='pin'){await update(col,it.id,{pinned:!it.pinned});toast(it.pinned?'Unpinned. It moves back by date.':'Pinned! It stays at the top for members.')}
     else if(act==='hide'){await update(col,it.id,{hidden:!it.hidden});toast(it.hidden?'Members can see it again.':'Hidden from members.')}
     else if(act==='del')armDelete(b,async()=>{try{await remove(col,it.id);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}});
   }catch(err){console.warn(err);toast(errText(err))}
@@ -1580,8 +1582,8 @@ $('p-posts').addEventListener('submit',async e=>{
   try{
     if(f.id==='adminPost'){
       const body=$('ap-text').value.trim();if(!body){toast('Please write your post first.');$('ap-text').focus();return}
-      await add('circle_posts',{member_id:null,is_admin:true,category:$('ap-cat').value,body,approved:true,hidden:false});
-      $('ap-text').value='';toast('Posted! Members can see it now.');
+      await add('circle_posts',{member_id:null,is_admin:true,category:$('ap-cat').value,body,approved:true,hidden:false,pinned:$('ap-pin').checked});
+      $('ap-text').value='';$('ap-pin').checked=false;toast('Posted! Members can see it now.');
     }else if(f.dataset.rp){
       const inp=f.querySelector('input'),body=inp.value.trim();if(!body){inp.focus();return}
       inp.value='';await add('circle_comments',{post_id:f.dataset.rp,member_id:null,is_admin:true,body,hidden:false});toast('Reply posted.');

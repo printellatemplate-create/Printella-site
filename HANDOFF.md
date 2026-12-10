@@ -175,3 +175,8 @@ Migration `supabase/migrations/20261210160000_community_post_pictures.sql` (appl
 - `circle_post` has a new optional `p_image` (the old 4-value call still works). Error `bad_image` for a wrong or too big picture.
 - Member page: tap a post picture to see it up close (reuses the zoom window). Admin > Community posts shows the picture on waiting and shown posts (tap to open it bigger). Deleting a post deletes its picture.
 
+
+## Community: pinned posts (added 2026-12-10)
+Migration `supabase/migrations/20261210170000_community_pinned_posts.sql` (applied to the live project, also appended to `supabase-setup.sql`).
+- `circle_posts.pinned` (default false). Admin > Community posts: "📌 Pin to top" / "Unpin" on any shown post, and a "📌 Pin to the top" box when posting as Printella.
+- `circle_load` returns `pinned` and puts pinned posts first (also inside the 300-post limit). Members see a "📌 Pinned" tag; Home > From the community shows pinned posts, then the 2 newest.
