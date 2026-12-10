@@ -134,7 +134,7 @@ const SAMPLE = {
     { id: 'i-2', kind: 'template', title: 'Cute Monthly Budget Planner', body: 'Editable in Canva. A4 and Letter sizes.', category: 'Planners', canva_link: 'https://www.canva.com/', drive_link: 'https://drive.google.com/' },
     { id: 'i-3', kind: 'template', title: 'Sticker Sheet Pack: Pastel Labels', body: 'Print on matte sticker paper and cut with your cutter.', category: 'Stickers', drive_link: 'https://drive.google.com/' },
     { id: 'i-4', kind: 'template', title: 'Small Business Price List', body: 'Change the colors to match your shop.', category: 'Small business', canva_link: 'https://www.canva.com/' },
-    { id: 'i-5', kind: 'video', title: 'How to print stickers without borders', body: 'Step-by-step with the settings I use.', category: 'Tutorials', video_link: 'https://drive.google.com/file/d/DEMO/view' },
+    { id: 'i-5', kind: 'video', title: 'How to print stickers without borders', body: 'Step-by-step with the settings I use.', category: 'Tutorials', video_link: 'https://drive.google.com/file/d/1DemoVideoForPreviewOnly/view' },
     { id: 'i-6', kind: 'update', title: 'New templates every 15th of the month', body: "Next drop: Christmas gift tags and invitation set. Abangan!", category: '' }
   ],
   circle_posts: [
