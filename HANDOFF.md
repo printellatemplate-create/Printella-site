@@ -186,4 +186,6 @@ Migration `supabase/migrations/20261210170000_community_pinned_posts.sql` (appli
 - The hidden "503 updating" page uses `<p class="uh">` instead of a second `<h1>`, so Google sees one main heading.
 - `robots.txt` (allows the site, blocks admin.html, /supabase/, HANDOFF.md and .sql files) and `sitemap.xml` (the home page) at the site root.
 - Private files: `_config.yml` tells GitHub Pages (Jekyll) to leave `HANDOFF.md`, `supabase-setup.sql` and `supabase/` off the website. They stay in the branch. `.nojekyll` was removed for this. If you add another private file, add it to the `exclude` list (patterns match by name start, so use `supabase/` and not `supabase`). Note: the GitHub repo itself is public, so these files can still be read on github.com.
+- `index.html` sends http:// visitors to https:// with a tiny script (backup for GitHub's "Enforce HTTPS" setting).
+- IndexNow (Bing, Yandex and others): key file `1917c45acf51b2fb87a47407c0183451.txt` at the site root. After a big change, POST the URLs to https://api.indexnow.org/indexnow with that key.
 - Owner still to do: add the site in Google Search Console (Domain property, TXT record in Vercel DNS), submit `sitemap.xml`, and turn on "Enforce HTTPS" in GitHub → Settings → Pages (the github.io address redirected to http:// on 2026-12-10).
