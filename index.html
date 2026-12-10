@@ -531,7 +531,23 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .codebox label{font:700 16px Quicksand,Nunito,sans-serif;display:block;margin-bottom:6px}
 .codebox .field{font:700 22px/1 Quicksand,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:center}
 .codebox .cmsg{grid-column:1/-1;margin:0;font-weight:700;min-height:1.4em}
-.codebox .small{grid-column:1/-1;margin:0;color:var(--muted);font-size:14px}
+.codebox .small{grid-column:1/-1;margin:0;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:18px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:700}
+.codebox .small svg{width:22px;height:22px;flex:none;color:var(--deep);margin-top:1px}
+.me{display:flex;align-items:center;gap:14px}
+.me .ava{width:68px;height:68px;font-size:28px}
+.chgpic{display:block;margin-top:4px;background:none;border:0;padding:4px 0;font:800 14px Nunito,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
+.ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ava.pic{background:var(--paper);overflow:hidden}
+.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border:0;margin:0 0 14px;padding:0}
+.avgrid legend{font:700 16px Quicksand,Nunito,sans-serif;margin-bottom:8px;padding:0}
+.avgrid label{position:relative;cursor:pointer;display:grid;justify-items:center;gap:2px;font:700 12px Quicksand,sans-serif;color:var(--muted)}
+.avgrid input{position:absolute;opacity:0}
+.avgrid img,.avgrid .ava{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.avgrid input:checked+*{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--deep)}
+.avgrid input:focus-visible+*{outline:3px dashed var(--deep);outline-offset:5px}
+.avup{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:14px;border-radius:18px;background:var(--bg)}
+.avup .ava{width:58px;height:58px}
+.avup p{margin:0;font-size:14px;color:var(--muted);flex:1 1 160px}
 .cm-top{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:20px clamp(20px,3vw,30px);margin-bottom:22px}
 .cm-top h2{font-size:clamp(26px,3.4vw,38px);margin:0}
 .cm-top p{margin:2px 0 0;color:var(--muted);font-weight:700}
@@ -647,14 +663,14 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
       <div><label for="cmCode">Your member code</label><input class="field" id="cmCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-describedby="cmCodeMsg cmCodeNote"></div>
       <button class="btn" type="submit" id="cmCodeBtn">Enter</button>
       <p class="cmsg" id="cmCodeMsg" aria-live="polite"></p>
-      <p class="small" id="cmCodeNote"></p>
+      <p class="small"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><span id="cmCodeNote"></span></p>
     </form>
   </div>
 
   <!-- Member area -->
   <div id="cmIn" hidden>
     <div class="cm-top paper">
-      <div><h2 id="cmHello"></h2><p id="cmUntil"></p></div>
+      <div class="me"><span id="cmMyPic"></span><div><h2 id="cmHello"></h2><p id="cmUntil"></p><button type="button" class="chgpic" id="cmPicBtn">Change my picture</button></div></div>
       <button type="button" class="btn ghost" id="cmOut">Log out</button>
     </div>
     <div class="seg cm-tabs" role="group" aria-label="Community sections" id="cmTabs">
@@ -668,6 +684,16 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
   </div>
 </section>
 <div class="cmtoast" id="cmToast" role="status" hidden></div>
+<dialog id="avDlg" aria-labelledby="avTitle">
+  <form class="dl" id="avForm" method="dialog" novalidate>
+    <div class="dhead"><h2 id="avTitle">Your picture</h2><button type="button" class="x" id="avClose" aria-label="Close">×</button></div>
+    <p class="for">Use your own photo, or pick a cute one if you'd rather not show your face. Other members see it next to your posts.</p>
+    <div class="avup"><span id="avPhotoPrev"></span><p>Your photo is made small and square automatically.</p><label class="btn ghost" for="avFile">Upload my photo</label><input class="sr" type="file" id="avFile" accept="image/*"></div>
+    <fieldset class="avgrid" id="avGrid"><legend>Or pick a ready picture</legend></fieldset>
+    <p class="cmsg" id="avMsg" aria-live="polite" style="margin:0 0 10px;font-weight:700;min-height:1.3em"></p>
+    <div class="btns"><button type="button" class="btn ghost" id="avCancel">Cancel</button><button type="submit" class="btn" id="avSave">Save picture</button></div>
+  </form>
+</dialog>
 </div>
 <div class="page sub" data-route="terms" data-title="Terms & privacy" hidden>
 <section class="wrap feat" aria-labelledby="h-terms">
@@ -1113,7 +1139,7 @@ watch('faqs',list=>{FAQS=list;renderFaqs()},{publicOnly:true});
 /* ===== Printella Community (members only). Data and code checks: printella-data.js + supabase-setup.sql ===== */
 (async()=>{
 const P=window.Printella;
-const {esc,safeUrl,safeImg,circle,REACTIONS,richText,videoEmbed,normCode}=P;
+const {esc,safeUrl,safeImg,circle,REACTIONS,AVATARS,avatarSrc,richText,videoEmbed,normCode}=P;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const KEY='printella-community-code',CURRENCY='₱';
@@ -1141,6 +1167,9 @@ function errMsg(e){
     case 'slow_down':return "You've posted a lot today. Please try again later.";
     case 'bad_text':return 'Please write something first (not too long).';
     case 'not_found':return 'That post is no longer here.';
+    case 'device_limit':return `This code is already being used on ${e.until||2} devices, so it can't be used here. Got a new phone or cleared your browser? Message us and we'll reset it for you.`;
+    case 'bad_device':return 'Please allow this website to save data in your browser (turn off private browsing), then try again.';
+    case 'bad_picture':return "That picture didn't work. Please try another one.";
     default:return "Couldn't connect. Check your internet and try again.";
   }
 }
@@ -1179,7 +1208,7 @@ async function reload(quiet){
   loading=true;
   try{D=await circle.load(code);showMember(false)}
   catch(err){
-    if(['bad_code','disabled'].includes(err.reason)){store.del(KEY);code='';showJoin(errMsg(err))}
+    if(['bad_code','disabled','device_limit'].includes(err.reason)){store.del(KEY);code='';showJoin(errMsg(err))}
     else if(err.reason==='expired'||err.reason==='not_ready')showJoin(errMsg(err));
     else if(!quiet)toast(errMsg(err));
   }
@@ -1188,6 +1217,7 @@ async function reload(quiet){
 function renderTop(){
   const m=D.member,left=(Date.parse(m.expires_at)-Date.now())/864e5;
   $('cmHello').textContent=`${C.hello} ${m.username}!`;
+  $('cmMyPic').innerHTML=avatar(m.username,false,false,m.avatar);
   const u=$('cmUntil');u.className=left<=5?'warn':'';
   u.textContent=left<=5?`Your membership ends ${left<1?'today':'in '+Math.ceil(left)+(Math.ceil(left)>1?' days':' day')} (${fmtDate(m.expires_at)}). Message us to renew!`:`Member until ${fmtDate(m.expires_at)}`;
 }
@@ -1247,15 +1277,21 @@ document.addEventListener('click',e=>{
   const v=D.items.find(i=>i.id===b.dataset.play);const src=v&&videoEmbed(v.video_link);if(!src)return;
   b.parentElement.innerHTML=`<iframe src="${esc(src)}" title="${esc(v.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
 });
-const avatar=(name,adm,sm)=>adm?`<span class="ava adm${sm?' sm':''}"><img src="logo.png" alt=""></span>`:`<span class="ava${sm?' sm':''}" aria-hidden="true">${esc(String(name||'?').replace(/[^a-z0-9]/gi,'').charAt(0)||'?')}</span>`;
+function avatar(name,adm,sm,pic){
+  if(adm)return `<span class="ava adm${sm?' sm':''}"><img src="logo.png" alt=""></span>`;
+  const src=avatarSrc(pic);
+  if(src)return `<span class="ava pic${sm?' sm':''}" aria-hidden="true"><img src="${esc(src)}" alt=""></span>`;
+  return `<span class="ava${sm?' sm':''}" aria-hidden="true">${esc(String(name||'?').replace(/[^a-z0-9]/gi,'').charAt(0)||'?')}</span>`;
+}
+const picOf=u=>D&&u===D.member.username?D.member.avatar:((D&&D.people||{})[u]||'');
 const badge='<span class="badge"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z" fill="currentColor"/></svg>Printella</span>';
 function postCard(p){
   const cm=D.comments.filter(c=>c.post_id===p.id);
-  return `<article class="post paper${p.approved?'':' waiting'}"><div class="phead">${avatar(p.author,p.is_admin)}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}<small>${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
+  return `<article class="post paper${p.approved?'':' waiting'}"><div class="phead">${avatar(p.author,p.is_admin,false,picOf(p.author))}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}<small>${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
     ${p.mine?`<button type="button" class="del" data-delp="${esc(p.id)}">Delete</button>`:''}</div>
     <div class="txt">${richText(p.body)}</div>
     ${p.approved?rxBar('post',p.id):'<p class="hint2" style="margin:10px 0 0;color:var(--muted);font-size:14px">Only you can see this until Printella approves it.</p>'}
-    ${p.approved?`<ul class="cmts"${cm.length?'':' hidden'}>${cm.map(c=>`<li class="cmt">${avatar(c.author,c.is_admin,1)}<div><div class="bub"><div class="who">${esc(c.author)}${c.is_admin?badge:''}<small>${esc(ago(c.created_at))}</small>${c.mine?`<button type="button" class="del" data-delc="${esc(c.id)}">Delete</button>`:''}</div><div class="txt">${richText(c.body)}</div></div>${rxBar('comment',c.id,1)}</div></li>`).join('')}</ul>
+    ${p.approved?`<ul class="cmts"${cm.length?'':' hidden'}>${cm.map(c=>`<li class="cmt">${avatar(c.author,c.is_admin,1,picOf(c.author))}<div><div class="bub"><div class="who">${esc(c.author)}${c.is_admin?badge:''}<small>${esc(ago(c.created_at))}</small>${c.mine?`<button type="button" class="del" data-delc="${esc(c.id)}">Delete</button>`:''}</div><div class="txt">${richText(c.body)}</div></div>${rxBar('comment',c.id,1)}</div></li>`).join('')}</ul>
     <form class="reply" data-reply="${esc(p.id)}"><label class="sr" for="rp-${esc(p.id)}">Write a reply</label><input class="field" id="rp-${esc(p.id)}" maxlength="1000" placeholder="Write a reply…" autocomplete="off"><button class="btn" type="submit">Reply</button></form>`:''}
   </article>`;
 }
@@ -1290,7 +1326,7 @@ function render(){
     const cats=['All',...C.postCats];if(!cats.includes(postCat))postCat='All';
     const list=D.posts.filter(p=>postCat==='All'||p.category===postCat);
     h+=`<form class="composer paper" id="cmPostForm" novalidate><span class="tape" aria-hidden="true"></span>
-      <div class="crow">${avatar(D.member.username)}<div><label class="sr" for="cmPostText">Write a post</label><textarea class="field" id="cmPostText" maxlength="2000" placeholder="What would you like to ask or share, ${esc(D.member.username)}?"></textarea></div></div>
+      <div class="crow">${avatar(D.member.username,false,false,D.member.avatar)}<div><label class="sr" for="cmPostText">Write a post</label><textarea class="field" id="cmPostText" maxlength="2000" placeholder="What would you like to ask or share, ${esc(D.member.username)}?"></textarea></div></div>
       <div class="opts"><div class="chipsrow" role="group" aria-label="Post category">${C.postCats.map(c=>`<button type="button" data-ncat="${esc(c)}" aria-pressed="${c===newCat}">${esc(c)}</button>`).join('')}</div><button class="btn" type="submit" id="cmPostBtn">Post</button></div>
       <p class="hint2">Your post shows after Printella approves it. Replies show right away.</p><p class="cmsg" id="cmPostMsg" aria-live="polite"></p></form>
       <div class="chipsrow" role="group" aria-label="Show posts about">${cats.map(c=>`<button type="button" data-pcat="${esc(c)}" aria-pressed="${c===postCat}">${esc(c)}</button>`).join('')}</div>
@@ -1328,6 +1364,48 @@ $('cmPanel').addEventListener('submit',async e=>{
     try{await circle.comment(code,f.dataset.reply,t);inp.value='';await reload()}
     catch(err){toast(errMsg(err));btn.disabled=false}
   }
+});
+
+/* ---- Profile picture ---- */
+const avDlg=$('avDlg');let avPick='',avPhoto='';
+function squarePhoto(file,size=160){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{const img=new Image();img.onload=()=>{
+      const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=size;
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);
+      x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+      for(const q of [.82,.7,.55]){const out=c.toDataURL('image/jpeg',q);if(out.length<55000)return res(out)}
+      rej(new Error('big'));
+    };img.onerror=()=>rej(new Error('notimg'));img.src=r.result};
+    r.onerror=()=>rej(r.error);r.readAsDataURL(file);
+  });
+}
+function drawAvGrid(){
+  const opts=[['','My letter',avatar(D.member.username)],...AVATARS.map(([k,l])=>['preset:'+k,l,`<img src="${esc(avatarSrc('preset:'+k))}" alt="">`])];
+  if(avPhoto)opts.unshift([avPhoto,'My photo',`<img src="${esc(avPhoto)}" alt="">`]);
+  $('avGrid').innerHTML='<legend>Or pick a ready picture</legend>'+opts.map(([v,l,h],i)=>`<label><input type="radio" name="avp" value="${i}"${v===avPick?' checked':''}>${h}<span>${esc(l)}</span></label>`).join('');
+  $('avGrid').onchange=e=>{avPick=opts[+e.target.value][0];$('avPhotoPrev').innerHTML=avatar(D.member.username,false,false,avPick)};
+  $('avPhotoPrev').innerHTML=avatar(D.member.username,false,false,avPick);
+}
+$('cmPicBtn').addEventListener('click',()=>{
+  if(!D)return;avPick=D.member.avatar||'';avPhoto=/^data:/.test(avPick)?avPick:'';$('avMsg').textContent='';drawAvGrid();
+  if(avDlg.showModal)avDlg.showModal();else avDlg.setAttribute('open','');
+});
+const closeAv=()=>{if(avDlg.close)avDlg.close();else avDlg.removeAttribute('open');$('cmPicBtn').focus()};
+$('avClose').addEventListener('click',closeAv);$('avCancel').addEventListener('click',closeAv);
+avDlg.addEventListener('click',e=>{if(e.target===avDlg)closeAv()});
+$('avFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('avMsg').textContent='Getting your photo ready…';
+  try{avPhoto=await squarePhoto(f);avPick=avPhoto;drawAvGrid();$('avMsg').textContent='Looks great! Tap Save picture.'}
+  catch(err){$('avMsg').textContent="That photo didn't work. Please try another one."}
+  e.target.value='';
+});
+$('avForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('avSave').disabled=true;$('avMsg').textContent='Saving…';
+  try{await circle.setAvatar(code,avPick);D.member.avatar=avPick;closeAv();toast('Your picture is saved!');await reload(true)}
+  catch(err){$('avMsg').textContent=errMsg(err)}
+  $('avSave').disabled=false;
 });
 
 /* ---- Start ---- */

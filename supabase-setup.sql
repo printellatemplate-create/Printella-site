@@ -140,12 +140,13 @@ create policy "printella admin delete" on storage.objects for delete to authenti
   using (bucket_id = 'printella' and (select private.is_admin()));
 
 -- ============================================================
---  PRINTELLA COMMUNITY (members only, ₱159 / month)
+--  PRINTELLA COMMUNITY (members only, ₱149 / month)
 --  Members don't have accounts. Each member gets a personal code
 --  from the admin panel. Visitors can't read any of these tables:
 --  members only reach them through the circle_* functions below,
---  and every function checks the code, if it is disabled, and if
---  the membership has expired.
+--  and every function checks the code, if it is disabled, if the
+--  membership has expired, and that it is used on one of the
+--  member's own devices (2 devices by default).
 -- ============================================================
 create table if not exists public.circle_members (
   id uuid primary key default gen_random_uuid(),
@@ -158,8 +159,30 @@ create table if not exists public.circle_members (
   note text not null default '' check (char_length(note) <= 300),
   last_seen timestamptz
 );
+-- Profile picture: '' (letter), 'preset:<name>' (a ready cute avatar) or a small photo (data: link).
+alter table public.circle_members add column if not exists avatar text not null default '';
+alter table public.circle_members add column if not exists max_devices integer not null default 2;
+do $$ begin
+  alter table public.circle_members add constraint circle_members_avatar_check check (
+    avatar = '' or avatar ~ '^preset:[a-z]{2,20}$'
+    or (char_length(avatar) <= 60000 and avatar ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.circle_members add constraint circle_members_max_devices_check check (max_devices between 1 and 10);
+exception when duplicate_object then null; end $$;
 create unique index if not exists circle_members_username_key on public.circle_members (lower(username));
 create unique index if not exists circle_members_code_key on public.circle_members (code);
+
+-- The devices (browsers) each member has used. A code only works on max_devices of them,
+-- so a shared code doesn't work for anyone else. The admin can reset this list.
+create table if not exists public.circle_devices (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  member_id uuid not null references public.circle_members(id) on delete cascade,
+  device text not null check (device ~ '^[A-Za-z0-9_-]{16,64}$'),
+  last_seen timestamptz not null default now(),
+  unique (member_id, device)
+);
 
 -- Templates, updates (news) and videos for members.
 create table if not exists public.circle_items (
@@ -234,39 +257,63 @@ create trigger circle_comments_clean after delete on public.circle_comments for 
 do $$
 declare t text;
 begin
-  foreach t in array array['circle_members','circle_items','circle_posts','circle_comments','circle_reactions'] loop
+  foreach t in array array['circle_members','circle_devices','circle_items','circle_posts','circle_comments','circle_reactions'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "admin manages %1$s" on public.%1$I', t);
     execute format('create policy "admin manages %1$s" on public.%1$I for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()))', t);
   end loop;
 end $$;
 
--- Find the member for a code, or stop with a reason the website understands.
-create or replace function private.circle_member(p_code text)
+-- Older versions of these functions (before devices were added).
+drop function if exists public.circle_load(text);
+drop function if exists public.circle_post(text, text, text);
+drop function if exists public.circle_comment(text, uuid, text);
+drop function if exists public.circle_react(text, text, uuid, text);
+drop function if exists public.circle_delete_mine(text, text, uuid);
+drop function if exists private.circle_member(text);
+
+-- Find the member for a code on this device, or stop with a reason the website understands.
+create or replace function private.circle_member(p_code text, p_device text)
 returns public.circle_members
-language plpgsql stable security definer set search_path = '' as $$
-declare m public.circle_members;
+language plpgsql volatile security definer set search_path = '' as $$
+declare m public.circle_members; d text := btrim(coalesce(p_device, ''));
 begin
   select * into m from public.circle_members
   where code = upper(btrim(coalesce(p_code, '')));
   if not found then raise exception 'circle:bad_code'; end if;
   if m.disabled then raise exception 'circle:disabled'; end if;
   if m.expires_at <= now() then raise exception 'circle:expired:%', m.expires_at; end if;
+  if d !~ '^[A-Za-z0-9_-]{16,64}$' then raise exception 'circle:bad_device'; end if;
+  update public.circle_devices set last_seen = now() where member_id = m.id and device = d;
+  if not found then
+    perform 1 from public.circle_members where id = m.id for update;  -- one new device at a time
+    if (select count(*) from public.circle_devices where member_id = m.id) >= m.max_devices then
+      raise exception 'circle:device_limit:%', m.max_devices;
+    end if;
+    insert into public.circle_devices (member_id, device) values (m.id, d);
+  end if;
   return m;
 end $$;
-revoke all on function private.circle_member(text) from public, anon, authenticated;
+revoke all on function private.circle_member(text, text) from public, anon, authenticated;
 
 -- Everything a member sees, in one call.
-create or replace function public.circle_load(p_code text)
+create or replace function public.circle_load(p_code text, p_device text)
 returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare m public.circle_members; me text;
 begin
-  m := private.circle_member(p_code);
+  m := private.circle_member(p_code, p_device);
   me := m.id::text;
   update public.circle_members set last_seen = now() where id = m.id;
   return jsonb_build_object(
-    'member', jsonb_build_object('name', m.name, 'username', m.username, 'expires_at', m.expires_at),
+    'member', jsonb_build_object('name', m.name, 'username', m.username, 'expires_at', m.expires_at, 'avatar', m.avatar),
+    -- profile pictures of members who wrote something you can see (username -> picture)
+    'people', coalesce((
+      select jsonb_object_agg(u.username, u.avatar) from public.circle_members u
+      where u.avatar <> '' and (
+        exists (select 1 from public.circle_posts p where p.member_id = u.id and not p.hidden and (p.approved or p.member_id = m.id))
+        or exists (select 1 from public.circle_comments c join public.circle_posts p on p.id = c.post_id
+                   where c.member_id = u.id and not c.hidden and p.approved and not p.hidden))), '{}'::jsonb),
     'items', coalesce((
       select jsonb_agg(jsonb_build_object('id', i.id, 'created_at', i.created_at, 'kind', i.kind, 'title', i.title,
         'body', i.body, 'category', i.category, 'image', i.image, 'canva_link', i.canva_link,
@@ -298,12 +345,12 @@ begin
 end $$;
 
 -- A member writes a post. It waits for the owner's approval.
-create or replace function public.circle_post(p_code text, p_category text, p_body text)
+create or replace function public.circle_post(p_code text, p_device text, p_category text, p_body text)
 returns uuid
 language plpgsql volatile security definer set search_path = '' as $$
 declare m public.circle_members; new_id uuid; b text := btrim(coalesce(p_body, ''));
 begin
-  m := private.circle_member(p_code);
+  m := private.circle_member(p_code, p_device);
   if char_length(b) < 1 or char_length(b) > 2000 then raise exception 'circle:bad_text'; end if;
   if (select count(*) from public.circle_posts where member_id = m.id and not approved and not hidden) >= 5
     then raise exception 'circle:too_many_waiting'; end if;
@@ -316,12 +363,12 @@ begin
 end $$;
 
 -- A member replies to a post. Replies show right away.
-create or replace function public.circle_comment(p_code text, p_post uuid, p_body text)
+create or replace function public.circle_comment(p_code text, p_device text, p_post uuid, p_body text)
 returns uuid
 language plpgsql volatile security definer set search_path = '' as $$
 declare m public.circle_members; new_id uuid; b text := btrim(coalesce(p_body, ''));
 begin
-  m := private.circle_member(p_code);
+  m := private.circle_member(p_code, p_device);
   if char_length(b) < 1 or char_length(b) > 1000 then raise exception 'circle:bad_text'; end if;
   if not exists (select 1 from public.circle_posts where id = p_post and approved and not hidden)
     then raise exception 'circle:not_found'; end if;
@@ -333,12 +380,12 @@ begin
 end $$;
 
 -- A member taps a reaction (tap again to take it back). Returns true when it is now on.
-create or replace function public.circle_react(p_code text, p_type text, p_id uuid, p_emoji text)
+create or replace function public.circle_react(p_code text, p_device text, p_type text, p_id uuid, p_emoji text)
 returns boolean
 language plpgsql volatile security definer set search_path = '' as $$
 declare m public.circle_members;
 begin
-  m := private.circle_member(p_code);
+  m := private.circle_member(p_code, p_device);
   if p_emoji not in ('love','star','cute','aww','haha') then raise exception 'circle:not_found'; end if;
   if not (
     (p_type = 'item' and exists (select 1 from public.circle_items where id = p_id and not hidden)) or
@@ -354,13 +401,27 @@ begin
   return true;
 end $$;
 
--- A member deletes their own post or reply.
-create or replace function public.circle_delete_mine(p_code text, p_type text, p_id uuid)
+-- A member changes their profile picture: '' (letter), 'preset:<name>' or a small photo.
+create or replace function public.circle_set_avatar(p_code text, p_device text, p_avatar text)
+returns boolean
+language plpgsql volatile security definer set search_path = '' as $$
+declare m public.circle_members; a text := btrim(coalesce(p_avatar, ''));
+begin
+  m := private.circle_member(p_code, p_device);
+  if not (a = '' or a ~ '^preset:[a-z]{2,20}$'
+          or (char_length(a) <= 60000 and a ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+    then raise exception 'circle:bad_picture'; end if;
+  update public.circle_members set avatar = a where id = m.id;
+  return true;
+end $$;
+
+-- A member deletes their own post or reply (never someone else's).
+create or replace function public.circle_delete_mine(p_code text, p_device text, p_type text, p_id uuid)
 returns boolean
 language plpgsql volatile security definer set search_path = '' as $$
 declare m public.circle_members;
 begin
-  m := private.circle_member(p_code);
+  m := private.circle_member(p_code, p_device);
   if p_type = 'post' then
     delete from public.circle_posts where id = p_id and member_id = m.id;
   elsif p_type = 'comment' then
@@ -374,8 +435,9 @@ end $$;
 do $$
 declare f text;
 begin
-  foreach f in array array['circle_load(text)','circle_post(text,text,text)','circle_comment(text,uuid,text)',
-                           'circle_react(text,text,uuid,text)','circle_delete_mine(text,text,uuid)'] loop
+  foreach f in array array['circle_load(text,text)','circle_post(text,text,text,text)','circle_comment(text,text,uuid,text)',
+                           'circle_react(text,text,text,uuid,text)','circle_delete_mine(text,text,text,uuid)',
+                           'circle_set_avatar(text,text,text)'] loop
     execute format('revoke all on function public.%s from public', f);
     execute format('grant execute on function public.%s to anon, authenticated', f);
   end loop;
@@ -385,7 +447,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['circle_members','circle_items','circle_posts','circle_comments','circle_reactions'] loop
+  foreach t in array array['circle_members','circle_devices','circle_items','circle_posts','circle_comments','circle_reactions'] loop
     if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
       execute format('alter publication supabase_realtime add table public.%I', t);
     end if;

@@ -26,12 +26,15 @@ Facebook links, payment accounts and QR codes.
 - Leaked password protection needs a paid Supabase plan, so it is off.
 - Hosting: GitHub Pages serves the `gh-pages` branch at https://printellatemplate-create.github.io/Printella-site/ (admin: `/admin.html`). The 18-check test also passed on that live address. To update the website, change the files on the `gh-pages` branch.
 
-## Printella Community (members only, ₱159/month) — BUILT, NOT LIVE YET
+## Printella Community (members only, ₱149/month) — BUILT, NOT LIVE YET
 Built on branch `claude/inspiring-cori-xrl5mr` (Dec 10, 2026). Not on `gh-pages` and not in the live Supabase yet.
 - Website: `#community` tab. Visitors see the join page (words editable in admin > Community page). Members type their personal code (like `K7QD-2MXP-9HTA`); it is remembered on their device.
 - Member area tabs: Home, Templates (Canva / Drive links, categories), Updates (news, pinned first), Videos (Google Drive links play inside the page), Community (post bar + category chips; posts wait for approval, replies show right away; 5 cute reactions: love, star, cute, aww, haha).
 - Admin tabs: Community members (add → code is made; Copy message, Renew +1 month, New code, Turn off), Community posts (approve, hide, delete, reply and react as Printella, post as Printella), Community content (templates / updates / videos), Community page (all join-page words, price, perks, post categories).
 - Database: the `PRINTELLA COMMUNITY` section of `supabase-setup.sql` (tables `circle_members`, `circle_items`, `circle_posts`, `circle_comments`, `circle_reactions`; functions `circle_load`, `circle_post`, `circle_comment`, `circle_react`, `circle_delete_mine`). Visitors can't read the tables at all; members only reach them through the functions, which check the code, turned-off codes and the end date. Tested on a local Postgres copy: all security checks passed.
+- Profile pictures: members upload a photo (made 160px square, stored in `circle_members.avatar`) or pick one of 8 ready cute avatars (`preset:bunny`, kitty, bear, chick, cloud, berry, flower, froggy). Admin can remove a picture.
+- Device lock: each code works on `max_devices` (default 2) of the member's own browsers (`circle_devices`, random id saved in the browser as `printella-device`). Admin: "Reset devices" (also done by "New code").
+- Members can delete only their own posts and replies (checked in the database). Admin can hide or delete anything.
 - Demo mode (no Supabase config) has sample members; try code `DEMO-CODE-2026`.
 
 ### To go live (only when the owner says so)

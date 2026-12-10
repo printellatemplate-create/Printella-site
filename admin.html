@@ -268,7 +268,7 @@ textarea.field{min-height:90px;resize:vertical}
         <div class="lhead"><h2>Members</h2>
           <div class="mfilter"><label class="sr" for="m-filter">Show</label><select class="field" id="m-filter"><option value="all">Everyone</option><option value="active">Active</option><option value="soon">Ending in 5 days</option><option value="ended">Ended</option><option value="off">Turned off</option></select>
           <label class="sr" for="s-circle_members">Search members</label><input class="field" id="s-circle_members" type="search" placeholder="Search…"></div></div>
-        <p class="hint" style="margin:0 0 12px">When a member pays again, tap <b>Renew +1 month</b>. Their code stays the same. If someone shares their code, tap <b>New code</b> or <b>Turn off</b>.</p>
+        <p class="hint" style="margin:0 0 12px">When a member pays again, tap <b>Renew +1 month</b>. Their code stays the same. Each code works on a set number of the member's own devices. If they get a new phone, tap <b>Reset devices</b>. If someone shares their code, tap <b>New code</b> or <b>Turn off</b>.</p>
         <ul class="items" id="l-circle_members"></ul>
       </div>
     </div>
@@ -317,7 +317,7 @@ textarea.field{min-height:90px;resize:vertical}
           <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label class="lbl" for="cp-price">Price in pesos</label><input class="field" id="cp-price" type="number" min="1" step="1" inputmode="numeric"></div><div><label class="lbl" for="cp-per">Per</label><input class="field" id="cp-per" maxlength="20" placeholder="month"></div></div>
           <div><label class="lbl" for="cp-joinBtn">Join button text</label><input class="field" id="cp-joinBtn" maxlength="40"></div>
           <div><label class="lbl" for="cp-joinLink">Join button goes to (optional)</label><input class="field" id="cp-joinLink" type="url" placeholder="https://m.me/printellaprints"><p class="hint">Leave empty to use your Messenger link.</p></div>
-          <div><label class="lbl" for="cp-codeNote">Small note under the code box</label><input class="field" id="cp-codeNote" maxlength="150"></div>
+          <div><label class="lbl" for="cp-codeNote">Small note under the code box</label><textarea class="field" id="cp-codeNote" maxlength="400"></textarea></div>
           <div><label class="lbl" for="cp-hello">Greeting for members</label><input class="field" id="cp-hello" maxlength="40"><p class="hint">Shown as "<span id="cp-helloEx"></span> ana.crafts!"</p></div>
         </div>
         <div class="cgroup"><h3>How to join</h3>
@@ -367,7 +367,7 @@ textarea.field{min-height:90px;resize:vertical}
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
 const P=window.Printella;
-const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,DEFAULT_CIRCLE,REACTIONS,newMemberCode,videoEmbed,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,onUser,login,logout,esc,safeUrl,safeImg}=P;
+const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,DEFAULT_CIRCLE,REACTIONS,avatarSrc,newMemberCode,videoEmbed,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,onUser,login,logout,esc,safeUrl,safeImg}=P;
 
 const $=id=>document.getElementById(id);
 
@@ -404,7 +404,8 @@ const FIELDS={
     {k:'name',label:'Name',type:'text',req:true,max:80,ph:'Ana Santos',hint:'Only you see their real name.'},
     {k:'username',label:'Username',type:'text',req:true,max:30,ph:'ana.crafts',hint:'Other members see this. Small letters, numbers, dots and _ only (3 to 30).'},
     {k:'expires_at',label:'Membership ends',type:'date',hint:'The code stops working after this day.'},
-    {k:'note',label:'Note (only you see this)',type:'textarea',max:300,ph:'Paid ₱159 by GCash, Dec 10. Ref 1234.'},
+    {k:'max_devices',label:'Devices allowed',type:'number',hint:'How many of their own devices (phone, laptop…) the code works on. 2 is a good number. A shared code won\'t work on extra devices.'},
+    {k:'note',label:'Note (only you see this)',type:'textarea',max:300,ph:'Paid ₱149 by GCash, Dec 10. Ref 1234.'},
     {k:'disabled',label:'Turn off this code',type:'check'}
   ],
   circle_items:[
@@ -425,7 +426,7 @@ const KIND_FIELDS={template:['category','canva_link','drive_link','image'],updat
 const KIND_OPTIONAL=['category','canva_link','drive_link','video_link','image','pinned'];
 const TITLES={templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question'],circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit']};
 const LISTS=['templates','finds','faqs','circle_members','circle_items'];
-const data={templates:[],finds:[],notes:[],faqs:[],circle_members:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[]};
+const data={templates:[],finds:[],notes:[],faqs:[],circle_members:[],circle_devices:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[]};
 const editing={templates:null,finds:null,faqs:null,circle_members:null,circle_items:null};
 const images={templates:'',finds:'',circle_items:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
@@ -501,7 +502,7 @@ function buildForm(col){
 function showImg(col){const pv=$(`${col}-image-pv`),u=safeImg(images[col]);pv.innerHTML=u?`<img src="${esc(u)}" alt="Preview">`:'No image'}
 function resetForm(col){
   editing[col]=null;if(hasImg(col))images[col]='';
-  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=false;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type==='date')el.value=toDateIn(addMonths(new Date(),1));else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):'0'):''});
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=false;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type==='date')el.value=toDateIn(addMonths(new Date(),1));else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):col==='circle_members'?'2':'0'):''});
   if(col==='circle_members')$('circle_members-username').dataset.touched='';
   if(col==='circle_items')showKind();
   if(hasImg(col)){showImg(col);$(`${col}-image-h`).textContent="JPG or PNG. It's resized automatically."}
@@ -563,6 +564,7 @@ const PREP={
     out.username=String(out.username).toLowerCase().trim();
     if(!/^[a-z0-9._]{3,30}$/.test(out.username))return 'Username: use 3 to 30 small letters, numbers, dots or _ (no spaces).';
     if(data.circle_members.some(m=>String(m.username).toLowerCase()===out.username&&m.id!==editing.circle_members))return 'That username is already used. Please pick another one.';
+    out.max_devices=Math.min(10,Math.max(1,out.max_devices||2));
     if(isNew)out.code=newMemberCode();
   },
   circle_items(out){
@@ -599,7 +601,7 @@ How to get in:
 1. Open ${siteLink()}
 2. Type your code and tap Enter.
 
-Your code is just for you, please don't share it. Enjoy, Ka-Printella!`;
+Your code is just for you and works on up to ${m.max_devices||2} of your own devices (like your phone and laptop), so please don't share it. Enjoy, Ka-Printella!`;
 function renderMembers(){
   const term=$('s-circle_members').value.trim().toLowerCase(),f=$('m-filter').value;
   const st=m=>mStatus(m)[0],isOn=m=>['active','soon'].includes(st(m));
@@ -608,10 +610,11 @@ function renderMembers(){
   const list=data.circle_members.filter(m=>(f==='all'||(f==='active'?isOn(m):st(m)===f))&&(!term||JSON.stringify([m.name,m.username,m.code,m.note]).toLowerCase().includes(term)))
     .sort((a,b)=>order[st(a)]-order[st(b)]);
   $('l-circle_members').innerHTML=list.length?list.map(m=>{const [,label,cls]=mStatus(m);
-    return `<li class="item mitem${m.disabled?' off':''}"><div class="thumb"><span class="ini">${esc(String(m.name||'?').charAt(0))}</span></div>
+    const pic=avatarSrc(m.avatar),dev=data.circle_devices.filter(d=>d.member_id===m.id).length;
+    return `<li class="item mitem${m.disabled?' off':''}"><div class="thumb" style="border-radius:50%">${pic?`<img src="${esc(pic)}" alt="">`:`<span class="ini">${esc(String(m.name||'?').charAt(0))}</span>`}</div>
       <div><h3>${esc(m.name)} <span style="font-weight:600;color:var(--muted)">@${esc(m.username)}</span></h3>
-      <p><span class="pill ${cls}">${esc(label)}</span><span class="code">${esc(m.code)}</span>${m.note?` · ${esc(m.note)}`:''}</p></div>
-      <div class="acts"><button class="btn sm" type="button" data-m="copy" data-id="${esc(m.id)}">Copy message</button><button class="btn ghost sm" type="button" data-m="renew" data-id="${esc(m.id)}">Renew +1 month</button><button class="btn ghost sm" type="button" data-m="edit" data-id="${esc(m.id)}">Edit</button><button class="btn ghost sm" type="button" data-m="newcode" data-id="${esc(m.id)}">New code</button><button class="btn ghost sm" type="button" data-m="power" data-id="${esc(m.id)}">${m.disabled?'Turn on':'Turn off'}</button><button class="btn del sm" type="button" data-m="del" data-id="${esc(m.id)}">Delete</button></div></li>`}).join('')
+      <p><span class="pill ${cls}">${esc(label)}</span><span class="code">${esc(m.code)}</span> · Devices: ${dev} of ${m.max_devices||2}${m.note?` · ${esc(m.note)}`:''}</p></div>
+      <div class="acts"><button class="btn sm" type="button" data-m="copy" data-id="${esc(m.id)}">Copy message</button><button class="btn ghost sm" type="button" data-m="renew" data-id="${esc(m.id)}">Renew +1 month</button><button class="btn ghost sm" type="button" data-m="edit" data-id="${esc(m.id)}">Edit</button><button class="btn ghost sm" type="button" data-m="newcode" data-id="${esc(m.id)}">New code</button>${dev?`<button class="btn ghost sm" type="button" data-m="devices" data-id="${esc(m.id)}">Reset devices</button>`:''}${m.avatar?`<button class="btn ghost sm" type="button" data-m="nopic" data-id="${esc(m.id)}">Remove picture</button>`:''}<button class="btn ghost sm" type="button" data-m="power" data-id="${esc(m.id)}">${m.disabled?'Turn on':'Turn off'}</button><button class="btn del sm" type="button" data-m="del" data-id="${esc(m.id)}">Delete</button></div></li>`}).join('')
     :`<li class="empty">${data.circle_members.length?'Nobody matches.':'No members yet. Add your first member with the form.'}</li>`;
 }
 $('m-filter').addEventListener('change',renderMembers);
@@ -623,14 +626,17 @@ $('l-circle_members').addEventListener('click',async e=>{
     if(act==='copy'){toast(await copyText(welcomeMsg(m))?`Copied! Paste it in Messenger to ${m.name}.`:"Couldn't copy. Their code is "+m.code)}
     else if(act==='renew'){const base=new Date(Math.max(Date.now(),Date.parse(m.expires_at)));const next=endOfDay(toDateIn(addMonths(base,1)));await update('circle_members',m.id,{expires_at:next});toast(`Renewed! ${m.name} is a member until ${fmtD(next)}.`)}
     else if(act==='edit')editItem('circle_members',m.id);
+    else if(act==='devices'){await resetDevices(m.id);toast(`Devices reset. ${m.name} can now log in on their new device.`)}
+    else if(act==='nopic'){await update('circle_members',m.id,{avatar:''});toast('Picture removed. Their letter shows instead.')}
     else if(act==='power'){await update('circle_members',m.id,{disabled:!m.disabled});toast(m.disabled?'Code turned on again.':'Code turned off. They can no longer get in.')}
     else if(act==='newcode'){
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again: old code stops';setTimeout(()=>{b.classList.remove('armed');b.textContent='New code'},3500);return}
-      const code=newMemberCode();await update('circle_members',m.id,{code});toast(`New code ${code}. The old code no longer works. Tap "Copy message" to send it.`);
+      const code=newMemberCode();await update('circle_members',m.id,{code});await resetDevices(m.id);toast(`New code ${code}. The old code no longer works. Tap "Copy message" to send it.`);
     }
     else if(act==='del')armDelete(b,async()=>{try{await remove('circle_members',m.id);if(editing.circle_members===m.id)resetForm('circle_members');toast('Member deleted. Their posts and replies are removed too.')}catch(err){console.warn(err);toast(errText(err))}});
   }catch(err){console.warn(err);toast(errText(err))}
 });
+async function resetDevices(id){for(const d of data.circle_devices.filter(x=>x.member_id===id))await remove('circle_devices',d.id)}
 const KIND_LABEL={template:'Template',update:'Update',video:'Video'};
 function renderItems(){
   const term=$('s-circle_items').value.trim().toLowerCase(),f=$('i-filter').value;
@@ -865,6 +871,7 @@ function startDash(){
   watch('finds',l=>{data.finds=l;renderList('finds')});
   watch('notes',l=>{data.notes=l;renderNotes()});
   watch('circle_members',l=>{data.circle_members=l;renderMembers();renderPosts()});
+  watch('circle_devices',l=>{data.circle_devices=l;renderMembers()});
   watch('circle_items',l=>{data.circle_items=l;renderItems()});
   watch('circle_posts',l=>{data.circle_posts=l;renderPosts()});
   watch('circle_comments',l=>{data.circle_comments=l;renderPosts()});

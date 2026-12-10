@@ -56,7 +56,7 @@ const DEFAULT_CIRCLE = {
   title: 'Printella Community',
   tagline: 'A cozy little circle for Printella friends',
   intro: "Our small, friendly space for crafters, planners and small-business makers. Get templates made only for members, updates, video tutorials, and a place to ask questions and share your work with other Ka-Printella.",
-  price: 159,
+  price: 149,
   per: 'month',
   perks: [
     'Templates made only for members (Canva and Google Drive)',
@@ -76,10 +76,40 @@ const DEFAULT_CIRCLE = {
   joinLink: '',
   payTitle: 'Where your monthly fee goes',
   payNote: "Your monthly support keeps Printella going: the website, the apps and subscriptions we use to make templates, and the time we spend creating new designs for you. Thank you for supporting a small creator!",
-  codeNote: 'Your code is just for you. Please don\'t share it.',
+  codeNote: "Your code is just for you, sa'yo lang 'yan! No two codes are the same, and each code works on only 2 of your own devices (like your phone and laptop). So if you share it, it won't work for anyone else.",
   hello: 'Hi, Ka-Printella',
   postCats: ['Question', 'Share my work', 'Tips', 'Request']
 };
+
+/* Ready profile pictures for members who don't want to show their face. */
+const face = (y = 36) => `<circle cx="25" cy="${y}" r="2.6" fill="#4a2a33"/><circle cx="39" cy="${y}" r="2.6" fill="#4a2a33"/><circle cx="26" cy="${y - 1}" r=".9" fill="#fff"/><circle cx="40" cy="${y - 1}" r=".9" fill="#fff"/><path d="M29 ${y + 4}q3 3 6 0" fill="none" stroke="#4a2a33" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="20" cy="${y + 4}" rx="3.2" ry="1.9" fill="#ff7fa3" opacity=".5"/><ellipse cx="44" cy="${y + 4}" rx="3.2" ry="1.9" fill="#ff7fa3" opacity=".5"/>`;
+const av = (bg, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${bg}"/>${body}</svg>`;
+const AVATARS = [
+  ['bunny', 'Bunny', av('#ffd6e5', `<ellipse cx="23" cy="16" rx="6" ry="15" fill="#fff"/><ellipse cx="41" cy="16" rx="6" ry="15" fill="#fff"/><ellipse cx="23" cy="17" rx="2.8" ry="10" fill="#ffb3cc"/><ellipse cx="41" cy="17" rx="2.8" ry="10" fill="#ffb3cc"/><ellipse cx="32" cy="42" rx="20" ry="18" fill="#fff"/>${face(40)}`)],
+  ['kitty', 'Kitty', av('#ffe4cc', `<path d="M14 30L16 10 30 22zM50 30L48 10 34 22z" fill="#ffb877"/><path d="M18 24l1-9 7 6zM46 24l-1-9-7 6z" fill="#ffd7b0"/><ellipse cx="32" cy="40" rx="21" ry="18" fill="#ffb877"/><path d="M10 40h9M10 45l9-2M54 40h-9M54 45l-9-2" stroke="#b9784a" stroke-width="1.4" stroke-linecap="round"/>${face(39)}`)],
+  ['bear', 'Bear', av('#efe0cf', `<circle cx="16" cy="20" r="8" fill="#b98a66"/><circle cx="48" cy="20" r="8" fill="#b98a66"/><circle cx="16" cy="20" r="4" fill="#e7c6a6"/><circle cx="48" cy="20" r="4" fill="#e7c6a6"/><circle cx="32" cy="38" r="21" fill="#b98a66"/><ellipse cx="32" cy="45" rx="9" ry="7" fill="#e7c6a6"/><ellipse cx="32" cy="41.5" rx="3" ry="2" fill="#4a2a33"/><circle cx="25" cy="34" r="2.6" fill="#4a2a33"/><circle cx="39" cy="34" r="2.6" fill="#4a2a33"/><path d="M29.5 46q2.5 2.4 5 0" fill="none" stroke="#4a2a33" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="18" cy="41" rx="3" ry="1.8" fill="#ff7fa3" opacity=".5"/><ellipse cx="46" cy="41" rx="3" ry="1.8" fill="#ff7fa3" opacity=".5"/>`)],
+  ['chick', 'Chick', av('#fff3b8', `<path d="M30 12q2-6 5-2-1-5 4-3" fill="none" stroke="#f0b72f" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="38" r="22" fill="#ffd94d"/><path d="M28 42l4 4 4-4z" fill="#ff9a3c"/><circle cx="25" cy="35" r="2.6" fill="#4a2a33"/><circle cx="39" cy="35" r="2.6" fill="#4a2a33"/><ellipse cx="19" cy="42" rx="3.2" ry="1.9" fill="#ff7fa3" opacity=".5"/><ellipse cx="45" cy="42" rx="3.2" ry="1.9" fill="#ff7fa3" opacity=".5"/>`)],
+  ['cloud', 'Cloud', av('#d6ecfb', `<path d="M16 46a10 10 0 0 1-1-20 14 14 0 0 1 27-3 11 11 0 0 1 7 23z" fill="#fff"/>${face(34)}`)],
+  ['berry', 'Strawberry', av('#d8f3e4', `<path d="M32 58C14 48 12 30 20 24q12-6 24 0c8 6 6 24-12 34z" fill="#ff7b93"/><path d="M20 24q4-8 12-4 8-4 12 4-6 4-12 0-6 4-12 0z" fill="#6fc28b"/><g fill="#ffe08a"><circle cx="22" cy="44" r="1.1"/><circle cx="42" cy="44" r="1.1"/><circle cx="32" cy="51" r="1.1"/><circle cx="27" cy="29" r="1"/><circle cx="37" cy="29" r="1"/></g>${face(37)}`)],
+  ['flower', 'Flower', av('#e8defb', `<g fill="#c9b2f2"><circle cx="32" cy="14" r="10"/><circle cx="50" cy="27" r="10"/><circle cx="43" cy="48" r="10"/><circle cx="21" cy="48" r="10"/><circle cx="14" cy="27" r="10"/></g><circle cx="32" cy="34" r="15" fill="#fff3b0"/>${face(33)}`)],
+  ['froggy', 'Froggy', av('#e2f3d3', `<circle cx="21" cy="22" r="8" fill="#86cf7f"/><circle cx="43" cy="22" r="8" fill="#86cf7f"/><circle cx="21" cy="22" r="4.6" fill="#fff"/><circle cx="43" cy="22" r="4.6" fill="#fff"/><circle cx="21" cy="23" r="2.4" fill="#4a2a33"/><circle cx="43" cy="23" r="2.4" fill="#4a2a33"/><ellipse cx="32" cy="42" rx="22" ry="16" fill="#86cf7f"/><path d="M24 44q8 6 16 0" fill="none" stroke="#3e6b3a" stroke-width="2" stroke-linecap="round"/><ellipse cx="18" cy="43" rx="3.2" ry="1.9" fill="#ff7fa3" opacity=".5"/><ellipse cx="46" cy="43" rx="3.2" ry="1.9" fill="#ff7fa3" opacity=".5"/>`)]
+];
+/* The picture to show for a member's avatar value ('' -> no picture, use their letter). */
+function avatarSrc(a) {
+  a = String(a || '');
+  const p = a.match(/^preset:([a-z]+)$/);
+  if (p) { const f = AVATARS.find(x => x[0] === p[1]); return f ? 'data:image/svg+xml,' + encodeURIComponent(f[2]) : ''; }
+  return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a) ? a : '';
+}
+/* A random id for this browser, so a member's code only works on their own devices. */
+function deviceId() {
+  const K = 'printella-device';
+  try { const v = localStorage.getItem(K); if (/^[A-Za-z0-9_-]{16,64}$/.test(v || '')) return v; } catch (e) {}
+  const b = new Uint8Array(18); crypto.getRandomValues(b);
+  const v = 'd' + [...b].map(n => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[n % 64]).join('');
+  try { localStorage.setItem(K, v); } catch (e) {}
+  return v;
+}
 
 /* Cute reactions (the same 5 everywhere). */
 const REACTIONS = [
@@ -125,9 +155,12 @@ const SAMPLE = {
   faqs: DEFAULT_FAQS,
   /* Demo-mode only: sample community so the pages can be previewed. Try the code DEMO-CODE-2026. */
   circle_members: [
-    { id: 'm-ana', name: 'Ana Santos', username: 'ana.crafts', code: 'DEMO-CODE-2026', expires_at: new Date(Date.now() + 26 * 864e5).toISOString(), disabled: false, note: 'Paid by GCash' },
-    { id: 'm-bea', name: 'Bea Cruz', username: 'bea', code: 'BEAA-2222-CCCC', expires_at: new Date(Date.now() + 3 * 864e5).toISOString(), disabled: false, note: '' },
-    { id: 'm-cora', name: 'Cora Reyes', username: 'cora', code: 'CORA-3333-DDDD', expires_at: new Date(Date.now() - 2 * 864e5).toISOString(), disabled: false, note: '' }
+    { id: 'm-ana', name: 'Ana Santos', username: 'ana.crafts', code: 'DEMO-CODE-2026', expires_at: new Date(Date.now() + 26 * 864e5).toISOString(), disabled: false, note: 'Paid by GCash', avatar: '', max_devices: 2 },
+    { id: 'm-bea', name: 'Bea Cruz', username: 'bea', code: 'BEAA-2222-CCCC', expires_at: new Date(Date.now() + 3 * 864e5).toISOString(), disabled: false, note: '', avatar: 'preset:bunny', max_devices: 2 },
+    { id: 'm-cora', name: 'Cora Reyes', username: 'cora', code: 'CORA-3333-DDDD', expires_at: new Date(Date.now() - 2 * 864e5).toISOString(), disabled: false, note: '', avatar: '', max_devices: 2 }
+  ],
+  circle_devices: [
+    { id: 'dv-1', member_id: 'm-bea', device: 'demo-device-bea-phone' }
   ],
   circle_items: [
     { id: 'i-1', kind: 'update', title: 'Welcome to the Printella Community!', body: "Hello, Ka-Printella! This is our little space. Every month I'll add new member-only templates here, plus video tutorials. Feel free to ask anything in the Community tab.", category: '', pinned: true },
@@ -152,7 +185,7 @@ const SAMPLE = {
     { id: 'r-3', target_type: 'item', target_id: 'i-2', reactor: 'm-bea', member_id: 'm-bea', emoji: 'cute' }
   ]
 };
-const CIRCLE_TABLES = ['circle_members', 'circle_items', 'circle_posts', 'circle_comments', 'circle_reactions'];
+const CIRCLE_TABLES = ['circle_members', 'circle_devices', 'circle_items', 'circle_posts', 'circle_comments', 'circle_reactions'];
 const TABLES = ['templates', 'finds', 'notes', 'faqs', ...CIRCLE_TABLES];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
@@ -160,7 +193,8 @@ const COLS = {
   finds: ['name', 'store', 'price', 'note', 'link', 'image', 'kind', 'hidden'],
   notes: ['name', 'message', 'hidden'],
   faqs: ['question', 'answer', 'sort', 'hidden'],
-  circle_members: ['name', 'username', 'code', 'expires_at', 'disabled', 'note'],
+  circle_members: ['name', 'username', 'code', 'expires_at', 'disabled', 'note', 'avatar', 'max_devices'],
+  circle_devices: ['member_id', 'device'],
   circle_items: ['kind', 'title', 'body', 'category', 'image', 'canva_link', 'drive_link', 'video_link', 'pinned', 'hidden'],
   circle_posts: ['member_id', 'is_admin', 'category', 'body', 'approved', 'hidden'],
   circle_comments: ['post_id', 'member_id', 'is_admin', 'body', 'hidden'],
@@ -339,7 +373,8 @@ async function upload(fileOrDataUrl, folder = 'images', name = '') {
    Printella Community, member side. Members have no account:
    every call sends their personal code, and the database checks it.
    Errors come back as Error objects with .reason:
-   bad_code, disabled, expired (+ .until), too_many_waiting,
+   bad_code, disabled, expired (+ .until), device_limit (+ .until = how many),
+   bad_device, bad_picture, too_many_waiting,
    slow_down, bad_text, not_found, not_ready, network.
    ============================================================ */
 function circleError(reason, until) { const e = new Error('circle:' + reason); e.reason = reason; if (until) e.until = until; return e; }
@@ -352,18 +387,24 @@ function mapCircleError(err) {
 }
 const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.{4})(.{4})$/, '$1-$2-$3');
 /* Demo mode copies of the database functions (see supabase-setup.sql). */
-function demoMember(code) {
+function demoMember(code, device) {
   const m = mem.circle_members.find(x => x.code === normCode(code));
   if (!m) throw circleError('bad_code');
   if (m.disabled) throw circleError('disabled');
   if (Date.parse(m.expires_at) <= Date.now()) throw circleError('expired', m.expires_at);
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(device || '')) throw circleError('bad_device');
+  const mine = mem.circle_devices.filter(d => d.member_id === m.id);
+  if (!mine.some(d => d.device === device)) {
+    if (mine.length >= (m.max_devices || 2)) throw circleError('device_limit', String(m.max_devices || 2));
+    mem.circle_devices.push({ id: 'local' + idn++, member_id: m.id, device, hidden: false, createdAt: Date.now() }); emit('circle_devices');
+  }
   return m;
 }
 const iso = v => new Date(toMs(v)).toISOString();
 const uname = id => { const m = mem.circle_members.find(x => x.id === id); return m ? m.username : 'member'; };
 const demoCircle = {
-  circle_load({ p_code }) {
-    const m = demoMember(p_code);
+  circle_load({ p_code, p_device }) {
+    const m = demoMember(p_code, p_device);
     const visPosts = mem.circle_posts.filter(p => !p.hidden && (p.approved || p.member_id === m.id));
     const okPost = new Set(mem.circle_posts.filter(p => p.approved && !p.hidden).map(p => p.id));
     const groups = {};
@@ -373,7 +414,8 @@ const demoCircle = {
       groups[k].n++; if (r.reactor === m.id) groups[k].mine = true;
     }
     return {
-      member: { name: m.name, username: m.username, expires_at: m.expires_at },
+      member: { name: m.name, username: m.username, expires_at: m.expires_at, avatar: m.avatar || '' },
+      people: Object.fromEntries(mem.circle_members.filter(u => u.avatar && (visPosts.some(p => p.member_id === u.id) || mem.circle_comments.some(c => c.member_id === u.id && !c.hidden && okPost.has(c.post_id)))).map(u => [u.username, u.avatar])),
       items: mem.circle_items.filter(i => !i.hidden).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toMs(b.createdAt) - toMs(a.createdAt))
         .map(i => ({ id: i.id, created_at: iso(i.createdAt), kind: i.kind, title: i.title, body: i.body || '', category: i.category || '', image: i.image || '', canva_link: i.canva_link || '', drive_link: i.drive_link || '', video_link: i.video_link || '', pinned: !!i.pinned })),
       posts: visPosts.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)).map(p => ({ id: p.id, created_at: iso(p.createdAt), author: p.is_admin ? 'Printella' : uname(p.member_id), is_admin: !!p.is_admin, category: p.category || '', body: p.body, approved: !!p.approved, mine: p.member_id === m.id })),
@@ -381,32 +423,37 @@ const demoCircle = {
       reactions: Object.values(groups)
     };
   },
-  circle_post({ p_code, p_category, p_body }) {
-    const m = demoMember(p_code), b = String(p_body || '').trim();
+  circle_post({ p_code, p_device, p_category, p_body }) {
+    const m = demoMember(p_code, p_device), b = String(p_body || '').trim();
     if (!b || b.length > 2000) throw circleError('bad_text');
     if (mem.circle_posts.filter(p => p.member_id === m.id && !p.approved && !p.hidden).length >= 5) throw circleError('too_many_waiting');
     const id = 'local' + idn++;
     mem.circle_posts.push({ id, member_id: m.id, is_admin: false, category: String(p_category || '').slice(0, 40), body: b, approved: false, hidden: false, createdAt: Date.now() });
     emit('circle_posts'); return id;
   },
-  circle_comment({ p_code, p_post, p_body }) {
-    const m = demoMember(p_code), b = String(p_body || '').trim();
+  circle_comment({ p_code, p_device, p_post, p_body }) {
+    const m = demoMember(p_code, p_device), b = String(p_body || '').trim();
     if (!b || b.length > 1000) throw circleError('bad_text');
     if (!mem.circle_posts.some(p => p.id === p_post && p.approved && !p.hidden)) throw circleError('not_found');
     const id = 'local' + idn++;
     mem.circle_comments.push({ id, post_id: p_post, member_id: m.id, is_admin: false, body: b, hidden: false, createdAt: Date.now() });
     emit('circle_comments'); return id;
   },
-  circle_react({ p_code, p_type, p_id, p_emoji }) {
-    const m = demoMember(p_code);
+  circle_react({ p_code, p_device, p_type, p_id, p_emoji }) {
+    const m = demoMember(p_code, p_device);
     if (!REACTIONS.some(r => r[0] === p_emoji)) throw circleError('not_found');
     const i = mem.circle_reactions.findIndex(r => r.target_type === p_type && r.target_id === p_id && r.reactor === m.id && r.emoji === p_emoji);
     if (i >= 0) { mem.circle_reactions.splice(i, 1); emit('circle_reactions'); return false; }
     mem.circle_reactions.push({ id: 'local' + idn++, target_type: p_type, target_id: p_id, reactor: m.id, member_id: m.id, emoji: p_emoji, createdAt: Date.now() });
     emit('circle_reactions'); return true;
   },
-  circle_delete_mine({ p_code, p_type, p_id }) {
-    const m = demoMember(p_code), t = p_type === 'post' ? 'circle_posts' : p_type === 'comment' ? 'circle_comments' : '';
+  circle_set_avatar({ p_code, p_device, p_avatar }) {
+    const m = demoMember(p_code, p_device), a = String(p_avatar || '').trim();
+    if (!(a === '' || /^preset:[a-z]{2,20}$/.test(a) || (a.length <= 60000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a)))) throw circleError('bad_picture');
+    m.avatar = a; emit('circle_members'); return true;
+  },
+  circle_delete_mine({ p_code, p_device, p_type, p_id }) {
+    const m = demoMember(p_code, p_device), t = p_type === 'post' ? 'circle_posts' : p_type === 'comment' ? 'circle_comments' : '';
     if (!t) throw circleError('not_found');
     const before = mem[t].length;
     mem[t] = mem[t].filter(x => !(x.id === p_id && x.member_id === m.id));
@@ -424,12 +471,14 @@ async function circleCall(fn, args) {
   await new Promise(r => setTimeout(r, 150));
   return clone(demoCircle[fn](args) ?? null);
 }
+const who = code => ({ p_code: normCode(code), p_device: deviceId() });
 const circle = {
-  load: code => circleCall('circle_load', { p_code: normCode(code) }),
-  post: (code, category, body) => circleCall('circle_post', { p_code: normCode(code), p_category: category, p_body: body }),
-  comment: (code, postId, body) => circleCall('circle_comment', { p_code: normCode(code), p_post: postId, p_body: body }),
-  react: (code, type, id, emoji) => circleCall('circle_react', { p_code: normCode(code), p_type: type, p_id: id, p_emoji: emoji }),
-  deleteMine: (code, type, id) => circleCall('circle_delete_mine', { p_code: normCode(code), p_type: type, p_id: id })
+  load: code => circleCall('circle_load', who(code)),
+  post: (code, category, body) => circleCall('circle_post', { ...who(code), p_category: category, p_body: body }),
+  comment: (code, postId, body) => circleCall('circle_comment', { ...who(code), p_post: postId, p_body: body }),
+  react: (code, type, id, emoji) => circleCall('circle_react', { ...who(code), p_type: type, p_id: id, p_emoji: emoji }),
+  setAvatar: (code, avatar) => circleCall('circle_set_avatar', { ...who(code), p_avatar: avatar }),
+  deleteMine: (code, type, id) => circleCall('circle_delete_mine', { ...who(code), p_type: type, p_id: id })
 };
 
 /* A new personal member code like K7QD-2MXP-9HTA (no 0/O/1/I/L, so it's easy to type). */
@@ -482,7 +531,7 @@ function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u)
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
-  ADMIN_EMAIL, DEFAULT_SETTINGS, DEFAULT_CONTENT, DEFAULT_FAQS, DEFAULT_CIRCLE, REACTIONS,
+  ADMIN_EMAIL, DEFAULT_SETTINGS, DEFAULT_CONTENT, DEFAULT_FAQS, DEFAULT_CIRCLE, REACTIONS, AVATARS, avatarSrc,
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, saveSettings, upload, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg,
