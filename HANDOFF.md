@@ -180,3 +180,9 @@ Migration `supabase/migrations/20261210160000_community_post_pictures.sql` (appl
 Migration `supabase/migrations/20261210170000_community_pinned_posts.sql` (applied to the live project, also appended to `supabase-setup.sql`).
 - `circle_posts.pinned` (default false). Admin > Community posts: "📌 Pin to top" / "Unpin" on any shown post, and a "📌 Pin to the top" box when posting as Printella.
 - `circle_load` returns `pinned` and puts pinned posts first (also inside the 300-post limit). Members see a "📌 Pinned" tag; Home > From the community shows pinned posts, then the 2 newest.
+
+## SEO / Google search (added 2026-12-10)
+- `index.html` head: longer title and description, canonical `https://printellatemplate.site/`, https Open Graph image and `og:url`, and JSON-LD (Organization + WebSite, with the Facebook page in `sameAs`). The Home route sets the same title in `route()`.
+- The hidden "503 updating" page uses `<p class="uh">` instead of a second `<h1>`, so Google sees one main heading.
+- `robots.txt` (allows the site, blocks admin.html, /supabase/, HANDOFF.md and .sql files) and `sitemap.xml` (the home page) at the site root.
+- Owner still to do: add the site in Google Search Console (Domain property, TXT record in Vercel DNS), submit `sitemap.xml`, and turn on "Enforce HTTPS" in GitHub → Settings → Pages (the github.io address redirected to http:// on 2026-12-10).

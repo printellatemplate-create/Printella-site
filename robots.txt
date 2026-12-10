@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /supabase/
+Disallow: /HANDOFF.md
+Disallow: /*.sql$
+
+Sitemap: https://printellatemplate.site/sitemap.xml
