@@ -139,6 +139,259 @@ drop policy if exists "printella admin delete" on storage.objects;
 create policy "printella admin delete" on storage.objects for delete to authenticated
   using (bucket_id = 'printella' and (select private.is_admin()));
 
+-- ============================================================
+--  PRINTELLA COMMUNITY (members only, ₱159 / month)
+--  Members don't have accounts. Each member gets a personal code
+--  from the admin panel. Visitors can't read any of these tables:
+--  members only reach them through the circle_* functions below,
+--  and every function checks the code, if it is disabled, and if
+--  the membership has expired.
+-- ============================================================
+create table if not exists public.circle_members (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 80),
+  username text not null check (username ~ '^[a-z0-9._]{3,30}$'),
+  code text not null check (code ~ '^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$'),
+  expires_at timestamptz not null default (now() + interval '1 month'),
+  disabled boolean not null default false,
+  note text not null default '' check (char_length(note) <= 300),
+  last_seen timestamptz
+);
+create unique index if not exists circle_members_username_key on public.circle_members (lower(username));
+create unique index if not exists circle_members_code_key on public.circle_members (code);
+
+-- Templates, updates (news) and videos for members.
+create table if not exists public.circle_items (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  kind text not null default 'template' check (kind in ('template','update','video')),
+  title text not null check (char_length(title) between 1 and 120),
+  body text not null default '' check (char_length(body) <= 3000),
+  category text not null default '' check (char_length(category) <= 40),
+  image text not null default '',
+  canva_link text not null default '',
+  drive_link text not null default '',
+  video_link text not null default '',
+  pinned boolean not null default false,
+  hidden boolean not null default false
+);
+
+-- Community posts. Members' posts wait for approval; the owner's posts show right away.
+create table if not exists public.circle_posts (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  member_id uuid references public.circle_members(id) on delete cascade,
+  is_admin boolean not null default false,
+  category text not null default '' check (char_length(category) <= 40),
+  body text not null check (char_length(body) between 1 and 2000),
+  approved boolean not null default false,
+  hidden boolean not null default false
+);
+create index if not exists circle_posts_member_idx on public.circle_posts (member_id);
+
+-- Replies show right away (the owner can hide or delete them).
+create table if not exists public.circle_comments (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  post_id uuid not null references public.circle_posts(id) on delete cascade,
+  member_id uuid references public.circle_members(id) on delete cascade,
+  is_admin boolean not null default false,
+  body text not null check (char_length(body) between 1 and 1000),
+  hidden boolean not null default false
+);
+create index if not exists circle_comments_post_idx on public.circle_comments (post_id);
+create index if not exists circle_comments_member_idx on public.circle_comments (member_id);
+
+-- Cute reactions on templates, updates, videos, posts and replies.
+create table if not exists public.circle_reactions (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  target_type text not null check (target_type in ('item','post','comment')),
+  target_id uuid not null,
+  reactor text not null,              -- a member id, or 'admin'
+  member_id uuid references public.circle_members(id) on delete cascade,
+  emoji text not null check (emoji in ('love','star','cute','aww','haha')),
+  unique (target_type, target_id, reactor, emoji)
+);
+create index if not exists circle_reactions_member_idx on public.circle_reactions (member_id);
+
+-- Remove reactions when the thing they were on is deleted.
+create or replace function private.circle_clean_reactions()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.circle_reactions where target_type = tg_argv[0] and target_id = old.id;
+  return old;
+end $$;
+drop trigger if exists circle_items_clean on public.circle_items;
+create trigger circle_items_clean after delete on public.circle_items for each row execute function private.circle_clean_reactions('item');
+drop trigger if exists circle_posts_clean on public.circle_posts;
+create trigger circle_posts_clean after delete on public.circle_posts for each row execute function private.circle_clean_reactions('post');
+drop trigger if exists circle_comments_clean on public.circle_comments;
+create trigger circle_comments_clean after delete on public.circle_comments for each row execute function private.circle_clean_reactions('comment');
+
+-- Only the admin can read or change these tables directly.
+do $$
+declare t text;
+begin
+  foreach t in array array['circle_members','circle_items','circle_posts','circle_comments','circle_reactions'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "admin manages %1$s" on public.%1$I', t);
+    execute format('create policy "admin manages %1$s" on public.%1$I for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()))', t);
+  end loop;
+end $$;
+
+-- Find the member for a code, or stop with a reason the website understands.
+create or replace function private.circle_member(p_code text)
+returns public.circle_members
+language plpgsql stable security definer set search_path = '' as $$
+declare m public.circle_members;
+begin
+  select * into m from public.circle_members
+  where code = upper(btrim(coalesce(p_code, '')));
+  if not found then raise exception 'circle:bad_code'; end if;
+  if m.disabled then raise exception 'circle:disabled'; end if;
+  if m.expires_at <= now() then raise exception 'circle:expired:%', m.expires_at; end if;
+  return m;
+end $$;
+revoke all on function private.circle_member(text) from public, anon, authenticated;
+
+-- Everything a member sees, in one call.
+create or replace function public.circle_load(p_code text)
+returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare m public.circle_members; me text;
+begin
+  m := private.circle_member(p_code);
+  me := m.id::text;
+  update public.circle_members set last_seen = now() where id = m.id;
+  return jsonb_build_object(
+    'member', jsonb_build_object('name', m.name, 'username', m.username, 'expires_at', m.expires_at),
+    'items', coalesce((
+      select jsonb_agg(jsonb_build_object('id', i.id, 'created_at', i.created_at, 'kind', i.kind, 'title', i.title,
+        'body', i.body, 'category', i.category, 'image', i.image, 'canva_link', i.canva_link,
+        'drive_link', i.drive_link, 'video_link', i.video_link, 'pinned', i.pinned)
+        order by i.pinned desc, i.created_at desc)
+      from public.circle_items i where not i.hidden), '[]'::jsonb),
+    'posts', coalesce((
+      select jsonb_agg(jsonb_build_object('id', p.id, 'created_at', p.created_at,
+        'author', case when p.is_admin then 'Printella' else coalesce(pm.username, 'member') end,
+        'is_admin', p.is_admin, 'category', p.category, 'body', p.body, 'approved', p.approved,
+        'mine', p.member_id = m.id) order by p.created_at desc)
+      from (select * from public.circle_posts
+            where not hidden and (approved or member_id = m.id)
+            order by created_at desc limit 300) p
+      left join public.circle_members pm on pm.id = p.member_id), '[]'::jsonb),
+    'comments', coalesce((
+      select jsonb_agg(jsonb_build_object('id', c.id, 'created_at', c.created_at, 'post_id', c.post_id,
+        'author', case when c.is_admin then 'Printella' else coalesce(cm.username, 'member') end,
+        'is_admin', c.is_admin, 'body', c.body, 'mine', c.member_id = m.id) order by c.created_at)
+      from public.circle_comments c
+      join public.circle_posts p on p.id = c.post_id and p.approved and not p.hidden
+      left join public.circle_members cm on cm.id = c.member_id
+      where not c.hidden), '[]'::jsonb),
+    'reactions', coalesce((
+      select jsonb_agg(jsonb_build_object('t', r.target_type, 'id', r.target_id, 'e', r.emoji, 'n', r.n, 'mine', r.mine))
+      from (select target_type, target_id, emoji, count(*) as n, bool_or(reactor = me) as mine
+            from public.circle_reactions group by 1, 2, 3) r), '[]'::jsonb)
+  );
+end $$;
+
+-- A member writes a post. It waits for the owner's approval.
+create or replace function public.circle_post(p_code text, p_category text, p_body text)
+returns uuid
+language plpgsql volatile security definer set search_path = '' as $$
+declare m public.circle_members; new_id uuid; b text := btrim(coalesce(p_body, ''));
+begin
+  m := private.circle_member(p_code);
+  if char_length(b) < 1 or char_length(b) > 2000 then raise exception 'circle:bad_text'; end if;
+  if (select count(*) from public.circle_posts where member_id = m.id and not approved and not hidden) >= 5
+    then raise exception 'circle:too_many_waiting'; end if;
+  if (select count(*) from public.circle_posts where member_id = m.id and created_at > now() - interval '1 day') >= 10
+    then raise exception 'circle:slow_down'; end if;
+  insert into public.circle_posts (member_id, category, body, approved)
+  values (m.id, left(btrim(coalesce(p_category, '')), 40), b, false)
+  returning id into new_id;
+  return new_id;
+end $$;
+
+-- A member replies to a post. Replies show right away.
+create or replace function public.circle_comment(p_code text, p_post uuid, p_body text)
+returns uuid
+language plpgsql volatile security definer set search_path = '' as $$
+declare m public.circle_members; new_id uuid; b text := btrim(coalesce(p_body, ''));
+begin
+  m := private.circle_member(p_code);
+  if char_length(b) < 1 or char_length(b) > 1000 then raise exception 'circle:bad_text'; end if;
+  if not exists (select 1 from public.circle_posts where id = p_post and approved and not hidden)
+    then raise exception 'circle:not_found'; end if;
+  if (select count(*) from public.circle_comments where member_id = m.id and created_at > now() - interval '1 hour') >= 30
+    then raise exception 'circle:slow_down'; end if;
+  insert into public.circle_comments (post_id, member_id, body)
+  values (p_post, m.id, b) returning id into new_id;
+  return new_id;
+end $$;
+
+-- A member taps a reaction (tap again to take it back). Returns true when it is now on.
+create or replace function public.circle_react(p_code text, p_type text, p_id uuid, p_emoji text)
+returns boolean
+language plpgsql volatile security definer set search_path = '' as $$
+declare m public.circle_members;
+begin
+  m := private.circle_member(p_code);
+  if p_emoji not in ('love','star','cute','aww','haha') then raise exception 'circle:not_found'; end if;
+  if not (
+    (p_type = 'item' and exists (select 1 from public.circle_items where id = p_id and not hidden)) or
+    (p_type = 'post' and exists (select 1 from public.circle_posts where id = p_id and approved and not hidden)) or
+    (p_type = 'comment' and exists (select 1 from public.circle_comments c join public.circle_posts p on p.id = c.post_id
+                                    where c.id = p_id and not c.hidden and p.approved and not p.hidden))
+  ) then raise exception 'circle:not_found'; end if;
+  delete from public.circle_reactions
+  where target_type = p_type and target_id = p_id and reactor = m.id::text and emoji = p_emoji;
+  if found then return false; end if;
+  insert into public.circle_reactions (target_type, target_id, reactor, member_id, emoji)
+  values (p_type, p_id, m.id::text, m.id, p_emoji);
+  return true;
+end $$;
+
+-- A member deletes their own post or reply.
+create or replace function public.circle_delete_mine(p_code text, p_type text, p_id uuid)
+returns boolean
+language plpgsql volatile security definer set search_path = '' as $$
+declare m public.circle_members;
+begin
+  m := private.circle_member(p_code);
+  if p_type = 'post' then
+    delete from public.circle_posts where id = p_id and member_id = m.id;
+  elsif p_type = 'comment' then
+    delete from public.circle_comments where id = p_id and member_id = m.id;
+  else
+    raise exception 'circle:not_found';
+  end if;
+  return found;
+end $$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array['circle_load(text)','circle_post(text,text,text)','circle_comment(text,uuid,text)',
+                           'circle_react(text,text,uuid,text)','circle_delete_mine(text,text,uuid)'] loop
+    execute format('revoke all on function public.%s from public', f);
+    execute format('grant execute on function public.%s to anon, authenticated', f);
+  end loop;
+end $$;
+
+-- Live updates for the admin panel (visitors still can't read these tables).
+do $$
+declare t text;
+begin
+  foreach t in array array['circle_members','circle_items','circle_posts','circle_comments','circle_reactions'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+
 -- ---------- Your admin email (CHANGE THIS) ----------
 insert into public.admins (email) values ('YOUR-EMAIL@gmail.com')
 on conflict (email) do nothing;
