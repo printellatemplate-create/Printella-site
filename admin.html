@@ -132,6 +132,24 @@ textarea.field{min-height:90px;resize:vertical}
 .pill.pin{background:var(--accent,#f3b6cc)}
 .pill.hid{background:var(--warn)}
 .empty{padding:28px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
+/* Pinterest tab */
+.pnhow summary{cursor:pointer;font:700 15px Quicksand,sans-serif}
+.pnhow ol{margin:8px 0;padding-left:22px}
+.pnseg{display:flex;gap:8px;flex-wrap:wrap}
+.pnseg [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.pnlist{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.pncard{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;padding:16px;border-radius:18px;background:var(--bg)}
+.pnpic{display:grid;gap:10px;align-content:start}
+.pnpic .ph{aspect-ratio:2/3;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--muted);font:700 13px Quicksand,sans-serif;text-align:center;padding:10px;overflow:hidden}
+.pnpic img{width:100%;height:auto;display:block;border-radius:12px;-webkit-touch-callout:default}
+.pnf{margin:0 0 10px}
+.pnf>b{display:block;font:700 13px Quicksand,sans-serif;color:var(--muted);margin-bottom:3px}
+.pnf .r{display:flex;gap:8px;align-items:flex-start}
+.pnf .tx{flex:1;min-width:0;background:var(--paper);border-radius:12px;padding:7px 11px;font-size:14px;overflow-wrap:anywhere}
+.pnf .btn.ok{background:var(--deep);color:#fff}
+.pnact{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pnmeta{font:700 13px Quicksand,sans-serif;color:var(--muted);margin:0 0 8px}
+@media (max-width:620px){.pncard{grid-template-columns:1fr}.pnpic{max-width:240px}}
 .note-item{grid-template-columns:minmax(0,1fr) auto}
 .reqf{display:flex;gap:6px;flex-wrap:wrap}
 .reqf button{min-height:38px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
@@ -424,6 +442,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
     <button role="tab" id="t-visits" aria-controls="p-visits" aria-selected="false">Visitors</button>
+    <button role="tab" id="t-pins" aria-controls="p-pins" aria-selected="false">📌 Pinterest<span class="count" id="c-pins">0</span></button>
     <button role="tab" id="t-members" aria-controls="p-members" aria-selected="false">Community members<span class="count" id="c-members">0</span><span class="count" id="c-renew" title="Renewal requests waiting" hidden style="background:#ffd34d;color:#4a3500">0</span></button>
     <button role="tab" id="t-posts" aria-controls="p-posts" aria-selected="false">Community posts<span class="count" id="c-posts">0</span></button>
     <button role="tab" id="t-circle_items" aria-controls="p-circle_items" aria-selected="false">Community content<span class="count" id="c-circle_items">0</span></button>
@@ -990,6 +1009,24 @@ textarea.field{min-height:90px;resize:vertical}
       </div>
       <div class="savebar"><button class="btn" type="submit">Save Community page</button><button class="btn ghost sm" type="button" id="cpReset">Use original words</button></div>
     </form>
+  </section>
+
+  <section class="panel" id="p-pins" role="tabpanel" aria-labelledby="t-pins" hidden>
+    <div class="setcard paper" style="max-width:1100px">
+      <div><h2>📌 Pinterest pins</h2><p class="hint" style="margin:0">Every template gets a ready Pinterest pin: picture, title, description and link. New templates show up here by themselves. Post 3 to 5 a day.</p></div>
+      <details class="pnhow"><summary>How to post a pin</summary><ol>
+        <li>Tap <b>Save picture</b>, then <b>Save Image</b> (or press and hold the picture, then <b>Save to Photos</b>).</li>
+        <li>In Pinterest: <b>Create → Pin</b>, and upload the picture.</li>
+        <li>Tap <b>Copy</b> for the title, description and link, and paste each one in Pinterest.</li>
+        <li>Pick the board shown here, then <b>Publish</b>. Come back and tap <b>Done</b>.</li>
+      </ol><p class="hint">Templates with famous characters or brands (Sanrio, Barbie, Bluey, anime and so on) go to <b>Not for Pinterest</b> by themselves, because Pinterest removes those pins and can suspend the account. You can move any template between the lists.</p></details>
+      <div class="pnseg" role="group" aria-label="Show">
+        <button type="button" class="btn ghost sm" data-pnf="todo" aria-pressed="true">To post <span id="pnN-todo">0</span></button>
+        <button type="button" class="btn ghost sm" data-pnf="done" aria-pressed="false">Done <span id="pnN-done">0</span></button>
+        <button type="button" class="btn ghost sm" data-pnf="skip" aria-pressed="false">Not for Pinterest <span id="pnN-skip">0</span></button>
+      </div>
+      <ul class="pnlist" id="pnList"></ul>
+    </div>
   </section>
 
   <section class="panel" id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
@@ -2585,6 +2622,145 @@ tabs.forEach((t,i)=>{
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{selectTab(b.dataset.goto);$('t-'+b.dataset.goto).focus()}));
 addEventListener('beforeunload',e=>{if(contentDirty||catsDirty||cpDirty){e.preventDefault();e.returnValue=''}});
 
+/* ---- Pinterest: a ready pin for every template ----
+   Pictures are drawn in the browser (same look as the first 25 pins). Done / Not-for-Pinterest marks are saved in
+   settings.data.pinterest = {done:{<template id>:<date>}, skip:{<template id>:true|false}} so they follow the owner to any device.
+   skip true = never pin, false = pin even if the name looks like a brand. */
+const PN={copy:{"a5e41c08-fb2a-490e-9fb9-685539a645d2":{"t":"Christmas Blind Box","s":"20 designs · print, cut, fold & surprise!","title":"Christmas Blind Box Printable Template – 20 Cute Designs","desc":"Printable Christmas blind box template with 20 cute designs (60×60×80 mm). Just print, cut and fold for a fun mystery surprise. Perfect for Christmas giveaways, exchange gifts and small-business packaging. From Printella: print, cut, create.","board":"Christmas Printables","slug":"christmas-blind-box"},"b65ae254-c5d9-4061-9ddf-757625db71bd":{"t":"Kids Whiteboard","s":"30+ designs for boys & girls","title":"FREE Kids Whiteboard Printable – 30+ Designs for Boys & Girls","desc":"Free printable kids whiteboard template with 30+ designs for boys and girls. Laminate it for a reusable write-and-wipe board. Great for handwriting practice, homeschool and preschool activities. From Printella: print, cut, create.","board":"Kids Printables & Learning","slug":"kids-whiteboard"},"5c605b23-9d78-4061-9b9e-8ce645112fd6":{"t":"Couple Photo Strip","s":"Sweet keepsake for anniversaries & weddings","title":"FREE Couple Photo Strip Template – Love in Frames","desc":"Free printable couple photo strip template. Add your photos and names for a sweet keepsake. Perfect for anniversaries, Valentine's Day, weddings and DIY gifts for your partner. From Printella: print, cut, create.","board":"Party, Gift & Souvenir Templates","slug":"couple-photo-strip"},"e9085cc9-0cbc-4922-a7fa-20b6bfb80d5c":{"t":"Couple Mug Design","s":"Cute his & hers mug template","title":"FREE Couple Mug Template – Wedding & Anniversary Gift Design","desc":"Free couple mug design template with cute his and hers line art. Add names and a date for a personalized wedding, anniversary or Valentine's gift. Ready for sublimation printing. From Printella: print, cut, create.","board":"Party, Gift & Souvenir Templates","slug":"couple-mug"},"3fa063a1-7263-4c62-85fc-73dbcbe0850e":{"t":"Christening Ref Magnet","s":"Cute chibi design for Ninong & Ninang","title":"FREE Christening Ref Magnet Souvenir Template – Chibi Ninong & Ninang","desc":"Free printable christening souvenir ref magnet template with a cute chibi design for Ninong and Ninang. Edit the name and date, then print. Easy and budget-friendly baptism giveaway. From Printella: print, cut, create.","board":"Party, Gift & Souvenir Templates","slug":"christening-ref-magnet"},"04e11147-8813-4f7f-a020-fbf8a890abc0":{"t":"Halloween Masks for Kids","s":"Witch, vampire, monster & more","title":"FREE Printable Halloween Masks for Kids – Witch, Vampire, Monster","desc":"Free printable Halloween masks for kids: witches, a vampire, a monster, a mummy, a werewolf, a black cat and more. Print, cut and add a string. Easy costume idea for trick-or-treat and school parties. From Printella: print, cut, create.","board":"Holiday & Seasonal Printables","slug":"halloween-masks"},"033b27a0-6e4e-4720-aa17-fa3a9d88f773":{"t":"Who Has the Groom?","s":"Fun wedding & bridal shower game","title":"FREE Who Has the Groom? Wedding Game Printable","desc":"Free printable \"Who has the groom?\" game with a cute bride and groom design. A fun, easy game for weddings, bridal showers and reception programs. From Printella: print, cut, create.","board":"Party, Gift & Souvenir Templates","slug":"who-has-the-groom"},"c0b521c9-cd9e-4f43-91ba-6507f837828d":{"t":"Pickleball Stickers","s":"18 colors · with backing","title":"Pickleball Sticker Sheets Printable – 18 Colors with Backing","desc":"Printable pickleball sticker sheets in 18 cute colors, with backing. Fun designs for players, paddles, water bottles, planners and small-business giveaways. Print on sticker paper and cut. From Printella: print, cut, create.","board":"Stickers & Craft Printables","slug":"pickleball-stickers"},"7b094bd4-3b2f-4ce6-8c28-508991b5b833":{"t":"2027 Desk Calendar","s":"A5 landscape · PDF","title":"FREE 2027 Desk Calendar Printable – A5 Landscape PDF","desc":"Free printable 2027 desk calendar in A5 landscape, PDF. Several cute and minimal designs. Print, bind and place on your desk, or give it as a New Year gift to clients and friends. From Printella: print, cut, create.","board":"Holiday & Seasonal Printables","slug":"desk-calendar-2027"},"1fa28543-08c4-4269-85ea-9fc4682d96e4":{"t":"ABC Flashcards A–Z","s":"26 double-sided cards + printable box","title":"ABC Flashcards A–Z Printable – 26 Double-Sided Cards for Kids","desc":"Printable ABC flashcards A–Z for kids: 26 double-sided cards with a printable box, a box dieline and a printing guide. Ready to print back-to-back. Great for preschool, homeschool and early learning. From Printella: print, cut, create.","board":"Kids Printables & Learning","slug":"abc-flashcards"},"6aa42ee2-43f9-4034-a331-e5c20442d70b":{"t":"Sintra Lapida Template","s":"In loving memory designs for Undas","title":"FREE Sintra Lapida Template – In Loving Memory Designs","desc":"Free sintra lapida (memorial plaque) template with elegant \"In Loving Memory\" designs. Add the name, dates and photo, then print on sintra board. For Undas and All Souls' Day. From Printella: print, cut, create.","board":"Holiday & Seasonal Printables","slug":"sintra-lapida"},"6e24e414-10e5-4bf2-9cbb-b0492b2999a7":{"t":"Capybara Stickers","s":"Christmas edition","title":"FREE Capybara Christmas Stickers Printable","desc":"Free printable capybara stickers, Christmas edition: cozy capybaras with Santa hats, scarves and gifts. Cute for planners, gift wrapping, cards and small-business packaging. From Printella: print, cut, create.","board":"Stickers & Craft Printables","slug":"capybara-christmas-stickers"},"49f73e96-1c02-4291-881c-350eebc4191c":{"t":"Christmas Gift Tags","s":"Cute & elegant to/from tags","title":"FREE Christmas Gift Tags Printable – Cute & Elegant To/From Tags","desc":"Free printable Christmas gift tags in cute and elegant styles, with To/From spaces. Print, cut and tie them to your presents, goodie bags and small-business orders. From Printella: print, cut, create.","board":"Christmas Printables","slug":"christmas-gift-tags"},"40775a21-19d7-4661-8a05-92f0589e20de":{"t":"Tarot Cards for Fun","s":"Printable deck + box · PDF","title":"FREE Printable Tarot Cards for Fun – Deck + Box PDF","desc":"Free printable tarot cards for fun, with a celestial design and a matching box. PDF ready to print and cut. A fun DIY deck for friends, parties and gifts. From Printella: print, cut, create.","board":"Stickers & Craft Printables","slug":"tarot-cards"},"ceab0815-0ecb-4b64-987a-221ad26be100":{"t":"Cutesy Gen Z Stickers","s":"Funny & cute sticker sheet","title":"FREE Cutesy Gen Z Stickers Printable","desc":"Free printable cutesy Gen Z stickers with funny, cute sayings. Perfect for journals, laptops, planners and phone cases. Print on sticker paper and cut. From Printella: print, cut, create.","board":"Stickers & Craft Printables","slug":"cutesy-genz-stickers"},"170fe625-e7f4-4f4d-be67-e8a346e9447b":{"t":"Halloween Chip Bags","s":"8 cute Boo designs","title":"FREE Halloween Chip Bag Template – 8 Cute Boo Designs","desc":"Free printable Halloween chip bag template with 8 cute \"Boo\" designs. Fill with candy for trick-or-treat, school parties and Halloween giveaways. From Printella: print, cut, create.","board":"Holiday & Seasonal Printables","slug":"boo-chip-bags"},"6ae043bc-1970-474d-a3f9-8f07ea418b9d":{"t":"Alphabet Tracing","s":"My first tracing adventure","title":"FREE Alphabet Tracing Worksheets for Kids","desc":"Free printable alphabet tracing worksheets for kids, with cute animals for every letter. Great for preschool, kindergarten and homeschool handwriting practice. From Printella: print, cut, create.","board":"Kids Printables & Learning","slug":"alphabet-tracing"},"a48d5a9c-273d-489f-88eb-82e5c0986c6e":{"t":"Halloween Lollipop Holder","s":"Cute chibi vampire, ghost & more","title":"FREE Halloween Lollipop Holder Printable – Cute Chibi Designs","desc":"Free printable Halloween lollipop holders with cute chibi vampires, a ghost, a monster and a black cat. Easy treat idea for trick-or-treat, classmates and parties. From Printella: print, cut, create.","board":"Holiday & Seasonal Printables","slug":"halloween-lollipop-holder"},"1d981015-d5b9-42c0-a266-48829f3b59ac":{"t":"Phone Album Keychain","s":"Your photos in a mini album","title":"FREE Phone Album Keychain Template","desc":"Free phone album keychain template: put your favorite photos in a mini \"My album\" design. A sweet DIY gift for your partner, friends or family. From Printella: print, cut, create.","board":"Party, Gift & Souvenir Templates","slug":"phone-album-keychain"},"1661fdfe-d2ea-4b18-b5db-19ef140925bb":{"t":"Alphabet Flashcards","s":"Colorful Aa–Zz with cute pictures","title":"FREE Alphabet Flashcards Printable for Kids","desc":"Free printable alphabet flashcards for kids: colorful Aa to Zz cards with cute pictures. Great for preschool, homeschool and early reading. From Printella: print, cut, create.","board":"Kids Printables & Learning","slug":"alphabet-flashcards"},"62588339-56c4-4c95-b4f1-dd80a454c3d5":{"t":"Christmas Money Envelope","s":"Cute designs for aguinaldo","title":"FREE Christmas Money Envelope Template – Cute Aguinaldo Designs","desc":"Free printable Christmas money envelope template with cute designs. Perfect for aguinaldo, cash gifts for inaanak and holiday giveaways. From Printella: print, cut, create.","board":"Christmas Printables","slug":"christmas-money-envelope"},"ade0eef9-762b-46b9-a5dd-ce0c22057d54":{"t":"Undas Topper","s":"Floral memorial toppers","title":"FREE Undas Topper Printable – Floral Memorial Toppers","desc":"Free printable Undas toppers with soft floral memorial designs. Use them for candles, flowers and food offerings on All Saints' and All Souls' Day. From Printella: print, cut, create.","board":"Holiday & Seasonal Printables","slug":"undas-topper"},"a79550a1-2883-48a1-bc58-dba6f3bb17a5":{"t":"Christmas Perfume Box","s":"Fits 15 ml bottles","title":"FREE Christmas Perfume Box Template – 15 ml","desc":"Free printable Christmas perfume box template for 15 ml bottles, in 10 festive designs. Great for small-business packaging and holiday gifts. From Printella: print, cut, create.","board":"Christmas Printables","slug":"christmas-perfume-box"},"9ae5ec1c-d77c-4fc2-9a28-453527d1e365":{"t":"Christmas Card Hang Tags","s":"Merry Christmas to/from tags","title":"FREE Christmas Card Hang Tags Printable","desc":"Free printable Christmas card hang tags with cheerful \"Merry Christmas\" designs and To/From spaces. Tie them to gifts, hampers and orders. From Printella: print, cut, create.","board":"Christmas Printables","slug":"christmas-card-hang-tags"},"8912254c-60ed-4f2f-9441-243fad7a0ae4":{"t":"New Year Shirt Designs","s":"DTF-ready 2027 designs","title":"FREE New Year 2027 T-shirt Designs for DTF","desc":"Free New Year 2027 t-shirt designs, ready for DTF printing. Fun family and barkada shirts for the holidays. Design only, no t-shirt mockup. From Printella: print, cut, create.","board":"Holiday & Seasonal Printables","slug":"new-year-tshirt-dtf"}},set:{done:{},skip:{}},filter:'todo',urls:{},drawing:null,queue:[],
+  brand:/sanrio|hello ?kitty|kuromi|my ?melody|cinnamoroll|pompompurin|pochacco|barbie|disney|frozen|elsa|mickey|minnie|princess|marvel|spider.?man|avengers|batman|paw ?patrol|bluey|peppa|cocomelon|pok[eé]mon|pikachu|demon ?slayer|one ?piece|naruto|attack on titan|doraemon|sponge ?bob|stitch|toy ?story|minecraft|roblox|mario|sesame|hot ?wheels|lego|harry ?potter|\bbts\b|blackpink|taylor ?swift|spotify|jollibee|labubu|squishmallow|sonic|cars\b|mcqueen|ben ?10|shin.?chan|chiikawa|anime/i,
+  noPin:{'d06a8bc3-5099-4458-beb6-071ac54c79ca':1,'31df891d-024e-4108-83f0-078b97278fdf':1}};
+const pnSite=()=>/(^|\.)printellatemplate\.site$|github\.io$/.test(location.hostname)?'https://printellatemplate.site/':new URL('./',location.href).href;
+const pnCat=t=>{const c=cats.find(x=>x.id===t.kind);return c?c.name:''};
+const pnFree=t=>!(Number(t.sale_price)>0||Number(t.price)>0);
+const pnPrice=t=>Number(t.sale_price)>0&&Number(t.sale_price)<Number(t.price)?Number(t.sale_price):Number(t.price);
+function pnBoard(t){const k=(t.name+' '+pnCat(t)).toLowerCase();
+  if(/christmas|xmas|noel|pasko|santa|aguinaldo/.test(k))return 'Christmas Printables';
+  if(/halloween|undas|all souls|lapida|new year|calendar|valentine|easter|mother|father|graduation/.test(k))return 'Holiday & Seasonal Printables';
+  if(/sticker/.test(k))return 'Stickers & Craft Printables';
+  if(/kid|educat|flash ?card|tracing|alphabet|abc|coloring|worksheet|learning|school/.test(k))return 'Kids Printables & Learning';
+  return 'Party, Gift & Souvenir Templates'}
+function pnInfo(t){
+  const c=PN.copy[t.id],free=pnFree(t),cat=pnCat(t),fmt=String(t.fmt||'').trim();
+  const tag=free?'FREE TEMPLATE':'PRINTABLE TEMPLATE · ₱'+pnPrice(t);
+  if(c)return {...c,tag,free};
+  const name=String(t.name||'Template').trim();
+  const hasWord=/template|printable/i.test(name);
+  let title=(free?'FREE ':'')+name+(hasWord?'':' Printable Template');
+  if(title.length>100)title=title.slice(0,99).trim()+'…';
+  const desc=(free?'Free printable ':'Printable ')+name+(hasWord?'':' template')+(fmt?' ('+fmt.replace(/[.\s]+$/,'')+')':'')+'. '+
+    'Easy to print, cut and create at home. Perfect for DIY gifts, parties, keepsakes and small-business crafts. From Printella: print, cut, create.';
+  return {t:name,s:fmt||(cat?cat+' template':'Print · cut · create'),title,desc,board:pnBoard(t),tag,free};
+}
+const pnSkipped=t=>{const v=PN.set.skip&&PN.set.skip[t.id];if(v===true||v===false)return v;return !!PN.noPin[t.id]||PN.brand.test(t.name+' '+pnCat(t))};
+const pnLink=t=>pnSite()+'?t='+encodeURIComponent(t.id)+'&from=Pinterest';
+function pnSeason(t){const m=new Date().getMonth(),k=(t.name+' '+pnCat(t)).toLowerCase();let s=0;
+  if(m>=9&&/christmas|xmas|noel|aguinaldo|santa/.test(k))s=3;
+  if((m>=10||m===0)&&/new year|calendar/.test(k))s=Math.max(s,2);
+  if(m>=7&&m<=9&&/halloween|undas|lapida|all souls/.test(k))s=3;
+  if((m===0||m===1||m===11)&&/valentine|couple|love/.test(k))s=Math.max(s,2);
+  return s}
+/* Draw one pin (1000×1500) and give back a JPEG blob. */
+function pnLoadImg(src){return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function pnRound(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pnWrap(x,text,maxW){const words=String(text).split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+async function pnDraw(t){
+  const info=pnInfo(t);
+  await Promise.all(['400 92px "Cherry Bomb One"','700 36px Quicksand','800 32px Nunito'].map(f=>document.fonts.load(f).catch(()=>{})));
+  const [img,logo]=await Promise.all([pnLoadImg(t.image),pnLoadImg('logo.png').catch(()=>null)]);
+  const W=1000,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#edf8f7';x.fillRect(0,0,W,H);x.fillStyle='rgba(166,220,214,.28)';
+  for(let i=0;i<W;i+=56)x.fillRect(i,0,28,H);for(let j=0;j<H;j+=56)x.fillRect(0,j,W,28);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  /* tag */
+  x.font='700 30px Quicksand';const tw=x.measureText(info.tag).width+68;
+  x.fillStyle=info.free?'#e9577a':'#1d3f3b';pnRound(x,(W-tw)/2,64,tw,60,30);x.fill();
+  x.fillStyle='#fff';x.fillText(info.tag,W/2,105);
+  /* title: shrink to fit 2 lines (3 at most) */
+  let fs=92,lines;for(;fs>=60;fs-=4){x.font=`400 ${fs}px "Cherry Bomb One"`;lines=pnWrap(x,info.t,880);if(lines.length<=2)break}
+  if(lines.length>3)lines=lines.slice(0,3);
+  let y=154+fs*.9;x.fillStyle='#1d3f3b';for(const l of lines){x.fillText(l,W/2,y);y+=fs*1.02}
+  x.font='700 36px Quicksand';x.fillStyle='#426662';const sub=pnWrap(x,info.s,880).slice(0,2);y+=6;for(const l of sub){x.fillText(l,W/2,y);y+=46}
+  /* picture card */
+  const top=y+40,bottom=H-150-60,maxW=836,maxH=bottom-top-44;
+  const sc=Math.min(maxW/img.width,maxH/img.height),iw=img.width*sc,ih=img.height*sc,cw=iw+44,ch=ih+44;
+  const cx=W/2,cy=top+(bottom-top)/2;
+  x.save();x.translate(cx,cy);x.rotate(-1.6*Math.PI/180);
+  x.shadowColor='rgba(29,63,59,.18)';x.shadowBlur=50;x.shadowOffsetY=26;x.fillStyle='#a6dcd6';pnRound(x,-cw/2,-ch/2+10,cw,ch,30);x.fill();
+  x.shadowColor='transparent';x.fillStyle='#fff';pnRound(x,-cw/2,-ch/2,cw,ch,30);x.fill();
+  x.save();pnRound(x,-iw/2,-ih/2,iw,ih,18);x.clip();x.drawImage(img,-iw/2,-ih/2,iw,ih);x.restore();
+  x.rotate(4.6*Math.PI/180);x.fillStyle='rgba(166,220,214,.9)';pnRound(x,-95,-ch/2-22,190,50,6);x.fill();
+  x.restore();
+  /* footer */
+  x.shadowColor='rgba(29,63,59,.08)';x.shadowBlur=24;x.shadowOffsetY=-6;x.fillStyle='#fff';x.fillRect(0,H-150,W,150);x.shadowColor='transparent';
+  if(logo)x.drawImage(logo,54,H-123,96,96);
+  x.textAlign='left';x.fillStyle='#1d3f3b';x.font='400 44px "Cherry Bomb One"';x.fillText('Printella',172,H-73);
+  x.font='700 26px Quicksand';x.fillStyle='#426662';x.fillText('Print · Cut · Create',172,H-38);
+  x.textAlign='right';x.font='800 32px Nunito';x.fillStyle='#1d3f3b';x.fillText('printellatemplate.site',W-54,H-78);
+  x.font='700 22px Quicksand';x.fillStyle='#689590';x.fillText('Free & paid printable templates',W-54,H-44);
+  return await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.88));
+}
+/* Draw pictures one at a time (an iPad runs out of memory with many big canvases). */
+function pnQueue(t){if(PN.urls[t.id]||PN.queue.includes(t.id))return;PN.queue.push(t.id);pnNext()}
+async function pnNext(){
+  if(PN.drawing||!PN.queue.length)return;const id=PN.queue.shift();const t=(data.templates||[]).find(x=>x.id===id);if(!t||!t.image){pnNext();return}
+  PN.drawing=id;
+  try{const b=await pnDraw(t);PN.urls[id]={url:URL.createObjectURL(b),blob:b,sig:t.image+'|'+t.name+'|'+t.price+'|'+t.sale_price+'|'+t.fmt}}catch(e){console.warn('Pinterest picture',e);PN.urls[id]={err:true}}
+  PN.drawing=null;const ph=document.querySelector(`[data-pnpic="${CSS.escape(id)}"]`);if(ph)ph.innerHTML=pnPicHtml(t);pnNext();
+}
+function pnPicHtml(t){const u=PN.urls[t.id];const info=pnInfo(t);
+  if(!t.image)return '<div class="ph">Add a preview image to this template first</div>';
+  if(!u)return '<div class="ph">Making the picture…</div>';
+  if(u.err)return '<div class="ph">Could not make the picture. Refresh to try again.</div>';
+  return `<img src="${u.url}" alt="${esc(info.title)}" width="1000" height="1500"><button type="button" class="btn sm" data-pnsave="${esc(t.id)}">📥 Save picture</button>`}
+function renderPins(){
+  const list=$('pnList');if(!list)return;
+  const all=(data.templates||[]).filter(t=>!t.hidden);
+  const done=PN.set.done||{};
+  const groups={todo:[],done:[],skip:[]};
+  for(const t of all){if(done[t.id])groups.done.push(t);else if(pnSkipped(t))groups.skip.push(t);else groups.todo.push(t)}
+  groups.todo.sort((a,b)=>pnSeason(b)-pnSeason(a)||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  groups.done.sort((a,b)=>String(done[b.id]).localeCompare(String(done[a.id])));
+  for(const k in groups)$('pnN-'+k).textContent=groups[k].length;
+  $('c-pins').textContent=groups.todo.length;
+  /* A changed template (new picture, name or price) gets a fresh pin picture. */
+  for(const t of all){const u=PN.urls[t.id];if(u&&u.sig&&u.sig!==t.image+'|'+t.name+'|'+t.price+'|'+t.sale_price+'|'+t.fmt){URL.revokeObjectURL(u.url);delete PN.urls[t.id]}}
+  const show=groups[PN.filter];
+  if(!show.length){list.innerHTML=`<li class="empty">${PN.filter==='todo'?'All caught up! New templates will show up here by themselves. ✨':PN.filter==='done'?'No pins marked done yet.':'Nothing here.'}</li>`;return}
+  list.innerHTML=show.map(t=>{const i=pnInfo(t),lk=pnLink(t),d=done[t.id];
+    return `<li class="pncard"><div class="pnpic" data-pnpic="${esc(t.id)}">${pnPicHtml(t)}</div><div>
+      <p class="pnmeta">${esc(t.name)} · <span class="pill">Board: ${esc(i.board)}</span>${d?`<span class="pill paid">Posted ${esc(new Date(d).toLocaleDateString())}</span>`:''}</p>
+      ${[['Title',i.title],['Description',i.desc],['Link',lk]].map(([l,v])=>`<div class="pnf"><b>${l}</b><div class="r"><div class="tx">${esc(v)}</div><button type="button" class="btn ghost sm" data-pncopy="${esc(v)}">📋 Copy</button></div></div>`).join('')}
+      <div class="pnact">${PN.filter==='done'?`<button type="button" class="btn ghost sm" data-pnundo="${esc(t.id)}">↩ Not posted yet</button>`:PN.filter==='skip'?`<button type="button" class="btn ghost sm" data-pnskip="${esc(t.id)}" data-v="false">Move to "To post"</button>`:`<button type="button" class="btn" data-pndone="${esc(t.id)}">✓ Done, I posted it</button><button type="button" class="btn ghost sm" data-pnskip="${esc(t.id)}" data-v="true">Not for Pinterest</button>`}</div>
+    </div></li>`}).join('');
+  if(!$('p-pins').hidden)show.forEach(t=>{if(t.image)pnQueue(t)});
+}
+async function pnSave(part){
+  const next={done:{...(PN.set.done||{})},skip:{...(PN.set.skip||{})}};part(next);PN.set=next;renderPins();
+  try{await saveSettings({pinterest:next})}catch(e){console.warn(e);toast('Could not save. Check your internet and try again.')}
+}
+async function pnCopy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+$('pnList').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-pncopy]');
+  if(c){if(await pnCopy(c.dataset.pncopy)){c.textContent='✓ Copied';c.classList.add('ok');setTimeout(()=>{c.textContent='📋 Copy';c.classList.remove('ok')},1500)}else toast('Press and hold the text to copy it');return}
+  const sv=e.target.closest('[data-pnsave]');
+  if(sv){const u=PN.urls[sv.dataset.pnsave];if(!u||!u.blob)return;const t=(data.templates||[]).find(x=>x.id===sv.dataset.pnsave);
+    const f=new File([u.blob],'printella-'+String(t&&t.name||'pin').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.jpg',{type:'image/jpeg'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}
+    const a=document.createElement('a');a.href=u.url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('If it did not save, press and hold the picture');return}
+  const dn=e.target.closest('[data-pndone]');
+  if(dn){const id=dn.dataset.pndone;await pnSave(n=>{n.done[id]=new Date().toISOString()});toast('Nice! Marked as posted. ✨');return}
+  const un=e.target.closest('[data-pnundo]');
+  if(un){const id=un.dataset.pnundo;await pnSave(n=>{delete n.done[id]});return}
+  const sk=e.target.closest('[data-pnskip]');
+  if(sk){const id=sk.dataset.pnskip,v=sk.dataset.v==='true';await pnSave(n=>{n.skip[id]=v});toast(v?'Moved to "Not for Pinterest".':'Moved to "To post".')}
+});
+document.querySelectorAll('[data-pnf]').forEach(b=>b.addEventListener('click',()=>{PN.filter=b.dataset.pnf;document.querySelectorAll('[data-pnf]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderPins()}));
+$('t-pins').addEventListener('click',()=>setTimeout(renderPins,0));
+/* Pins already ticked on the old Pin Helper page (this browser) move into the saved list once. */
+function pnImportHelper(){try{const old=JSON.parse(localStorage.getItem('printella-pins-done')||'{}');const ids=Object.keys(PN.copy).filter(id=>old[PN.copy[id].slug]&&!(PN.set.done||{})[id]);
+  if(ids.length&&getMode()==='live'){pnSave(n=>{for(const id of ids)n.done[id]=new Date().toISOString()});localStorage.removeItem('printella-pins-done')}}catch(e){}}
+
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
 /* Video tutorial: upload a video file instead of pasting a link (goes to Supabase Storage, folder videos/). */
@@ -2644,7 +2820,7 @@ function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
   try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
-  watch('templates',l=>{data.templates=l;emRefreshSaved();emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews');bAutoNow()});
+  watch('templates',l=>{data.templates=l;renderPins();emRefreshSaved();emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews');bAutoNow()});
   watch('finds',l=>{data.finds=l;renderList('finds');renderFcats()});
   watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('orders',l=>{data.orders=l;renderList('orders')});
@@ -2682,6 +2858,7 @@ function startDash(){
   if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT);
   circleCfg=s.circle||DEFAULT_CIRCLE;if(!cpDirty)fillCircle(circleCfg);
   const cur=$('ap-cat').value;$('ap-cat').innerHTML=['',...circleCfg.postCats].map(c=>`<option value="${esc(c)}">${c?esc(c):'(none)'}</option>`).join('');if(cur)$('ap-cat').value=cur;
+  {const pn=s.pinterest||{};PN.set={done:{...(pn.done||{})},skip:{...(pn.skip||{})}};pnImportHelper();renderPins()}
   renderMembers()});
 }
 await connect();
