@@ -325,7 +325,9 @@ const DEFAULT_CIRCLE = {
   payNote: "Your monthly support keeps Printella going: the website, the apps and subscriptions we use to make templates, and the time we spend creating new designs for you. Thank you for supporting a small creator!",
   codeNote: "Your code is just for you, sa'yo lang 'yan! No two codes are the same, and each code works on only 2 of your own devices (like your phone and laptop). So if you share it, it won't work for anyone else.",
   hello: 'Hi, Ka-Printella',
-  postCats: ['Question', 'Share my work', 'Tips', 'Request']
+  postCats: ['Question', 'Share my work', 'Tips', 'Request'],
+  /* true: posts by people whose membership ended show a small "Former member" tag next to their name. */
+  formerBadge: false
 };
 
 /* Ready profile pictures for members who don't want to show their face. */
@@ -396,10 +398,19 @@ const SAMPLE = {
   planner_users: [],
   planner_requests: [],
   /* Demo-mode only: sample community so the pages can be previewed. Try the code DEMO-CODE-2026. */
+  /* Profiles are permanent. Access comes from circle_memberships. Cora's membership ended and she asked to renew. */
   circle_members: [
-    { id: 'm-ana', name: 'Ana Santos', username: 'ana.crafts', code: 'DEMO-CODE-2026', expires_at: new Date(Date.now() + 26 * 864e5).toISOString(), disabled: false, note: 'Paid by GCash', avatar: '', max_devices: 2 },
-    { id: 'm-bea', name: 'Bea Cruz', username: 'bea', code: 'BEAA-2222-CCCC', expires_at: new Date(Date.now() + 3 * 864e5).toISOString(), disabled: false, note: '', avatar: 'preset:bunny', max_devices: 2 },
-    { id: 'm-cora', name: 'Cora Reyes', username: 'cora', code: 'CORA-3333-DDDD', expires_at: new Date(Date.now() - 2 * 864e5).toISOString(), disabled: false, note: '', avatar: '', max_devices: 2 }
+    { id: 'm-ana', name: 'Ana Santos', username: 'ana.crafts', code: 'DEMO-CODE-2026', note: 'Paid by GCash', avatar: '', max_devices: 2 },
+    { id: 'm-bea', name: 'Bea Cruz', username: 'bea', code: 'BEAA-2222-CCCC', note: '', avatar: 'preset:bunny', max_devices: 2 },
+    { id: 'm-cora', name: 'Cora Reyes', username: 'cora', code: 'CORA-3333-DDDD', note: '', avatar: '', max_devices: 2 }
+  ],
+  circle_memberships: [
+    { id: 'ms-ana', profile_id: 'm-ana', status: 'active', starts_at: new Date(Date.now() - 4 * 864e5).toISOString(), expires_at: new Date(Date.now() + 26 * 864e5).toISOString() },
+    { id: 'ms-bea', profile_id: 'm-bea', status: 'active', starts_at: new Date(Date.now() - 27 * 864e5).toISOString(), expires_at: new Date(Date.now() + 3 * 864e5).toISOString() },
+    { id: 'ms-cora', profile_id: 'm-cora', status: 'expired', starts_at: new Date(Date.now() - 32 * 864e5).toISOString(), expires_at: new Date(Date.now() - 2 * 864e5).toISOString() }
+  ],
+  circle_renewal_requests: [
+    { id: 'rq-cora', profile_id: 'm-cora', status: 'pending', via: 'pin', message: 'Paid ₱149 by GCash, ref 5551234', decided_at: null }
   ],
   circle_devices: [
     { id: 'dv-1', member_id: 'm-bea', device: 'demo-device-bea-phone' }
@@ -415,7 +426,8 @@ const SAMPLE = {
   circle_posts: [
     { id: 'p-1', member_id: 'm-bea', is_admin: false, category: 'Question', body: 'Hi po! Anong paper ang gamit niyo para sa stickers? Matte or glossy?', approved: true },
     { id: 'p-2', member_id: null, is_admin: true, category: 'Tips', body: 'Tip: Always do a test print on plain paper first so you can check the size before using sticker paper.', approved: true },
-    { id: 'p-3', member_id: 'm-ana', is_admin: false, category: 'Share my work', body: 'Ginawa ko yung budget planner, ang cute! Thank you Printella!', approved: false }
+    { id: 'p-3', member_id: 'm-ana', is_admin: false, category: 'Share my work', body: 'Ginawa ko yung budget planner, ang cute! Thank you Printella!', approved: false },
+    { id: 'p-4', member_id: 'm-cora', is_admin: false, category: 'Tips', body: 'Tip from Cora: let the ink dry 5 minutes before cutting your stickers.', approved: true }
   ],
   circle_comments: [
     { id: 'c-1', post_id: 'p-1', member_id: 'm-ana', is_admin: false, body: 'Matte for me! Mas madali sulatan.' },
@@ -427,7 +439,7 @@ const SAMPLE = {
     { id: 'r-3', target_type: 'item', target_id: 'i-2', reactor: 'm-bea', member_id: 'm-bea', emoji: 'cute' }
   ]
 };
-const CIRCLE_TABLES = ['circle_members', 'circle_devices', 'circle_items', 'circle_posts', 'circle_comments', 'circle_reactions'];
+const CIRCLE_TABLES = ['circle_members', 'circle_memberships', 'circle_renewal_requests', 'circle_devices', 'circle_items', 'circle_posts', 'circle_comments', 'circle_reactions'];
 const TABLES = [...CIRCLE_TABLES, 'templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users', 'planner_requests'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
@@ -443,7 +455,9 @@ const COLS = {
   planner_users: ['name', 'email', 'code', 'active', 'hidden'],
   planner_requests: ['username', 'hidden'],
   custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden'],
-  circle_members: ['name', 'username', 'code', 'expires_at', 'disabled', 'note', 'avatar', 'max_devices'],
+  circle_members: ['name', 'username', 'code', 'note', 'avatar', 'max_devices'],
+  circle_memberships: ['profile_id', 'status', 'starts_at', 'expires_at'],
+  circle_renewal_requests: ['profile_id', 'status', 'via', 'message', 'decided_at'],
   circle_devices: ['member_id', 'device'],
   circle_items: ['kind', 'title', 'body', 'category', 'image', 'canva_link', 'drive_link', 'video_link', 'pinned', 'hidden'],
   circle_posts: ['member_id', 'is_admin', 'category', 'body', 'approved', 'hidden'],
@@ -588,6 +602,7 @@ function mergeCircle(c) {
   out.perks = list(c.perks, DEFAULT_CIRCLE.perks);
   out.joinSteps = list(c.joinSteps, DEFAULT_CIRCLE.joinSteps);
   out.postCats = list(c.postCats, DEFAULT_CIRCLE.postCats);
+  out.formerBadge = c.formerBadge === true;
   return out;
 }
 /* Site settings: links, payment accounts, announcement and website words. One row: id = 'site'. */
@@ -1023,7 +1038,8 @@ async function saveFiles(templateId, set_link, item_links, set_link2 = '', item_
    Printella Community, member side. Members have no account:
    every call sends their personal code, and the database checks it.
    Errors come back as Error objects with .reason:
-   bad_code, disabled, expired (+ .until), device_limit (+ .until = how many),
+   bad_code, old_code, disabled, expired (+ .until), device_limit (+ .until = how many),
+   bad_login, locked, bad_pin, not_recognized, still_active,
    bad_device, bad_picture, too_many_waiting,
    slow_down, bad_text, not_found, not_ready, network.
    ============================================================ */
@@ -1037,11 +1053,16 @@ function mapCircleError(err) {
 }
 const memberCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.{4})(.{4})$/, '$1-$2-$3');
 /* Demo mode copies of the database functions (see supabase-setup.sql). */
+const demoOldCodes = {}, demoPins = { 'm-cora': '123456' };
+function demoExpireDue() { for (const x of mem.circle_memberships) if (x.status === 'active' && Date.parse(x.expires_at) <= Date.now()) x.status = 'expired'; }
+const demoActive = id => { demoExpireDue(); return mem.circle_memberships.find(x => x.profile_id === id && x.status === 'active' && Date.parse(x.expires_at) > Date.now()) || null; };
+const demoEnded = id => { const e = mem.circle_memberships.filter(x => x.profile_id === id).map(x => Date.parse(x.expires_at)); return e.length ? new Date(Math.min(Date.now(), Math.max(...e))).toISOString() : ''; };
+function demoMonths(from, n) { const d = new Date(Math.max(Date.now(), Date.parse(from) || 0)), day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() < day) d.setDate(0); d.setHours(23, 59, 59, 0); return d.toISOString(); }
+function demoNewCode() { let c; do { c = newMemberCode(); } while (mem.circle_members.some(m => m.code === c) || demoOldCodes[c]); return c; }
 function demoMember(code, device) {
   const m = mem.circle_members.find(x => x.code === memberCode(code));
-  if (!m) throw circleError('bad_code');
-  if (m.disabled) throw circleError('disabled');
-  if (Date.parse(m.expires_at) <= Date.now()) throw circleError('expired', m.expires_at);
+  if (!m) throw circleError(demoOldCodes[memberCode(code)] ? 'old_code' : 'bad_code');
+  if (!demoActive(m.id)) throw circleError('expired', demoEnded(m.id));
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(device || '')) throw circleError('bad_device');
   const mine = mem.circle_devices.filter(d => d.member_id === m.id);
   if (!mine.some(d => d.device === device)) {
@@ -1051,7 +1072,26 @@ function demoMember(code, device) {
   return m;
 }
 const iso = v => new Date(toMs(v)).toISOString();
-const uname = id => { const m = mem.circle_members.find(x => x.id === id); return m ? m.username : 'member'; };
+const uname = id => { const m = mem.circle_members.find(x => x.id === id); return m ? m.username : 'Former member'; };
+const isFormer = (x) => !x.is_admin && !(x.member_id && mem.circle_members.some(m => m.id === x.member_id) && demoActive(x.member_id));
+function demoStartMembership(id, months, newCode) {
+  const m = mem.circle_members.find(x => x.id === id); if (!m) throw circleError('not_found');
+  const ends = mem.circle_memberships.filter(x => x.profile_id === id).map(x => Date.parse(x.expires_at));
+  const prev = ends.length ? Math.max(...ends) : null;
+  mem.circle_memberships.forEach(x => { if (x.profile_id === id && x.status === 'active') x.status = 'expired'; });
+  if (newCode) { demoOldCodes[m.code] = true; m.code = demoNewCode(); mem.circle_devices = mem.circle_devices.filter(d => d.member_id !== id); emit('circle_devices'); }
+  const ms = { id: 'local' + idn++, profile_id: id, status: 'active', starts_at: new Date().toISOString(), expires_at: demoMonths(new Date().toISOString(), months || 1), hidden: false, createdAt: Date.now() };
+  mem.circle_memberships.push(ms); emit('circle_memberships'); emit('circle_members');
+  const n = prev == null ? 0 : mem.circle_items.filter(i => i.kind === 'template' && !i.hidden && toMs(i.createdAt) > prev).length;
+  return { code: m.code, expires_at: ms.expires_at, membership_id: ms.id, left_at: prev == null ? null : new Date(prev).toISOString(), new_templates: n };
+}
+function demoWho({ p_code, p_username, p_pin, p_device }) {
+  const c = memberCode(p_code);
+  if (c) { const m = mem.circle_members.find(x => x.code === c); return m ? { m, via: 'code' } : { error: demoOldCodes[c] ? 'old_code' : 'bad_code' }; }
+  const m = mem.circle_members.find(x => x.username.toLowerCase() === String(p_username || '').trim().toLowerCase());
+  if (p_pin) return m && demoPins[m.id] === p_pin ? { m, via: 'pin' } : { error: 'bad_login' };
+  return m && mem.circle_devices.some(d => d.member_id === m.id && d.device === p_device) ? { m, via: 'device' } : { error: 'not_recognized' };
+}
 const demoCircle = {
   circle_load({ p_code, p_device }) {
     const m = demoMember(p_code, p_device);
@@ -1064,12 +1104,16 @@ const demoCircle = {
       groups[k].n++; if (r.reactor === m.id) groups[k].mine = true;
     }
     return {
-      member: { name: m.name, username: m.username, expires_at: m.expires_at, avatar: m.avatar || '' },
+      member: { name: m.name, username: m.username, expires_at: demoActive(m.id).expires_at, avatar: m.avatar || '', has_pin: !!demoPins[m.id], welcome_back: (() => {
+        const cur = demoActive(m.id), prev = mem.circle_memberships.filter(x => x.profile_id === m.id && x.id !== cur.id && Date.parse(x.starts_at) < Date.parse(cur.starts_at)).map(x => Date.parse(x.expires_at));
+        if (!prev.length) return null; const left = Math.max(...prev);
+        return { membership_id: cur.id, left_at: new Date(left).toISOString(), new_templates: mem.circle_items.filter(i => i.kind === 'template' && !i.hidden && toMs(i.createdAt) > left).length };
+      })() },
       people: Object.fromEntries(mem.circle_members.filter(u => u.avatar && (visPosts.some(p => p.member_id === u.id) || mem.circle_comments.some(c => c.member_id === u.id && !c.hidden && okPost.has(c.post_id)))).map(u => [u.username, u.avatar])),
       items: mem.circle_items.filter(i => !i.hidden).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toMs(b.createdAt) - toMs(a.createdAt))
         .map(i => ({ id: i.id, created_at: iso(i.createdAt), kind: i.kind, title: i.title, body: i.body || '', category: i.category || '', image: i.image || '', canva_link: i.canva_link || '', drive_link: i.drive_link || '', video_link: i.video_link || '', pinned: !!i.pinned })),
-      posts: visPosts.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)).map(p => ({ id: p.id, created_at: iso(p.createdAt), author: p.is_admin ? 'Printella' : uname(p.member_id), is_admin: !!p.is_admin, category: p.category || '', body: p.body, approved: !!p.approved, mine: p.member_id === m.id })),
-      comments: mem.circle_comments.filter(c => !c.hidden && okPost.has(c.post_id)).sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt)).map(c => ({ id: c.id, created_at: iso(c.createdAt), post_id: c.post_id, author: c.is_admin ? 'Printella' : uname(c.member_id), is_admin: !!c.is_admin, body: c.body, mine: c.member_id === m.id })),
+      posts: visPosts.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)).map(p => ({ id: p.id, created_at: iso(p.createdAt), author: p.is_admin ? 'Printella' : uname(p.member_id), former: isFormer(p), is_admin: !!p.is_admin, category: p.category || '', body: p.body, approved: !!p.approved, mine: p.member_id === m.id })),
+      comments: mem.circle_comments.filter(c => !c.hidden && okPost.has(c.post_id)).sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt)).map(c => ({ id: c.id, created_at: iso(c.createdAt), post_id: c.post_id, author: c.is_admin ? 'Printella' : uname(c.member_id), former: isFormer(c), is_admin: !!c.is_admin, body: c.body, mine: c.member_id === m.id })),
       reactions: Object.values(groups)
     };
   },
@@ -1109,18 +1153,104 @@ const demoCircle = {
     mem[t] = mem[t].filter(x => !(x.id === p_id && x.member_id === m.id));
     if (t === 'circle_posts') mem.circle_comments = mem.circle_comments.filter(c => mem.circle_posts.some(p => p.id === c.post_id));
     emit(t); return mem[t].length < before;
-  }
+  },
+  circle_set_pin({ p_code, p_device, p_pin }) {
+    const m = demoMember(p_code, p_device);
+    if (!/^[0-9]{6}$/.test(p_pin || '')) throw circleError('bad_pin');
+    demoPins[m.id] = p_pin; return true;
+  },
+  circle_login({ p_username, p_pin, p_device }) {
+    const w = demoWho({ p_username, p_pin: p_pin || '-', p_device }); if (w.error) return { error: w.error };
+    try { demoMember(w.m.code, p_device); } catch (e) { return { error: e.reason, until: e.until }; }
+    return { code: w.m.code, username: w.m.username };
+  },
+  circle_renewal(a) {
+    const w = demoWho(a); if (w.error) return { error: w.error };
+    const m = w.m, active = !!demoActive(m.id), mine = () => mem.circle_renewal_requests.filter(r => r.profile_id === m.id).sort((x, y) => toMs(y.createdAt) - toMs(x.createdAt));
+    if (a.p_action === 'request') {
+      if (active) return { error: 'still_active' };
+      if (!mine().some(r => r.status === 'pending')) { mem.circle_renewal_requests.push({ id: 'local' + idn++, profile_id: m.id, status: 'pending', via: w.via, message: String(a.p_message || '').trim().slice(0, 300), decided_at: null, hidden: false, createdAt: Date.now() }); emit('circle_renewal_requests'); }
+    }
+    const last = mine()[0];
+    return { username: m.username, avatar: m.avatar || '', active, ended_at: active ? null : demoEnded(m.id), has_pin: !!demoPins[m.id],
+      request: last ? { status: last.status, created_at: iso(last.createdAt), decided_at: last.decided_at } : null };
+  },
+  /* admin */
+  circle_admin_add_member({ p_name, p_username, p_note, p_max_devices, p_expires_at }) {
+    const u = String(p_username).toLowerCase().trim();
+    if (mem.circle_members.some(m => m.username.toLowerCase() === u)) throw new Error('duplicate key value violates unique constraint "circle_members_username_key"');
+    const id = 'local' + idn++, code = demoNewCode(), on = Date.parse(p_expires_at) > Date.now();
+    mem.circle_members.push({ id, name: String(p_name).trim(), username: u, code, note: p_note || '', avatar: '', max_devices: p_max_devices || 2, hidden: false, createdAt: Date.now() });
+    mem.circle_memberships.push({ id: 'local' + idn++, profile_id: id, status: on ? 'active' : 'expired', starts_at: new Date(Math.min(Date.now(), Date.parse(p_expires_at) - 1000)).toISOString(), expires_at: p_expires_at, hidden: false, createdAt: Date.now() });
+    emit('circle_members'); emit('circle_memberships'); return { id, code };
+  },
+  circle_admin_renew({ p_member, p_months }) {
+    const cur = demoActive(p_member); let res;
+    if (cur) { cur.expires_at = demoMonths(cur.expires_at, p_months || 1); emit('circle_memberships'); res = { code: mem.circle_members.find(m => m.id === p_member).code, expires_at: cur.expires_at, membership_id: cur.id, new_code: false, new_templates: 0 }; }
+    else res = { ...demoStartMembership(p_member, p_months, true), new_code: true };
+    mem.circle_renewal_requests.forEach(r => { if (r.profile_id === p_member && r.status === 'pending') { r.status = 'approved'; r.decided_at = new Date().toISOString(); } });
+    emit('circle_renewal_requests'); return res;
+  },
+  circle_admin_approve_renewal({ p_request, p_months }) {
+    const r = mem.circle_renewal_requests.find(x => x.id === p_request && x.status === 'pending'); if (!r) throw circleError('not_found');
+    return demoCircle.circle_admin_renew({ p_member: r.profile_id, p_months });
+  },
+  circle_admin_reject_renewal({ p_request }) {
+    const r = mem.circle_renewal_requests.find(x => x.id === p_request && x.status === 'pending'); if (!r) return false;
+    r.status = 'rejected'; r.decided_at = new Date().toISOString(); emit('circle_renewal_requests'); return true;
+  },
+  circle_admin_set_access({ p_member, p_expires_at, p_on }) {
+    let ms = demoActive(p_member) || mem.circle_memberships.filter(x => x.profile_id === p_member).sort((a, b) => Date.parse(b.expires_at) - Date.parse(a.expires_at))[0];
+    const e = p_expires_at || (ms && ms.expires_at) || new Date().toISOString();
+    if (!ms) { ms = { id: 'local' + idn++, profile_id: p_member, starts_at: new Date().toISOString(), hidden: false, createdAt: Date.now() }; mem.circle_memberships.push(ms); }
+    ms.expires_at = e; ms.status = p_on && Date.parse(e) > Date.now() ? 'active' : 'expired';
+    emit('circle_memberships'); return { status: ms.status, expires_at: ms.expires_at };
+  },
+  circle_admin_delete_profile({ p_member }) {
+    mem.circle_renewal_requests = mem.circle_renewal_requests.filter(x => x.profile_id !== p_member);
+    mem.circle_memberships = mem.circle_memberships.filter(x => x.profile_id !== p_member);
+    mem.circle_devices = mem.circle_devices.filter(x => x.member_id !== p_member);
+    for (const t of ['circle_posts', 'circle_comments', 'circle_reactions']) mem[t].forEach(x => { if (x.member_id === p_member) x.member_id = null; });
+    delete demoPins[p_member];
+    mem.circle_members = mem.circle_members.filter(x => x.id !== p_member);
+    CIRCLE_TABLES.forEach(emit); return true;
+  },
+  circle_admin_reset_pin({ p_member }) { const had = !!demoPins[p_member]; delete demoPins[p_member]; return had; },
+  circle_admin_pins() { demoExpireDue(); return Object.keys(demoPins); }
 };
 async function circleCall(fn, args) {
   if (mode === 'live') {
     let res;
     try { res = await sb.rpc(fn, args); } catch (e) { throw circleError('network'); }
     if (res.error) throw mapCircleError(res.error);
+    if (res.data && res.data.error) throw circleError(res.data.error, res.data.until);
     return res.data;
   }
   await new Promise(r => setTimeout(r, 150));
+  const out = clone(demoCircle[fn](args) ?? null);
+  if (out && out.error) throw circleError(out.error, out.until);
+  return out;
+}
+/* Admin-only community functions. Errors are passed on as they are (the admin page explains them). */
+async function circleAdminCall(fn, args = {}) {
+  if (mode === 'live') {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error) throw error;
+    CIRCLE_TABLES.forEach(refresh);
+    return data;
+  }
   return clone(demoCircle[fn](args) ?? null);
 }
+const circleAdmin = {
+  addMember: (name, username, note, maxDevices, expiresAt) => circleAdminCall('circle_admin_add_member', { p_name: name, p_username: username, p_note: note || '', p_max_devices: maxDevices || 2, p_expires_at: expiresAt }),
+  renew: (memberId, months = 1) => circleAdminCall('circle_admin_renew', { p_member: memberId, p_months: months }),
+  approve: (requestId, months = 1) => circleAdminCall('circle_admin_approve_renewal', { p_request: requestId, p_months: months }),
+  reject: requestId => circleAdminCall('circle_admin_reject_renewal', { p_request: requestId }),
+  setAccess: (memberId, expiresAt, on) => circleAdminCall('circle_admin_set_access', { p_member: memberId, p_expires_at: expiresAt || null, p_on: !!on }),
+  deleteProfile: memberId => circleAdminCall('circle_admin_delete_profile', { p_member: memberId }),
+  resetPin: memberId => circleAdminCall('circle_admin_reset_pin', { p_member: memberId }),
+  pins: () => circleAdminCall('circle_admin_pins')
+};
 const who = code => ({ p_code: memberCode(code), p_device: deviceId() });
 const circle = {
   load: code => circleCall('circle_load', who(code)),
@@ -1128,7 +1258,13 @@ const circle = {
   comment: (code, postId, body) => circleCall('circle_comment', { ...who(code), p_post: postId, p_body: body }),
   react: (code, type, id, emoji) => circleCall('circle_react', { ...who(code), p_type: type, p_id: id, p_emoji: emoji }),
   setAvatar: (code, avatar) => circleCall('circle_set_avatar', { ...who(code), p_avatar: avatar }),
-  deleteMine: (code, type, id) => circleCall('circle_delete_mine', { ...who(code), p_type: type, p_id: id })
+  deleteMine: (code, type, id) => circleCall('circle_delete_mine', { ...who(code), p_type: type, p_id: id }),
+  setPin: (code, pin) => circleCall('circle_set_pin', { ...who(code), p_pin: String(pin || '') }),
+  /* Username + PIN -> { code } when the membership is active. */
+  login: (username, pin) => circleCall('circle_login', { p_username: String(username || '').trim(), p_pin: String(pin || ''), p_device: deviceId() }),
+  /* action: 'status' or 'request'. proof: { code } or { username, pin } or { username } (this device). */
+  renewal: (action, proof = {}, message = '') => circleCall('circle_renewal', { p_action: action, p_code: memberCode(proof.code || ''), p_username: String(proof.username || '').trim(),
+    p_pin: String(proof.pin || ''), p_device: deviceId(), p_message: String(message || '') })
 };
 
 /* A new personal member code like K7QD-2MXP-9HTA (no 0/O/1/I/L, so it's easy to type). */
@@ -1183,6 +1319,6 @@ window.Printella = {
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, cachedSettings, cachedList, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, toolPing, toolStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml,
-  DEFAULT_CIRCLE, REACTIONS, AVATARS, avatarSrc, circle, newMemberCode, memberCode, videoEmbed, richText
+  DEFAULT_CIRCLE, REACTIONS, AVATARS, avatarSrc, circle, circleAdmin, newMemberCode, memberCode, videoEmbed, richText
 };
 })();

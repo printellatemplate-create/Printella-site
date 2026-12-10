@@ -1412,6 +1412,26 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 .codebox .cmsg{grid-column:1/-1;margin:0;font-weight:700;min-height:1.4em}
 .codebox .small{grid-column:1/-1;margin:0;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:18px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:700}
 .codebox .small svg{width:22px;height:22px;flex:none;color:var(--deep);margin-top:1px}
+.codebox .field.plain{font:700 18px/1.2 Nunito,sans-serif;letter-spacing:normal;text-transform:none;text-align:left}
+.codebox .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.codebox p{grid-column:1/-1;margin:0}
+.codebox .row{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.codebox textarea.field{grid-column:1/-1;font:600 16px/1.4 Nunito,sans-serif;letter-spacing:normal;text-transform:none;text-align:left;min-height:70px;resize:vertical}
+.cm-alt{text-align:center;margin:14px 0 0}
+.cm-alt .linkish{font-weight:800;color:var(--ink);background:none;border:0;padding:6px;cursor:pointer;text-decoration:underline;font-size:16px}
+.cm-back{margin-top:0;margin-bottom:26px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.cm-back .ava{width:64px;height:64px;font-size:26px}
+.cm-back h3{grid-column:auto}
+.cm-note{padding:16px clamp(18px,3vw,26px);margin-bottom:22px;display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}
+.cm-note h3{font-size:20px;margin:0 0 2px}
+.cm-note p{margin:0;color:var(--muted);font-weight:700}
+.cm-note > div{flex:1 1 260px}
+.cm-note form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cm-note .field{width:150px;font:700 20px/1 Quicksand,monospace;letter-spacing:.2em;text-align:center}
+.cm-note .cmsg{flex-basis:100%;margin:0;font-weight:700;min-height:1.2em}
+.pill2.former{background:var(--bg);color:var(--muted)}
+.cm-note[hidden],.cm-back[hidden],#cmPinForm[hidden]{display:none}
+@media(max-width:780px){.codebox .two,.cm-back{grid-template-columns:minmax(0,1fr)}}
 .me{display:flex;align-items:center;gap:14px}
 .me .ava{width:68px;height:68px;font-size:28px}
 .chgpic{display:block;margin-top:4px;background:none;border:0;padding:4px 0;font:800 14px Nunito,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
@@ -1517,6 +1537,7 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 
   <!-- Not a member yet -->
   <div id="cmJoin">
+    <div class="codebox paper cm-back" id="cmBack" hidden></div>
     <div class="cm-hero paper">
       <span class="tape" aria-hidden="true"></span>
       <div>
@@ -1544,12 +1565,22 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
       <p class="cmsg" id="cmCodeMsg" aria-live="polite"></p>
       <p class="small"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><span id="cmCodeNote"></span></p>
     </form>
+    <p class="cm-alt"><button type="button" class="linkish" id="cmPinToggle" aria-expanded="false" aria-controls="cmPinForm">Lost your code? Log in with your username and PIN</button></p>
+    <form class="codebox paper" id="cmPinForm" novalidate hidden>
+      <span class="tape" aria-hidden="true"></span>
+      <h3>Log in with your username and PIN</h3>
+      <div class="two"><div><label for="cmUser">Username</label><input class="field plain" id="cmUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="ana.crafts"></div>
+        <div><label for="cmPin">6-digit PIN</label><input class="field plain" id="cmPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••••"></div></div>
+      <button class="btn" type="submit" id="cmPinBtn">Log in</button>
+      <p class="cmsg" id="cmPinMsg" aria-live="polite"></p>
+      <p class="small"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><span>Your PIN is the one you set inside the Community. No PIN yet, or forgot it? Message us and we'll help.</span></p>
+    </form>
   </div>
 
   <!-- Member area -->
   <div id="cmIn" hidden>
     <div class="cm-top paper">
-      <div class="me"><span id="cmMyPic"></span><div><h2 id="cmHello"></h2><p id="cmUntil"></p><button type="button" class="chgpic" id="cmPicBtn">Change my picture</button></div></div>
+      <div class="me"><span id="cmMyPic"></span><div><h2 id="cmHello"></h2><p id="cmUntil"></p><button type="button" class="chgpic" id="cmPicBtn">Change my picture</button><button type="button" class="chgpic" id="cmPinBtn2">Change my PIN</button></div></div>
       <button type="button" class="btn ghost" id="cmOut">Log out</button>
     </div>
     <div class="seg cm-tabs" role="group" aria-label="Community sections" id="cmTabs">
@@ -1558,6 +1589,11 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
       <button type="button" data-ct="updates" aria-pressed="false">Updates<span class="n" id="cmN-updates"></span></button>
       <button type="button" data-ct="videos" aria-pressed="false">Videos<span class="n" id="cmN-videos"></span></button>
       <button type="button" data-ct="community" aria-pressed="false">Community<span class="n" id="cmN-community"></span></button>
+    </div>
+    <div class="cm-note paper" id="cmWelcome" hidden></div>
+    <div class="cm-note paper" id="cmPinCard" hidden>
+      <div><h3 id="cmPinT">Set your 6-digit PIN</h3><p id="cmPinL">So you can always come back with your username <b id="cmPinU"></b> and PIN, even on a new phone or after clearing your browser.</p></div>
+      <form id="cmPinSet" novalidate><label class="sr" for="cmNewPin">New 6-digit PIN</label><input class="field" id="cmNewPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••••"><button class="btn" type="submit">Save PIN</button><button class="btn ghost" type="button" id="cmPinLater">Later</button><p class="cmsg" id="cmPinSetMsg" aria-live="polite"></p></form>
     </div>
     <div id="cmPanel" aria-live="polite"></div>
   </div>
@@ -4040,7 +4076,7 @@ const P=window.Printella;
 const {esc,safeUrl,safeImg,circle,REACTIONS,AVATARS,avatarSrc,richText,videoEmbed,memberCode}=P;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const KEY='printella-community-code',CURRENCY='₱';
+const KEY='printella-community-code',ME='printella-community-me',WB='printella-community-welcome',CURRENCY='₱';
 let C=P.DEFAULT_CIRCLE,msgLink=P.DEFAULT_SETTINGS.messageLink,code=store.get(KEY)||'',D=null,tab='home',tplCat='All',tplQ='',postCat='All',newCat='',loading=false;
 const RX=REACTIONS;
 const ic=(id,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 32 32" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -4059,7 +4095,13 @@ function errMsg(e){
   switch(e&&e.reason){
     case 'bad_code':return "We couldn't find that code. Please check it and try again.";
     case 'disabled':return 'This code is no longer active. Please message us if you think this is a mistake.';
-    case 'expired':return `Your membership ended${e.until?' on '+fmtDate(e.until):''}. Message us to renew, and your same code will work again.`;
+    case 'expired':return `Your membership ended${e.until?' on '+fmtDate(e.until):''}. Your profile and posts are saved. Tap "Ask to renew" to come back.`;
+    case 'old_code':return 'This code was replaced with a new one. Type your new code, or log in with your username and PIN.';
+    case 'bad_login':return "That username and PIN don't match. Please check them and try again.";
+    case 'locked':return 'Too many wrong PINs. Please wait 15 minutes, or message us.';
+    case 'bad_pin':return 'Please type exactly 6 numbers for your PIN.';
+    case 'not_recognized':return "We couldn't recognize this device. Please log in with your username and PIN, or message us.";
+    case 'still_active':return 'Your membership is still active! Log in with your code or your username and PIN.';
     case 'not_ready':return 'The Community is opening soon! Please check back later.';
     case 'too_many_waiting':return 'You have 5 posts waiting for approval. Please wait for Printella to check them first.';
     case 'slow_down':return "You've posted a lot today. Please try again later.";
@@ -4090,14 +4132,89 @@ $('cmCodeForm').addEventListener('submit',async e=>{
   if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){$('cmCodeMsg').textContent='Please type your 12-letter code, like ABCD-1234-EFGH.';$('cmCode').focus();return}
   $('cmCodeBtn').disabled=true;$('cmCodeMsg').textContent='Checking your code…';
   try{D=await circle.load(c);code=c;store.set(KEY,c);$('cmCodeMsg').textContent='';$('cmCode').value='';tab='home';showMember(true)}
-  catch(err){$('cmCodeMsg').textContent=errMsg(err)}
+  catch(err){$('cmCodeMsg').textContent=errMsg(err);if(err.reason==='expired'){await showBack({code:c});backEl().scrollIntoView({behavior:'smooth',block:'start'})}}
   $('cmCodeBtn').disabled=false;
 });
 function showJoin(msg){
   D=null;$('cmIn').hidden=true;$('cmJoin').hidden=false;
   if(msg){$('cmCodeMsg').textContent=msg;$('cmCode').value=code||''}
 }
-function logout(){store.del(KEY);code='';showJoin('');$('cmCodeMsg').textContent='You are logged out. See you again soon!';scrollTo(0,0)}
+function logout(){store.del(KEY);code='';showJoin('');$('cmCodeMsg').textContent='You are logged out. See you again soon!';scrollTo(0,0);backHint()}
+
+/* ---- Username + PIN login ---- */
+function showPinForm(open,user){
+  $('cmPinForm').hidden=!open;$('cmPinToggle').setAttribute('aria-expanded',String(open));
+  if(user)$('cmUser').value=user;
+  if(open){$('cmPinForm').scrollIntoView({behavior:'smooth',block:'center'});($('cmUser').value?$('cmPin'):$('cmUser')).focus({preventScroll:true})}
+}
+$('cmPinToggle').addEventListener('click',()=>showPinForm($('cmPinForm').hidden));
+$('cmPin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
+$('cmPinForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const u=$('cmUser').value.trim().toLowerCase(),pin=$('cmPin').value;
+  if(!u){$('cmPinMsg').textContent='Please type your username.';$('cmUser').focus();return}
+  if(!/^[0-9]{6}$/.test(pin)){$('cmPinMsg').textContent='Please type your 6-digit PIN.';$('cmPin').focus();return}
+  $('cmPinBtn').disabled=true;$('cmPinMsg').textContent='Checking…';
+  try{
+    const r=await circle.login(u,pin);
+    D=await circle.load(r.code);code=r.code;store.set(KEY,code);$('cmPinMsg').textContent='';$('cmPin').value='';tab='home';showMember(true);
+  }catch(err){
+    $('cmPinMsg').textContent=errMsg(err);
+    if(err.reason==='expired'){$('cmPin').value='';await showBack({username:u,pin})}
+  }
+  $('cmPinBtn').disabled=false;
+});
+
+/* ---- Coming back: "Is this you?" and Ask to renew ---- */
+let backProof=null;
+const backEl=()=>$('cmBack');
+function backHint(){
+  const me=store.get(ME);
+  if(code||!me||!/^[a-z0-9._]{3,30}$/.test(me)){backEl().hidden=true;return}
+  backProof=null;
+  backEl().innerHTML=`${avatar(me,false,false,'')}<div><h3>Welcome back! Is this you, @${esc(me)}?</h3><p style="margin:4px 0 0">This phone was used for the Printella Community before.</p></div>
+    <div class="row"><button type="button" class="btn" data-back="yes">Yes, that's me</button><button type="button" class="btn ghost" data-back="no">Not me</button></div>`;
+  backEl().hidden=false;
+}
+async function showBack(proof){
+  backProof=proof;
+  let st;
+  try{st=await circle.renewal('status',proof)}
+  catch(err){
+    if(err.reason==='not_recognized'||err.reason==='bad_login'){backEl().hidden=true;showPinForm(true,proof.username);$('cmPinMsg').textContent=errMsg(err);return}
+    backEl().hidden=false;backEl().innerHTML=`<p class="cmsg">${esc(errMsg(err))}</p>`;return;
+  }
+  drawBack(st);
+}
+function drawBack(st){
+  const el=backEl(),rq=st.request,msgLinkHtml=`<a class="btn ghost" href="${esc(joinHref())}" target="_blank" rel="noopener">Message us</a>`;
+  let body;
+  if(st.active){
+    body=`<p>Your membership is still active! Log in with your username and PIN, or type your code below.</p><div class="row"><button type="button" class="btn" data-back="pin">Log in with PIN</button></div>`;
+  }else if(rq&&rq.status==='pending'){
+    body=`<p>Your request to renew was sent on ${esc(fmtDate(rq.created_at))}. Printella will message you once it's approved.</p>
+      <p class="small"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><span>Once approved, log in with your username and PIN${st.has_pin?'':' (or the new code we send you)'}. Your profile and posts will be right where you left them.</span></p><div class="row">${msgLinkHtml}</div>`;
+  }else{
+    body=`<p>Your membership ended${st.ended_at?' on '+esc(fmtDate(st.ended_at)):''}. Your profile, posts and replies are all saved for you.${rq&&rq.status==='rejected'?' Your last request was not approved. Please message us if you have questions.':''}</p>
+      <label class="sr" for="cmBackMsg">Message for Printella (optional)</label><textarea class="field" id="cmBackMsg" maxlength="300" placeholder="Optional: how you paid, like &quot;Paid ₱149 by GCash, ref 1234&quot;"></textarea>
+      <div class="row"><button type="button" class="btn" data-back="ask">Ask to renew</button>${msgLinkHtml}</div><p class="cmsg" id="cmBackErr" aria-live="polite"></p>`;
+  }
+  el.innerHTML=`${avatar(st.username,false,false,st.avatar)}<div><h3>Welcome back, @${esc(st.username)}! 💗</h3></div>${body}`;
+  el.hidden=false;
+  store.set(ME,st.username);
+}
+backEl().addEventListener('click',async e=>{
+  const b=e.target.closest('[data-back]');if(!b)return;
+  const a=b.dataset.back;
+  if(a==='no'){store.del(ME);backEl().hidden=true;return}
+  if(a==='yes'){b.disabled=true;await showBack({username:store.get(ME)});return}
+  if(a==='pin'){showPinForm(true,(backProof&&backProof.username)||store.get(ME));return}
+  if(a==='ask'){
+    b.disabled=true;
+    try{drawBack(await circle.renewal('request',backProof||{},($('cmBackMsg')||{}).value||''));toast('Sent! Printella will message you once your renewal is approved.')}
+    catch(err){const m=$('cmBackErr');if(m)m.textContent=errMsg(err);b.disabled=false}
+  }
+});
 $('cmOut').addEventListener('click',logout);
 
 /* ---- Load member data ---- */
@@ -4106,8 +4223,9 @@ async function reload(quiet){
   loading=true;
   try{D=await circle.load(code);showMember(false)}
   catch(err){
-    if(['bad_code','disabled','device_limit'].includes(err.reason)){store.del(KEY);code='';showJoin(errMsg(err))}
-    else if(err.reason==='expired'||err.reason==='not_ready')showJoin(errMsg(err));
+    if(['bad_code','old_code','disabled','device_limit'].includes(err.reason)){store.del(KEY);code='';showJoin(errMsg(err));backHint()}
+    else if(err.reason==='expired'){const c=code;showJoin(errMsg(err));await showBack({code:c})}
+    else if(err.reason==='not_ready')showJoin(errMsg(err));
     else if(!quiet)toast(errMsg(err));
   }
   loading=false;
@@ -4119,15 +4237,49 @@ function renderTop(){
   const u=$('cmUntil');u.className=left<=5?'warn':'';
   u.textContent=left<=5?`Your membership ends ${left<1?'today':'in '+Math.ceil(left)+(Math.ceil(left)>1?' days':' day')} (${fmtDate(m.expires_at)}). Message us to renew!`:`Member until ${fmtDate(m.expires_at)}`;
 }
+let pinLater=false;
 function showMember(first){
-  $('cmJoin').hidden=true;$('cmIn').hidden=false;
-  renderTop();
+  $('cmJoin').hidden=true;$('cmIn').hidden=false;backEl().hidden=true;
+  store.set(ME,D.member.username);
+  renderTop();renderNotes();
   const n=k=>D.items.filter(i=>i.kind===k).length;
   $('cmN-templates').textContent=n('template');$('cmN-updates').textContent=n('update');$('cmN-videos').textContent=n('video');
   $('cmN-community').textContent=D.posts.filter(p=>p.approved).length;
   render();
   if(first){scrollTo(0,0);$('cmHello').tabIndex=-1;$('cmHello').focus({preventScroll:true})}
 }
+
+/* ---- Welcome back + PIN cards ---- */
+function renderNotes(){
+  const wb=D.member.welcome_back,w=$('cmWelcome');
+  if(wb&&store.get(WB)!==String(wb.membership_id)){
+    const n=Number(wb.new_templates)||0;
+    w.innerHTML=`<div><h3>Welcome back, @${esc(D.member.username)}! 💗</h3><p>${n?`${n} new template${n>1?'s':''} since you left.`:'Everything is right where you left it.'} Your profile and posts are all here.</p></div>
+      ${n?'<button type="button" class="btn" data-wb="see">See templates</button>':''}<button type="button" class="btn ghost" data-wb="ok">Okay!</button>`;
+    w.hidden=false;
+  }else w.hidden=true;
+  $('cmPinU').textContent='@'+D.member.username;
+  if(!D.member.has_pin&&!pinLater)openPin(false);else if(D.member.has_pin&&$('cmPinT').dataset.mode!=='change')$('cmPinCard').hidden=true;
+}
+function openPin(change){
+  $('cmPinT').textContent=change?'Change your 6-digit PIN':'Set your 6-digit PIN';$('cmPinT').dataset.mode=change?'change':'';
+  $('cmPinLater').textContent=change?'Cancel':'Later';$('cmPinSetMsg').textContent='';$('cmPinCard').hidden=false;
+}
+$('cmWelcome').addEventListener('click',e=>{
+  const b=e.target.closest('[data-wb]');if(!b||!D)return;
+  store.set(WB,String(D.member.welcome_back.membership_id));$('cmWelcome').hidden=true;
+  if(b.dataset.wb==='see'){const t=document.querySelector('[data-ct="templates"]');if(t)t.click()}
+});
+$('cmPinBtn2').addEventListener('click',()=>{openPin(true);$('cmNewPin').focus()});
+$('cmPinLater').addEventListener('click',()=>{pinLater=true;$('cmPinT').dataset.mode='';$('cmPinCard').hidden=true});
+$('cmNewPin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
+$('cmPinSet').addEventListener('submit',async e=>{
+  e.preventDefault();const pin=$('cmNewPin').value;
+  if(!/^[0-9]{6}$/.test(pin)){$('cmPinSetMsg').textContent='Please type exactly 6 numbers.';$('cmNewPin').focus();return}
+  $('cmPinSetMsg').textContent='Saving…';
+  try{await circle.setPin(code,pin);$('cmNewPin').value='';D.member.has_pin=true;$('cmPinT').dataset.mode='';$('cmPinCard').hidden=true;toast(`PIN saved! Remember it: username @${D.member.username} + your PIN.`)}
+  catch(err){$('cmPinSetMsg').textContent=errMsg(err)}
+});
 
 /* ---- Reactions ---- */
 function rxBar(type,id,sm){
@@ -4183,13 +4335,14 @@ function avatar(name,adm,sm,pic){
 }
 const picOf=u=>D&&u===D.member.username?D.member.avatar:((D&&D.people||{})[u]||'');
 const badge='<span class="badge"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z" fill="currentColor"/></svg>Printella</span>';
+const formerTag=x=>C.formerBadge&&x.former&&!x.is_admin&&x.author!=='Former member'?' <span class="pill2 former">Former member</span>':'';
 function postCard(p){
   const cm=D.comments.filter(c=>c.post_id===p.id);
-  return `<article class="post paper${p.approved?'':' waiting'}"><div class="phead">${avatar(p.author,p.is_admin,false,picOf(p.author))}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}<small>${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
+  return `<article class="post paper${p.approved?'':' waiting'}"><div class="phead">${avatar(p.author,p.is_admin,false,picOf(p.author))}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}${formerTag(p)}<small>${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
     ${p.mine?`<button type="button" class="del" data-delp="${esc(p.id)}">Delete</button>`:''}</div>
     <div class="txt">${richText(p.body)}</div>
     ${p.approved?rxBar('post',p.id):'<p class="hint2" style="margin:10px 0 0;color:var(--muted);font-size:14px">Only you can see this until Printella approves it.</p>'}
-    ${p.approved?`<ul class="cmts"${cm.length?'':' hidden'}>${cm.map(c=>`<li class="cmt">${avatar(c.author,c.is_admin,1,picOf(c.author))}<div><div class="bub"><div class="who">${esc(c.author)}${c.is_admin?badge:''}<small>${esc(ago(c.created_at))}</small>${c.mine?`<button type="button" class="del" data-delc="${esc(c.id)}">Delete</button>`:''}</div><div class="txt">${richText(c.body)}</div></div>${rxBar('comment',c.id,1)}</div></li>`).join('')}</ul>
+    ${p.approved?`<ul class="cmts"${cm.length?'':' hidden'}>${cm.map(c=>`<li class="cmt">${avatar(c.author,c.is_admin,1,picOf(c.author))}<div><div class="bub"><div class="who">${esc(c.author)}${c.is_admin?badge:''}${formerTag(c)}<small>${esc(ago(c.created_at))}</small>${c.mine?`<button type="button" class="del" data-delc="${esc(c.id)}">Delete</button>`:''}</div><div class="txt">${richText(c.body)}</div></div>${rxBar('comment',c.id,1)}</div></li>`).join('')}</ul>
     <form class="reply" data-reply="${esc(p.id)}"><label class="sr" for="rp-${esc(p.id)}">Write a reply</label><input class="field" id="rp-${esc(p.id)}" maxlength="1000" placeholder="Write a reply…" autocomplete="off"><button class="btn" type="submit">Reply</button></form>`:''}
   </article>`;
 }
@@ -4311,7 +4464,7 @@ applyJoin();
 await P.connect();
 P.watchSettings(s=>{C=s.circle||P.DEFAULT_CIRCLE;msgLink=s.messageLink;applyJoin();if(D&&tab==='community')render()});
 const onCommunity=()=>location.hash==='#community';
-if(code)await reload(true);
+if(code)await reload(true);else backHint();
 addEventListener('hashchange',()=>{if(onCommunity()&&code)reload(true)});
 /* Refresh every minute while the Community page is open, unless the member is typing. */
 setInterval(()=>{

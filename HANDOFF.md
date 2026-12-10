@@ -156,3 +156,13 @@ Went live Dec 10, 2026 (Supabase migration `printella_community` + gh-pages). In
 - Device lock: each code works on `max_devices` (default 2) of the member's own browsers (`circle_devices`, random id saved in the browser as `printella-device`). Admin: "Reset devices" (also done by "New code").
 - Members can delete only their own posts and replies (checked in the database). Admin can hide or delete anything.
 - Demo mode (no Supabase config) has sample members; try code `DEMO-CODE-2026`.
+
+## Community: permanent profiles, memberships and renewals (added 2026-12-10)
+Migration `supabase/migrations/20261210130000_community_membership_identity.sql` (also appended to `supabase-setup.sql`). Test: `supabase/tests/community_membership_test.sql` (55 checks, runs in a transaction and rolls back).
+- `circle_members` is the member's **permanent profile**. Access comes only from `circle_memberships` (status active/expired/pending, starts_at, expires_at): active and expires_at > now. The old columns `circle_members.expires_at` and `disabled` are no longer used (kept, not dropped).
+- Posts, replies and reactions are `ON DELETE SET NULL` from profiles (were CASCADE). Expiry deletes nothing. Admin "Delete profile" keeps their posts (shown as "Former member").
+- Auto-kick: pg_cron job `circle-expire-memberships` every 15 min sets status = expired. Every member call also checks the date.
+- Renewals: expired members tap "Ask to renew" (proof: last code, username + PIN, or a device they used before = "Is this you, @username?"). Admin > Community members > Renewal requests: Approve (new code on the SAME profile, old code invalid forever via `private.circle_old_codes`, devices reset, copied Messenger message with "X new templates since you left") or Reject.
+- PIN: members set a 6-digit PIN inside the Community (hashed in `private.circle_pins`; 5 wrong = locked 15 min). "Lost your code? Log in with your username and PIN" on the join page. Admin: Reset PIN.
+- Welcome back banner after renewal: "X new templates since you left" (once per membership).
+- Admin > Community page > "Show a Former member tag" switch (`settings.circle.formerBadge`, off by default).

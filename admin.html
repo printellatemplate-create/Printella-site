@@ -423,7 +423,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
     <button role="tab" id="t-visits" aria-controls="p-visits" aria-selected="false">Visitors</button>
-    <button role="tab" id="t-members" aria-controls="p-members" aria-selected="false">Community members<span class="count" id="c-members">0</span></button>
+    <button role="tab" id="t-members" aria-controls="p-members" aria-selected="false">Community members<span class="count" id="c-members">0</span><span class="count" id="c-renew" title="Renewal requests waiting" hidden style="background:#ffd34d;color:#4a3500">0</span></button>
     <button role="tab" id="t-posts" aria-controls="p-posts" aria-selected="false">Community posts<span class="count" id="c-posts">0</span></button>
     <button role="tab" id="t-circle_items" aria-controls="p-circle_items" aria-selected="false">Community content<span class="count" id="c-circle_items">0</span></button>
     <button role="tab" id="t-cpage" aria-controls="p-cpage" aria-selected="false">Community page</button>
@@ -911,7 +911,13 @@ textarea.field{min-height:90px;resize:vertical}
         <div class="lhead"><h2>Members</h2>
           <div class="mfilter"><label class="sr" for="m-filter">Show</label><select class="field" id="m-filter"><option value="all">Everyone</option><option value="active">Active</option><option value="soon">Ending in 5 days</option><option value="ended">Ended</option><option value="off">Turned off</option></select>
           <label class="sr" for="s-circle_members">Search members</label><input class="field" id="s-circle_members" type="search" placeholder="Search…"></div></div>
-        <p class="hint" style="margin:0 0 12px">When a member pays again, tap <b>Renew +1 month</b>. Their code stays the same. Each code works on a set number of the member's own devices. If they get a new phone, tap <b>Reset devices</b>. If someone shares their code, tap <b>New code</b> or <b>Turn off</b>.</p>
+        <div id="renewBox" hidden>
+          <div class="sechead"><h2>Renewal requests</h2></div>
+          <p class="hint" style="margin:0 0 12px">Former members asking to come back. Check their payment, then tap <b>Approve</b>: they get a new code for their <b>same profile</b> (same username, picture and posts) and their old code stops working. They can also log in with their username and PIN.</p>
+          <ul class="items" id="l-renew"></ul>
+          <div class="sechead"><h2>Members</h2></div>
+        </div>
+        <p class="hint" style="margin:0 0 12px">When an active member pays again, tap <b>Renew +1 month</b> (their code stays the same). If their membership already ended, Renew gives them a new code for the same profile. When a membership ends they lose access only: their profile, posts and replies stay. If they get a new phone, tap <b>Reset devices</b>. If someone shares their code, tap <b>New code</b> or <b>Turn off</b>.</p>
         <ul class="items" id="l-circle_members"></ul>
       </div>
     </div>
@@ -974,6 +980,9 @@ textarea.field{min-height:90px;resize:vertical}
         <div class="cgroup"><h3>Post categories</h3>
           <div><label class="lbl" for="cp-postCats">Categories members can pick</label><textarea class="field" id="cp-postCats" maxlength="300"></textarea><p class="hint">One per line, like Question, Share my work, Tips.</p></div>
         </div>
+        <div class="cgroup"><h3>Former members</h3>
+          <label class="chk"><input type="checkbox" class="tgl" role="switch" id="cp-formerBadge"> <span><b>Show a "Former member" tag</b><small>Posts and replies always stay with the author's name, even after their membership ends. Turn this on to also show a small "Former member" tag next to the name of anyone whose membership has ended.</small></span></label>
+        </div>
       </div>
       <div class="savebar"><button class="btn" type="submit">Save Community page</button><button class="btn ghost sm" type="button" id="cpReset">Use original words</button></div>
     </form>
@@ -1011,7 +1020,7 @@ textarea.field{min-height:90px;resize:vertical}
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
 const P=window.Printella;
-const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,DEFAULT_CIRCLE,REACTIONS,avatarSrc,newMemberCode,videoEmbed,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,uploadPaid,addReturning,onUser,login,logout,esc,safeUrl,safeImg}=P;
+const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,DEFAULT_CIRCLE,REACTIONS,avatarSrc,circleAdmin,newMemberCode,videoEmbed,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,uploadPaid,addReturning,onUser,login,logout,esc,safeUrl,safeImg}=P;
 
 const $=id=>document.getElementById(id);
 
@@ -1073,10 +1082,9 @@ const FIELDS={
   circle_members:[
     {k:'name',label:'Name',type:'text',req:true,max:80,ph:'Ana Santos',hint:'Only you see their real name.'},
     {k:'username',label:'Username',type:'text',req:true,max:30,ph:'ana.crafts',hint:'Other members see this. Small letters, numbers, dots and _ only (3 to 30).'},
-    {k:'expires_at',label:'Membership ends',type:'date',hint:'The code stops working after this day.'},
+    {k:'expires_at',label:'Membership ends',type:'date',hint:'Access stops after this day. Their profile and posts stay.'},
     {k:'max_devices',label:'Devices allowed',type:'number',hint:'How many of their own devices (phone, laptop…) the code works on. 2 is a good number. A shared code won\'t work on extra devices.'},
-    {k:'note',label:'Note (only you see this)',type:'textarea',max:300,ph:'Paid ₱149 by GCash, Dec 10. Ref 1234.'},
-    {k:'disabled',label:'Turn off this code',type:'check'}
+    {k:'note',label:'Note (only you see this)',type:'textarea',max:300,ph:'Paid ₱149 by GCash, Dec 10. Ref 1234.'}
   ],
   circle_items:[
     {k:'kind',label:'What are you adding?',type:'select',opts:[['template','Template'],['update','Update / news'],['video','Video']]},
@@ -1096,7 +1104,7 @@ const KIND_FIELDS={template:['category','canva_link','drive_link','image'],updat
 const KIND_OPTIONAL=['category','canva_link','drive_link','video_link','image','pinned'];
 const TITLES={circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit'],orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews','circle_members','circle_items'];
-const data={circle_members:[],circle_devices:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[],templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[],planner_requests:[]};
+const data={circle_members:[],circle_memberships:[],circle_renewal_requests:[],circle_devices:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[],templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[],planner_requests:[]};
 const editing={circle_members:null,circle_items:null,templates:null,finds:null,faqs:null,photos:null,orders:null,reviews:null};
 const images={circle_items:'',templates:'',finds:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
@@ -1223,6 +1231,7 @@ async function saveItem(col){
   try{
     if('image' in out)out.image=await toStored(out.image,col);
     if(col==='templates'){await TX.store(out);const id=editing[col]||await addReturning(col,out);if(editing[col])await update(col,id,out);await TX.saveLinks(id,out,tplFiles);toast(editing[col]?'Saved!':'Added to your website!')}
+    else if(col==='circle_members')await saveMember(out);
     else if(editing[col]){await update(col,editing[col],out);toast('Saved!')}
     else{await add(col,out);toast(col==='circle_members'?`Member added! Their code is ${out.code}. Tap "Copy message" to send it.`:col==='circle_items'?'Added! Members can see it now.':'Added to your website!')}
     resetForm(col);
@@ -1347,7 +1356,6 @@ const PREP={
     if(!/^[a-z0-9._]{3,30}$/.test(out.username))return 'Username: use 3 to 30 small letters, numbers, dots or _ (no spaces).';
     if(data.circle_members.some(m=>String(m.username).toLowerCase()===out.username&&m.id!==editing.circle_members))return 'That username is already used. Please pick another one.';
     out.max_devices=Math.min(10,Math.max(1,out.max_devices||2));
-    if(isNew)out.code=newMemberCode();
   },
   circle_items(out){
     const keep=KIND_FIELDS[out.kind]||[];
@@ -1365,7 +1373,32 @@ function showKind(){
   $('circle_items-body').placeholder=k==='update'?'Hello, Ka-Printella! This month…':k==='video'?'What this video teaches':'Editable in Canva. A4 and Letter sizes.';
   $('circle_items-title').placeholder=k==='update'?'New templates are here!':k==='video'?'How to print stickers without borders':'Cute Monthly Budget Planner';
 }
+/* Each profile's current membership (the active one, or else the latest). Profiles are permanent;
+   memberships come and go. */
+let pinSet=new Set();
+function curMs(id){
+  const ms=data.circle_memberships.filter(x=>x.profile_id===id);
+  return ms.find(x=>x.status==='active'&&Date.parse(x.expires_at)>Date.now())||ms.sort((a,b)=>Date.parse(b.expires_at)-Date.parse(a.expires_at))[0]||null;
+}
+function enrichMembers(){
+  for(const m of data.circle_members){const c=curMs(m.id);m.expires_at=c?c.expires_at:'';m.disabled=!!(c&&c.status!=='active'&&Date.parse(c.expires_at)>Date.now());m.ms=c}
+}
+async function loadPins(){try{pinSet=new Set(await circleAdmin.pins()||[]);renderMembers()}catch(e){console.warn(e)}}
+async function saveMember(out){
+  const fields={name:out.name,username:out.username,note:out.note,max_devices:out.max_devices};
+  if(!editing.circle_members){
+    const r=await circleAdmin.addMember(out.name,out.username,out.note,out.max_devices,out.expires_at);
+    toast(`Member added! Their code is ${r.code}. Tap "Copy message" to send it.`);return;
+  }
+  const m=data.circle_members.find(x=>x.id===editing.circle_members);
+  await update('circle_members',m.id,fields);
+  if(!m.expires_at||Math.abs(Date.parse(m.expires_at)-Date.parse(out.expires_at))>1000){
+    const r=await circleAdmin.setAccess(m.id,out.expires_at,!m.disabled);
+    toast(r.status==='active'?`Saved! Active until ${fmtD(r.expires_at)}.`:'Saved! That end date has passed, so they have no access now (their profile and posts stay).');
+  }else toast('Saved!');
+}
 function mStatus(m){
+  if(!m.expires_at)return ['ended','No membership yet','end'];
   if(m.disabled)return ['off','Turned off','end'];
   const left=(Date.parse(m.expires_at)-Date.now())/864e5,d=Math.ceil(left);
   if(left<=0)return ['ended','Ended '+fmtD(m.expires_at),'end'];
@@ -1385,6 +1418,7 @@ How to get in:
 
 Your code is just for you and works on up to ${m.max_devices||2} of your own devices (like your phone and laptop), so please don't share it. Enjoy, Ka-Printella!`;
 function renderMembers(){
+  enrichMembers();renderRenewals();
   const term=$('s-circle_members').value.trim().toLowerCase(),f=$('m-filter').value;
   const st=m=>mStatus(m)[0],isOn=m=>['active','soon'].includes(st(m));
   $('c-members').textContent=data.circle_members.filter(isOn).length;
@@ -1395,8 +1429,8 @@ function renderMembers(){
     const pic=avatarSrc(m.avatar),dev=data.circle_devices.filter(d=>d.member_id===m.id).length;
     return `<li class="item mitem${m.disabled?' off':''}"><div class="thumb" style="border-radius:50%">${pic?`<img src="${esc(pic)}" alt="">`:`<span class="ini">${esc(String(m.name||'?').charAt(0))}</span>`}</div>
       <div><h3>${esc(m.name)} <span style="font-weight:600;color:var(--muted)">@${esc(m.username)}</span></h3>
-      <p><span class="pill ${cls}">${esc(label)}</span><span class="code">${esc(m.code)}</span> · Devices: ${dev} of ${m.max_devices||2}${m.note?` · ${esc(m.note)}`:''}</p></div>
-      <div class="acts"><button class="btn sm" type="button" data-m="copy" data-id="${esc(m.id)}">Copy message</button><button class="btn ghost sm" type="button" data-m="renew" data-id="${esc(m.id)}">Renew +1 month</button><button class="btn ghost sm" type="button" data-m="edit" data-id="${esc(m.id)}">Edit</button><button class="btn ghost sm" type="button" data-m="newcode" data-id="${esc(m.id)}">New code</button>${dev?`<button class="btn ghost sm" type="button" data-m="devices" data-id="${esc(m.id)}">Reset devices</button>`:''}${m.avatar?`<button class="btn ghost sm" type="button" data-m="nopic" data-id="${esc(m.id)}">Remove picture</button>`:''}<button class="btn ghost sm" type="button" data-m="power" data-id="${esc(m.id)}">${m.disabled?'Turn on':'Turn off'}</button><button class="btn del sm" type="button" data-m="del" data-id="${esc(m.id)}">Delete</button></div></li>`}).join('')
+      <p><span class="pill ${cls}">${esc(label)}</span><span class="code">${esc(m.code)}</span> · Devices: ${dev} of ${m.max_devices||2} · ${pinSet.has(m.id)?'PIN set':'No PIN yet'}${m.note?` · ${esc(m.note)}`:''}</p></div>
+      <div class="acts"><button class="btn sm" type="button" data-m="copy" data-id="${esc(m.id)}">Copy message</button><button class="btn ghost sm" type="button" data-m="renew" data-id="${esc(m.id)}">Renew +1 month</button><button class="btn ghost sm" type="button" data-m="edit" data-id="${esc(m.id)}">Edit</button><button class="btn ghost sm" type="button" data-m="newcode" data-id="${esc(m.id)}">New code</button>${dev?`<button class="btn ghost sm" type="button" data-m="devices" data-id="${esc(m.id)}">Reset devices</button>`:''}${m.avatar?`<button class="btn ghost sm" type="button" data-m="nopic" data-id="${esc(m.id)}">Remove picture</button>`:''}${pinSet.has(m.id)?`<button class="btn ghost sm" type="button" data-m="nopin" data-id="${esc(m.id)}">Reset PIN</button>`:''}${m.expires_at&&(m.disabled||Date.parse(m.expires_at)>Date.now())?`<button class="btn ghost sm" type="button" data-m="power" data-id="${esc(m.id)}">${m.disabled?'Turn on':'Turn off'}</button>`:''}<button class="btn del sm" type="button" data-m="del" data-id="${esc(m.id)}">Delete profile</button></div></li>`}).join('')
     :`<li class="empty">${data.circle_members.length?'Nobody matches.':'No members yet. Add your first member with the form.'}</li>`;
 }
 $('m-filter').addEventListener('change',renderMembers);
@@ -1406,17 +1440,61 @@ $('l-circle_members').addEventListener('click',async e=>{
   const act=b.dataset.m;
   try{
     if(act==='copy'){toast(await copyText(welcomeMsg(m))?`Copied! Paste it in Messenger to ${m.name}.`:"Couldn't copy. Their code is "+m.code)}
-    else if(act==='renew'){const base=new Date(Math.max(Date.now(),Date.parse(m.expires_at)));const next=endOfDay(toDateIn(addMonths(base,1)));await update('circle_members',m.id,{expires_at:next});toast(`Renewed! ${m.name} is a member until ${fmtD(next)}.`)}
+    else if(act==='renew'){const r=await circleAdmin.renew(m.id,1);renewDone(m,r)}
+    else if(act==='nopin'){await circleAdmin.resetPin(m.id);await loadPins();toast(`PIN reset. ${m.name} can set a new PIN the next time they get in with their code.`)}
     else if(act==='edit')editItem('circle_members',m.id);
     else if(act==='devices'){await resetDevices(m.id);toast(`Devices reset. ${m.name} can now log in on their new device.`)}
     else if(act==='nopic'){await update('circle_members',m.id,{avatar:''});toast('Picture removed. Their letter shows instead.')}
-    else if(act==='power'){await update('circle_members',m.id,{disabled:!m.disabled});toast(m.disabled?'Code turned on again.':'Code turned off. They can no longer get in.')}
+    else if(act==='power'){const r=await circleAdmin.setAccess(m.id,null,m.disabled);toast(r.status==='active'?'Turned on again. They can get in.':'Turned off. They can no longer get in (their profile and posts stay).')}
     else if(act==='newcode'){
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again: old code stops';setTimeout(()=>{b.classList.remove('armed');b.textContent='New code'},3500);return}
       const code=newMemberCode();await update('circle_members',m.id,{code});await resetDevices(m.id);toast(`New code ${code}. The old code no longer works. Tap "Copy message" to send it.`);
     }
-    else if(act==='del')armDelete(b,async()=>{try{await remove('circle_members',m.id);if(editing.circle_members===m.id)resetForm('circle_members');toast('Member deleted. Their posts and replies are removed too.')}catch(err){console.warn(err);toast(errText(err))}});
+    else if(act==='del')armDelete(b,async()=>{try{await circleAdmin.deleteProfile(m.id);if(editing.circle_members===m.id)resetForm('circle_members');toast('Profile deleted. Their posts and replies stay, shown as "Former member".')}catch(err){console.warn(err);toast(errText(err))}});
   }catch(err){console.warn(err);toast(errText(err))}
+});
+/* ---- Renewal requests ---- */
+const VIA={code:'their old code',pin:'username + PIN',device:'a phone they used before'};
+const renewMsg=(m,r)=>`Hi ${m.name}! Welcome back to the ${circleCfg.title} 💗
+
+Your renewal is approved.
+Your NEW member code: ${r.code}
+Your username: ${m.username}
+Active until: ${fmtD(r.expires_at)}
+${Number(r.new_templates)>0?`\n✨ ${r.new_templates} new template${r.new_templates>1?'s':''} since you left!\n`:''}
+How to get in:
+1. Open ${siteLink()}
+2. Type your new code and tap Enter${pinSet.has(m.id)?', or log in with your username and PIN':''}.
+
+Your old code no longer works. Your profile, picture and posts are all still there. Enjoy, Ka-Printella!`;
+async function renewDone(m,r){
+  const msg=r.new_code?renewMsg(m,r):null;
+  if(msg){const ok=await copyText(msg);toast(`Renewed until ${fmtD(r.expires_at)}. New code ${r.code}${Number(r.new_templates)?` · ${r.new_templates} new template${r.new_templates>1?'s':''} since they left`:''}. ${ok?'The message is copied: paste it in Messenger.':''}`)}
+  else toast(`Renewed! ${m.name} is a member until ${fmtD(r.expires_at)}. Same code.`);
+}
+function renderRenewals(){
+  const um=Object.fromEntries(data.circle_members.map(m=>[m.id,m]));
+  const pend=data.circle_renewal_requests.filter(r=>r.status==='pending'&&um[r.profile_id]).sort((a,b)=>cMs(a.createdAt)-cMs(b.createdAt));
+  $('c-renew').textContent=pend.length;$('c-renew').hidden=!pend.length;
+  $('renewBox').hidden=!pend.length;
+  $('l-renew').innerHTML=pend.map(r=>{const m=um[r.profile_id],pic=avatarSrc(m.avatar),ended=m.expires_at?fmtD(m.expires_at):'';
+    const posts=data.circle_posts.filter(p=>p.member_id===m.id).length;
+    return `<li class="item mitem"><div class="thumb" style="border-radius:50%">${pic?`<img src="${esc(pic)}" alt="">`:`<span class="ini">${esc(String(m.name||'?').charAt(0))}</span>`}</div>
+      <div><h3>${esc(m.name)} <span style="font-weight:600;color:var(--muted)">@${esc(m.username)}</span></h3>
+      <p><span class="pill soon">Asked ${esc(cWhen(r.createdAt))}</span>${ended?`Ended ${esc(ended)} · `:''}${posts} post${posts===1?'':'s'} kept · Sent with ${esc(VIA[r.via]||r.via)}${r.message?`<br>“${esc(r.message)}”`:''}</p></div>
+      <div class="acts"><button class="btn sm" type="button" data-rq="approve" data-id="${esc(r.id)}">Approve +1 month</button><button class="btn ghost sm" type="button" data-rq="reject" data-id="${esc(r.id)}">Reject</button></div></li>`}).join('');
+}
+$('l-renew').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rq]');if(!b)return;
+  const r=data.circle_renewal_requests.find(x=>x.id===b.dataset.id);if(!r)return;
+  const m=data.circle_members.find(x=>x.id===r.profile_id);
+  b.disabled=true;
+  try{
+    if(b.dataset.rq==='approve'){const res=await circleAdmin.approve(r.id,1);renewDone(m,{...res,new_code:res.new_code!==false})}
+    else{
+      if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to reject';b.disabled=false;setTimeout(()=>{b.classList.remove('armed');b.textContent='Reject'},3500);return}
+      await circleAdmin.reject(r.id);toast(`Request rejected. ${m?m.name:'They'} can still message you or ask again later.`)}
+  }catch(err){console.warn(err);toast(errText(err));b.disabled=false}
 });
 async function resetDevices(id){for(const d of data.circle_devices.filter(x=>x.member_id===id))await remove('circle_devices',d.id)}
 const KIND_LABEL={template:'Template',update:'Update',video:'Video'};
@@ -1441,7 +1519,7 @@ function rxAdmin(type,id){
 }
 function renderPosts(){
   const um=Object.fromEntries(data.circle_members.map(m=>[m.id,m]));
-  const who=x=>x.is_admin?'<span class="adm-b">Printella</span>':(um[x.member_id]?`@${esc(um[x.member_id].username)} <small style="font-weight:600">(${esc(um[x.member_id].name)})</small>`:'a member');
+  const who=x=>x.is_admin?'<span class="adm-b">Printella</span>':(um[x.member_id]?`@${esc(um[x.member_id].username)} <small style="font-weight:600">(${esc(um[x.member_id].name)})</small>`:'<i>Former member</i>');
   /* keep what you were typing in a reply box */
   const typed={};let focusId='';
   document.querySelectorAll('[data-rp] input').forEach(i=>{if(i.value)typed[i.form.dataset.rp]=i.value;if(i===document.activeElement)focusId=i.form.dataset.rp});
@@ -1498,7 +1576,7 @@ let cpDirty=false;
 function fillCircle(c){
   CP_TEXT.forEach(k=>{$('cp-'+k).value=c[k]??'';$('cp-'+k).placeholder=DEFAULT_CIRCLE[k]||''});
   CP_LIST.forEach(k=>{$('cp-'+k).value=(c[k]||[]).join('\n');$('cp-'+k).placeholder=DEFAULT_CIRCLE[k].join('\n')});
-  $('cp-price').value=c.price;$('cp-helloEx').textContent=c.hello;
+  $('cp-price').value=c.price;$('cp-helloEx').textContent=c.hello;$('cp-formerBadge').checked=!!c.formerBadge;
 }
 $('cpForm').addEventListener('input',()=>{cpDirty=true;$('cp-helloEx').textContent=$('cp-hello').value||DEFAULT_CIRCLE.hello});
 $('cpForm').addEventListener('submit',async e=>{
@@ -1508,6 +1586,7 @@ $('cpForm').addEventListener('submit',async e=>{
   CP_TEXT.forEach(k=>circle[k]=$('cp-'+k).value.trim());
   CP_LIST.forEach(k=>circle[k]=$('cp-'+k).value.split('\n').map(s=>s.trim()).filter(Boolean));
   circle.price=Math.max(1,Math.round(Number($('cp-price').value)||DEFAULT_CIRCLE.price));
+  circle.formerBadge=$('cp-formerBadge').checked;
   try{await saveSettings({circle});cpDirty=false;toast(getMode()==='live'?'Saved! Your Community page is updated.':'Saved for this preview only (demo mode).')}
   catch(err){console.warn(err);toast(errText(err))}
 });
@@ -2557,7 +2636,9 @@ function startDash(){
   watch('planner_requests',l=>{data.planner_requests=l;renderPlanReqs()});
   emLoadCount();
   watch('notes',l=>{data.notes=l;renderNotes()});
-  watch('circle_members',l=>{data.circle_members=l;renderMembers();renderPosts()});
+  watch('circle_members',l=>{data.circle_members=l;renderMembers();renderPosts();loadPins()});
+  watch('circle_memberships',l=>{data.circle_memberships=l;renderMembers()});
+  watch('circle_renewal_requests',l=>{data.circle_renewal_requests=l;renderMembers()});
   watch('circle_devices',l=>{data.circle_devices=l;renderMembers()});
   watch('circle_items',l=>{data.circle_items=l;renderCItems()});
   watch('circle_posts',l=>{data.circle_posts=l;renderPosts()});
