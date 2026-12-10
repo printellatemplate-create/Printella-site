@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#000}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:'DejaVu Sans',sans-serif;
+    background:linear-gradient(#FBE3EA 0,#FBE3EA 300px,#F7D3DE 300px)}
+  #mat{position:absolute;left:50px;right:50px;top:330px;bottom:250px;border-radius:26px;background:#BFE6E0;
+    background-image:linear-gradient(rgba(30,110,100,.18) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(30,110,100,.18) 1.5px,transparent 1.5px),
+    linear-gradient(rgba(30,110,100,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(30,110,100,.08) 1px,transparent 1px);
+    background-size:100px 100px,100px 100px,25px 25px,25px 25px;box-shadow:inset 0 0 0 6px #A6D8D1}
+  .abs{position:absolute}
+  #cap{position:absolute;left:0;right:0;top:40px;text-align:center}
+  #pill{display:inline-block;background:#D7263D;color:#fff;font-weight:700;font-size:34px;letter-spacing:4px;padding:12px 34px;border-radius:40px}
+  #ttl{font-family:'Liberation Serif',serif;font-style:italic;font-weight:700;font-size:84px;color:#17553A;margin-top:14px;line-height:1}
+  #sub{font-size:32px;color:#173B2B;margin-top:16px;font-weight:700}
+  #tip{position:absolute;left:70px;right:70px;bottom:40px;height:170px;border-radius:30px;background:#fff;box-shadow:0 8px 0 #F2B6C4;
+    display:flex;align-items:center;justify-content:center;text-align:center;font-size:34px;line-height:1.35;color:#173B2B;padding:0 30px;box-sizing:border-box}
+  #tip b{color:#D7263D}
+  #scene3d{position:absolute;left:0;top:0;width:1080px;height:1920px;perspective:2600px;perspective-origin:540px 1000px}
+  #wal{position:absolute;width:700px;height:775px;left:190px;top:612px;transform-style:preserve-3d}
+  .pan{position:absolute;left:0;width:700px;transform-style:preserve-3d}
+  .face{position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;overflow:hidden}
+  .face img{display:block;width:100%;height:100%}
+  .flipX{transform:rotateX(180deg)}
+  .flipY{transform:rotateY(180deg)}
+  .dot{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+  .snapcap{width:42px;height:42px;background:radial-gradient(circle at 35% 35%,#fff 0,#FF8FA8 25%,#E0466A 70%,#B8284C 100%);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .socket{width:40px;height:40px;background:radial-gradient(circle,#B8284C 0,#B8284C 20%,#F06A8C 22%,#E0466A 70%);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .eyelet{width:24px;height:24px;background:radial-gradient(circle,#173B2B 0,#173B2B 34%,#E9C46A 36%,#C9A13A 80%);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .lbl{position:absolute;background:#173B2B;color:#fff;font-weight:700;font-size:28px;padding:10px 22px;border-radius:24px;white-space:nowrap}
+  .card{position:absolute;width:440px;height:240px;background:#fff;border-radius:28px;box-shadow:0 8px 0 #9ED2CA;text-align:center;box-sizing:border-box;padding-top:16px}
+  .card svg{height:140px}
+  .card div{font-weight:700;font-size:27px;color:#173B2B;line-height:1.15}
+  .card small{display:block;font-size:22px;color:#D7263D;margin-top:2px}
+  #flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+</style></head>
+<body>
+<div id="stage">
+  <div id="mat"></div>
+  <div id="cap"><div id="pill">STEP 1</div><div id="ttl">Title</div><div id="sub">sub</div></div>
+
+  <!-- materials -->
+  <div id="mats" class="abs" style="left:0;top:0;width:1080px;height:1920px"></div>
+
+  <!-- printer + paper -->
+  <div id="paperWrap" class="abs" style="left:130px;top:520px;width:820px;height:1160px;perspective:2400px">
+    <div id="paper" class="abs" style="inset:0;transform-style:preserve-3d">
+      <div class="face" style="background:#fff;box-shadow:0 10px 25px rgba(0,0,0,.18)"><img id="pA"></div>
+      <div class="face flipY" style="background:#fff"><img id="pB"></div>
+    </div>
+  </div>
+  <div id="printer" class="abs" style="left:90px;top:380px;width:900px;height:210px">
+    <div class="abs" style="inset:0;border-radius:36px;background:#fff;box-shadow:0 10px 0 #E6B7C4"></div>
+    <div class="abs" style="left:110px;right:110px;bottom:34px;height:22px;border-radius:12px;background:#2c2c2c"></div>
+    <div class="abs" style="left:60px;top:44px;width:34px;height:34px;border-radius:50%;background:#3FA36B"></div>
+    <div class="abs" style="left:116px;top:46px;font-weight:700;font-size:30px;color:#999">PRINT</div>
+  </div>
+
+  <!-- trimmed flat piece + film -->
+  <div id="film" class="abs" style="border-radius:6px;background:rgba(180,220,255,.28);box-shadow:inset 0 0 0 3px rgba(120,170,220,.55)"></div>
+  <div id="flat" class="abs"><img id="flatImg" style="width:100%;height:100%;display:block"></div>
+  <div id="shine" class="abs" style="overflow:hidden;pointer-events:none"><div id="shineBar" class="abs" style="top:-50%;width:160px;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:rotate(20deg)"></div></div>
+  <svg id="cutsvg" class="abs" style="left:0;top:0;overflow:visible" width="1080" height="1920"></svg>
+
+  <!-- laminator -->
+  <div id="lam" class="abs" style="left:60px;top:860px;width:960px;height:230px">
+    <div class="abs" style="inset:0;border-radius:44px;background:linear-gradient(#F9C9D4,#F2A9BC);box-shadow:0 12px 0 #D98AA0"></div>
+    <div class="abs" style="left:380px;top:70px;width:200px;height:90px;border-radius:45px;background:#FFF3E6"></div>
+    <div class="abs" style="left:463px;top:98px;width:34px;height:34px;border-radius:50%;background:#C9A13A"></div>
+    <div class="abs" style="left:610px;top:104px;width:20px;height:20px;border-radius:50%;background:#3FD17A;box-shadow:0 0 12px #3FD17A"></div>
+    <div class="abs" style="left:70px;top:88px;font-weight:700;font-size:34px;color:#fff;letter-spacing:3px">LAMINATOR</div>
+  </div>
+
+  <!-- 3D holder -->
+  <div id="scene3d"><div id="wal">
+    <div id="pBack" class="pan" style="top:125px;height:325px">
+      <div class="face"><img id="iBackIn"></div>
+      <div class="face flipY"><img id="iBackOut"><div id="eyeB" class="dot eyelet" style="left:20px;top:305px"></div></div>
+    </div>
+    <div id="bill" class="abs" style="left:35px;width:630px;height:260px;transform-style:preserve-3d"></div>
+    <div id="pFront" class="pan" style="top:450px;height:325px;transform-origin:50% 0">
+      <div class="face"><img id="iFrontIn"></div>
+      <div class="face flipX"><img id="iFrontOut"><div id="sockF" class="dot socket" style="left:350px;top:62.5px"></div><div id="eyeF" class="dot eyelet" style="left:680px;top:305px"></div></div>
+    </div>
+    <div id="pFlap" class="pan" style="top:0;height:125px;transform-origin:50% 100%">
+      <div class="face"><img id="iFlapIn"><div id="studI" class="dot socket" style="left:350px;top:62.5px;filter:hue-rotate(0deg) brightness(.95)"></div></div>
+      <div class="face flipX"><img id="iFlapOut"><div id="capO" class="dot snapcap" style="left:350px;top:62.5px"></div></div>
+    </div>
+  </div></div>
+
+  <!-- tools overlay -->
+  <svg id="tools" class="abs" style="left:0;top:0;overflow:visible" width="1080" height="1920"></svg>
+  <div id="labels" class="abs" style="left:0;top:0"></div>
+  <div id="tip">tip</div>
+  <div id="flash"></div>
+</div>
+
+<script src="art.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+const G = MH.G;
+// images
+$('pA').src = uri(MH.sheet('A', {}).svg.replace(/width="[^"]*in" height="[^"]*in"/, 'width="100%" height="100%"'));
+$('pB').src = uri(MH.sheet('B', {}).svg.replace(/width="[^"]*in" height="[^"]*in"/, 'width="100%" height="100%"'));
+$('flatImg').src = uri(MH.sheet('B', { noMarks: true }).svg.replace(/viewBox="[^"]*"/, `viewBox="0 0 ${G.W} ${G.H}"`).replace(/width="[^"]*in" height="[^"]*in"/, 'width="100%" height="100%" preserveAspectRatio="none"'));
+for (const [id, n] of [['iBackIn','backIn'],['iBackOut','backOut'],['iFrontIn','frontIn'],['iFrontOut','frontOut'],['iFlapIn','flapIn'],['iFlapOut','flapOut']]) $(id).src = uri(MH.panel(n));
+// paper images: A4 page aspect. sheet svg is 8.25 x 9 in incl. margin; centre it on an A4 (8.27x11.69) page
+for (const id of ['pA','pB']) Object.assign($(id).style, { width: '820px', height: (820 * 900 / 825) + 'px', position: 'absolute', top: ((1160 - 820 * 900 / 825) / 2) + 'px' });
+
+// generic bill (not a real currency)
+$('bill').innerHTML = `<svg viewBox="0 0 630 260" width="630" height="260"><rect width="630" height="260" rx="10" fill="#E9D7F5"/><rect x="12" y="12" width="606" height="236" rx="8" fill="none" stroke="#9B6FC0" stroke-width="4"/>
+<circle cx="470" cy="130" r="80" fill="#D6BDEB"/><text x="470" y="152" text-anchor="middle" font-family="DejaVu Sans" font-weight="700" font-size="64" fill="#7A4DA3">♥</text>
+<text x="40" y="80" font-family="DejaVu Sans" font-weight="700" font-size="54" fill="#7A4DA3">1000</text><text x="40" y="215" font-family="DejaVu Sans" font-weight="700" font-size="30" letter-spacing="6" fill="#9B6FC0">GIFT MONEY</text></svg>`;
+
+// materials cards
+const ICON = {
+  paper: `<svg viewBox="0 0 120 120"><rect x="28" y="14" width="64" height="92" rx="4" fill="#fff" stroke="#173B2B" stroke-width="4"/><rect x="38" y="28" width="44" height="30" fill="#3FA36B"/><rect x="38" y="64" width="44" height="6" fill="#D7263D"/><rect x="38" y="76" width="30" height="6" fill="#ccc"/></svg>`,
+  pouch: `<svg viewBox="0 0 120 120"><rect x="22" y="12" width="76" height="98" rx="6" fill="#D6ECFF" stroke="#6FA8DC" stroke-width="4"/><rect x="32" y="24" width="56" height="74" fill="#fff" opacity=".8"/><line x1="22" y1="16" x2="98" y2="16" stroke="#6FA8DC" stroke-width="8"/></svg>`,
+  lam: `<svg viewBox="0 0 120 120"><rect x="8" y="42" width="104" height="44" rx="18" fill="#F2A9BC"/><rect x="22" y="36" width="76" height="8" fill="#333"/><circle cx="60" cy="64" r="8" fill="#C9A13A"/><circle cx="84" cy="64" r="4" fill="#3FD17A"/></svg>`,
+  cut: `<svg viewBox="0 0 120 120"><rect x="14" y="20" width="20" height="86" rx="3" fill="#D7263D"/><g stroke="#fff" stroke-width="3">${[30,42,54,66,78,90].map(y=>`<line x1="14" y1="${y}" x2="24" y2="${y}"/>`).join('')}</g><rect x="58" y="30" width="16" height="66" rx="7" transform="rotate(25 66 63)" fill="#6FA8DC"/><polygon points="88,92 98,112 82,98" fill="#999"/></svg>`,
+  score: `<svg viewBox="0 0 120 120"><rect x="52" y="10" width="16" height="84" rx="8" fill="#fff" stroke="#173B2B" stroke-width="4" transform="rotate(30 60 60)"/><circle cx="84" cy="100" r="6" fill="#173B2B"/><line x1="10" y1="108" x2="110" y2="108" stroke="#D7263D" stroke-width="4" stroke-dasharray="8 6"/></svg>`,
+  snap: `<svg viewBox="0 0 120 120"><path d="M18 30 L70 52 L66 62 L14 42Z" fill="#F06A8C"/><path d="M18 90 L70 68 L66 58 L14 78Z" fill="#F06A8C"/><circle cx="74" cy="60" r="8" fill="#ccc"/><circle cx="96" cy="34" r="12" fill="#E0466A"/><circle cx="100" cy="76" r="12" fill="#3FA36B"/><circle cx="100" cy="76" r="4" fill="#173B2B"/></svg>`,
+  eye: `<svg viewBox="0 0 120 120"><path d="M20 70 Q 40 30 70 40 L 90 30 L 96 40 L 76 52 Q 76 82 40 94Z" fill="#C0C0C0" stroke="#666" stroke-width="3"/><circle cx="92" cy="86" r="12" fill="#E9C46A" stroke="#C9A13A" stroke-width="4"/><circle cx="92" cy="86" r="4" fill="#173B2B"/></svg>`,
+  round: `<svg viewBox="0 0 120 120"><rect x="16" y="28" width="88" height="64" rx="18" fill="#3FA36B"/><path d="M16 50 Q16 28 38 28" fill="none" stroke="#F2B134" stroke-width="6"/><text x="60" y="70" text-anchor="middle" font-family="DejaVu Sans" font-weight="700" font-size="20" fill="#fff">¼ in</text></svg>`,
+};
+const MATS = [['paper','Photo / matte paper','120–160 gsm'],['pouch','Laminating pouch','A4 · 125 micron'],['lam','Laminator','hot setting'],['cut','Ruler + cutter','cutting mat'],
+  ['score','Scoring tool','bone folder / stylus'],['snap','Plastic snaps T5','+ snap pliers'],['eye','⅛ in punch + eyelet','optional'],['round','Corner rounder','optional']];
+$('mats').innerHTML = MATS.map((m, i) => `<div class="card" id="mc${i}" style="left:${(i % 2) ? 565 : 75}px;top:${400 + Math.floor(i / 2) * 285}px">${ICON[m[0]]}<div>${m[1]}<small>${m[2]}</small></div></div>`).join('');
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const E = (t, a, b) => ease(lin(t, a, b));
+const mix = (a, b, k) => a + (b - a) * k;
+const show = (el, o) => { el.style.opacity = o; el.style.display = o <= 0.001 ? 'none' : 'block'; };
+
+// scenes [start, step pill, title, subtitle, tip]
+const SC = [
+  [0, 'PRINTELLA DIY', 'Snap Money Holder', 'Finished size 7 × 3.25 in', 'Laminated · reusable · fits bills <b>flat</b> (up to 16.5 cm wide)'],
+  [3.5, 'YOU NEED', 'Materials', 'Everything for 1 holder', 'Snap size: <b>T5 (12 mm)</b> · Eyelet: <b>⅛ in (3 mm)</b>'],
+  [9, 'STEP 1', 'Print', 'A4 / Letter · double-sided', 'Scale <b>100% / Actual size</b> · Duplex: <b>flip on LONG edge</b>'],
+  [14, 'STEP 2', 'Cut on the trim line', 'Cut off the white margin + bleed', 'Piece size: <b>7 × 7.75 in</b> (177.8 × 196.9 mm)'],
+  [18.5, 'STEP 3', 'Laminate', '125 micron (5 mil) pouch', 'Leave <b>3 mm space</b> around the piece inside the pouch'],
+  [24, 'STEP 4', 'Trim the film', 'Keep a 2 mm clear border', 'The clear border <b>seals the edges</b> so they never peel'],
+  [27, 'STEP 5', 'Score 2 fold lines', 'Inside (Side B) facing up', 'Score at <b>1.25 in</b> and <b>4.50 in</b> from the top edge'],
+  [31.5, 'STEP 6', 'Fold', 'Front up · flap down', 'Crease firmly with a bone folder — <b>score first</b> so it won\'t crack'],
+  [37, 'STEP 7', 'Add the snap', 'Centre of the flap ↔ front', 'Pierce with an awl · press a <b>T5 snap</b> with the pliers'],
+  [42, 'STEP 8', 'Eyelet (optional)', 'Bottom corner · through 2 layers', '⅛ in hole punch + eyelet setter · add a ribbon or charm'],
+  [45, 'STEP 9', 'Insert the money', 'Slide the bill in flat', 'Pocket fits bills up to <b>16.5 × 7.5 cm</b>'],
+  [50.5, 'DONE!', 'Ready to gift', 'Snap it closed', 'Sizes + template: <b>Printella printing guide (PDF)</b>'],
+];
+const DUR = 56;
+
+function render(t) {
+  let si = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i][0]) si = i;
+  const s = SC[si], sEnd = si + 1 < SC.length ? SC[si + 1][0] : DUR, lt = t - s[0];
+  $('pill').textContent = s[1]; $('ttl').textContent = s[2]; $('sub').textContent = s[3]; $('tip').innerHTML = '<span>' + s[4] + '</span>';
+  const capIn = back(lin(lt, 0, .45));
+  $('cap').style.transform = `translateY(${(1 - capIn) * -40}px)`; $('cap').style.opacity = clamp(lin(lt, 0, .35)) * (1 - lin(t, sEnd - .25, sEnd));
+  $('tip').style.transform = `translateY(${(1 - back(lin(lt, .15, .6))) * 60}px)`; $('tip').style.opacity = lin(lt, .15, .5) * (1 - lin(t, sEnd - .25, sEnd));
+  $('flash').style.opacity = 0;
+
+  // defaults
+  show($('mats'), 0); show($('paperWrap'), 0); show($('printer'), 0); show($('flat'), 0); show($('film'), 0); show($('shine'), 0); show($('lam'), 0); show($('scene3d'), 0);
+  $('cutsvg').innerHTML = ''; $('tools').innerHTML = ''; $('labels').innerHTML = '';
+
+  // holder state defaults
+  let W = { s: 1.0, x: 0, y: 0, rx: 0, ry: 0, rz: 0, front: 0, flap: 0, snap: false, eye: false, bill: -1, gloss: false };
+
+  // geometry of flat piece on screen (paper scale)
+  const PS = 820 / 827;                       // px per unit on A4 paper
+  const flatW = G.W * PS, flatH = G.H * PS;
+  const flatX = 540 - flatW / 2, flatY = 520 + 1160 / 2 - flatH / 2;
+  const setFlat = (x, y, w, h) => Object.assign($('flat').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  const setFilm = (x, y, w, h) => Object.assign($('film').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  const setShine = (x, y, w, h, k) => { Object.assign($('shine').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); $('shineBar').style.left = (-200 + k * (w + 400)) + 'px'; };
+
+  if (si === 0 || si === 11) {
+    show($('scene3d'), 1);
+    const k = si === 0 ? E(t, 0, 1.2) : E(t, 50.5, 51.6);
+    W = { ...W, s: mix(.6, 1.25, k), y: -40, rx: 18 + 6 * Math.sin(t * 1.4), ry: -16 * Math.sin(t * 0.9), rz: -4, front: 180, flap: 180, snap: true, eye: true, gloss: true, bill: si === 11 ? 1 : -1 };
+    if (si === 11) { // tag
+      const k2 = back(lin(t, 51.4, 52));
+      $('labels').innerHTML = `<div class="lbl" style="left:${330}px;top:${1430}px;transform:scale(${k2});background:#D7263D;font-size:34px">7 × 3.25 in · 177.8 × 82.6 mm</div>`;
+    }
+  }
+  if (si === 1) {
+    show($('mats'), 1);
+    MATS.forEach((m, i) => { const k = back(lin(t, 3.8 + i * .55, 4.3 + i * .55)); const el = $('mc' + i); el.style.transform = `scale(${k})`; el.style.opacity = lin(t, 3.8 + i * .55, 4.1 + i * .55); });
+  }
+  if (si === 2) {
+    show($('paperWrap'), 1); show($('printer'), 1 - lin(t, 12.3, 12.8));
+    const k = E(t, 9.4, 11.2);
+    $('paperWrap').style.clipPath = `inset(${(1 - k) * 100}% 0 0 0)`;
+    $('paperWrap').style.transform = `translateY(${(k - 1) * 300 + 80}px) scale(.88)`;
+    const f = E(t, 12.4, 13.6);
+    $('paper').style.transform = `rotateY(${f * 180}deg)`;
+    $('labels').innerHTML = `<div class="lbl" style="left:${270}px;top:${1600}px;opacity:${lin(t, 11.2, 11.6) * (1 - lin(t, 12.2, 12.4))}">SIDE A = outside</div>
+      <div class="lbl" style="left:${280}px;top:${1600}px;opacity:${lin(t, 13.6, 13.8)}">SIDE B = inside</div>`;
+  }
+  if (si === 3) {
+    show($('paperWrap'), 1 - lin(t, 16.6, 17.2)); $('paperWrap').style.clipPath = 'none';
+    $('paperWrap').style.transform = `translateY(0px) scale(${mix(.88, 1, E(t, 14, 14.6))})`; $('paper').style.transform = 'rotateY(180deg)';
+    show($('flat'), lin(t, 16.4, 16.9)); setFlat(flatX, flatY, flatW, flatH);
+    // knife path around trim rect
+    const k = E(t, 14.6, 16.4), per = 2 * (flatW + flatH), d = k * per;
+    $('cutsvg').innerHTML = `<rect x="${flatX}" y="${flatY}" width="${flatW}" height="${flatH}" fill="none" stroke="#D7263D" stroke-width="6" stroke-dasharray="${d} ${per}"/>`;
+    let px, py, dd = d;
+    if (dd < flatW) { px = flatX + dd; py = flatY; } else if ((dd -= flatW) < flatH) { px = flatX + flatW; py = flatY + dd; } else if ((dd -= flatH) < flatW) { px = flatX + flatW - dd; py = flatY + flatH; } else { dd -= flatW; px = flatX; py = flatY + flatH - dd; }
+    if (k < 1) $('tools').innerHTML = `<g transform="translate(${px} ${py}) rotate(-35)"><polygon points="0,0 14,-26 -14,-26" fill="#bbb"/><rect x="-14" y="-150" width="28" height="126" rx="12" fill="#6FA8DC"/></g>`;
+  }
+  if (si === 4) {
+    show($('lam'), 1); setFlat(flatX, flatY, flatW, flatH);
+    // pouch slides in, then piece+pouch move up through laminator
+    const pin = E(t, 18.7, 19.6), mv = E(t, 20, 23.2);
+    const dy = mix(420, -560, mv) * (t >= 20 ? 1 : 0) + (t < 20 ? 420 * 1 : 0) * 0;
+    const scl = .62; const fw = flatW * scl, fh = flatH * scl, fx = 540 - fw / 2;
+    const baseY = 1200 - fh / 2 + 120;
+    const y = baseY + mix(0, -800, mv);
+    show($('flat'), 1); setFlat(fx, y, fw, fh);
+    const pad = 40 * scl;
+    show($('film'), pin); setFilm(fx - pad, y - pad - (1 - pin) * 200, fw + 2 * pad, fh + 2 * pad);
+    // clip: part above the laminator top shows as laminated (shine); laminator in front hides middle
+    $('lam').style.zIndex = 5; $('lam').style.top = '760px';
+    const lamTop = 760;
+    show($('shine'), mv > 0 ? 1 : 0); setShine(fx - pad, y - pad, fw + 2 * pad, Math.max(0, Math.min(fh + 2 * pad, lamTop - (y - pad))), lin(t, 22, 23.5));
+    $('flat').style.zIndex = 1; $('film').style.zIndex = 2; $('shine').style.zIndex = 3;
+  } else { $('lam').style.zIndex = ''; $('flat').style.zIndex = ''; $('film').style.zIndex = ''; $('shine').style.zIndex = ''; }
+  if (si === 5) {
+    const k = E(t, 24, 24.6);
+    show($('flat'), 1); setFlat(flatX, flatY, flatW, flatH);
+    const bigPad = mix(40 * .62 / .62 * 1.0, 8 * PS, E(t, 25.2, 26.3));
+    show($('film'), 1); setFilm(flatX - bigPad, flatY - bigPad, flatW + 2 * bigPad, flatH + 2 * bigPad);
+    show($('shine'), 1); setShine(flatX - bigPad, flatY - bigPad, flatW + 2 * bigPad, flatH + 2 * bigPad, lin(t, 24, 25));
+    $('flat').style.opacity = k;
+    const p = 8 * PS;
+    $('cutsvg').innerHTML = `<rect x="${flatX - p}" y="${flatY - p}" width="${flatW + 2 * p}" height="${flatH + 2 * p}" fill="none" stroke="#D7263D" stroke-width="4" stroke-dasharray="14 10" opacity="${1 - lin(t, 26.3, 26.8)}"/>`;
+    $('labels').innerHTML = `<div class="lbl" style="left:${flatX + flatW - 250}px;top:${flatY - 75}px;opacity:${lin(t, 24.6, 25)}">2 mm clear edge</div>`;
+  }
+  if (si >= 6 && si <= 10) {
+    show($('scene3d'), 1);
+    W.gloss = true;
+    if (si === 6) {
+      W.s = PS; W.y = 0;
+      const lines = [[27.4, 29.2, G.FLAP], [29.4, 31.2, G.FLAP + G.BACK]];
+      let svg = '';
+      const ox = 540 - G.W * PS / 2, oy = 1000 - G.H * PS / 2;
+      for (const [a, b, fy] of lines) {
+        if (t < a - .3) continue;
+        const k = E(t, a, b), Y = oy + fy * PS;
+        svg += `<line x1="${ox}" y1="${Y}" x2="${ox + k * G.W * PS}" y2="${Y}" stroke="#173B2B" stroke-width="4" stroke-dasharray="${k < 1 ? '0' : '12 8'}" opacity=".8"/>`;
+        if (t < b + .2) svg += `<rect x="${ox - 30}" y="${Y + 6}" width="${G.W * PS + 60}" height="60" rx="8" fill="#D7263D" opacity=".92"/>` +
+          Array.from({ length: 15 }, (_, i) => `<line x1="${ox - 20 + i * 50}" y1="${Y + 6}" x2="${ox - 20 + i * 50}" y2="${Y + 30}" stroke="#fff" stroke-width="3"/>`).join('') +
+          (k < 1 ? `<g transform="translate(${ox + k * G.W * PS} ${Y}) rotate(-30)"><circle r="7" fill="#173B2B"/><rect x="-14" y="-170" width="28" height="160" rx="14" fill="#fff" stroke="#173B2B" stroke-width="4"/></g>` : '');
+      }
+      $('tools').innerHTML = svg;
+      $('labels').innerHTML = `<div class="lbl" style="left:70px;top:${oy + G.FLAP * PS - 75}px;opacity:${lin(t, 27.2, 27.5)}">1.25 in</div><div class="lbl" style="left:70px;top:${oy + (G.FLAP + G.BACK) * PS - 75}px;opacity:${lin(t, 29.2, 29.5)}">4.50 in</div>`;
+    }
+    if (si === 7) {
+      const z = E(t, 31.5, 32.3);
+      W.s = mix(PS, 1.2, z); W.y = mix(0, 150, z); W.rx = mix(0, 22, z);
+      W.front = 180 * E(t, 32.4, 34.4); W.flap = 180 * E(t, 34.8, 36.6);
+    }
+    if (si === 8) {
+      W.s = 1.2; W.y = 150; W.rx = 22; W.front = 180;
+      W.flap = 180 * (1 - E(t, 37.1, 37.8)) + 180 * E(t, 41, 41.8) * (t > 41 ? 1 : 0);
+      if (t > 41) W.flap = 180 * E(t, 41, 41.8);
+      W.snap = t > 39.6;
+      // awl / pliers marker pulses at snap spots
+      const pulse = lin(t, 38, 39.6);
+      if (t > 37.9 && t < 40.6) {
+        const r = 30 + 20 * Math.sin(pulse * Math.PI * 4);
+        $('tools').innerHTML = `<circle cx="540" cy="${screenY(G.SNAP.y + G.FLAP + 0)}" r="${r}" fill="none" stroke="#D7263D" stroke-width="6"/><circle cx="540" cy="${screenY(G.FLAP - G.SNAP.y)}" r="${r}" fill="none" stroke="#D7263D" stroke-width="6"/>`;
+        if (t > 39.2 && t < 40.4) $('flash').style.opacity = .35 * (1 - lin(t, 39.6, 40.4));
+      }
+      $('labels').innerHTML = `<div class="lbl" style="left:640px;top:${screenY(G.FLAP - G.SNAP.y) - 30}px;opacity:${lin(t, 38, 38.3) * (1 - lin(t, 40.8, 41))}">cap + stud</div><div class="lbl" style="left:640px;top:${screenY(G.FLAP + G.SNAP.y) - 30}px;opacity:${lin(t, 38.3, 38.6) * (1 - lin(t, 40.8, 41))}">cap + socket</div>`;
+    }
+    if (si === 9) {
+      W.s = 1.2; W.y = 150; W.rx = 22; W.front = 180; W.flap = 180; W.snap = true; W.eye = t > 43.6;
+      const ex = 540 + (G.EYE.x - 350) * 1.2, ey = screenY(G.FLAP + G.EYE.y);
+      const k = E(t, 42.3, 43.2), close = lin(t, 43.2, 43.6) * (1 - lin(t, 43.7, 44));
+      if (t < 44.4) $('tools').innerHTML = `<g transform="translate(${ex + (1 - k) * 300} ${ey + (1 - k) * 200}) rotate(75)">
+        <path d="M0 -${20 - close * 12} L 260 -${70 - close * 30} L 270 -${40 - close * 20} L 10 -${6 - close * 4}Z" fill="#C0C0C0" stroke="#666" stroke-width="4"/>
+        <path d="M0 ${20 - close * 12} L 260 ${70 - close * 30} L 270 ${40 - close * 20} L 10 ${6 - close * 4}Z" fill="#AAAAAA" stroke="#666" stroke-width="4"/>
+        <circle r="16" fill="#888"/></g>`;
+      if (t > 43.5 && t < 44) $('flash').style.opacity = .3 * (1 - lin(t, 43.5, 44));
+    }
+    if (si === 10) {
+      W.s = 1.2; W.y = 150; W.rx = 22; W.front = 180; W.snap = true; W.eye = true;
+      W.flap = 180 * (1 - E(t, 45.2, 45.9)) + 180 * E(t, 48.6, 49.6);
+      W.bill = E(t, 46.1, 48.2);
+      if (t > 49.5 && t < 50.3) { $('flash').style.opacity = .35 * (1 - lin(t, 49.5, 50.3)); $('labels').innerHTML = `<div class="lbl" style="left:420px;top:${screenY(-40) - 60}px;background:#D7263D;font-size:44px;transform:scale(${back(lin(t, 49.5, 49.9))})">click!</div>`; }
+    }
+  }
+  if (si === 11 && t > 54.6) $('flash').style.opacity = 0;
+
+  // apply holder state
+  function screenY(uy) { return 1000 + W.y + (uy - G.H / 2) * W.s; }
+  $('wal').style.transform = `translateY(${W.y}px) rotateX(${W.rx}deg) rotateY(${W.ry}deg) rotateZ(${W.rz}deg) scale(${W.s})`;
+  $('wal').style.top = (1000 - G.H / 2) + 'px'; $('wal').style.left = (540 - G.W / 2) + 'px';
+  $('pFront').style.transform = `translateZ(${W.front > 90 ? 4 : 0}px) rotateX(${W.front}deg)`;
+  $('pFlap').style.transform = `translateZ(${W.flap > 90 ? 8 : -2}px) rotateX(${-W.flap}deg)`;
+  for (const id of ['capO', 'studI', 'sockF']) $(id).style.display = W.snap ? 'block' : 'none';
+  for (const id of ['eyeF', 'eyeB']) $(id).style.display = W.eye ? 'block' : 'none';
+  // bill: slides from above into the pocket (pocket = back panel area, y 125..450)
+  if (W.bill >= 0) { $('bill').style.display = 'block'; $('bill').style.transform = `translateY(${mix(-380, 170, W.bill)}px) translateZ(2px)`; $('bill').style.top = '0px'; }
+  else $('bill').style.display = 'none';
+  $('pBack').style.filter = $('pFront').style.filter = $('pFlap').style.filter = '';
+}
+// expose for the recorder
+window.render = render; window.DUR = DUR;
+render(0);
+</script>
+</body></html>
