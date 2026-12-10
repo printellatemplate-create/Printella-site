@@ -1,0 +1,8 @@
+# GitHub Pages builds this site with Jekyll. Every file is copied as-is
+# (none have front matter); the files below stay in the repo for the
+# next person working on the site but are NOT put on the website.
+exclude:
+  - HANDOFF.md
+  - supabase-setup.sql
+  - supabase/
+  - _config.yml
