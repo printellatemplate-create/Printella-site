@@ -202,6 +202,7 @@ nav a{display:block;padding:9px 14px;border-radius:999px;text-decoration:none;fo
 nav a:hover{background:var(--soft)}
 nav a.navico{display:grid;place-items:center;padding:7px 12px}
 nav a.navico svg{width:24px;height:24px;stroke-width:2.2}
+@media (min-width:1000px){nav ul{gap:2px}nav a{padding:9px 8px}nav a.navico{padding:7px 8px}}
 .cz{position:relative}
 .cz summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:999px;background:var(--soft);font:700 16px var(--ufont);cursor:pointer}
 .cz summary::-webkit-details-marker{display:none}
@@ -412,6 +413,7 @@ try{var k=JSON.parse(localStorage.getItem('printella-tk')||'null'),t=document.ge
         <li id="navTips"><a href="#tips">Printing tips</a></li>
         <li><a href="#vinyl-decal" class="navico" aria-label="Vinyl Decal Calculator" title="Vinyl Decal Calculator"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><rect x="7" y="5.5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></a></li>
         <li><a href="#faq">FAQ</a></li>
+        <li><a href="#community">Community</a></li>
         <li id="navPlan" hidden><a href="#planner">Planner</a></li>
       </ul>
     </nav>
@@ -1384,11 +1386,199 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 })();
 </script>
 </div>
+<div class="page sub" data-route="community" data-title="Printella Community" hidden>
+<style>
+.cm{position:relative;padding-block:0 clamp(48px,6vw,84px)}
+.cm-hero{padding:clamp(26px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,44px);align-items:center}
+.cm-hero h2{font-size:clamp(34px,4.6vw,54px);margin-bottom:.2em}
+.cm-tag{font:700 19px Quicksand,Nunito,sans-serif;color:var(--deep);margin:0 0 12px}
+.cm-intro{color:var(--muted);margin:0 0 20px;font-size:18px;white-space:pre-line}
+.perks{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px}
+.perks li{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.perks svg{width:24px;height:24px;flex:none;color:var(--accent);margin-top:1px}
+.pricecard{padding:28px 22px;text-align:center;background:var(--bg);border-radius:26px;box-shadow:inset 0 0 0 2px var(--line)}
+.pricecard .amt{display:block;font:700 clamp(44px,6vw,60px)/1 Quicksand,sans-serif;color:var(--ink);white-space:nowrap}
+.pricecard .per{display:block;font:700 17px Quicksand,sans-serif;color:var(--muted);margin:6px 0 18px}
+.pricecard .btn{width:100%}
+.pricecard .linkish{display:inline-block;margin-top:14px;font-weight:800;color:var(--ink);background:none;border:0;padding:6px;cursor:pointer;text-decoration:underline;font-size:16px}
+.cm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:30px}
+.cm-two .gcard ol{margin:0;padding-left:22px}
+.cm-two .gcard li{margin-bottom:8px}
+.cm-two .gcard p{white-space:pre-line;margin:0}
+.codebox{margin-top:30px;padding:clamp(24px,3vw,34px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 14px;align-items:end;max-width:720px;margin-inline:auto}
+.codebox h3{grid-column:1/-1;font-size:22px;margin:0}
+.codebox label{font:700 16px Quicksand,Nunito,sans-serif;display:block;margin-bottom:6px}
+.codebox .field{font:700 22px/1 Quicksand,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.codebox .cmsg{grid-column:1/-1;margin:0;font-weight:700;min-height:1.4em}
+.codebox .small{grid-column:1/-1;margin:0;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:18px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:700}
+.codebox .small svg{width:22px;height:22px;flex:none;color:var(--deep);margin-top:1px}
+.me{display:flex;align-items:center;gap:14px}
+.me .ava{width:68px;height:68px;font-size:28px}
+.chgpic{display:block;margin-top:4px;background:none;border:0;padding:4px 0;font:800 14px Nunito,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
+.ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ava.pic{background:var(--paper);overflow:hidden}
+.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border:0;margin:0 0 14px;padding:0}
+.avgrid legend{font:700 16px Quicksand,Nunito,sans-serif;margin-bottom:8px;padding:0}
+.avgrid label{position:relative;cursor:pointer;display:grid;justify-items:center;gap:2px;font:700 12px Quicksand,sans-serif;color:var(--muted)}
+.avgrid input{position:absolute;opacity:0}
+.avgrid img,.avgrid .ava{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.avgrid input:checked+*{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--deep)}
+.avgrid input:focus-visible+*{outline:3px dashed var(--deep);outline-offset:5px}
+.avup{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:14px;border-radius:18px;background:var(--bg)}
+.avup .ava{width:58px;height:58px}
+.avup p{margin:0;font-size:14px;color:var(--muted);flex:1 1 160px}
+.cm-top{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:20px clamp(20px,3vw,30px);margin-bottom:22px}
+.cm-top h2{font-size:clamp(26px,3.4vw,38px);margin:0}
+.cm-top p{margin:2px 0 0;color:var(--muted);font-weight:700}
+.cm-top p.warn{color:var(--ink);background:var(--soft);display:inline-block;padding:2px 12px;border-radius:999px}
+.cm-tabs{margin-bottom:26px;width:max-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+.cm-tabs button{white-space:nowrap;flex:none}
+.cm-tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--paper);font-size:13px}
+.cm-tabs button[aria-pressed=true] .n{background:var(--soft)}
+.cm-h{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:34px 0 16px}
+.cm-h:first-child{margin-top:0}
+.cm-h h3{font:400 clamp(24px,3vw,30px) "Cherry Bomb One",ui-rounded,Quicksand,sans-serif;margin:0}
+.cm-h button{background:none;border:0;font:800 16px Nunito,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px}
+.chipsrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chipsrow button{min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font:700 15px Quicksand,Nunito,sans-serif;cursor:pointer}
+.chipsrow button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--deep)}
+.cgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:30px 24px;list-style:none;margin:0;padding:0}
+.ccard{display:flex;flex-direction:column}
+.cimg{aspect-ratio:4/3;margin:14px 14px 0;border-radius:16px;background:var(--soft);display:grid;place-items:center;position:relative;overflow:hidden}
+.cimg img{width:100%;height:100%;object-fit:cover}
+.cimg>svg{width:42%;height:60%}
+.cimg .tag{left:10px;right:auto}
+.cbody{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cbody h4{font-size:19px;margin:0}
+.cbody p{margin:0;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.cbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.cbtns .btn{flex:1 1 130px;min-height:44px;padding:8px 16px;font-size:15px}
+.upd{padding:22px clamp(18px,3vw,28px);margin-bottom:24px}
+.upd .when{font:700 14px Quicksand,sans-serif;color:var(--muted);margin:0 0 4px}
+.upd h4{font-size:22px;margin:0 0 8px}
+.upd .txt{color:var(--ink);overflow-wrap:anywhere}
+.upd .txt a,.post .txt a,.cmt .txt a{font-weight:800}
+.upd img{display:block;max-width:100%;max-height:420px;border-radius:16px;margin:4px 0 12px}
+.pill2{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--soft);font:700 13px Quicksand,sans-serif;color:var(--ink);margin-right:6px;vertical-align:2px}
+.pill2.pin{background:var(--accent);color:var(--on-accent)}
+.pill2.wait{background:#fff1bf;color:#5a4500}
+.vbox{aspect-ratio:16/9;margin:14px 14px 0;border-radius:16px;background:var(--soft);overflow:hidden;position:relative;display:grid;place-items:center}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{display:grid;place-items:center;gap:6px;border:0;background:none;color:var(--ink);font:700 16px Quicksand,sans-serif;cursor:pointer;width:100%;height:100%}
+.play span{width:66px;height:66px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 6px 16px var(--glow)}
+.play svg{width:26px;height:26px;margin-left:4px;color:var(--deep)}
+.rx{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.rx button{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:3px 10px 3px 5px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Quicksand,sans-serif;cursor:pointer;transition:transform .15s}
+.rx button svg{width:28px;height:28px;flex:none;transition:transform .2s}
+.rx button:hover svg{transform:scale(1.18) rotate(-6deg)}
+.rx button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.rx button[aria-pressed=true] svg{transform:scale(1.1)}
+.rx button .c:empty{display:none}
+.rx.sm button{min-height:32px;padding:2px 8px 2px 3px;font-size:13px}
+.rx.sm button svg{width:22px;height:22px}
+@keyframes rxpop{40%{transform:scale(1.5) rotate(10deg)}}
+.rx button.popped svg{animation:rxpop .4s ease}
+.composer{padding:20px clamp(16px,3vw,24px);margin-bottom:26px}
+.composer .crow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.composer textarea.field{border-radius:20px;min-height:56px;resize:vertical;padding-top:14px}
+.composer .opts{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-left:58px}
+.composer .opts .chipsrow{margin:0}
+.composer .hint2{margin:10px 0 0;padding-left:58px;color:var(--muted);font-size:14px}
+.composer .cmsg{margin:6px 0 0;padding-left:58px;font-weight:700;min-height:1.3em}
+.ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 19px Quicksand,sans-serif;flex:none;text-transform:uppercase}
+.ava.adm{background:var(--paper);box-shadow:0 0 0 2px var(--accent)}
+.ava.adm img{width:100%;height:100%;border-radius:50%}
+.ava.sm{width:34px;height:34px;font-size:15px}
+.post{padding:20px clamp(16px,3vw,24px);margin-bottom:22px}
+.post.waiting{outline-color:#f1d77a}
+.phead{display:flex;gap:12px;align-items:center}
+.phead b{font:700 17px Quicksand,sans-serif}
+.phead small{display:block;color:var(--muted);font-size:13px;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:1px 9px;margin-left:6px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 12px Quicksand,sans-serif;vertical-align:2px}
+.badge svg{width:12px;height:12px}
+.post .txt{margin:12px 0 0;font-size:17px;overflow-wrap:anywhere}
+.post .del,.cmt .del{margin-left:auto;background:none;border:0;color:var(--muted);font:700 13px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:6px;align-self:start}
+.cmts{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:2px dashed var(--line);display:grid;gap:12px}
+.cmt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.cmt .bub{background:var(--bg);border-radius:4px 18px 18px 18px;padding:8px 14px}
+.cmt .bub .who{display:flex;align-items:center;gap:4px;font:700 14px Quicksand,sans-serif}
+.cmt .bub .who small{color:var(--muted);font-weight:700;margin-left:4px}
+.cmt .txt{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+.reply{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.reply .field{min-height:44px;padding:8px 16px}
+.reply .btn{min-height:44px;padding:8px 18px;font-size:15px}
+.cmtoast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:70;max-width:92vw;text-align:center}
+.cmtoast[hidden]{display:none}
+@media(max-width:780px){.cm-hero,.cm-two{grid-template-columns:minmax(0,1fr)}.codebox{grid-template-columns:minmax(0,1fr)}.composer .opts,.composer .hint2,.composer .cmsg{padding-left:0}}
+</style>
+<section class="wrap cm" aria-labelledby="h-cm">
+  <svg class="deco ico hide-sm" style="right:2%;top:-10px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg>
+  <svg class="deco ico" style="left:1%;top:-24px;color:#ffe27a" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-sparkle"/></svg>
+
+  <!-- Not a member yet -->
+  <div id="cmJoin">
+    <div class="cm-hero paper">
+      <span class="tape" aria-hidden="true"></span>
+      <div>
+        <h2 class="sec-h" id="h-cm">Printella Community</h2>
+        <p class="cm-tag" id="cmTag"></p>
+        <p class="cm-intro" id="cmIntro"></p>
+        <ul class="perks" id="cmPerks"></ul>
+      </div>
+      <div class="pricecard">
+        <span class="amt" id="cmPrice"></span>
+        <span class="per" id="cmPer"></span>
+        <a class="btn" id="cmJoinBtn" href="#" target="_blank" rel="noopener"></a>
+        <button type="button" class="linkish" id="cmHaveCode">I already have a code</button>
+      </div>
+    </div>
+    <div class="cm-two">
+      <div class="gcard paper"><span class="tape" aria-hidden="true"></span><h3><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-star"/></svg><span id="cmJoinTitle"></span></h3><ol id="cmSteps"></ol></div>
+      <div class="gcard paper"><span class="tape" aria-hidden="true"></span><h3><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><span id="cmPayTitle"></span></h3><p id="cmPayNote"></p></div>
+    </div>
+    <form class="codebox paper" id="cmCodeForm" novalidate>
+      <span class="tape" aria-hidden="true"></span>
+      <h3>Already a member? Come in!</h3>
+      <div><label for="cmCode">Your member code</label><input class="field" id="cmCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-describedby="cmCodeMsg cmCodeNote"></div>
+      <button class="btn" type="submit" id="cmCodeBtn">Enter</button>
+      <p class="cmsg" id="cmCodeMsg" aria-live="polite"></p>
+      <p class="small"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-heart"/></svg><span id="cmCodeNote"></span></p>
+    </form>
+  </div>
+
+  <!-- Member area -->
+  <div id="cmIn" hidden>
+    <div class="cm-top paper">
+      <div class="me"><span id="cmMyPic"></span><div><h2 id="cmHello"></h2><p id="cmUntil"></p><button type="button" class="chgpic" id="cmPicBtn">Change my picture</button></div></div>
+      <button type="button" class="btn ghost" id="cmOut">Log out</button>
+    </div>
+    <div class="seg cm-tabs" role="group" aria-label="Community sections" id="cmTabs">
+      <button type="button" data-ct="home" aria-pressed="true">Home</button>
+      <button type="button" data-ct="templates" aria-pressed="false">Templates<span class="n" id="cmN-templates"></span></button>
+      <button type="button" data-ct="updates" aria-pressed="false">Updates<span class="n" id="cmN-updates"></span></button>
+      <button type="button" data-ct="videos" aria-pressed="false">Videos<span class="n" id="cmN-videos"></span></button>
+      <button type="button" data-ct="community" aria-pressed="false">Community<span class="n" id="cmN-community"></span></button>
+    </div>
+    <div id="cmPanel" aria-live="polite"></div>
+  </div>
+</section>
+<div class="cmtoast" id="cmToast" role="status" hidden></div>
+<dialog id="avDlg" aria-labelledby="avTitle">
+  <form class="dl" id="avForm" method="dialog" novalidate>
+    <div class="dhead"><h2 id="avTitle">Your picture</h2><button type="button" class="x" id="avClose" aria-label="Close">×</button></div>
+    <p class="for">Use your own photo, or pick a cute one if you'd rather not show your face. Other members see it next to your posts.</p>
+    <div class="avup"><span id="avPhotoPrev"></span><p>Your photo is made small and square automatically.</p><label class="btn ghost" for="avFile">Upload my photo</label><input class="sr" type="file" id="avFile" accept="image/*"></div>
+    <fieldset class="avgrid" id="avGrid"><legend>Or pick a ready picture</legend></fieldset>
+    <p class="cmsg" id="avMsg" aria-live="polite" style="margin:0 0 10px;font-weight:700;min-height:1.3em"></p>
+    <div class="btns"><button type="button" class="btn ghost" id="avCancel">Cancel</button><button type="submit" class="btn" id="avSave">Save picture</button></div>
+  </form>
+</dialog>
+</div>
 <div class="page sub" data-route="terms" data-title="Terms & privacy" hidden>
 <section class="wrap feat" aria-labelledby="h-terms">
   <div class="terms paper">
     <h2 class="sec-h" id="h-terms">Terms of use &amp; privacy</h2>
-    <p class="upd">Last updated: December 5, 2026</p>
+    <p class="upd">Last updated: December 10, 2026</p>
     <h3>Using our templates</h3>
     <ul>
       <li><b>Free templates</b> are free to use for physical products only.</li>
@@ -1411,6 +1601,14 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
       <li><b>Reviews and our list:</b> reviews show your username publicly after we approve them. If you join our list, we only use your email to tell you about new templates, products and sales. Every email has an Unsubscribe link, and you can also ask us to remove you any time.</li>
       <li><b>Order status:</b> anyone who types your username can see the status of your order (template name and progress), so give us a username you're comfortable with.</li>
       <li>Want your note or photo removed? <a href="#" data-msg target="_blank" rel="noopener">Message us</a> and we'll take it down.</li>
+    </ul>
+    <h3>Printella Community (membership)</h3>
+    <ul>
+      <li>The Printella Community is a monthly membership. Your personal code works until the date shown on your Community page. Renew before then to keep your access.</li>
+      <li>Your code is for you only. Please don't share it. We can turn off a code that has been shared.</li>
+      <li>Member-only templates follow the same rules as paid templates: for your own use, and you may not sell, share or upload them anywhere.</li>
+      <li>Your username, posts, replies and reactions can be seen by other members. Your real name and your code are never shown to other members.</li>
+      <li>Your posts show after Printella approves them. We may hide or remove any post or reply that is unkind or not safe.</li>
     </ul>
     <h3>Affiliate links</h3>
     <p>Printella doesn't sell the items in Printella Finds. They are affiliate links to other online shops. When you buy through them, Printella may earn a small commission at no extra cost to you. The shop handles your order, payment, shipping and returns, so please contact the shop for any problem with the item.</p>
@@ -1882,7 +2080,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261209buyvid"></script>
+<script src="printella-data.js?v=20261210community"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -3833,6 +4031,294 @@ try{
     geo().then(loc=>Printella.trackVisit({visitor:vid.slice(0,40),source,device,...loc}));
   }
 }catch(e){}
+})();
+</script>
+<script>
+/* ===== Printella Community (members only). Data and code checks: printella-data.js + supabase-setup.sql ===== */
+(async()=>{
+const P=window.Printella;
+const {esc,safeUrl,safeImg,circle,REACTIONS,AVATARS,avatarSrc,richText,videoEmbed,memberCode}=P;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const KEY='printella-community-code',CURRENCY='₱';
+let C=P.DEFAULT_CIRCLE,msgLink=P.DEFAULT_SETTINGS.messageLink,code=store.get(KEY)||'',D=null,tab='home',tplCat='All',tplQ='',postCat='All',newCat='',loading=false;
+const RX=REACTIONS;
+const ic=(id,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 32 32" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+/* ---- Small helpers ---- */
+const fmtDate=v=>new Date(v).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+function ago(v){
+  const s=Math.max(0,(Date.now()-Date.parse(v))/1000);
+  if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' hr ago';
+  if(s<86400*7){const d=Math.floor(s/86400);return d+(d>1?' days':' day')+' ago'}
+  return fmtDate(v);
+}
+function toast(t){const el=$('cmToast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3600)}
+const joinHref=()=>safeUrl(C.joinLink)!=='#'?safeUrl(C.joinLink):safeUrl(msgLink);
+function errMsg(e){
+  switch(e&&e.reason){
+    case 'bad_code':return "We couldn't find that code. Please check it and try again.";
+    case 'disabled':return 'This code is no longer active. Please message us if you think this is a mistake.';
+    case 'expired':return `Your membership ended${e.until?' on '+fmtDate(e.until):''}. Message us to renew, and your same code will work again.`;
+    case 'not_ready':return 'The Community is opening soon! Please check back later.';
+    case 'too_many_waiting':return 'You have 5 posts waiting for approval. Please wait for Printella to check them first.';
+    case 'slow_down':return "You've posted a lot today. Please try again later.";
+    case 'bad_text':return 'Please write something first (not too long).';
+    case 'not_found':return 'That post is no longer here.';
+    case 'device_limit':return `This code is already being used on ${e.until||2} devices, so it can't be used here. Got a new phone or cleared your browser? Message us and we'll reset it for you.`;
+    case 'bad_device':return 'Please allow this website to save data in your browser (turn off private browsing), then try again.';
+    case 'bad_picture':return "That picture didn't work. Please try another one.";
+    default:return "Couldn't connect. Check your internet and try again.";
+  }
+}
+
+/* ---- Join page (words come from admin > Community page) ---- */
+function applyJoin(){
+  $('h-cm').textContent=C.title;$('cmTag').textContent=C.tagline;$('cmIntro').textContent=C.intro;
+  $('cmPerks').innerHTML=C.perks.map(p=>`<li>${ic('s-heart')}<span>${esc(p)}</span></li>`).join('');
+  $('cmPrice').textContent=CURRENCY+Number(C.price);$('cmPer').textContent='per '+C.per;
+  $('cmJoinBtn').textContent=C.joinBtn;$('cmJoinBtn').href=joinHref();
+  $('cmJoinTitle').textContent=C.joinTitle;$('cmSteps').innerHTML=C.joinSteps.map(s=>`<li>${esc(s)}</li>`).join('');
+  $('cmPayTitle').textContent=C.payTitle;$('cmPayNote').textContent=C.payNote;$('cmCodeNote').textContent=C.codeNote;
+  if(D)renderTop();
+}
+$('cmHaveCode').addEventListener('click',()=>{$('cmCodeForm').scrollIntoView({behavior:'smooth',block:'center'});$('cmCode').focus({preventScroll:true})});
+$('cmCode').addEventListener('input',e=>{const v=memberCode(e.target.value);if(/^.{4}-.{4}-.{4}$/.test(v))e.target.value=v});
+$('cmCodeForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const c=memberCode($('cmCode').value);
+  if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){$('cmCodeMsg').textContent='Please type your 12-letter code, like ABCD-1234-EFGH.';$('cmCode').focus();return}
+  $('cmCodeBtn').disabled=true;$('cmCodeMsg').textContent='Checking your code…';
+  try{D=await circle.load(c);code=c;store.set(KEY,c);$('cmCodeMsg').textContent='';$('cmCode').value='';tab='home';showMember(true)}
+  catch(err){$('cmCodeMsg').textContent=errMsg(err)}
+  $('cmCodeBtn').disabled=false;
+});
+function showJoin(msg){
+  D=null;$('cmIn').hidden=true;$('cmJoin').hidden=false;
+  if(msg){$('cmCodeMsg').textContent=msg;$('cmCode').value=code||''}
+}
+function logout(){store.del(KEY);code='';showJoin('');$('cmCodeMsg').textContent='You are logged out. See you again soon!';scrollTo(0,0)}
+$('cmOut').addEventListener('click',logout);
+
+/* ---- Load member data ---- */
+async function reload(quiet){
+  if(!code||loading)return;
+  loading=true;
+  try{D=await circle.load(code);showMember(false)}
+  catch(err){
+    if(['bad_code','disabled','device_limit'].includes(err.reason)){store.del(KEY);code='';showJoin(errMsg(err))}
+    else if(err.reason==='expired'||err.reason==='not_ready')showJoin(errMsg(err));
+    else if(!quiet)toast(errMsg(err));
+  }
+  loading=false;
+}
+function renderTop(){
+  const m=D.member,left=(Date.parse(m.expires_at)-Date.now())/864e5;
+  $('cmHello').textContent=`${C.hello} ${m.username}!`;
+  $('cmMyPic').innerHTML=avatar(m.username,false,false,m.avatar);
+  const u=$('cmUntil');u.className=left<=5?'warn':'';
+  u.textContent=left<=5?`Your membership ends ${left<1?'today':'in '+Math.ceil(left)+(Math.ceil(left)>1?' days':' day')} (${fmtDate(m.expires_at)}). Message us to renew!`:`Member until ${fmtDate(m.expires_at)}`;
+}
+function showMember(first){
+  $('cmJoin').hidden=true;$('cmIn').hidden=false;
+  renderTop();
+  const n=k=>D.items.filter(i=>i.kind===k).length;
+  $('cmN-templates').textContent=n('template');$('cmN-updates').textContent=n('update');$('cmN-videos').textContent=n('video');
+  $('cmN-community').textContent=D.posts.filter(p=>p.approved).length;
+  render();
+  if(first){scrollTo(0,0);$('cmHello').tabIndex=-1;$('cmHello').focus({preventScroll:true})}
+}
+
+/* ---- Reactions ---- */
+function rxBar(type,id,sm){
+  const mine=k=>D.reactions.find(r=>r.t===type&&r.id===id&&r.e===k);
+  return `<div class="rx${sm?' sm':''}" role="group" aria-label="Reactions">${RX.map(([k,label,svg])=>{const r=mine(k);
+    return `<button type="button" data-rx="${type}|${esc(id)}|${k}" aria-pressed="${!!(r&&r.mine)}" aria-label="${esc(label)}${r?', '+r.n:''}" title="${esc(label)}">${svg}<span class="c">${r&&r.n?r.n:''}</span></button>`}).join('')}</div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rx]');if(!b||!D)return;
+  const [type,id,k]=b.dataset.rx.split('|');
+  let r=D.reactions.find(x=>x.t===type&&x.id===id&&x.e===k);
+  const on=!(r&&r.mine);
+  if(!r){r={t:type,id,e:k,n:0,mine:false};D.reactions.push(r)}
+  r.n+=on?1:-1;r.mine=on;
+  b.setAttribute('aria-pressed',String(on));b.querySelector('.c').textContent=r.n>0?r.n:'';
+  if(on){b.classList.remove('popped');void b.offsetWidth;b.classList.add('popped')}
+  try{await circle.react(code,type,id,k)}catch(err){toast(errMsg(err));reload(true)}
+});
+
+/* ---- Cards ---- */
+const NOIMG=`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true"><rect x="10" y="6" width="100" height="128" rx="16" fill="var(--paper)" stroke-width="2.5"/><rect x="18" y="14" width="84" height="112" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><use href="#s-heart" x="42" y="40" width="36" height="36" style="color:var(--accent)"/><rect x="30" y="88" width="60" height="9" rx="4.5" fill="var(--soft)" stroke="none"/><rect x="38" y="104" width="44" height="8" rx="4" fill="var(--soft)" stroke="none"/></svg>`;
+function tplCard(t){
+  const img=safeImg(t.image),cv=safeUrl(t.canva_link),dr=safeUrl(t.drive_link);
+  return `<li class="ccard paper"><span class="tape" aria-hidden="true"></span>
+    <div class="cimg">${t.category?`<span class="tag">${esc(t.category)}</span>`:''}${img?`<img src="${esc(img)}" alt="" loading="lazy">`:NOIMG}</div>
+    <div class="cbody"><h4>${esc(t.title)}</h4>${t.body?`<p>${richText(t.body)}</p>`:''}
+    <div class="cbtns">${cv!=='#'?`<a class="btn" href="${esc(cv)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Canva">Open in Canva</a>`:''}${dr!=='#'?`<a class="btn ghost" href="${esc(dr)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Google Drive">Google Drive</a>`:''}</div>
+    ${rxBar('item',t.id)}</div></li>`;
+}
+function updCard(u){
+  const img=safeImg(u.image);
+  return `<article class="upd paper"><span class="tape" aria-hidden="true"></span><p class="when">${u.pinned?'<span class="pill2 pin">Pinned</span>':''}${esc(fmtDate(u.created_at))}</p>
+    <h4>${esc(u.title)}</h4>${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}<div class="txt">${richText(u.body)}</div>${rxBar('item',u.id)}</article>`;
+}
+function vidCard(v){
+  const ok=videoEmbed(v.video_link),raw=safeUrl(v.video_link);
+  return `<li class="ccard paper"><span class="tape" aria-hidden="true"></span>
+    <div class="vbox" data-vbox="${esc(v.id)}">${ok?`<button type="button" class="play" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5.5v21l18-10.5z" fill="currentColor"/></svg></span>Play video</button>`
+      :(raw!=='#'?`<a class="btn" href="${esc(raw)}" target="_blank" rel="noopener">Open video</a>`:'<p>Video coming soon</p>')}</div>
+    <div class="cbody">${v.category?`<p><span class="pill2">${esc(v.category)}</span></p>`:''}<h4>${esc(v.title)}</h4>${v.body?`<p>${richText(v.body)}</p>`:''}
+    ${raw!=='#'?`<p><a href="${esc(raw)}" target="_blank" rel="noopener">Open in Google Drive</a></p>`:''}${rxBar('item',v.id)}</div></li>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-play]');if(!b||!D)return;
+  const v=D.items.find(i=>i.id===b.dataset.play);const src=v&&videoEmbed(v.video_link);if(!src)return;
+  b.parentElement.innerHTML=`<iframe src="${esc(src)}" title="${esc(v.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
+});
+function avatar(name,adm,sm,pic){
+  if(adm)return `<span class="ava adm${sm?' sm':''}"><img src="logo.png" alt=""></span>`;
+  const src=avatarSrc(pic);
+  if(src)return `<span class="ava pic${sm?' sm':''}" aria-hidden="true"><img src="${esc(src)}" alt=""></span>`;
+  return `<span class="ava${sm?' sm':''}" aria-hidden="true">${esc(String(name||'?').replace(/[^a-z0-9]/gi,'').charAt(0)||'?')}</span>`;
+}
+const picOf=u=>D&&u===D.member.username?D.member.avatar:((D&&D.people||{})[u]||'');
+const badge='<span class="badge"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C5 20 2 13.5 5.5 8.5S14 5 16 10c2-5 7.5-6.5 10.5-1.5S27 20 16 28z" fill="currentColor"/></svg>Printella</span>';
+function postCard(p){
+  const cm=D.comments.filter(c=>c.post_id===p.id);
+  return `<article class="post paper${p.approved?'':' waiting'}"><div class="phead">${avatar(p.author,p.is_admin,false,picOf(p.author))}<div><b>${esc(p.author)}</b>${p.is_admin?badge:''}<small>${p.category?`<span class="pill2">${esc(p.category)}</span>`:''}${esc(ago(p.created_at))}${p.approved?'':' · <span class="pill2 wait">Waiting for approval</span>'}</small></div>
+    ${p.mine?`<button type="button" class="del" data-delp="${esc(p.id)}">Delete</button>`:''}</div>
+    <div class="txt">${richText(p.body)}</div>
+    ${p.approved?rxBar('post',p.id):'<p class="hint2" style="margin:10px 0 0;color:var(--muted);font-size:14px">Only you can see this until Printella approves it.</p>'}
+    ${p.approved?`<ul class="cmts"${cm.length?'':' hidden'}>${cm.map(c=>`<li class="cmt">${avatar(c.author,c.is_admin,1,picOf(c.author))}<div><div class="bub"><div class="who">${esc(c.author)}${c.is_admin?badge:''}<small>${esc(ago(c.created_at))}</small>${c.mine?`<button type="button" class="del" data-delc="${esc(c.id)}">Delete</button>`:''}</div><div class="txt">${richText(c.body)}</div></div>${rxBar('comment',c.id,1)}</div></li>`).join('')}</ul>
+    <form class="reply" data-reply="${esc(p.id)}"><label class="sr" for="rp-${esc(p.id)}">Write a reply</label><input class="field" id="rp-${esc(p.id)}" maxlength="1000" placeholder="Write a reply…" autocomplete="off"><button class="btn" type="submit">Reply</button></form>`:''}
+  </article>`;
+}
+
+/* ---- Sections ---- */
+const empty=t=>`<p class="empty">${t}</p>`;
+function render(){
+  if(!D)return;
+  document.querySelectorAll('[data-ct]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ct===tab)));
+  const T=D.items.filter(i=>i.kind==='template'),U=D.items.filter(i=>i.kind==='update'),V=D.items.filter(i=>i.kind==='video');
+  let h='';
+  if(tab==='home'){
+    const pins=U.filter(u=>u.pinned),latestU=pins.length?pins:U.slice(0,1);
+    const recent=D.posts.filter(p=>p.approved).slice(0,2);
+    h+=`<div class="cm-h"><h3>Latest news</h3>${U.length?'<button type="button" data-go-ct="updates">See all updates</button>':''}</div>${latestU.length?latestU.map(updCard).join(''):empty('News from Printella will show here.')}`;
+    h+=`<div class="cm-h"><h3>New templates</h3>${T.length?'<button type="button" data-go-ct="templates">See all templates</button>':''}</div>${T.length?`<ul class="cgrid2">${T.slice(0,3).map(tplCard).join('')}</ul>`:empty('Member-only templates are coming soon!')}`;
+    if(V.length)h+=`<div class="cm-h"><h3>Newest video</h3><button type="button" data-go-ct="videos">See all videos</button></div><ul class="cgrid2">${V.slice(0,1).map(vidCard).join('')}</ul>`;
+    h+=`<div class="cm-h"><h3>From the community</h3><button type="button" data-go-ct="community">Go to Community</button></div>${recent.length?recent.map(postCard).join(''):empty('No posts yet. Be the first to say hi!')}`;
+  }else if(tab==='templates'){
+    const cats=['All',...new Set(T.map(t=>t.category).filter(Boolean))];if(!cats.includes(tplCat))tplCat='All';
+    const term=tplQ.trim().toLowerCase();
+    const list=T.filter(t=>(tplCat==='All'||t.category===tplCat)&&(!term||(t.title+' '+t.body+' '+t.category).toLowerCase().includes(term)));
+    h+=`<div class="tools" style="margin-bottom:18px">${cats.length>2?`<div class="chipsrow" style="margin:0" role="group" aria-label="Template categories">${cats.map(c=>`<button type="button" data-tcat="${esc(c)}" aria-pressed="${c===tplCat}">${esc(c)}</button>`).join('')}</div>`:''}
+      <div class="search"><label class="sr" for="cmQ">Search member templates</label><input class="field" id="cmQ" type="search" placeholder="Search templates…" value="${esc(tplQ)}" autocomplete="off"></div></div>
+      ${list.length?`<ul class="cgrid2">${list.map(tplCard).join('')}</ul>`:empty(T.length?'No templates match that search.':'Member-only templates are coming soon!')}`;
+  }else if(tab==='updates'){
+    h+=U.length?U.map(updCard).join(''):empty('News from Printella will show here.');
+  }else if(tab==='videos'){
+    h+=V.length?`<ul class="cgrid2">${V.map(vidCard).join('')}</ul>`:empty('Video tutorials are coming soon!');
+  }else{
+    if(!newCat||!C.postCats.includes(newCat))newCat=C.postCats[0]||'';
+    const cats=['All',...C.postCats];if(!cats.includes(postCat))postCat='All';
+    const list=D.posts.filter(p=>postCat==='All'||p.category===postCat);
+    h+=`<form class="composer paper" id="cmPostForm" novalidate><span class="tape" aria-hidden="true"></span>
+      <div class="crow">${avatar(D.member.username,false,false,D.member.avatar)}<div><label class="sr" for="cmPostText">Write a post</label><textarea class="field" id="cmPostText" maxlength="2000" placeholder="What would you like to ask or share, ${esc(D.member.username)}?"></textarea></div></div>
+      <div class="opts"><div class="chipsrow" role="group" aria-label="Post category">${C.postCats.map(c=>`<button type="button" data-ncat="${esc(c)}" aria-pressed="${c===newCat}">${esc(c)}</button>`).join('')}</div><button class="btn" type="submit" id="cmPostBtn">Post</button></div>
+      <p class="hint2">Your post shows after Printella approves it. Replies show right away.</p><p class="cmsg" id="cmPostMsg" aria-live="polite"></p></form>
+      <div class="chipsrow" role="group" aria-label="Show posts about">${cats.map(c=>`<button type="button" data-pcat="${esc(c)}" aria-pressed="${c===postCat}">${esc(c)}</button>`).join('')}</div>
+      ${list.length?list.map(postCard).join(''):empty(D.posts.length?'No posts in this category yet.':'No posts yet. Be the first to say hi!')}`;
+  }
+  $('cmPanel').innerHTML=h;
+}
+function setTab(t){tab=t;render();const top=$('cmTabs').getBoundingClientRect().top;if(top<0||top>innerHeight)$('cmTabs').scrollIntoView({behavior:'smooth',block:'start'})}
+$('cmTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b)setTab(b.dataset.ct)});
+$('cmPanel').addEventListener('click',async e=>{
+  const g=e.target.closest('[data-go-ct]');if(g){setTab(g.dataset.goCt);return}
+  const tc=e.target.closest('[data-tcat]');if(tc){tplCat=tc.dataset.tcat;render();return}
+  const pc=e.target.closest('[data-pcat]');if(pc){postCat=pc.dataset.pcat;render();return}
+  const nc=e.target.closest('[data-ncat]');if(nc){newCat=nc.dataset.ncat;document.querySelectorAll('[data-ncat]').forEach(b=>b.setAttribute('aria-pressed',String(b===nc)));return}
+  const dp=e.target.closest('[data-delp],[data-delc]');
+  if(dp){
+    if(dp.dataset.armed!=='1'){dp.dataset.armed='1';dp.textContent='Tap again to delete';setTimeout(()=>{if(dp.isConnected){dp.dataset.armed='';dp.textContent='Delete'}},3500);return}
+    try{await circle.deleteMine(code,dp.dataset.delp?'post':'comment',dp.dataset.delp||dp.dataset.delc);toast('Deleted.');await reload()}catch(err){toast(errMsg(err))}
+  }
+});
+$('cmPanel').addEventListener('input',e=>{if(e.target.id==='cmQ'){tplQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('cmQ');q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}});
+$('cmPanel').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(f.id==='cmPostForm'){
+    const t=$('cmPostText').value.trim();if(!t){$('cmPostMsg').textContent='Please write something first.';$('cmPostText').focus();return}
+    $('cmPostBtn').disabled=true;$('cmPostMsg').textContent='Posting…';
+    try{await circle.post(code,newCat,t);postCat='All';await reload();toast('Thank you! Your post will show after Printella approves it.')}
+    catch(err){$('cmPostMsg').textContent=errMsg(err);$('cmPostBtn').disabled=false}
+    return;
+  }
+  if(f.dataset.reply){
+    const inp=f.querySelector('input'),t=inp.value.trim();if(!t){inp.focus();return}
+    const btn=f.querySelector('button');btn.disabled=true;
+    try{await circle.comment(code,f.dataset.reply,t);inp.value='';await reload()}
+    catch(err){toast(errMsg(err));btn.disabled=false}
+  }
+});
+
+/* ---- Profile picture ---- */
+const avDlg=$('avDlg');let avPick='',avPhoto='';
+function squarePhoto(file,size=160){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{const img=new Image();img.onload=()=>{
+      const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=size;
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);
+      x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+      for(const q of [.82,.7,.55]){const out=c.toDataURL('image/jpeg',q);if(out.length<55000)return res(out)}
+      rej(new Error('big'));
+    };img.onerror=()=>rej(new Error('notimg'));img.src=r.result};
+    r.onerror=()=>rej(r.error);r.readAsDataURL(file);
+  });
+}
+function drawAvGrid(){
+  const opts=[['','My letter',avatar(D.member.username)],...AVATARS.map(([k,l])=>['preset:'+k,l,`<img src="${esc(avatarSrc('preset:'+k))}" alt="">`])];
+  if(avPhoto)opts.unshift([avPhoto,'My photo',`<img src="${esc(avPhoto)}" alt="">`]);
+  $('avGrid').innerHTML='<legend>Or pick a ready picture</legend>'+opts.map(([v,l,h],i)=>`<label><input type="radio" name="avp" value="${i}"${v===avPick?' checked':''}>${h}<span>${esc(l)}</span></label>`).join('');
+  $('avGrid').onchange=e=>{avPick=opts[+e.target.value][0];$('avPhotoPrev').innerHTML=avatar(D.member.username,false,false,avPick)};
+  $('avPhotoPrev').innerHTML=avatar(D.member.username,false,false,avPick);
+}
+$('cmPicBtn').addEventListener('click',()=>{
+  if(!D)return;avPick=D.member.avatar||'';avPhoto=/^data:/.test(avPick)?avPick:'';$('avMsg').textContent='';drawAvGrid();
+  if(avDlg.showModal)avDlg.showModal();else avDlg.setAttribute('open','');
+});
+const closeAv=()=>{if(avDlg.close)avDlg.close();else avDlg.removeAttribute('open');$('cmPicBtn').focus()};
+$('avClose').addEventListener('click',closeAv);$('avCancel').addEventListener('click',closeAv);
+avDlg.addEventListener('click',e=>{if(e.target===avDlg)closeAv()});
+$('avFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('avMsg').textContent='Getting your photo ready…';
+  try{avPhoto=await squarePhoto(f);avPick=avPhoto;drawAvGrid();$('avMsg').textContent='Looks great! Tap Save picture.'}
+  catch(err){$('avMsg').textContent="That photo didn't work. Please try another one."}
+  e.target.value='';
+});
+$('avForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('avSave').disabled=true;$('avMsg').textContent='Saving…';
+  try{await circle.setAvatar(code,avPick);D.member.avatar=avPick;closeAv();toast('Your picture is saved!');await reload(true)}
+  catch(err){$('avMsg').textContent=errMsg(err)}
+  $('avSave').disabled=false;
+});
+
+/* ---- Start ---- */
+applyJoin();
+await P.connect();
+P.watchSettings(s=>{C=s.circle||P.DEFAULT_CIRCLE;msgLink=s.messageLink;applyJoin();if(D&&tab==='community')render()});
+const onCommunity=()=>location.hash==='#community';
+if(code)await reload(true);
+addEventListener('hashchange',()=>{if(onCommunity()&&code)reload(true)});
+/* Refresh every minute while the Community page is open, unless the member is typing. */
+setInterval(()=>{
+  if(!D||!onCommunity()||document.hidden)return;
+  const typing=[...$('cmPanel').querySelectorAll('input,textarea')].some(i=>i.id!=='cmQ'&&(i.value.trim()||i===document.activeElement));
+  if(!typing)reload(true);
+},60000);
 })();
 </script>
 </body>
