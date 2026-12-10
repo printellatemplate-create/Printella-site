@@ -3,28 +3,28 @@ Use with Veo / Sora / Kling / Runway / Pika. Paste the MAIN PROMPT, or generate 
 
 == MAIN PROMPT ==
 Vertical 9:16 overhead top-down DIY craft tutorial, 1080x1920, bright soft daylight, pastel pink desk with a mint-green self-healing cutting mat with grid lines, clean aesthetic craft-room vibe, hands with neat nails, smooth satisfying ASMR pacing, crisp focus, no text glitches.
-A crafter makes a laminated snap money holder: a printed double-sided sheet (green Christmas design with candy-cane red-and-white striped flap, "Merry & Bright" text, small Christmas trees) is cut on a trim line with a craft knife and metal ruler, placed in a clear laminating pouch and fed into a pastel pink laminator, comes out glossy, trimmed leaving a thin clear edge, scored with a white scoring pen along a pink ruler, folded into a pocket with a top flap, a pink plastic snap button is pressed on with pink snap pliers, a small eyelet is punched in the corner, a gift bill slides into the pocket and the flap snaps closed. Final shot: hand holds up the finished shiny money holder and tilts it to catch the light.
+A crafter makes a laminated snap money holder from TWO printed pieces: a wide double-sided card (front: green Christmas design with "Merry & Bright" and little trees; back: cream "Happy Holidays" pattern) and a narrow candy-cane red-and-white striped strip. She lays the card face-up in a clear laminating pouch, flips the strip face-down (white side up) and places it just above the card with a small 3 mm gap, runs the pouch through a pastel pink laminator, trims it with a craft knife leaving a thin clear border (but keeps the clear gap), scores the clear gap with a white scoring pen along a pink ruler, folds the strip down over the front so the striped design now faces up, presses a pink plastic snap through the strip and card with pink snap pliers, punches an eyelet at the strip end, tucks a folded gift bill under the strip and snaps it closed. Final shot: hand holds up the finished shiny money holder and tilts it to catch the light.
 
 == SHOT LIST (about 4–6 s each) ==
-1. Hook: finished glossy money holder held up to camera, slight tilt, light reflects off the laminate.
-2. Flat lay of materials: printed sheet, laminating pouches, laminator, ruler + craft knife, scoring pen, box of colourful plastic snaps + pink snap pliers, hole punch + eyelets.
-3. Printer feeds out the printed sheet; hand flips it to show the inside print.
-4. Craft knife cuts along the trim line with a metal ruler; the paper margin is pulled away.
-5. Piece slides into a clear laminating pouch, then into the pink laminator; emerges glossy.
-6. Scissors trim the film leaving a 2 mm clear border; corner rounder clips the corners.
-7. Scoring pen drags along a ruler on two lines; close-up of the crease.
-8. Bottom panel folds up into a pocket, top flap folds down; bone folder presses the creases.
-9. Awl pierces the flap; snap pliers press a pink snap — satisfying "click".
-10. Hole punch + eyelet in the bottom corner; tie a small ribbon.
-11. Bill slides into the pocket, flap closes, snap pressed.
-12. Outro: finished holder on the mat beside a tiny gift box, slow push-in.
+1. Hook: finished glossy money holder held up to camera, slight tilt.
+2. Flat lay of materials: printed sheet, laminating pouches, laminator, ruler + craft knife, scoring pen, colourful plastic snaps + pink snap pliers, hole punch + eyelets.
+3. Printed sheet comes out of the printer; flip to show the card back printed on the reverse.
+4. Craft knife cuts out the wide card and the narrow striped strip.
+5. Card goes face-up into the pouch; the strip is flipped face-down and placed above it with a small gap.
+6. Pouch goes into the pink laminator and comes out glossy.
+7. Knife trims around it, leaving a 2 mm clear edge; the clear gap between the pieces is NOT cut.
+8. Scoring pen runs along the clear gap against a ruler.
+9. Strip folds down over the front: the striped design now faces up.
+10. Awl pierces; snap pliers press a pink snap through the strip and the card ("click").
+11. Hole punch + eyelet at the end of the strip, through both layers.
+12. Unsnap, tuck a lengthwise-folded bill under the strip, snap closed; outro push-in.
 
 == ON-SCREEN TEXT (add in CapCut / Canva) ==
-DIY Snap Money Holder · 7 × 3.25 in finished
-Print: A4, double-sided, 100% scale, flip on long edge
-Cut: 7 × 7.75 in
-Laminate: 125 micron pouch, leave 2 mm edge
-Score: 1.25 in + 4.50 in from top
+DIY Snap Money Holder
+Card 7 × 3.25 in (front + back) · Strip 7 × 1.25 in (1 design)
+Print: 100% scale, double-sided, flip on long edge
+Pouch: card face-up, strip FACE-DOWN above it, 3 mm gap
+Trim 2 mm edge · score the gap · fold the strip down
 Snap: T5 (12 mm) · Eyelet: 1/8 in
 Template in the Printella printing guide
 
@@ -32,5 +32,5 @@ Template in the Printella printing guide
 blurry, warped hands, extra fingers, melted paper, unreadable gibberish text, real banknote close-ups, brand logos, cartoon characters, watermark, shaky camera, dark lighting
 
 == CAPTION / HASHTAGS ==
-DIY Snap Money Holder 💚 print → laminate → fold → snap! Template + sizes in our printing guide.
+DIY Snap Money Holder 💚 2 pieces, 1 pouch → fold → snap! Template + sizes in our printing guide.
 #diy #moneyholder #laminated #christmasgift #crafts #printable #pamasko #printella

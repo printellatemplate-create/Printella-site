@@ -31,7 +31,7 @@
   .spec{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:5mm 0}
   .spec div{background:#FFF6E9;border-radius:3mm;padding:3mm;text-align:center}
   .spec small{display:block;color:#555;font-size:8pt;margin-top:1mm}
-  .compact td,.compact th{padding:1.2mm 2mm;font-size:8.4pt}.compact .box{font-size:8.6pt;padding:2.5mm 4mm}
+  .compact td,.compact th{padding:1.2mm 2mm;font-size:8.4pt;}.compact td:first-child{white-space:nowrap;width:1%}.compact .box{font-size:8.6pt;padding:2.5mm 4mm}
 </style></head><body>
 <script src="art.js"></script>
 
@@ -41,29 +41,34 @@
   <h1>Snap Money Holder</h1>
   <div style="font-size:12pt;margin-top:2mm;font-weight:700">Printing sizes, materials &amp; step-by-step assembly</div>
   <div style="display:flex;gap:6mm;margin-top:7mm;align-items:center">
-    <img src="img/f_53.jpg" style="width:72mm;border-radius:4mm;box-shadow:0 2mm 4mm rgba(0,0,0,.12)">
+    <img src="img/s11.jpg" style="width:72mm;border-radius:4mm;box-shadow:0 2mm 4mm rgba(0,0,0,.12)">
     <div>
-      <p style="margin:0 0 2mm">A laminated money envelope that folds from <b>one double-sided print</b>, closes with a <b>plastic snap</b>, and holds bills <b>flat</b> (no folding the money). It's reusable, easy to batch-produce, and works for Christmas, birthdays, weddings, graduations, and more.</p>
+      <p style="margin:0 0 2mm">A laminated money holder made from <b>two printed pieces laminated together in one pouch</b>:</p>
+      <ul>
+        <li><b>CARD</b> (wide piece): double-sided, with a <b>FRONT</b> design and a <b>BACK</b> design</li>
+        <li><b>STRIP</b> (narrow piece): one design only. It goes into the pouch <b>face-down</b> above the card with a 3 mm gap.</li>
+      </ul>
+      <p style="margin:2mm 0">The clear gap becomes a hinge. The strip folds down over the front, so its design faces the right way, and it closes with a snap. An eyelet at the end of the strip lets it pivot open.</p>
       <p style="margin:0">Included files:</p>
       <ul>
-        <li><b>Money-Holder-BLANK-Template.pdf</b>: your design guide (bleed, trim, safe zone, folds, snap and eyelet marks)</li>
-        <li><b>Money-Holder-SAMPLE-Print-File.pdf</b>: a finished, print-ready example</li>
-        <li><b>Money-Holder-Assembly-9x16.mp4</b>: a 56-second vertical how-to video</li>
+        <li><b>Money-Holder-BLANK-Template.pdf</b>: design guide</li>
+        <li><b>Money-Holder-SAMPLE-Print-File.pdf</b>: print-ready example</li>
+        <li><b>Money-Holder-Assembly-9x16.mp4</b>: 57-second how-to video</li>
       </ul>
     </div>
   </div>
   <div class="spec">
-    <div><span class="big">7 × 7.75 in</span><small>flat piece (trim)<br>177.8 × 196.9 mm</small></div>
-    <div><span class="big">7 × 3.25 in</span><small>finished, closed<br>177.8 × 82.6 mm</small></div>
-    <div><span class="big">16.5 × 7.5 cm</span><small>largest bill that fits flat<br>(₱ and US$ bills fit)</small></div>
+    <div><span class="big">7 × 3.25 in</span><small>CARD (double-sided)<br>177.8 × 82.6 mm</small></div>
+    <div><span class="big">7 × 1.25 in</span><small>STRIP (1 design, face-down)<br>177.8 × 31.8 mm</small></div>
+    <div><span class="big">3 mm</span><small>clear gap between them<br>= the hinge</small></div>
   </div>
   <h3>Quick specs</h3>
   <table>
-    <tr><td>Print</td><td>A4 or Letter · double-sided · <b>flip on long edge</b> · scale <b>100% / Actual size</b></td></tr>
-    <tr><td>Paper</td><td>120–160 gsm matte or photo paper (best fold); 180–200 gsm cardstock also works if you score it well</td></tr>
-    <tr><td>Laminate</td><td>A4 hot pouch, <b>125 micron (5 mil)</b>. For a softer fold use 80 micron (3 mil)</td></tr>
-    <tr><td>Closure</td><td>1 plastic snap, size <b>T5 (12 mm)</b>, plus snap pliers</td></tr>
-    <tr><td>Optional</td><td>⅛ in (3 mm) eyelet + setter for a ribbon or charm · ¼ in (6 mm) corner rounder</td></tr>
+    <tr><td>Print</td><td>A4 or Letter · <b>100% / Actual size</b> · duplex <b>flip on long edge</b>. Page 1 = card FRONT + strip, Page 2 = card BACK</td></tr>
+    <tr><td>Paper</td><td>120–160 gsm matte or photo paper</td></tr>
+    <tr><td>Laminate</td><td>1 A4 hot pouch, <b>125 micron (5 mil)</b>, per holder</td></tr>
+    <tr><td>Finished</td><td>about <b>7.16 × 3.45 in</b> (182 × 88 mm) closed, including the 2 mm clear border</td></tr>
+    <tr><td>Hardware</td><td>1 plastic snap <b>T5 (12 mm)</b> · 1 eyelet <b>⅛ in (3 mm)</b></td></tr>
   </table>
   <div class="foot"><span>Printella · Snap Money Holder guide</span><span>1</span></div>
 </div>
@@ -71,41 +76,38 @@
 <!-- PAGE 2: SIZES -->
 <div class="page compact">
   <span class="kicker">SIZES</span>
-  <h2>Template layout &amp; dimensions</h2>
-  <div class="grid2" style="grid-template-columns:92mm 1fr">
+  <h2>Pieces &amp; dimensions</h2>
+  <div class="grid2" style="grid-template-columns:80mm minmax(0,1fr)">
     <div id="diagram"></div>
     <div>
-      <h3 style="margin-top:0">One piece, three panels</h3>
+      <h3 style="margin-top:0">Print pieces</h3>
       <table>
-        <tr><th>Panel (top → bottom)</th><th>Inches</th><th>mm</th></tr>
-        <tr><td>Flap</td><td class="num">7 × 1.25</td><td class="num">177.8 × 31.8</td></tr>
-        <tr><td>Back</td><td class="num">7 × 3.25</td><td class="num">177.8 × 82.6</td></tr>
-        <tr><td>Front</td><td class="num">7 × 3.25</td><td class="num">177.8 × 82.6</td></tr>
-        <tr><td><b>Total trim</b></td><td class="num"><b>7 × 7.75</b></td><td class="num"><b>177.8 × 196.9</b></td></tr>
-        <tr><td>With 0.125 in bleed</td><td class="num">7.25 × 8.00</td><td class="num">184.2 × 203.2</td></tr>
-        <tr><td>After lamination (2 mm border)</td><td class="num">7.16 × 7.91</td><td class="num">181.8 × 200.9</td></tr>
+        <tr><th>Piece</th><th>Trim (in)</th><th>Trim (mm)</th><th>Sides</th></tr>
+        <tr><td><b>Card</b></td><td class="num">7 × 3.25</td><td class="num">177.8 × 82.6</td><td>2: front + back</td></tr>
+        <tr><td><b>Strip</b></td><td class="num">7 × 1.25</td><td class="num">177.8 × 31.8</td><td>1 (back stays white)</td></tr>
       </table>
-      <h3>Fold lines (measured from the top edge)</h3>
+      <h3>Layout inside the pouch</h3>
       <table>
-        <tr><td>Fold 1: flap / back</td><td class="num">1.25 in · 31.8 mm</td></tr>
-        <tr><td>Fold 2: back / front</td><td class="num">4.50 in · 114.3 mm</td></tr>
+        <tr><td>Card</td><td>Front design <b>facing up</b></td></tr>
+        <tr><td>Strip</td><td>Turned <b>face-down</b> (flip it top-over-bottom), placed <b>above</b> the card. Its top edge touches the gap.</td></tr>
+        <tr><td>Gap</td><td><b>3 mm (⅛ in)</b> of clear space between the card and the strip</td></tr>
+        <tr><td>Laminated size</td><td>7.16 × 4.78 in (182 × 121 mm), with a 2 mm border all around</td></tr>
       </table>
       <h3>Hardware positions</h3>
       <table>
-        <tr><td>Snap</td><td>Centred left to right (3.5 in / 88.9 mm), <b>0.625 in (15.9 mm)</b> from the flap edge, and the same distance below Fold 1 on the front</td></tr>
-        <tr><td>Eyelet</td><td>Bottom corner, 0.2 in (5 mm) from both edges, through the front and back</td></tr>
+        <tr><td>Snap</td><td>Strip: dead centre (3.5 in across, 0.625 in down). Card front: 3.5 in across, <b>0.625 in (16 mm) below the top edge</b>.</td></tr>
+        <tr><td>Eyelet</td><td>Right end of the strip, 0.28 in (7 mm) from the end and centred top to bottom. It goes through the strip <b>and</b> the card, and acts as the pivot.</td></tr>
       </table>
     </div>
   </div>
   <h3 style="margin-top:2mm">Design canvas (Canva / Photoshop / Illustrator)</h3>
   <table>
-    <tr><th>Artboard</th><th>Inches</th><th>Pixels @ 300 dpi</th><th>Notes</th></tr>
-    <tr><td>Full side, with bleed</td><td class="num">7.25 × 8.00</td><td class="num">2175 × 2400 px</td><td>Make 2 pages: Side A (outside) and Side B (inside)</td></tr>
-    <tr><td>Front panel</td><td class="num">7 × 3.25</td><td class="num">2100 × 975 px</td><td>The top 1.25 in is hidden under the flap; keep the main design in the <b>bottom 2.00 in</b></td></tr>
-    <tr><td>Back panel</td><td class="num">7 × 3.25</td><td class="num">2100 × 975 px</td><td>Rear of the holder</td></tr>
-    <tr><td>Flap</td><td class="num">7 × 1.25</td><td class="num">2100 × 375 px</td><td>Keep a 0.6 in circle at the centre clear for the snap</td></tr>
+    <tr><th>Artboard</th><th>With bleed (in)</th><th>Pixels @ 300 dpi</th><th>Notes</th></tr>
+    <tr><td>Card FRONT</td><td class="num">7.25 × 3.50</td><td class="num">2175 × 1050 px</td><td>The strip covers the top 1.25 in when closed, so keep the main design and text in the <b>bottom 2.00 in</b></td></tr>
+    <tr><td>Card BACK</td><td class="num">7.25 × 3.50</td><td class="num">2175 × 1050 px</td><td>Upright. Prints on the back of the card (page 2).</td></tr>
+    <tr><td>Strip</td><td class="num">7.25 × 1.50</td><td class="num">2175 × 450 px</td><td>Design it <b>upright, as it should look when closed</b>. Keep the centre (snap) and the right end (eyelet) clear.</td></tr>
   </table>
-  <div class="box pink"><b>Important: orientation on Side A (outside).</b> Rotate the <b>flap</b> and <b>front</b> artwork <b>180° (upside-down)</b>. The back stays upright. After folding, everything reads correctly. On Side B (inside), all three panels stay upright. The blank template marks each panel with a ▲ TOP arrow.</div>
+  <div class="box pink"><b>Why does the strip go face-down?</b> The strip folds over the card on the clear hinge. If you laminated it face-up, its design would end up facing the card after folding. Face-down (flipped top-over-bottom) means it shows <b>right side up</b> when the holder is closed.</div>
   <div class="foot"><span>Printella · Snap Money Holder guide</span><span>2</span></div>
 </div>
 
@@ -119,20 +121,20 @@
         <tr><td>Paper size</td><td>A4 (or Letter; the template fits both)</td></tr>
         <tr><td>Scale</td><td><b>100% / Actual size</b>. Turn off "Fit to page"</td></tr>
         <tr><td>Sides</td><td>Double-sided, <b>flip on LONG edge</b></td></tr>
-        <tr><td>Page order</td><td>Page 1 = Side A (outside), Page 2 = Side B (inside)</td></tr>
+        <tr><td>Page 1</td><td>Card FRONT + strip</td></tr>
+        <tr><td>Page 2</td><td>Card BACK (the strip area stays blank)</td></tr>
         <tr><td>Quality</td><td>High / Best · paper type = matte or photo</td></tr>
         <tr><td>Drying</td><td>Inkjet: let it dry for <b>10 minutes</b> before laminating</td></tr>
       </table>
     </div>
     <div>
-      <div class="box cream" style="margin-top:0"><b>Do a test print first.</b><ul>
-        <li>Measure the 1-inch check bar. It must be exactly 25.4 mm.</li>
-        <li>Hold the sheet up to a window. Side A and Side B should line up within 1–2 mm.</li>
-        <li>If your printer shifts the back side, nudge Side B in your PDF editor, or use <b>Option B</b> below.</li></ul></div>
-      <div class="box green"><b>Option B: no duplex printer.</b> Print each side on its own sheet of thin 80–100 gsm paper. Cut both on the trim line, glue them back-to-back with a glue stick, then laminate.</div>
+      <div class="box cream" style="margin-top:0"><b>Test print first.</b><ul>
+        <li>The 1-inch check bar must measure exactly 25.4 mm.</li>
+        <li>Hold the sheet up to a window. The card back should sit right behind the card front.</li></ul></div>
+      <div class="box green"><b>No duplex printer?</b> Print page 1, put the sheet back in the printer, and print page 2 on the reverse. Or print the card back on a separate thin sheet, cut it out, and glue it to the back of the card before laminating.</div>
     </div>
   </div>
-  <span class="kicker" style="margin-top:4mm">MATERIALS</span>
+  <span class="kicker" style="margin-top:3mm">MATERIALS</span>
   <h2>Materials &amp; tools</h2>
   <div class="grid2">
     <div>
@@ -141,30 +143,28 @@
         <li>1 sheet of A4 matte/photo paper, 120–160 gsm</li>
         <li>1 A4 laminating pouch, 125 micron (5 mil)</li>
         <li>1 plastic snap set, T5 / 12 mm (cap + stud, cap + socket)</li>
-        <li>1 eyelet, ⅛ in / 3 mm (optional)</li>
-        <li>Ribbon or charm (optional)</li>
+        <li>1 eyelet, ⅛ in / 3 mm</li>
       </ul>
       <h3>Tools</h3>
       <ul class="chk">
-        <li>Inkjet or laser printer (duplex helps)</li>
+        <li>Printer (duplex helps)</li>
         <li>Hot laminator</li>
-        <li>Self-healing cutting mat, metal ruler, craft knife or paper trimmer</li>
-        <li>Scoring tool: bone folder, scoring stylus, or an empty ballpen</li>
-        <li>Snap pliers or a snap press (with T5 dies), plus an awl</li>
+        <li>Cutting mat, metal ruler, craft knife or paper trimmer</li>
+        <li>Scoring stylus or bone folder</li>
+        <li>Snap pliers or a snap press (T5 dies), plus an awl</li>
         <li>⅛ in hole punch + eyelet setter (or an all-in-one punch/setter)</li>
-        <li>¼ in corner rounder (optional)</li>
+        <li>Corner rounder (optional)</li>
       </ul>
     </div>
     <div>
       <h3 style="margin-top:0">Batch tips (for selling)</h3>
       <ul>
-        <li>Cut and laminate several pieces at once: 1 piece per A4 pouch, or nest 2 Mini pieces.</li>
-        <li>Laminate with the printed edges already trimmed, so the film seals all four sides.</li>
-        <li>Score using a cardboard jig with notches at 1.25 in and 4.50 in for fast, identical folds.</li>
-        <li>Match the snap colour to the design. Snaps are sold in mixed-colour sets.</li>
-        <li>Personalise the "To / From" panel with a name or initials before printing.</li>
+        <li>Cut a cardboard spacer exactly 3 mm wide. Put it between the card and the strip while you set them up, then remove it before closing the pouch. Every hinge comes out the same.</li>
+        <li>Use a little dot of glue stick to keep the strip from sliding while you feed the pouch.</li>
+        <li>Feed the pouch with the <b>sealed edge first</b> and the hinge running across the rollers.</li>
+        <li>Match the snap colour to the strip design.</li>
       </ul>
-      <div class="box pink"><b>Why laminate after cutting?</b> A 2 mm clear plastic border bonds film to film, so the edges stay sealed, waterproof, and won't peel even after many open/close cycles.</div>
+      <div class="box pink"><b>Why cut before laminating?</b> The 2 mm clear border bonds film to film, so the edges stay sealed and won't peel. The 3 mm clear gap is also film-to-film, which makes it a strong, flexible hinge.</div>
     </div>
   </div>
   <div class="foot"><span>Printella · Snap Money Holder guide</span><span>3</span></div>
@@ -175,16 +175,16 @@
   <span class="kicker">ASSEMBLY</span>
   <h2>Step by step</h2>
   <div class="steps">
-    <div class="step"><img src="img/f_12.jpg"><div><h4><b class="n">1</b>Print</h4><p>Print the 2-page PDF double-sided at 100%, flipping on the long edge. Side A is the outside, Side B is the inside. Let the ink dry.</p></div></div>
-    <div class="step"><img src="img/f_16.jpg"><div><h4><b class="n">2</b>Cut on the trim line</h4><p>Use the corner crop marks to cut the piece to <b>7 × 7.75 in</b>. Cut off all the white margin and bleed.</p></div></div>
-    <div class="step"><img src="img/f_22.jpg"><div><h4><b class="n">3</b>Laminate</h4><p>Put the piece in a 125-micron pouch with at least 3 mm of space on every side. Run it through the hot laminator, then let it cool flat under a book.</p></div></div>
-    <div class="step"><img src="img/f_26.jpg"><div><h4><b class="n">4</b>Trim the film</h4><p>Cut the film, leaving a <b>2 mm clear border</b> around the paper. Round the corners with a ¼ in corner rounder if you like.</p></div></div>
-    <div class="step"><img src="img/f_29.5.jpg"><div><h4><b class="n">5</b>Score 2 fold lines</h4><p>With Side B (inside) facing up, line the ruler up with the small grey ticks and press firmly with the stylus at <b>1.25 in</b> and <b>4.50 in</b> from the top printed edge.</p></div></div>
-    <div class="step"><img src="img/f_33.5.jpg"><div><h4><b class="n">6</b>Fold</h4><p>Fold the front panel up along the lower score line to make the pocket. Fold the flap down over the front. Crease each fold hard with a bone folder.</p></div></div>
-    <div class="step"><img src="img/f_40.jpg"><div><h4><b class="n">7</b>Add the snap</h4><p>Pierce the marked centre of the flap and the front panel with an awl. Flap: <b>cap outside + stud inside</b>. Front: <b>cap inside the pocket + socket outside</b>. Squeeze with the pliers until it clicks flat.</p></div></div>
-    <div class="step"><img src="img/f_43.8.jpg"><div><h4><b class="n">8</b>Eyelet (optional)</h4><p>Punch a ⅛ in hole through the front and back at the bottom corner (5 mm in from each edge). Set the eyelet, then add a ribbon or charm.</p></div></div>
-    <div class="step"><img src="img/f_48.jpg"><div><h4><b class="n">9</b>Insert the money</h4><p>Open the flap and slide the bills in flat, pushed toward the side without the eyelet.</p></div></div>
-    <div class="step"><img src="img/f_53.jpg"><div><h4><b class="n">10</b>Snap closed</h4><p>Fold the flap down and press the snap. Done, ready to gift!</p></div></div>
+    <div class="step"><img src="img/s1.jpg"><div><h4><b class="n">1</b>Print</h4><p>Print at 100%, double-sided, flipping on the long edge. Page 1 is the card FRONT and the strip. Page 2 is the card BACK.</p></div></div>
+    <div class="step"><img src="img/s2.jpg"><div><h4><b class="n">2</b>Cut out 2 pieces</h4><p>Cut on the crop marks. Card: <b>7 × 3.25 in</b>. Strip: <b>7 × 1.25 in</b>.</p></div></div>
+    <div class="step"><img src="img/s3.jpg"><div><h4><b class="n">3</b>Flip the strip</h4><p>Put the card in the pouch with the front facing up. Flip the strip <b>face-down</b> (top-over-bottom) and set it above the card with a <b>3 mm gap</b>.</p></div></div>
+    <div class="step"><img src="img/s4.jpg"><div><h4><b class="n">4</b>Laminate</h4><p>Run the pouch through a hot laminator, then let it cool flat under a book.</p></div></div>
+    <div class="step"><img src="img/s5.jpg"><div><h4><b class="n">5</b>Trim with a cutter</h4><p>Cut around the outside, leaving a <b>2 mm clear border</b>. <b>Do not cut</b> the clear gap between the card and the strip.</p></div></div>
+    <div class="step"><img src="img/s6.jpg"><div><h4><b class="n">6</b>Score the hinge</h4><p>Line up the ruler on the clear gap and run the stylus along its middle. Press firmly.</p></div></div>
+    <div class="step"><img src="img/s7.jpg"><div><h4><b class="n">7</b>Fold</h4><p>Fold the strip down over the front of the card. The strip design now faces outward, right side up. Crease it with a bone folder.</p></div></div>
+    <div class="step"><img src="img/s8.jpg"><div><h4><b class="n">8</b>Add the snap</h4><p>Pierce the centre of the strip and the card front at the marks with an awl. Strip: <b>cap on the outside + stud underneath</b>. Card: <b>cap at the back + socket on the front</b>. Press until it clicks.</p></div></div>
+    <div class="step"><img src="img/s9.jpg"><div><h4><b class="n">9</b>Eyelet</h4><p>With the strip closed, punch a ⅛ in hole through the strip end and the card together. Set the eyelet. The strip now pivots open at that end.</p></div></div>
+    <div class="step"><img src="img/s10.jpg"><div><h4><b class="n">10</b>Add the money</h4><p>Unsnap the strip and lift it. Fold the bill lengthwise into thirds, slide it under the strip, and snap it closed.</p></div></div>
   </div>
   <div class="foot"><span>Printella · Snap Money Holder guide</span><span>4</span></div>
 </div>
@@ -195,60 +195,58 @@
   <h2>Troubleshooting</h2>
   <table>
     <tr><th style="width:36%">Problem</th><th>Fix</th></tr>
-    <tr><td>Printed size is wrong</td><td>The printer used "Fit to page". Reprint at <b>100% / Actual size</b> and check the 1-inch bar.</td></tr>
-    <tr><td>Front and back don't line up</td><td>Use "flip on LONG edge". If it still shifts, move Side B in the PDF, or use Option B (two sheets glued back-to-back).</td></tr>
-    <tr><td>Front or flap design is upside-down</td><td>On Side A, the flap and front art must be rotated 180°. Follow the ▲ TOP arrows on the blank template.</td></tr>
-    <tr><td>Laminate has bubbles or cloudy spots</td><td>The ink wasn't dry, or the laminator wasn't hot enough. Wait 10 minutes after printing and let the laminator fully warm up.</td></tr>
-    <tr><td>The fold cracks or turns white</td><td>Always score first, on the inside. Use thinner paper (120 gsm) or an 80-micron pouch.</td></tr>
+    <tr><td>Strip design is upside-down or facing the card after folding</td><td>It must go into the pouch <b>face-down</b>, flipped top-over-bottom, so its top edge touches the gap.</td></tr>
+    <tr><td>Printed size is wrong</td><td>Reprint at <b>100% / Actual size</b> and check the 1-inch bar.</td></tr>
+    <tr><td>Card back is shifted</td><td>Use "flip on LONG edge". If it still shifts, nudge page 2 in your PDF editor.</td></tr>
+    <tr><td>Hinge is stiff or cracks</td><td>Leave the full 3 mm gap so there's no paper in the fold, and score down the middle of the gap.</td></tr>
+    <tr><td>Hinge tears</td><td>The gap was too wide (over 5 mm) or the laminator was too cool. Use 3 mm, and let the laminator fully warm up.</td></tr>
     <tr><td>Edges peel apart</td><td>Cut the paper to size <i>before</i> laminating and keep a 2 mm clear border.</td></tr>
-    <tr><td>Snap is loose or spins</td><td>Use the correct T5 dies and squeeze fully. On thin layers, add a small clear sticker on the inside before setting the snap.</td></tr>
-    <tr><td>Flap doesn't reach the snap</td><td>Fold 1 is off. Score exactly at 1.25 in, and keep the snap 0.625 in from the flap edge.</td></tr>
+    <tr><td>Snap doesn't line up</td><td>Set the strip snap first, close the strip, then press it down to mark the card before piercing.</td></tr>
+    <tr><td>Bill falls out</td><td>Fold it lengthwise into thirds so it sits fully under the strip, and set the eyelet so the strip end stays down.</td></tr>
   </table>
   <h3>Other sizes (same construction)</h3>
   <table>
-    <tr><th>Version</th><th>Flat trim</th><th>Panels (flap / back / front)</th><th>Holds</th></tr>
-    <tr><td><b>Standard</b> (this guide)</td><td class="num">7 × 7.75 in</td><td class="num">1.25 / 3.25 / 3.25 in</td><td>Bills flat, up to 16.5 × 7.5 cm</td></tr>
-    <tr><td>Mini (2 per A4 sheet)</td><td class="num">3.75 × 7.75 in</td><td class="num">1.25 / 3.25 / 3.25 in</td><td>Bills folded once, cards, or gift cards</td></tr>
-    <tr><td>Long (cheque / voucher)</td><td class="num">8 × 9.25 in</td><td class="num">1.5 / 3.875 / 3.875 in</td><td>Cheques and gift certificates; needs an A4/Letter pouch with tight margins</td></tr>
+    <tr><th>Version</th><th>Card</th><th>Strip</th><th>Notes</th></tr>
+    <tr><td><b>Standard</b> (this guide)</td><td class="num">7 × 3.25 in</td><td class="num">7 × 1.25 in</td><td>1 per A4 pouch</td></tr>
+    <tr><td>Mini</td><td class="num">4 × 2.5 in</td><td class="num">4 × 1 in</td><td>2 per A4 pouch · for coins or a bill folded small</td></tr>
+    <tr><td>Long</td><td class="num">7.5 × 3.5 in</td><td class="num">7.5 × 1.5 in</td><td>Holds more bills under the strip</td></tr>
   </table>
-  <div class="box green"><b>Safe zone:</b> keep text 0.125 in (3 mm) inside the trim line and away from the fold lines. <b>Export:</b> PDF, 300 dpi, bleed on. RGB is fine for home inkjet printers; use CMYK if a print shop prints it.</div>
   <h3>Design checklist before you print</h3>
   <ul class="chk">
-    <li>2 pages, each 7.25 × 8.00 in with bleed (or use the A4 template as-is)</li>
-    <li>Side A: flap and front rotated 180°, back upright</li>
-    <li>Main front design within the bottom 2.00 in of the front panel</li>
-    <li>Nothing important on the snap spot, the eyelet corner, or the fold lines</li>
-    <li>Background colour extends into the bleed on all outer edges</li>
+    <li>Card front and card back: each 7.25 × 3.50 in with bleed</li>
+    <li>Strip: 7.25 × 1.50 in with bleed, designed upright</li>
+    <li>Main front design within the bottom 2.00 in of the card</li>
+    <li>Nothing important on the snap spots or the eyelet end</li>
     <li>Only use characters, logos, and artwork you have the rights to sell</li>
   </ul>
   <div class="foot"><span>Printella · Snap Money Holder guide</span><span>5</span></div>
 </div>
 
 <script>
-// dimension diagram (side B view = flat layout)
-const G = MH.G, s = 0.105; // mm-ish scale: 1 unit -> 0.105 mm on page via svg width
-const W = G.W, H = G.H;
-let svg = `<svg viewBox="-150 -95 ${W + 290} ${H + 175}" width="92mm" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans">
-<rect x="0" y="0" width="${W}" height="${G.FLAP}" fill="#FFF1C9"/><rect x="0" y="${G.FLAP}" width="${W}" height="${G.BACK}" fill="#DDF1E4"/><rect x="0" y="${G.FLAP + G.BACK}" width="${W}" height="${G.FRONT}" fill="#FFE3E8"/>
-<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#173B2B" stroke-width="4"/>
-<rect x="-12.5" y="-12.5" width="${W + 25}" height="${H + 25}" fill="none" stroke="#E0218A" stroke-width="2" stroke-dasharray="8 6"/>
-${[G.FLAP, G.FLAP + G.BACK].map(y => `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#173B2B" stroke-width="3" stroke-dasharray="16 10"/>`).join('')}
-<text x="150" y="${G.FLAP / 2 + 10}" text-anchor="middle" font-size="30" font-weight="700">FLAP</text>
-<text x="${W / 2}" y="${G.FLAP + G.BACK / 2 + 10}" text-anchor="middle" font-size="34" font-weight="700">BACK</text>
-<text x="${W / 2}" y="${G.FLAP + G.BACK + G.FRONT / 2 + 10}" text-anchor="middle" font-size="34" font-weight="700">FRONT</text>
-<circle cx="${G.SNAP.x}" cy="${G.SNAP.y}" r="20" fill="none" stroke="#E53935" stroke-width="4"/><circle cx="${G.SNAP.x}" cy="${H - G.SNAP.y}" r="20" fill="none" stroke="#E53935" stroke-width="4"/>
-<circle cx="${G.EYE.x}" cy="${G.FLAP + G.EYE.y}" r="8" fill="none" stroke="#8E24AA" stroke-width="4"/><circle cx="${G.EYE.x}" cy="${G.FLAP + G.BACK + G.FRONT - G.EYE.y}" r="8" fill="none" stroke="#8E24AA" stroke-width="4"/>
-<!-- dims -->
-<g stroke="#D7263D" stroke-width="3" fill="#D7263D" font-size="26" font-weight="700">
-<line x1="0" y1="-38" x2="${W}" y2="-38"/><text x="${W / 2}" y="-46" text-anchor="middle" stroke="none">7.00 in · 177.8 mm</text>
-<line x1="${W + 40}" y1="0" x2="${W + 40}" y2="${H}"/><text transform="translate(${W + 70} ${H / 2}) rotate(90)" text-anchor="middle" stroke="none">7.75 in · 196.9 mm</text>
-<line x1="-40" y1="0" x2="-40" y2="${G.FLAP}"/><line x1="-40" y1="${G.FLAP}" x2="-40" y2="${G.FLAP + G.BACK}"/><line x1="-40" y1="${G.FLAP + G.BACK}" x2="-40" y2="${H}"/>
-${[0, G.FLAP, G.FLAP + G.BACK, H].map(y => `<line x1="-52" y1="${y}" x2="-28" y2="${y}"/>`).join('')}
-<text x="-55" y="${G.FLAP / 2 + 9}" text-anchor="end" stroke="none">1.25</text>
-<text x="-55" y="${G.FLAP + G.BACK / 2 + 9}" text-anchor="end" stroke="none">3.25</text>
-<text x="-55" y="${G.FLAP + G.BACK + G.FRONT / 2 + 9}" text-anchor="end" stroke="none">3.25</text>
+// pouch layout diagram
+const G = MH.G, W = G.W, ST = G.STRIP, GP = G.GAP, CD = G.CARD;
+const T = ST + GP + CD;
+let svg = `<svg viewBox="-140 -150 ${W + 330} ${T + 330}" width="80mm" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans">
+<text x="${W / 2}" y="-110" text-anchor="middle" font-size="28" font-weight="700" fill="#17553A">INSIDE THE POUCH (seen from above)</text>
+<rect x="-40" y="-40" width="${W + 80}" height="${T + 80}" rx="10" fill="#DCEFFF" stroke="#6FA8DC" stroke-width="4"/>
+<rect x="-8" y="-8" width="${W + 16}" height="${T + 16}" fill="none" stroke="#D7263D" stroke-width="3" stroke-dasharray="12 8"/>
+<rect x="0" y="0" width="${W}" height="${ST}" fill="#fff" stroke="#999" stroke-width="2"/>
+<text x="${W / 2}" y="${ST / 2 - 4}" text-anchor="middle" font-size="26" font-weight="700" fill="#555">STRIP: face-down (white side up)</text>
+<text x="${W / 2}" y="${ST / 2 + 28}" text-anchor="middle" font-size="20" fill="#777">its TOP edge touches the gap ↓</text>
+<rect x="0" y="${ST}" width="${W}" height="${GP}" fill="#9fd0ff"/>
+<rect x="0" y="${ST + GP}" width="${W}" height="${CD}" fill="#FFE3E8" stroke="#999" stroke-width="2"/>
+<text x="${W / 2}" y="${ST + GP + CD / 2}" text-anchor="middle" font-size="32" font-weight="700" fill="#333">CARD: FRONT facing up</text>
+<text x="${W / 2}" y="${ST + GP + CD / 2 + 36}" text-anchor="middle" font-size="20" fill="#666">(card BACK design is underneath)</text>
+<g stroke="#D7263D" stroke-width="3" fill="#D7263D" font-size="24" font-weight="700">
+<line x1="0" y1="-70" x2="${W}" y2="-70"/><text x="${W / 2}" y="-78" text-anchor="middle" stroke="none">7.00 in · 177.8 mm</text>
+<line x1="-70" y1="0" x2="-70" y2="${ST}"/><text x="-80" y="${ST / 2 + 8}" text-anchor="end" stroke="none">1.25</text>
+<line x1="-70" y1="${ST + GP}" x2="-70" y2="${T}"/><text x="-80" y="${ST + GP + CD / 2 + 8}" text-anchor="end" stroke="none">3.25</text>
+<line x1="${W + 20}" y1="${ST + GP / 2}" x2="${W + 60}" y2="${ST + GP / 2}"/><text x="${W + 66}" y="${ST + GP / 2 + 8}" stroke="none">3 mm gap</text>
+<text x="${W + 66}" y="${ST + GP / 2 + 36}" stroke="none" font-size="18">= hinge</text>
 </g>
-<g font-size="20" fill="#555"><text x="0" y="${H + 50}">— — fold   ○ snap (red)   ○ eyelet (purple)   pink dashes = bleed</text></g>
+<text x="${W / 2}" y="${T + 80}" text-anchor="middle" font-size="22" fill="#D7263D">red dashes = trim after laminating (2 mm border)</text>
+<text x="${W / 2}" y="${T + 125}" text-anchor="middle" font-size="26" font-weight="700" fill="#17553A">THEN: fold the strip down over the card ↓</text>
+<g transform="translate(0 ${T + 150})"><rect x="0" y="0" width="${W}" height="${ST}" fill="#D7263D"/><text x="${W / 2}" y="${ST / 2 + 9}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">strip design (now face-up)</text></g>
 </svg>`;
 document.getElementById('diagram').innerHTML = svg;
 </script>
