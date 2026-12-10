@@ -2659,6 +2659,8 @@ function goTpl(){
   el.scrollIntoView({behavior:'smooth',block:'center'});
   el.classList.add('tplhl');setTimeout(()=>el.classList.remove('tplhl'),2600);
 }
+/* ?t=<template id> works like #t-<template id> (some apps, like Pinterest, can drop the # part of a link). Other ?… stay, so ?from= still counts. */
+try{const q0=new URLSearchParams(location.search),t0=q0.get('t');if(t0&&/^[\w-]{1,80}$/.test(t0)){q0.delete('t');history.replaceState(null,'',location.pathname+(q0.toString()?'?'+q0:'')+'#t-'+encodeURIComponent(t0))}}catch(e){}
 route(true);
 
 /* ---- Finds ---- */

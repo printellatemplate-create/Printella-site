@@ -189,4 +189,6 @@ Migration `supabase/migrations/20261210170000_community_pinned_posts.sql` (appli
 - `index.html` sends http:// visitors to https:// with a tiny script (backup for GitHub's "Enforce HTTPS" setting).
 - IndexNow (Bing, Yandex and others): key file `1917c45acf51b2fb87a47407c0183451.txt` at the site root. After a big change, POST the URLs to https://api.indexnow.org/indexnow with that key.
 - Google Search Console: verified with the HTML file `googleb983cd1511e4e4b8.html` at the site root (URL-prefix property https://printellatemplate.site/). Never delete this file, or Google loses the verification.
+- Template links: `?t=<template id>` works like `#t-<template id>` (handled just before the first `route(true)` in `index.html`). Pinterest pins use `?t=<id>&from=Pinterest`.
+- Pinterest pins: `pins/*.jpg` (1000×1500) are served so Pinterest's bulk upload can fetch them. 25 pins of original designs; templates with licensed characters (Sanrio, Barbie, Bluey, Paw Patrol, anime, Doraemon), the Spotify CD keychain and the government-logo poster were left out on purpose.
 - Owner still to do: add the site in Google Search Console (Domain property, TXT record in Vercel DNS), submit `sitemap.xml`, and turn on "Enforce HTTPS" in GitHub → Settings → Pages (the github.io address redirected to http:// on 2026-12-10).
