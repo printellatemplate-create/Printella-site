@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pin Helper · Printella</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Quicksand:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* Owner-only helper: copy each Pinterest pin's picture, title, description and link by hand. Not linked from the site. */
+:root{--bg:#edf8f7;--ink:#1d3f3b;--muted:#426662;--accent:#a6dcd6;--soft:#cbebe7;--deep:#689590;--pink:#e9577a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+h1{font:400 clamp(32px,5vw,46px)/1.1 "Cherry Bomb One",sans-serif;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 14px}
+.steps{background:#fff;border-radius:20px;padding:16px 22px;margin:0 0 18px;box-shadow:0 4px 0 var(--accent)}
+.steps ol{margin:6px 0 0;padding-left:22px}
+.prog{display:flex;align-items:center;gap:14px;margin:0 0 22px;font:700 17px Quicksand,sans-serif}
+.bar{flex:1;height:14px;border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--deep);transition:width .3s}
+.list{display:grid;gap:22px;list-style:none;margin:0;padding:0}
+.pin{display:grid;grid-template-columns:230px 1fr;gap:22px;background:#fff;border-radius:24px;padding:18px;box-shadow:0 4px 0 var(--accent)}
+.pin.done{opacity:.55}
+.pin img{width:100%;height:auto;border-radius:14px;display:block;-webkit-touch-callout:default}
+.num{font:700 14px Quicksand,sans-serif;color:var(--deep)}
+.board{display:inline-block;background:var(--soft);border-radius:99px;padding:3px 12px;font:700 14px Quicksand,sans-serif;margin:4px 0 10px}
+.f{margin:0 0 12px}
+.f b{display:block;font:700 14px Quicksand,sans-serif;color:var(--muted);margin-bottom:3px}
+.f .row{display:flex;gap:10px;align-items:flex-start}
+.f .txt{flex:1;background:var(--bg);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere;font-size:15px}
+button,.btn{font:700 15px Quicksand,sans-serif;border:0;border-radius:99px;padding:10px 16px;min-height:44px;background:var(--accent);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.ok{background:var(--deep);color:#fff}
+.save{width:100%;justify-content:center;margin-top:10px;background:var(--ink);color:#fff}
+.donebox{display:flex;align-items:center;gap:10px;font:700 16px Quicksand,sans-serif;margin-top:6px;cursor:pointer}
+.donebox input{width:24px;height:24px;accent-color:var(--deep)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font:700 15px Quicksand,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:640px){.pin{grid-template-columns:1fr}.pin .pic{max-width:300px;margin:0 auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Pin Helper 📌</h1>
+<p class="lead">25 Pinterest pins for Printella. Do 3 to 5 a day. Christmas ones are first.</p>
+<div class="steps"><b>For each pin:</b>
+<ol>
+<li>Tap <b>Save picture</b>, then <b>Save Image</b> (or press and hold the picture, then <b>Save to Photos</b>).</li>
+<li>In Pinterest: <b>Create → Pin</b>, upload the picture.</li>
+<li>Copy and paste the <b>title</b>, <b>description</b> and <b>link</b> below.</li>
+<li>Pick the <b>board</b>, then <b>Publish</b>. Tick <b>Done</b> here.</li>
+</ol></div>
+<p class="prog"><span id="cnt">0 / 25 done</span><span class="bar"><i id="bar"></i></span></p>
+<ol class="list" id="list"></ol>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const PINS=[{"slug": "christmas-blind-box", "pin_title": "Christmas Blind Box Printable Template – 20 Cute Designs", "desc": "Printable Christmas blind box template with 20 cute designs (60×60×80 mm). Just print, cut and fold for a fun mystery surprise. Perfect for Christmas giveaways, exchange gifts and small-business packaging. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=a5e41c08-fb2a-490e-9fb9-685539a645d2&from=Pinterest", "board": "Christmas Printables"}, {"slug": "christmas-gift-tags", "pin_title": "FREE Christmas Gift Tags Printable – Cute & Elegant To/From Tags", "desc": "Free printable Christmas gift tags in cute and elegant styles, with To/From spaces. Print, cut and tie them to your presents, goodie bags and small-business orders. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=49f73e96-1c02-4291-881c-350eebc4191c&from=Pinterest", "board": "Christmas Printables"}, {"slug": "christmas-money-envelope", "pin_title": "FREE Christmas Money Envelope Template – Cute Aguinaldo Designs", "desc": "Free printable Christmas money envelope template with cute designs. Perfect for aguinaldo, cash gifts for inaanak and holiday giveaways. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=62588339-56c4-4c95-b4f1-dd80a454c3d5&from=Pinterest", "board": "Christmas Printables"}, {"slug": "christmas-perfume-box", "pin_title": "FREE Christmas Perfume Box Template – 15 ml", "desc": "Free printable Christmas perfume box template for 15 ml bottles, in 10 festive designs. Great for small-business packaging and holiday gifts. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=a79550a1-2883-48a1-bc58-dba6f3bb17a5&from=Pinterest", "board": "Christmas Printables"}, {"slug": "christmas-card-hang-tags", "pin_title": "FREE Christmas Card Hang Tags Printable", "desc": "Free printable Christmas card hang tags with cheerful \"Merry Christmas\" designs and To/From spaces. Tie them to gifts, hampers and orders. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=9ae5ec1c-d77c-4fc2-9a28-453527d1e365&from=Pinterest", "board": "Christmas Printables"}, {"slug": "desk-calendar-2027", "pin_title": "FREE 2027 Desk Calendar Printable – A5 Landscape PDF", "desc": "Free printable 2027 desk calendar in A5 landscape, PDF. Several cute and minimal designs. Print, bind and place on your desk, or give it as a New Year gift to clients and friends. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=7b094bd4-3b2f-4ce6-8c28-508991b5b833&from=Pinterest", "board": "Holiday & Seasonal Printables"}, {"slug": "capybara-christmas-stickers", "pin_title": "FREE Capybara Christmas Stickers Printable", "desc": "Free printable capybara stickers, Christmas edition: cozy capybaras with Santa hats, scarves and gifts. Cute for planners, gift wrapping, cards and small-business packaging. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=6e24e414-10e5-4bf2-9cbb-b0492b2999a7&from=Pinterest", "board": "Stickers & Craft Printables"}, {"slug": "new-year-tshirt-dtf", "pin_title": "FREE New Year 2027 T-shirt Designs for DTF", "desc": "Free New Year 2027 t-shirt designs, ready for DTF printing. Fun family and barkada shirts for the holidays. Design only, no t-shirt mockup. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=8912254c-60ed-4f2f-9441-243fad7a0ae4&from=Pinterest", "board": "Holiday & Seasonal Printables"}, {"slug": "couple-photo-strip", "pin_title": "FREE Couple Photo Strip Template – Love in Frames", "desc": "Free printable couple photo strip template. Add your photos and names for a sweet keepsake. Perfect for anniversaries, Valentine's Day, weddings and DIY gifts for your partner. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=5c605b23-9d78-4061-9b9e-8ce645112fd6&from=Pinterest", "board": "Party, Gift & Souvenir Templates"}, {"slug": "couple-mug", "pin_title": "FREE Couple Mug Template – Wedding & Anniversary Gift Design", "desc": "Free couple mug design template with cute his and hers line art. Add names and a date for a personalized wedding, anniversary or Valentine's gift. Ready for sublimation printing. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=e9085cc9-0cbc-4922-a7fa-20b6bfb80d5c&from=Pinterest", "board": "Party, Gift & Souvenir Templates"}, {"slug": "christening-ref-magnet", "pin_title": "FREE Christening Ref Magnet Souvenir Template – Chibi Ninong & Ninang", "desc": "Free printable christening souvenir ref magnet template with a cute chibi design for Ninong and Ninang. Edit the name and date, then print. Easy and budget-friendly baptism giveaway. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=3fa063a1-7263-4c62-85fc-73dbcbe0850e&from=Pinterest", "board": "Party, Gift & Souvenir Templates"}, {"slug": "who-has-the-groom", "pin_title": "FREE Who Has the Groom? Wedding Game Printable", "desc": "Free printable \"Who has the groom?\" game with a cute bride and groom design. A fun, easy game for weddings, bridal showers and reception programs. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=033b27a0-6e4e-4720-aa17-fa3a9d88f773&from=Pinterest", "board": "Party, Gift & Souvenir Templates"}, {"slug": "phone-album-keychain", "pin_title": "FREE Phone Album Keychain Template", "desc": "Free phone album keychain template: put your favorite photos in a mini \"My album\" design. A sweet DIY gift for your partner, friends or family. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=1d981015-d5b9-42c0-a266-48829f3b59ac&from=Pinterest", "board": "Party, Gift & Souvenir Templates"}, {"slug": "kids-whiteboard", "pin_title": "FREE Kids Whiteboard Printable – 30+ Designs for Boys & Girls", "desc": "Free printable kids whiteboard template with 30+ designs for boys and girls. Laminate it for a reusable write-and-wipe board. Great for handwriting practice, homeschool and preschool activities. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=b65ae254-c5d9-4061-9ddf-757625db71bd&from=Pinterest", "board": "Kids Printables & Learning"}, {"slug": "abc-flashcards", "pin_title": "ABC Flashcards A–Z Printable – 26 Double-Sided Cards for Kids", "desc": "Printable ABC flashcards A–Z for kids: 26 double-sided cards with a printable box, a box dieline and a printing guide. Ready to print back-to-back. Great for preschool, homeschool and early learning. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=1fa28543-08c4-4269-85ea-9fc4682d96e4&from=Pinterest", "board": "Kids Printables & Learning"}, {"slug": "alphabet-tracing", "pin_title": "FREE Alphabet Tracing Worksheets for Kids", "desc": "Free printable alphabet tracing worksheets for kids, with cute animals for every letter. Great for preschool, kindergarten and homeschool handwriting practice. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=6ae043bc-1970-474d-a3f9-8f07ea418b9d&from=Pinterest", "board": "Kids Printables & Learning"}, {"slug": "alphabet-flashcards", "pin_title": "FREE Alphabet Flashcards Printable for Kids", "desc": "Free printable alphabet flashcards for kids: colorful Aa to Zz cards with cute pictures. Great for preschool, homeschool and early reading. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=1661fdfe-d2ea-4b18-b5db-19ef140925bb&from=Pinterest", "board": "Kids Printables & Learning"}, {"slug": "pickleball-stickers", "pin_title": "Pickleball Sticker Sheets Printable – 18 Colors with Backing", "desc": "Printable pickleball sticker sheets in 18 cute colors, with backing. Fun designs for players, paddles, water bottles, planners and small-business giveaways. Print on sticker paper and cut. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=c0b521c9-cd9e-4f43-91ba-6507f837828d&from=Pinterest", "board": "Stickers & Craft Printables"}, {"slug": "tarot-cards", "pin_title": "FREE Printable Tarot Cards for Fun – Deck + Box PDF", "desc": "Free printable tarot cards for fun, with a celestial design and a matching box. PDF ready to print and cut. A fun DIY deck for friends, parties and gifts. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=40775a21-19d7-4661-8a05-92f0589e20de&from=Pinterest", "board": "Stickers & Craft Printables"}, {"slug": "cutesy-genz-stickers", "pin_title": "FREE Cutesy Gen Z Stickers Printable", "desc": "Free printable cutesy Gen Z stickers with funny, cute sayings. Perfect for journals, laptops, planners and phone cases. Print on sticker paper and cut. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=ceab0815-0ecb-4b64-987a-221ad26be100&from=Pinterest", "board": "Stickers & Craft Printables"}, {"slug": "halloween-masks", "pin_title": "FREE Printable Halloween Masks for Kids – Witch, Vampire, Monster", "desc": "Free printable Halloween masks for kids: witches, a vampire, a monster, a mummy, a werewolf, a black cat and more. Print, cut and add a string. Easy costume idea for trick-or-treat and school parties. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=04e11147-8813-4f7f-a020-fbf8a890abc0&from=Pinterest", "board": "Holiday & Seasonal Printables"}, {"slug": "sintra-lapida", "pin_title": "FREE Sintra Lapida Template – In Loving Memory Designs", "desc": "Free sintra lapida (memorial plaque) template with elegant \"In Loving Memory\" designs. Add the name, dates and photo, then print on sintra board. For Undas and All Souls' Day. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=6aa42ee2-43f9-4034-a331-e5c20442d70b&from=Pinterest", "board": "Holiday & Seasonal Printables"}, {"slug": "boo-chip-bags", "pin_title": "FREE Halloween Chip Bag Template – 8 Cute Boo Designs", "desc": "Free printable Halloween chip bag template with 8 cute \"Boo\" designs. Fill with candy for trick-or-treat, school parties and Halloween giveaways. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=170fe625-e7f4-4f4d-be67-e8a346e9447b&from=Pinterest", "board": "Holiday & Seasonal Printables"}, {"slug": "halloween-lollipop-holder", "pin_title": "FREE Halloween Lollipop Holder Printable – Cute Chibi Designs", "desc": "Free printable Halloween lollipop holders with cute chibi vampires, a ghost, a monster and a black cat. Easy treat idea for trick-or-treat, classmates and parties. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=a48d5a9c-273d-489f-88eb-82e5c0986c6e&from=Pinterest", "board": "Holiday & Seasonal Printables"}, {"slug": "undas-topper", "pin_title": "FREE Undas Topper Printable – Floral Memorial Toppers", "desc": "Free printable Undas toppers with soft floral memorial designs. Use them for candles, flowers and food offerings on All Saints' and All Souls' Day. From Printella: print, cut, create.", "link": "https://printellatemplate.site/?t=ade0eef9-762b-46b9-a5dd-ce0c22057d54&from=Pinterest", "board": "Holiday & Seasonal Printables"}];
+const KEY='printella-pins-done';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list=document.getElementById('list');
+list.innerHTML=PINS.map((p,i)=>`<li class="pin${done[p.slug]?' done':''}" data-i="${i}">
+ <div class="pic"><img src="pins/${p.slug}.jpg" alt="${esc(p.pin_title)}" width="1000" height="1500" loading="lazy">
+ <button type="button" class="save" data-save="${i}">📥 Save picture</button></div>
+ <div><span class="num">PIN ${i+1} OF ${PINS.length}</span><br><span class="board">Board: ${esc(p.board)}</span>
+ ${[['Title','pin_title'],['Description','desc'],['Link','link']].map(([l,k])=>`<div class="f"><b>${l}</b><div class="row"><div class="txt">${esc(p[k])}</div><button type="button" data-copy="${i}" data-k="${k}">📋 Copy</button></div></div>`).join('')}
+ <label class="donebox"><input type="checkbox" data-done="${p.slug}"${done[p.slug]?' checked':''}> Done</label></div></li>`).join('');
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)};
+function prog(){const n=PINS.filter(p=>done[p.slug]).length;document.getElementById('cnt').textContent=n+' / '+PINS.length+' done';document.getElementById('bar').style.width=(100*n/PINS.length)+'%'}
+prog();
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+list.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){const p=PINS[c.dataset.copy];const ok=await copy(p[c.dataset.k]);if(ok){c.textContent='✓ Copied';c.classList.add('ok');setTimeout(()=>{c.textContent='📋 Copy';c.classList.remove('ok')},1500)}else toast('Press and hold the text to copy it');return}
+  const s=e.target.closest('[data-save]');
+  if(s){const p=PINS[s.dataset.save];const url='pins/'+p.slug+'.jpg';
+    try{const b=await (await fetch(url)).blob();const f=new File([b],p.slug+'.jpg',{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}
+    const a=document.createElement('a');a.href=url;a.download=p.slug+'.jpg';document.body.appendChild(a);a.click();a.remove();
+    toast('If it did not save, press and hold the picture')}
+});
+list.addEventListener('change',e=>{const d=e.target.closest('[data-done]');if(!d)return;
+  if(d.checked)done[d.dataset.done]=1;else delete done[d.dataset.done];
+  try{localStorage.setItem(KEY,JSON.stringify(done))}catch(err){}
+  d.closest('.pin').classList.toggle('done',d.checked);prog()});
+</script>
+</body>
+</html>

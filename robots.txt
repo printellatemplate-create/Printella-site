@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /pin-helper.html
 Disallow: /supabase/
 Disallow: /HANDOFF.md
 Disallow: /*.sql$
