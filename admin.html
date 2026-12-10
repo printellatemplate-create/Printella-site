@@ -158,6 +158,10 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-faqs" aria-controls="p-faqs" aria-selected="false">FAQ<span class="count" id="c-faqs">0</span></button>
     <button role="tab" id="t-content" aria-controls="p-content" aria-selected="false">Website words</button>
     <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false">Home, payment &amp; links</button>
+    <button role="tab" id="t-members" aria-controls="p-members" aria-selected="false">Community members<span class="count" id="c-members">0</span></button>
+    <button role="tab" id="t-posts" aria-controls="p-posts" aria-selected="false">Community posts<span class="count" id="c-posts">0</span></button>
+    <button role="tab" id="t-circle_items" aria-controls="p-circle_items" aria-selected="false">Community content<span class="count" id="c-circle_items">0</span></button>
+    <button role="tab" id="t-cpage" aria-controls="p-cpage" aria-selected="false">Community page</button>
     <button role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Setup guide</button>
   </div>
 
@@ -218,7 +222,7 @@ textarea.field{min-height:90px;resize:vertical}
       <div><label class="lbl" for="aText">Message</label><textarea class="field" id="aText" maxlength="300" placeholder="Get 20% off all paid templates until December 25."></textarea></div>
       <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div><label class="lbl" for="aBtn">Button text (optional)</label><input class="field" id="aBtn" maxlength="30" placeholder="See templates"></div>
-        <div><label class="lbl" for="aLink">Button goes to</label><select class="field" id="aLink"><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="custom">Another link…</option></select></div>
+        <div><label class="lbl" for="aLink">Button goes to</label><select class="field" id="aLink"><option value="#templates">Templates</option><option value="#how-to-buy">How to buy</option><option value="#finds">Printella Finds</option><option value="#faq">FAQ</option><option value="#community">Community</option><option value="custom">Another link…</option></select></div>
       </div>
       <div id="aCustomWrap" hidden><label class="lbl" for="aCustom">Link</label><input class="field" id="aCustom" type="url" placeholder="https://…"></div>
       <h3>Links</h3>
@@ -227,6 +231,108 @@ textarea.field{min-height:90px;resize:vertical}
       <h3>Payment accounts</h3>
       <div class="paygrid" id="payGrid"></div>
       <div><button class="btn" type="submit">Save changes</button></div>
+    </form>
+  </section>
+
+  <style>
+  .mitem{grid-template-columns:64px minmax(0,1fr)}.mitem .acts{grid-column:1/-1;justify-content:start}
+  .code{font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:var(--paper);padding:4px 8px;border-radius:8px;white-space:nowrap}
+  .pill.ok{background:#d7f5e4}.pill.soon{background:var(--warn)}.pill.end{background:#fde7e5;color:var(--danger)}
+  .ini{font:700 24px Quicksand,sans-serif;color:var(--ink);text-transform:uppercase}
+  .mfilter{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .mfilter select{max-width:200px}
+  .post-a{padding:16px;border-radius:16px;background:var(--bg);display:grid;gap:8px}
+  .post-a.wait{background:#fffbe8;outline:2px dashed #e8cf6a;outline-offset:-6px}
+  .post-a .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+  .post-a .ph b{color:var(--ink);font:700 16px Quicksand,sans-serif}
+  .post-a .body{white-space:pre-line;overflow-wrap:anywhere;margin:0}
+  .cmts-a{list-style:none;margin:4px 0 0;padding:10px 0 0;border-top:2px dashed var(--line);display:grid;gap:8px}
+  .cmts-a li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 12px;border-radius:12px;background:var(--paper)}
+  .cmts-a li.off{opacity:.6}
+  .cmts-a p{margin:0;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
+  .cmts-a small{color:var(--muted);font-weight:700}
+  .rxa{display:flex;gap:4px;flex-wrap:wrap}
+  .rxa button{display:inline-flex;align-items:center;gap:3px;min-height:34px;padding:2px 9px 2px 4px;border:0;border-radius:999px;background:var(--paper);font:700 13px Quicksand,sans-serif;color:var(--ink);cursor:pointer}
+  .rxa button svg{width:24px;height:24px}
+  .rxa button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+  .rply{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .adm-b{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--accent);font:700 12px Quicksand,sans-serif;color:var(--ink)}
+  .sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
+  .sechead:first-child{margin-top:0}
+  .sechead h2{margin:0}
+  </style>
+  <section class="panel" id="p-members" role="tabpanel" aria-labelledby="t-members" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-circle_members-title">Add a member</h2><p class="hint" style="margin:-4px 0 12px">A personal code is made for them when you tap Add. Then tap <b>Copy message</b> and send it to them on Messenger.</p><form id="f-circle_members" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Members</h2>
+          <div class="mfilter"><label class="sr" for="m-filter">Show</label><select class="field" id="m-filter"><option value="all">Everyone</option><option value="active">Active</option><option value="soon">Ending in 5 days</option><option value="ended">Ended</option><option value="off">Turned off</option></select>
+          <label class="sr" for="s-circle_members">Search members</label><input class="field" id="s-circle_members" type="search" placeholder="Search…"></div></div>
+        <p class="hint" style="margin:0 0 12px">When a member pays again, tap <b>Renew +1 month</b>. Their code stays the same. If someone shares their code, tap <b>New code</b> or <b>Turn off</b>.</p>
+        <ul class="items" id="l-circle_members"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-posts" role="tabpanel" aria-labelledby="t-posts" hidden>
+    <div class="listcard paper" style="max-width:900px">
+      <div class="sechead"><h2>Waiting for approval</h2></div>
+      <p class="hint" style="margin:0 0 12px">Members' new posts wait here. Approve to show them to all members, or delete them. Replies show right away (you can hide or delete them below).</p>
+      <ul class="items" id="l-pending"></ul>
+      <div class="sechead"><h2>Post as Printella</h2></div>
+      <form class="post-a" id="adminPost" novalidate>
+        <div><label class="lbl" for="ap-text">Your post</label><textarea class="field" id="ap-text" maxlength="2000" placeholder="Hello, Ka-Printella! …"></textarea></div>
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label class="lbl" for="ap-cat">Category</label><select class="field" id="ap-cat"></select></div><button class="btn" type="submit">Post now</button></div>
+        <p class="hint" style="margin:0">Shows to members right away. For big news, you can also use <b>Community content → Update</b>.</p>
+      </form>
+      <div class="sechead"><h2>Posts members can see</h2></div>
+      <ul class="items" id="l-posts"></ul>
+    </div>
+  </section>
+
+  <section class="panel" id="p-circle_items" role="tabpanel" aria-labelledby="t-circle_items" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-circle_items-title">Add to the Community</h2><form id="f-circle_items" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Member content</h2>
+          <div class="mfilter"><label class="sr" for="i-filter">Show</label><select class="field" id="i-filter"><option value="all">Everything</option><option value="template">Templates</option><option value="update">Updates</option><option value="video">Videos</option></select>
+          <label class="sr" for="s-circle_items">Search content</label><input class="field" id="s-circle_items" type="search" placeholder="Search…"></div></div>
+        <p class="hint" style="margin:0 0 12px">Only members with an active code can see these.</p>
+        <ul class="items" id="l-circle_items"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-cpage" role="tabpanel" aria-labelledby="t-cpage" hidden>
+    <form class="setcard paper" id="cpForm" novalidate style="max-width:980px">
+      <div><h2>Community page</h2><p class="hint" style="margin:0">This is what people see when they tap <b>Community</b> before they have a code. Leave a box empty to use the original words.</p></div>
+      <div class="cgrid">
+        <div class="cgroup"><h3>Top of the page</h3>
+          <div><label class="lbl" for="cp-title">Title</label><input class="field" id="cp-title" maxlength="60"></div>
+          <div><label class="lbl" for="cp-tagline">Short line under the title</label><input class="field" id="cp-tagline" maxlength="100"></div>
+          <div><label class="lbl" for="cp-intro">Introduction</label><textarea class="field" id="cp-intro" maxlength="800"></textarea></div>
+          <div><label class="lbl" for="cp-perks">What's included</label><textarea class="field" id="cp-perks" maxlength="1500" style="min-height:150px"></textarea><p class="hint">One per line. Each line gets a little heart.</p></div>
+        </div>
+        <div class="cgroup"><h3>Price and join button</h3>
+          <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label class="lbl" for="cp-price">Price in pesos</label><input class="field" id="cp-price" type="number" min="1" step="1" inputmode="numeric"></div><div><label class="lbl" for="cp-per">Per</label><input class="field" id="cp-per" maxlength="20" placeholder="month"></div></div>
+          <div><label class="lbl" for="cp-joinBtn">Join button text</label><input class="field" id="cp-joinBtn" maxlength="40"></div>
+          <div><label class="lbl" for="cp-joinLink">Join button goes to (optional)</label><input class="field" id="cp-joinLink" type="url" placeholder="https://m.me/printellaprints"><p class="hint">Leave empty to use your Messenger link.</p></div>
+          <div><label class="lbl" for="cp-codeNote">Small note under the code box</label><input class="field" id="cp-codeNote" maxlength="150"></div>
+          <div><label class="lbl" for="cp-hello">Greeting for members</label><input class="field" id="cp-hello" maxlength="40"><p class="hint">Shown as "<span id="cp-helloEx"></span> ana.crafts!"</p></div>
+        </div>
+        <div class="cgroup"><h3>How to join</h3>
+          <div><label class="lbl" for="cp-joinTitle">Title</label><input class="field" id="cp-joinTitle" maxlength="60"></div>
+          <div><label class="lbl" for="cp-joinSteps">Steps</label><textarea class="field" id="cp-joinSteps" maxlength="1200" style="min-height:140px"></textarea><p class="hint">One step per line.</p></div>
+        </div>
+        <div class="cgroup"><h3>Where the monthly fee goes</h3>
+          <div><label class="lbl" for="cp-payTitle">Title</label><input class="field" id="cp-payTitle" maxlength="60"></div>
+          <div><label class="lbl" for="cp-payNote">Message</label><textarea class="field" id="cp-payNote" maxlength="800" style="min-height:140px"></textarea></div>
+        </div>
+        <div class="cgroup"><h3>Post categories</h3>
+          <div><label class="lbl" for="cp-postCats">Categories members can pick</label><textarea class="field" id="cp-postCats" maxlength="300"></textarea><p class="hint">One per line, like Question, Share my work, Tips.</p></div>
+        </div>
+      </div>
+      <div class="savebar"><button class="btn" type="submit">Save Community page</button><button class="btn ghost sm" type="button" id="cpReset">Use original words</button></div>
     </form>
   </section>
 
@@ -247,6 +353,7 @@ textarea.field{min-height:90px;resize:vertical}
       <ul>
         <li>Pictures, QR codes and template files you upload are saved in Supabase <b>Storage</b> (bucket <code>printella</code>). The free plan holds 1 GB, and each file can be up to 50 MB.</li>
         <li>Free Supabase projects pause after 7 days with no visitors. If your site stops loading content, open your Supabase dashboard and tap <b>Restore</b>.</li>
+        <li><b>Printella Community:</b> members get in with the personal code you make in <b>Community members</b>. Their code stops working after the end date, when you tap <b>Turn off</b>, or when you make a <b>New code</b>. For videos, set the Google Drive file to "Anyone with the link" so members can play it.</li>
         <li>To let another person use the admin panel, run this in the SQL Editor with their email, then add them as a user: <code>insert into admins (email) values ('their@email.com');</code></li>
       </ul>
     </div>
@@ -260,7 +367,7 @@ textarea.field{min-height:90px;resize:vertical}
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
 const P=window.Printella;
-const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,onUser,login,logout,esc,safeUrl,safeImg}=P;
+const {ADMIN_EMAIL,DEFAULT_SETTINGS,DEFAULT_CONTENT,DEFAULT_FAQS,DEFAULT_CIRCLE,REACTIONS,newMemberCode,videoEmbed,isConfigured,getMode,connect,watch,add,update,remove,watchSettings,saveSettings,upload,onUser,login,logout,esc,safeUrl,safeImg}=P;
 
 const $=id=>document.getElementById(id);
 
@@ -292,17 +399,39 @@ const FIELDS={
     {k:'answer',label:'Answer',type:'textarea',req:true,max:1500,ph:'Most templates work with a free Canva account.',hint:'Put words in [square brackets] to turn them into a "message us on Messenger" link.'},
     {k:'sort',label:'Order number',type:'number',hint:'1 shows first. Questions with the same number keep their adding order.'},
     {k:'hidden',label:'Hide from website',type:'check'}
+  ],
+  circle_members:[
+    {k:'name',label:'Name',type:'text',req:true,max:80,ph:'Ana Santos',hint:'Only you see their real name.'},
+    {k:'username',label:'Username',type:'text',req:true,max:30,ph:'ana.crafts',hint:'Other members see this. Small letters, numbers, dots and _ only (3 to 30).'},
+    {k:'expires_at',label:'Membership ends',type:'date',hint:'The code stops working after this day.'},
+    {k:'note',label:'Note (only you see this)',type:'textarea',max:300,ph:'Paid ₱159 by GCash, Dec 10. Ref 1234.'},
+    {k:'disabled',label:'Turn off this code',type:'check'}
+  ],
+  circle_items:[
+    {k:'kind',label:'What are you adding?',type:'select',opts:[['template','Template'],['update','Update / news'],['video','Video']]},
+    {k:'title',label:'Title',type:'text',req:true,max:120,ph:'Cute Monthly Budget Planner'},
+    {k:'body',label:'Description or message',type:'textarea',max:3000,ph:'Editable in Canva. A4 and Letter sizes.'},
+    {k:'category',label:'Category (optional)',type:'text',max:40,ph:'Planners',hint:'Members can filter templates by category, like Planners, Stickers or Small business.'},
+    {k:'canva_link',label:'Canva link',type:'url',ph:'https://www.canva.com/design/…/view?utm_content=…&mode=preview'},
+    {k:'drive_link',label:'Google Drive link',type:'url',ph:'https://drive.google.com/…',hint:'Add a Canva link, a Drive link, or both.'},
+    {k:'video_link',label:'Google Drive video link',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'In Google Drive: Share → General access → "Anyone with the link" → Copy link. The video plays inside the Community page.'},
+    {k:'image',label:'Picture (optional)',type:'image'},
+    {k:'pinned',label:'Pin to the top',type:'check'},
+    {k:'hidden',label:'Hide from members',type:'check'}
   ]
 };
-const TITLES={templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
-const LISTS=['templates','finds','faqs'];
-const data={templates:[],finds:[],notes:[],faqs:[]};
-const editing={templates:null,finds:null,faqs:null};
-const images={templates:'',finds:''};
+/* Which fields show for each kind of community content. */
+const KIND_FIELDS={template:['category','canva_link','drive_link','image'],update:['image','pinned'],video:['category','video_link']};
+const KIND_OPTIONAL=['category','canva_link','drive_link','video_link','image','pinned'];
+const TITLES={templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question'],circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit']};
+const LISTS=['templates','finds','faqs','circle_members','circle_items'];
+const data={templates:[],finds:[],notes:[],faqs:[],circle_members:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[]};
+const editing={templates:null,finds:null,faqs:null,circle_members:null,circle_items:null};
+const images={templates:'',finds:'',circle_items:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
-function errText(e){const m=String(e&&e.message||'');if(/row-level security|permission|not authorized|403|401/i.test(m))return "Couldn't save: your account is not allowed. Check the admins list in the Setup guide.";if(/maximum allowed size|too large|413/i.test(m))return 'That file is too big (max 50 MB).';return "Couldn't save. Check your internet and try again."}
+function errText(e){const m=String(e&&e.message||'');if(/row-level security|permission|not authorized|403|401/i.test(m))return "Couldn't save: your account is not allowed. Check the admins list in the Setup guide.";if(/maximum allowed size|too large|413/i.test(m))return 'That file is too big (max 50 MB).';if(/duplicate key|unique|23505/i.test(m+(e&&e.code||'')))return /code/i.test(m)?'That code is already used. Tap Save again to make a new one.':'That username is already used. Please pick another one.';return "Couldn't save. Check your internet and try again."}
 
 /* Shrink a picked image so it loads fast on phones. Returns a data: link for preview. */
 function shrink(file,max=1200,png=false){
@@ -329,15 +458,15 @@ function buildForm(col){
   const f=$('f-'+col);
   f.innerHTML=FIELDS[col].map(d=>{
     const id=`${col}-${d.k}`;
-    if(d.type==='check')return `<label class="chk"><input type="checkbox" id="${id}"> ${d.label}</label>`;
-    if(d.type==='image')return `<div><span class="lbl" id="${id}-l">${d.label}</span><div class="imgbox"><div class="pv" id="${id}-pv">No image</div><div class="row"><label class="btn ghost sm" for="${id}">Choose image</label><input class="sr" id="${id}" type="file" accept="image/*" aria-labelledby="${id}-l"><button class="btn ghost sm" type="button" id="${id}-x">Remove</button></div></div><p class="hint" id="${id}-h">JPG or PNG. It's resized automatically.</p></div>`;
+    if(d.type==='check')return `<label class="chk" data-k="${d.k}"><input type="checkbox" id="${id}"> ${d.label}</label>`;
+    if(d.type==='image')return `<div data-k="${d.k}"><span class="lbl" id="${id}-l">${d.label}</span><div class="imgbox"><div class="pv" id="${id}-pv">No image</div><div class="row"><label class="btn ghost sm" for="${id}">Choose image</label><input class="sr" id="${id}" type="file" accept="image/*" aria-labelledby="${id}-l"><button class="btn ghost sm" type="button" id="${id}-x">Remove</button></div></div><p class="hint" id="${id}-h">JPG or PNG. It's resized automatically.</p></div>`;
     if(d.type==='file')return `<div><span class="lbl" id="${id}-l">${d.label}</span><div class="upl"><div class="row"><label class="btn ghost sm" for="${id}">Choose file</label><input class="sr" id="${id}" type="file" accept="${d.accept}" aria-labelledby="${id}-l ${id}-h"></div></div><p class="hint" id="${id}-h">${d.hint}</p></div>`;
     const ph=d.ph?` placeholder="${esc(d.ph)}"`:'';
     let input;
     if(d.type==='select')input=`<select class="field" id="${id}">${d.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
     else if(d.type==='textarea')input=`<textarea class="field" id="${id}"${ph} maxlength="${d.max||200}"></textarea>`;
-    else input=`<input class="field" id="${id}" type="${d.type==='number'?'number':d.type}"${d.type==='number'?' min="0" step="1" inputmode="numeric"':''}${d.max?` maxlength="${d.max}"`:''}${ph}${d.list?` list="${id}-dl"`:''}${d.req?' required':''}>${d.list?`<datalist id="${id}-dl">${d.list.map(v=>`<option value="${v}">`).join('')}</datalist>`:''}`;
-    return `<div><label class="lbl" for="${id}">${d.label}${d.req?' *':''}</label>${input}${d.hint?`<p class="hint">${d.hint}</p>`:''}</div>`;
+    else input=`<input class="field" id="${id}" type="${d.type==='number'?'number':d.type}"${d.k==='username'?' autocapitalize="none" spellcheck="false" autocomplete="off"':''}${d.type==='number'?' min="0" step="1" inputmode="numeric"':''}${d.max?` maxlength="${d.max}"`:''}${ph}${d.list?` list="${id}-dl"`:''}${d.req?' required':''}>${d.list?`<datalist id="${id}-dl">${d.list.map(v=>`<option value="${v}">`).join('')}</datalist>`:''}`;
+    return `<div data-k="${d.k}"><label class="lbl" for="${id}">${d.label}${d.req?' *':''}</label>${input}${d.hint?`<p class="hint">${d.hint}</p>`:''}</div>`;
   }).join('')+`<p class="err" id="${col}-err" aria-live="polite"></p><div class="row"><button class="btn" type="submit" id="${col}-save">Add</button><button class="btn ghost" type="button" id="${col}-cancel" hidden>Cancel</button></div>`;
   if(hasImg(col)){
     const fileIn=$(`${col}-image`);
@@ -363,13 +492,18 @@ function buildForm(col){
       save.disabled=false;inp.value='';
     });
   }
+  if(col==='circle_items')$('circle_items-kind').addEventListener('change',showKind);
+  if(col==='circle_members')$('circle_members-name').addEventListener('input',()=>{if(editing.circle_members)return;const u=$('circle_members-username');if(!u.dataset.touched)u.value=suggestUser($('circle_members-name').value)});
+  if(col==='circle_members')$('circle_members-username').addEventListener('input',e=>{e.target.dataset.touched=e.target.value?'1':''});
   f.addEventListener('submit',e=>{e.preventDefault();saveItem(col)});
   $(`${col}-cancel`).addEventListener('click',()=>resetForm(col));
 }
 function showImg(col){const pv=$(`${col}-image-pv`),u=safeImg(images[col]);pv.innerHTML=u?`<img src="${esc(u)}" alt="Preview">`:'No image'}
 function resetForm(col){
   editing[col]=null;if(hasImg(col))images[col]='';
-  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=false;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):'0'):''});
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=false;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type==='date')el.value=toDateIn(addMonths(new Date(),1));else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):'0'):''});
+  if(col==='circle_members')$('circle_members-username').dataset.touched='';
+  if(col==='circle_items')showKind();
   if(hasImg(col)){showImg(col);$(`${col}-image-h`).textContent="JPG or PNG. It's resized automatically."}
   $(`${col}-err`).textContent='';$(`${col}-save`).textContent='Add';$(`${col}-cancel`).hidden=true;
   $(`f-${col}-title`).textContent=TITLES[col][0];
@@ -378,7 +512,8 @@ const nextSort=()=>data.faqs.reduce((m,f)=>Math.max(m,Number(f.sort)||0),0)+1;
 function editItem(col,id){
   const it=data[col].find(x=>x.id===id);if(!it)return;
   editing[col]=id;if(hasImg(col))images[col]=it.image||'';
-  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type!=='image'&&d.type!=='file')el.value=it[d.k]??''});
+  FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!it[d.k];else if(d.type==='date')el.value=it[d.k]?toDateIn(new Date(it[d.k])):'';else if(d.type!=='image'&&d.type!=='file')el.value=it[d.k]??''});
+  if(col==='circle_items')showKind();
   if(hasImg(col))showImg(col);
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
@@ -392,19 +527,203 @@ async function saveItem(col){
     if(d.type==='check')out[d.k]=el.checked;
     else if(d.type==='image')out[d.k]=images[col]||'';
     else if(d.type==='number')out[d.k]=Math.max(0,Math.round(Number(el.value)||0));
+    else if(d.type==='date'){if(!el.value){err.textContent=`Please pick the "${d.label}" date.`;el.focus();return}out[d.k]=endOfDay(el.value)}
     else out[d.k]=el.value.trim();
     if(d.req&&!out[d.k]){err.textContent=`Please fill in "${d.label}".`;el.focus();return}
     if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'){err.textContent='Links must start with https://';el.focus();return}
   }
+  if(PREP[col]){const bad=PREP[col](out,!editing[col]);if(bad){err.textContent=bad;return}}
   err.textContent='';const btn=$(`${col}-save`);btn.disabled=true;
   try{
     if('image' in out)out.image=await toStored(out.image,col);
     if(editing[col]){await update(col,editing[col],out);toast('Saved!')}
-    else{await add(col,out);toast('Added to your website!')}
+    else{await add(col,out);toast(col==='circle_members'?`Member added! Their code is ${out.code}. Tap "Copy message" to send it.`:col==='circle_items'?'Added! Members can see it now.':'Added to your website!')}
     resetForm(col);
   }catch(e){console.warn(e);err.textContent=errText(e)}
   btn.disabled=false;
 }
+
+/* ---- Community helpers ---- */
+let circleCfg=DEFAULT_CIRCLE;
+const MANILA=8*3600e3;
+const ms=v=>typeof v==='number'?v:Date.parse(v);
+const toDateIn=d=>new Date(d.getTime()+MANILA).toISOString().slice(0,10);
+const endOfDay=v=>new Date(v+'T23:59:59+08:00').toISOString();
+function addMonths(d,n){const x=new Date(d.getTime()),day=x.getDate();x.setMonth(x.getMonth()+n);if(x.getDate()<day)x.setDate(0);return x}
+const fmtD=v=>new Date(v).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric',timeZone:'Asia/Manila'});
+const when=v=>new Date(typeof v==='number'?v:Date.parse(v)).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'});
+const suggestUser=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,30);
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok;
+}
+const PREP={
+  circle_members(out,isNew){
+    out.username=String(out.username).toLowerCase().trim();
+    if(!/^[a-z0-9._]{3,30}$/.test(out.username))return 'Username: use 3 to 30 small letters, numbers, dots or _ (no spaces).';
+    if(data.circle_members.some(m=>String(m.username).toLowerCase()===out.username&&m.id!==editing.circle_members))return 'That username is already used. Please pick another one.';
+    if(isNew)out.code=newMemberCode();
+  },
+  circle_items(out){
+    const keep=KIND_FIELDS[out.kind]||[];
+    for(const k of KIND_OPTIONAL)if(!keep.includes(k))out[k]=k==='pinned'?false:'';
+    if(out.kind==='template'&&!out.canva_link&&!out.drive_link)return 'Please add a Canva link or a Google Drive link.';
+    if(out.kind==='video'){
+      if(!out.video_link)return 'Please paste the Google Drive link of the video.';
+      if(!videoEmbed(out.video_link))return "That doesn't look like a Google Drive video link. It should look like https://drive.google.com/file/d/…/view";
+    }
+  }
+};
+function showKind(){
+  const k=$('circle_items-kind').value,keep=KIND_FIELDS[k]||[];
+  KIND_OPTIONAL.forEach(f=>{const w=$('f-circle_items').querySelector(`[data-k="${f}"]`);if(w)w.hidden=!keep.includes(f)});
+  $('circle_items-body').placeholder=k==='update'?'Hello, Ka-Printella! This month…':k==='video'?'What this video teaches':'Editable in Canva. A4 and Letter sizes.';
+  $('circle_items-title').placeholder=k==='update'?'New templates are here!':k==='video'?'How to print stickers without borders':'Cute Monthly Budget Planner';
+}
+function mStatus(m){
+  if(m.disabled)return ['off','Turned off','end'];
+  const left=(Date.parse(m.expires_at)-Date.now())/864e5,d=Math.ceil(left);
+  if(left<=0)return ['ended','Ended '+fmtD(m.expires_at),'end'];
+  if(left<=5)return ['soon',left<1?'Ends today':`Ends in ${d} day${d>1?'s':''} (${fmtD(m.expires_at)})`,'soon'];
+  return ['active','Active until '+fmtD(m.expires_at),'ok'];
+}
+const siteLink=()=>location.href.split('#')[0].replace(/admin\.html.*$/,'')+'#community';
+const welcomeMsg=m=>`Hi ${m.name}! Welcome to the ${circleCfg.title} 💗
+
+Your member code: ${m.code}
+Your username: ${m.username}
+Active until: ${fmtD(m.expires_at)}
+
+How to get in:
+1. Open ${siteLink()}
+2. Type your code and tap Enter.
+
+Your code is just for you, please don't share it. Enjoy, Ka-Printella!`;
+function renderMembers(){
+  const term=$('s-circle_members').value.trim().toLowerCase(),f=$('m-filter').value;
+  const st=m=>mStatus(m)[0],isOn=m=>['active','soon'].includes(st(m));
+  $('c-members').textContent=data.circle_members.filter(isOn).length;
+  const order={soon:0,active:1,ended:2,off:3};
+  const list=data.circle_members.filter(m=>(f==='all'||(f==='active'?isOn(m):st(m)===f))&&(!term||JSON.stringify([m.name,m.username,m.code,m.note]).toLowerCase().includes(term)))
+    .sort((a,b)=>order[st(a)]-order[st(b)]);
+  $('l-circle_members').innerHTML=list.length?list.map(m=>{const [,label,cls]=mStatus(m);
+    return `<li class="item mitem${m.disabled?' off':''}"><div class="thumb"><span class="ini">${esc(String(m.name||'?').charAt(0))}</span></div>
+      <div><h3>${esc(m.name)} <span style="font-weight:600;color:var(--muted)">@${esc(m.username)}</span></h3>
+      <p><span class="pill ${cls}">${esc(label)}</span><span class="code">${esc(m.code)}</span>${m.note?` · ${esc(m.note)}`:''}</p></div>
+      <div class="acts"><button class="btn sm" type="button" data-m="copy" data-id="${esc(m.id)}">Copy message</button><button class="btn ghost sm" type="button" data-m="renew" data-id="${esc(m.id)}">Renew +1 month</button><button class="btn ghost sm" type="button" data-m="edit" data-id="${esc(m.id)}">Edit</button><button class="btn ghost sm" type="button" data-m="newcode" data-id="${esc(m.id)}">New code</button><button class="btn ghost sm" type="button" data-m="power" data-id="${esc(m.id)}">${m.disabled?'Turn on':'Turn off'}</button><button class="btn del sm" type="button" data-m="del" data-id="${esc(m.id)}">Delete</button></div></li>`}).join('')
+    :`<li class="empty">${data.circle_members.length?'Nobody matches.':'No members yet. Add your first member with the form.'}</li>`;
+}
+$('m-filter').addEventListener('change',renderMembers);
+$('l-circle_members').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;
+  const m=data.circle_members.find(x=>x.id===b.dataset.id);if(!m)return;
+  const act=b.dataset.m;
+  try{
+    if(act==='copy'){toast(await copyText(welcomeMsg(m))?`Copied! Paste it in Messenger to ${m.name}.`:"Couldn't copy. Their code is "+m.code)}
+    else if(act==='renew'){const base=new Date(Math.max(Date.now(),Date.parse(m.expires_at)));const next=endOfDay(toDateIn(addMonths(base,1)));await update('circle_members',m.id,{expires_at:next});toast(`Renewed! ${m.name} is a member until ${fmtD(next)}.`)}
+    else if(act==='edit')editItem('circle_members',m.id);
+    else if(act==='power'){await update('circle_members',m.id,{disabled:!m.disabled});toast(m.disabled?'Code turned on again.':'Code turned off. They can no longer get in.')}
+    else if(act==='newcode'){
+      if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again: old code stops';setTimeout(()=>{b.classList.remove('armed');b.textContent='New code'},3500);return}
+      const code=newMemberCode();await update('circle_members',m.id,{code});toast(`New code ${code}. The old code no longer works. Tap "Copy message" to send it.`);
+    }
+    else if(act==='del')armDelete(b,async()=>{try{await remove('circle_members',m.id);if(editing.circle_members===m.id)resetForm('circle_members');toast('Member deleted. Their posts and replies are removed too.')}catch(err){console.warn(err);toast(errText(err))}});
+  }catch(err){console.warn(err);toast(errText(err))}
+});
+const KIND_LABEL={template:'Template',update:'Update',video:'Video'};
+function renderItems(){
+  const term=$('s-circle_items').value.trim().toLowerCase(),f=$('i-filter').value;
+  $('c-circle_items').textContent=data.circle_items.length;
+  const list=data.circle_items.filter(x=>(f==='all'||x.kind===f)&&(!term||JSON.stringify([x.title,x.body,x.category]).toLowerCase().includes(term)))
+    .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  $('l-circle_items').innerHTML=list.length?list.map(x=>{
+    const img=safeImg(x.image),links=[[x.canva_link,'Canva'],[x.drive_link,'Drive'],[x.video_link,'video']].filter(([u])=>u&&safeUrl(u)!=='#');
+    return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:esc(KIND_LABEL[x.kind]||'')}</div>
+      <div><h3>${esc(x.title)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${x.pinned?'<span class="pill paid">Pinned</span>':''}<span class="pill">${esc(KIND_LABEL[x.kind]||x.kind)}</span>${x.category?esc(x.category)+' · ':''}${links.map(([u,l])=>`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">open ${l}</a>`).join(' · ')}</p></div>${actBtns(x)}</li>`;
+  }).join(''):`<li class="empty">${data.circle_items.length?'Nothing matches.':'Nothing yet. Add your first member template, update or video with the form.'}</li>`;
+}
+$('i-filter').addEventListener('change',renderItems);
+
+/* ---- Community posts ---- */
+function rxAdmin(type,id){
+  const rs=data.circle_reactions.filter(r=>r.target_type===type&&r.target_id===id);
+  return `<div class="rxa" role="group" aria-label="Reactions">${REACTIONS.map(([k,l,svg])=>{const n=rs.filter(r=>r.emoji===k).length,mine=rs.some(r=>r.emoji===k&&r.reactor==='admin');
+    return `<button type="button" data-rxa="${type}|${esc(id)}|${k}" aria-pressed="${mine}" title="${esc(l)}" aria-label="${esc(l)}${n?', '+n:''}">${svg}${n||''}</button>`}).join('')}</div>`;
+}
+function renderPosts(){
+  const um=Object.fromEntries(data.circle_members.map(m=>[m.id,m]));
+  const who=x=>x.is_admin?'<span class="adm-b">Printella</span>':(um[x.member_id]?`@${esc(um[x.member_id].username)} <small style="font-weight:600">(${esc(um[x.member_id].name)})</small>`:'a member');
+  /* keep what you were typing in a reply box */
+  const typed={};let focusId='';
+  document.querySelectorAll('[data-rp] input').forEach(i=>{if(i.value)typed[i.form.dataset.rp]=i.value;if(i===document.activeElement)focusId=i.form.dataset.rp});
+  const pend=data.circle_posts.filter(p=>!p.approved&&!p.is_admin);
+  $('c-posts').textContent=pend.length;
+  $('l-pending').innerHTML=pend.length?pend.map(p=>`<li class="post-a wait"><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(when(p.createdAt))}</span></div><p class="body">${esc(p.body)}</p>
+    <div class="acts" style="justify-content:start"><button class="btn sm" type="button" data-pa="approve" data-id="${esc(p.id)}">Approve</button><button class="btn del sm" type="button" data-pa="del" data-id="${esc(p.id)}">Delete</button></div></li>`).join('')
+    :'<li class="empty">Nothing waiting for approval.</li>';
+  const shown=data.circle_posts.filter(p=>p.approved||p.is_admin);
+  $('l-posts').innerHTML=shown.length?shown.map(p=>{
+    const cm=data.circle_comments.filter(c=>c.post_id===p.id).sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
+    return `<li class="post-a"${p.hidden?' style="opacity:.6"':''}><div class="ph"><b>${who(p)}</b>${p.category?`<span class="pill">${esc(p.category)}</span>`:''}<span>${esc(when(p.createdAt))}</span>${p.hidden?'<span class="pill hid">Hidden</span>':''}</div>
+      <p class="body">${esc(p.body)}</p>${rxAdmin('post',p.id)}
+      <div class="acts" style="justify-content:start"><button class="btn ghost sm" type="button" data-pa="hide" data-id="${esc(p.id)}">${p.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-pa="del" data-id="${esc(p.id)}">Delete</button></div>
+      ${cm.length?`<ul class="cmts-a">${cm.map(c=>`<li class="${c.hidden?'off':''}"><div><small>${who(c)} · ${esc(when(c.createdAt))}${c.hidden?' · Hidden':''}</small><p>${esc(c.body)}</p>${rxAdmin('comment',c.id)}</div>
+        <div class="acts"><button class="btn ghost sm" type="button" data-ca="hide" data-id="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-ca="del" data-id="${esc(c.id)}">Delete</button></div></li>`).join('')}</ul>`:''}
+      <form class="rply" data-rp="${esc(p.id)}" novalidate><label class="sr" for="rp-${esc(p.id)}">Reply as Printella</label><input class="field" id="rp-${esc(p.id)}" maxlength="1000" placeholder="Reply as Printella…"><button class="btn sm" type="submit">Reply</button></form></li>`;
+  }).join(''):'<li class="empty">No posts yet.</li>';
+  for(const [id,v] of Object.entries(typed)){const f=document.querySelector(`[data-rp="${CSS.escape(id)}"] input`);if(f)f.value=v}
+  if(focusId){const f=document.querySelector(`[data-rp="${CSS.escape(focusId)}"] input`);if(f)f.focus()}
+}
+$('p-posts').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pa],[data-ca],[data-rxa]');if(!b)return;
+  try{
+    if(b.dataset.rxa){
+      const [type,id,k]=b.dataset.rxa.split('|');
+      const mine=data.circle_reactions.find(r=>r.target_type===type&&r.target_id===id&&r.emoji===k&&r.reactor==='admin');
+      if(mine)await remove('circle_reactions',mine.id);else await add('circle_reactions',{target_type:type,target_id:id,reactor:'admin',member_id:null,emoji:k});
+      return;
+    }
+    const col=b.dataset.pa?'circle_posts':'circle_comments',act=b.dataset.pa||b.dataset.ca,it=data[col].find(x=>x.id===b.dataset.id);if(!it)return;
+    if(act==='approve'){await update(col,it.id,{approved:true});toast('Approved! Members can see it now.')}
+    else if(act==='hide'){await update(col,it.id,{hidden:!it.hidden});toast(it.hidden?'Members can see it again.':'Hidden from members.')}
+    else if(act==='del')armDelete(b,async()=>{try{await remove(col,it.id);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}});
+  }catch(err){console.warn(err);toast(errText(err))}
+});
+$('p-posts').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  try{
+    if(f.id==='adminPost'){
+      const body=$('ap-text').value.trim();if(!body){toast('Please write your post first.');$('ap-text').focus();return}
+      await add('circle_posts',{member_id:null,is_admin:true,category:$('ap-cat').value,body,approved:true,hidden:false});
+      $('ap-text').value='';toast('Posted! Members can see it now.');
+    }else if(f.dataset.rp){
+      const inp=f.querySelector('input'),body=inp.value.trim();if(!body){inp.focus();return}
+      inp.value='';await add('circle_comments',{post_id:f.dataset.rp,member_id:null,is_admin:true,body,hidden:false});toast('Reply posted.');
+    }
+  }catch(err){console.warn(err);toast(errText(err))}
+});
+
+/* ---- Community page words ---- */
+const CP_TEXT=['title','tagline','intro','per','joinBtn','joinLink','codeNote','hello','joinTitle','payTitle','payNote'],CP_LIST=['perks','joinSteps','postCats'];
+let cpDirty=false;
+function fillCircle(c){
+  CP_TEXT.forEach(k=>{$('cp-'+k).value=c[k]??'';$('cp-'+k).placeholder=DEFAULT_CIRCLE[k]||''});
+  CP_LIST.forEach(k=>{$('cp-'+k).value=(c[k]||[]).join('\n');$('cp-'+k).placeholder=DEFAULT_CIRCLE[k].join('\n')});
+  $('cp-price').value=c.price;$('cp-helloEx').textContent=c.hello;
+}
+$('cpForm').addEventListener('input',()=>{cpDirty=true;$('cp-helloEx').textContent=$('cp-hello').value||DEFAULT_CIRCLE.hello});
+$('cpForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const link=$('cp-joinLink').value.trim();if(link&&safeUrl(link)==='#'){toast('Links must start with https://');$('cp-joinLink').focus();return}
+  const circle={};
+  CP_TEXT.forEach(k=>circle[k]=$('cp-'+k).value.trim());
+  CP_LIST.forEach(k=>circle[k]=$('cp-'+k).value.split('\n').map(s=>s.trim()).filter(Boolean));
+  circle.price=Math.max(1,Math.round(Number($('cp-price').value)||DEFAULT_CIRCLE.price));
+  try{await saveSettings({circle});cpDirty=false;toast(getMode()==='live'?'Saved! Your Community page is updated.':'Saved for this preview only (demo mode).')}
+  catch(err){console.warn(err);toast(errText(err))}
+});
+$('cpReset').addEventListener('click',()=>{fillCircle(DEFAULT_CIRCLE);cpDirty=true;toast('Original words are back in the boxes. Tap Save to use them.')});
 
 /* ---- Lists ---- */
 function armDelete(btn,fn){
@@ -414,6 +733,8 @@ function armDelete(btn,fn){
 }
 const actBtns=x=>`<div class="acts"><button class="btn ghost sm" type="button" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(x.id)}">${x.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(x.id)}">Delete</button></div>`;
 function renderList(col){
+  if(col==='circle_members')return renderMembers();
+  if(col==='circle_items')return renderItems();
   const term=$(`s-${col}`).value.trim().toLowerCase();
   const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.store,x.note,x.question,x.answer]).toLowerCase().includes(term));
   $(`c-${col}`).textContent=data[col].length;
@@ -441,7 +762,7 @@ function renderNotes(){
     <div class="acts"><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(n.id)}">${n.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(n.id)}">Delete</button></div></li>`;
   }).join(''):'<li class="empty">No thank-you notes yet. They show up here as soon as buyers post them.</li>';
 }
-for(const col of ['templates','finds','notes','faqs']){
+for(const col of ['templates','finds','notes','faqs','circle_items']){
   $(`l-${col}`).addEventListener('click',async e=>{
     const b=e.target.closest('[data-act]');if(!b)return;
     const id=b.dataset.id,it=data[col].find(x=>x.id===id);if(!it)return;
@@ -532,7 +853,7 @@ tabs.forEach((t,i)=>{
   t.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();selectTab(n.id.slice(2))});
 });
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{selectTab(b.dataset.goto);$('t-'+b.dataset.goto).focus()}));
-addEventListener('beforeunload',e=>{if(contentDirty){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(contentDirty||cpDirty){e.preventDefault();e.returnValue=''}});
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
@@ -543,10 +864,18 @@ function startDash(){
   watch('templates',l=>{data.templates=l;renderList('templates')});
   watch('finds',l=>{data.finds=l;renderList('finds')});
   watch('notes',l=>{data.notes=l;renderNotes()});
+  watch('circle_members',l=>{data.circle_members=l;renderMembers();renderPosts()});
+  watch('circle_items',l=>{data.circle_items=l;renderItems()});
+  watch('circle_posts',l=>{data.circle_posts=l;renderPosts()});
+  watch('circle_comments',l=>{data.circle_comments=l;renderPosts()});
+  watch('circle_reactions',l=>{data.circle_reactions=l;renderPosts()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';buildPay(s);
-  if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT)});
+  if(!contentDirty)fillContent(s.content||DEFAULT_CONTENT);
+  circleCfg=s.circle||DEFAULT_CIRCLE;if(!cpDirty)fillCircle(circleCfg);
+  const cur=$('ap-cat').value;$('ap-cat').innerHTML=['',...circleCfg.postCats].map(c=>`<option value="${esc(c)}">${c?esc(c):'(none)'}</option>`).join('');if(cur)$('ap-cat').value=cur;
+  renderMembers()});
 }
 await connect();
 const recovering=/type=recovery/.test(location.hash);
