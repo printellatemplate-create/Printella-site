@@ -202,6 +202,7 @@ Migration `supabase/migrations/20261211090000_community_cost_calculator.sql` (ap
 - My spending: date, item, store/supplier, amount, note. This week (Mon–Sun), this month, chosen month; edit/delete.
 - Saved orders: open (edit), use for a new order, delete; totals.
 - Excel: real .xlsx downloads for spending and saved orders (small built-in writer, no library).
-- Colors follow the site palette; the "Change colors" button opens Customize.
+- Colors follow the site palette (the "Change colors" button was removed on 2026-12-11).
+- My stock (added 2026-12-11): kind 'stock' records `{name, unit, per, qty, price, low, log[≤60]}` (migration `20261211120000_community_calc_stock.sql` widens `circle_calc_kind_check` and `circle_calc_save`). Add item (packs × per + loose; optional "also add to My spending"), + Bought more, − Used some, Edit (count correction is logged), Delete, Excel. "Running low" when qty < low; tab shows "N low". Saved orders → "✓ I made this" takes each material out of the stock item with the same name (use × pieces, + waste %, rounded up), skips names not in stock, saves `made:{at,used:[{id,name,n}]}` on the order; "Put back in stock" reverses it. Order calculator: material names suggest stock items, fill pack price/pieces, and show a Stock check.
 - Database: `circle_calc` (member_id, kind 'order'|'expense', data jsonb ≤ 20 KB; 3000 per kind per member). No direct access; `circle_calc_list/save/delete(code, device, …)` check the code, device and active membership via `private.circle_member`. Deleting a profile deletes their records (cascade). Live check (rolled back): expired and wrong codes blocked, members can't read/edit/delete others' records, anon can't read the table.
 - Prices: none are preset. Members type their own.

@@ -1157,7 +1157,7 @@ const demoCircle = {
   },
   circle_calc_save({ p_code, p_device, p_kind, p_id, p_data }) {
     const m = demoMember(p_code, p_device);
-    if (!['order', 'expense'].includes(p_kind)) throw circleError('bad_text');
+    if (!['order', 'expense', 'stock'].includes(p_kind)) throw circleError('bad_text');
     if (!p_data || typeof p_data !== 'object' || JSON.stringify(p_data).length > 20000) throw circleError('too_big');
     const now = new Date().toISOString();
     if (!p_id) { const r = { id: 'local' + idn++, member_id: m.id, kind: p_kind, data: clone(p_data), created_at: now, updated_at: now }; demoCalc.push(r); const { member_id, ...out } = r; return out; }

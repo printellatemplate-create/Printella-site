@@ -121,6 +121,7 @@ function download(blob, name) {
 /* ---- State ---- */
 let opt = null, root = null, bound = false, user = '', view = 'calc', rows = [], loaded = false, loadingRows = false;
 let O = blankOrder(), editId = null, saving = false, spendMonth = '', spendEdit = null, ordersQ = '';
+let stockEdit = null, stockAct = null; /* stockAct: { id, mode: 'buy' | 'use' } for the small form inside an item */
 const draftKey = () => 'printella-calc-draft-' + user;
 const saveDraft = () => store.set(draftKey(), JSON.stringify({ O, editId }));
 const orders = () => rows.filter(r => r.kind === 'order');
@@ -137,7 +138,7 @@ async function call(fn) {
 async function loadRows() {
   if (loadingRows) return; loadingRows = true;
   try { rows = await call(() => P.circle.calcList(opt.getCode())) || []; loaded = true; } catch (e) {}
-  loadingRows = false; if (view !== 'calc') draw(); else drawSavedCount();
+  loadingRows = false; if (view !== 'calc') draw(); else { drawSavedCount(); updateLive(); }
 }
 
 /* ---- Shell ---- */
@@ -145,21 +146,26 @@ function shell() {
   root.innerHTML = `
   <div class="cc-head paper"><span class="tape" aria-hidden="true"></span>
     <div class="cc-title"><span class="cc-ico">${CALC_SVG}</span><div><h2>Cost Calculator</h2><p>Know your puhunan and the right price for every order. Saved only for you.</p></div></div>
-    <button type="button" class="btn ghost cc-colors" data-cc="colors">${ic('s-heart')}Change colors</button>
   </div>
   <div class="seg cc-tabs" role="group" aria-label="Cost Calculator sections">
     <button type="button" data-cv="calc">Order calculator</button>
+    <button type="button" data-cv="stock">My stock<span class="n" id="ccKN"></span></button>
     <button type="button" data-cv="spend">My spending</button>
     <button type="button" data-cv="orders">Saved orders<span class="n" id="ccN"></span></button>
   </div>
   <div id="ccBody"></div>`;
 }
-function drawSavedCount() { const n = $('ccN'); if (n) n.textContent = loaded ? orders().length : ''; }
+function drawSavedCount() {
+  const n = $('ccN'); if (n) n.textContent = loaded ? orders().length : '';
+  const k = $('ccKN'); if (k) { const low = loaded ? stocks().filter(s => stockState(s.data) !== 'ok').length : 0; k.textContent = low ? `${low} low` : ''; k.classList.toggle('warn', !!low); }
+  const l = $('ccStockList'); if (l) l.innerHTML = stocks().map(s => `<option value="${esc(s.data.name)}">`).join('');
+}
 function draw() {
   root.querySelectorAll('[data-cv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cv === view)));
   drawSavedCount();
   const b = $('ccBody');
-  if (view === 'calc') b.innerHTML = calcHTML(), updateLive();
+  if (view === 'calc') b.innerHTML = calcHTML(), drawSavedCount(), updateLive();
+  else if (view === 'stock') b.innerHTML = stockHTML();
   else if (view === 'spend') b.innerHTML = spendHTML();
   else b.innerHTML = ordersHTML();
 }
@@ -171,7 +177,7 @@ const count = 'inputmode="decimal" autocomplete="off"';
 const QUICK = ['Paper', 'Sticker paper', 'Cardstock', 'Photo paper', 'Ink', 'Laminating film', 'Ribbon', 'Ring binding', 'Magnet sheet', 'Plastic sleeve'];
 function matRow(m, i) {
   return `<li class="cc-mat" data-i="${i}">
-    <div class="cc-f cc-mname"><label for="ccMn${i}">Material</label><input class="field" id="ccMn${i}" data-m="name" value="${esc(m.name)}" maxlength="60" placeholder="e.g. Cardstock 250gsm" autocomplete="off"></div>
+    <div class="cc-f cc-mname"><label for="ccMn${i}">Material</label><input class="field" id="ccMn${i}" data-m="name" value="${esc(m.name)}" maxlength="60" placeholder="e.g. Cardstock 250gsm" autocomplete="off" list="ccStockList"></div>
     <div class="cc-f"><label for="ccMp${i}">Price of 1 pack</label><input class="field" id="ccMp${i}" data-m="price" value="${esc(m.price)}" ${money}></div>
     <div class="cc-f"><label for="ccMk${i}">Pieces in 1 pack</label><input class="field" id="ccMk${i}" data-m="pack" value="${esc(m.pack)}" ${count} placeholder="e.g. 20"></div>
     <div class="cc-f"><label for="ccMu${i}">Used for 1 product</label><input class="field" id="ccMu${i}" data-m="use" value="${esc(m.use)}" ${count} placeholder="e.g. 1"></div>
@@ -209,6 +215,7 @@ function calcHTML() {
       <h3><span class="cc-num">2</span>Materials you use</h3>
       <p class="cc-help">Type the price of the whole pack and how many are inside. We'll work out the cost of each piece. Tip: if 4 stickers fit on 1 sheet, type <b>0.25</b> in "Used for 1 product".</p>
       <ul class="cc-mats" id="ccMats">${O.materials.map(matRow).join('')}</ul>
+      <datalist id="ccStockList"></datalist>
       <div class="cc-add"><button type="button" class="btn ghost" data-cc="addmat">+ Add material</button></div>
       <p class="cc-quick-l" id="ccQuickL">Quick add:</p>
       <div class="chipsrow cc-quick" role="group" aria-labelledby="ccQuickL">${QUICK.map(q => `<button type="button" data-quick="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -252,7 +259,16 @@ function updateLive() {
     <div class="cc-big cc-price"><span>${r.own ? 'Your price' : 'Suggested price'}</span><b>${peso(r.sellEach)} <small>each</small></b><small>${peso(r.sell)} for the whole order</small></div>
     ${r.own ? `<p class="cc-note">Suggested price with +${num(O.markup)}%: <b>${peso(r.priceEach)}</b> each</p>` : ''}
     <div class="cc-profit${lose ? ' lose' : ''}"><span>${lose ? "You'll lose" : 'Your profit'}</span><b>${peso(Math.abs(r.profit))}</b><small>${pesoSigned(r.profit / r.qty)} per piece · ${Math.round(r.margin)}% of the price</small></div>
-    ${lose ? `<p class="cc-warn">This price is lower than your puhunan. Try a higher price.</p>` : ''}`;
+    ${lose ? `<p class="cc-warn">This price is lower than your puhunan. Try a higher price.</p>` : ''}
+    ${stockCheckHTML(O)}`;
+}
+/* Does the member have enough in My stock for this order? Only materials with the same name as a stock item are checked. */
+function stockCheckHTML(o) {
+  if (!loaded || !stocks().length) return '';
+  const { hit } = stockNeeds(o);
+  if (!hit.length) return `<p class="cc-note cc-kcheck0">${ic('s-sparkle')}Tip: give a material the same name as an item in <b>My stock</b> to check if you have enough.</p>`;
+  return `<div class="cc-kcheck"><p class="cc-lbl">Stock check</p><ul>${hit.map(({ s, need }) => { const have = +s.data.qty || 0, u = esc(unitOf(s.data)), ok = have >= need;
+    return `<li class="${ok ? 'ok' : 'short'}"><span>${esc(s.data.name)}</span><b>${ok ? '✓' : '⚠'} need ${fmtN(need)} · have ${fmtN(have)} ${u}</b>${ok ? '' : `<small>Short by ${fmtN(need - have)} ${u}</small>`}</li>`; }).join('')}</ul></div>`;
 }
 function summaryText() {
   const r = calc(O);
@@ -292,7 +308,8 @@ function ordersHTML() {
     ${list.length ? `<ul class="cc-olist">${list.map(o => { const d = o.data, t = d.totals || {}; return `<li class="paper">
       <div class="cc-oh"><h4>${esc(d.product || 'Order')} <span>× ${esc(t.qty || d.qty)}</span></h4><p>${niceDay(d.date)}${d.customer ? ' · ' + esc(d.customer) : ''}</p></div>
       <dl class="cc-odl"><div><dt>Puhunan</dt><dd>${peso(t.cost)}</dd></div><div><dt>Price each</dt><dd>${peso(t.price)}</dd></div><div><dt>Order total</dt><dd>${peso(t.sell)}</dd></div><div><dt>Profit</dt><dd class="${(+t.profit || 0) < 0 ? 'neg' : ''}">${pesoSigned(+t.profit || 0)}</dd></div></dl>
-      <div class="cc-obtns"><button type="button" class="btn ghost" data-oopen="${esc(o.id)}">Open</button><button type="button" class="btn ghost" data-oagain="${esc(o.id)}">Use for a new order</button><button type="button" class="cc-del" data-odel="${esc(o.id)}">Delete</button></div></li>`; }).join('')}</ul>`
+      ${d.made ? `<p class="cc-made">${ic('s-star')}<span>Taken out of My stock on ${niceDay(d.made.at)}${(d.made.used || []).length ? `: ${esc(d.made.used.map(u => `${u.name} −${fmtN(u.n)}`).join(', '))}` : ''}</span></p>` : ''}
+      <div class="cc-obtns">${d.made ? `<button type="button" class="btn ghost" data-oback="${esc(o.id)}">Put back in stock</button>` : `<button type="button" class="btn" data-omade="${esc(o.id)}">✓ I made this</button>`}<button type="button" class="btn ghost" data-oopen="${esc(o.id)}">Open</button><button type="button" class="btn ghost" data-oagain="${esc(o.id)}">Use for a new order</button><button type="button" class="cc-del" data-odel="${esc(o.id)}">Delete</button></div></li>`; }).join('')}</ul>`
       : `<p class="empty">${all.length ? 'No saved orders match that search.' : 'No saved orders yet. Use the Order calculator and tap "Save this order".'}</p>`}`;
 }
 function xlsOrders() {
@@ -302,6 +319,183 @@ function xlsOrders() {
     return [d.date, d.product, d.customer, r.qty, get('Materials'), get('Waste'), get('Electricity'), get('Effort'), get('Packaging'), get('Delivery'), r.cost, r.each, r.sellEach, r.sell, r.profit];
   });
   download(xlsx('Saved orders', [head, ...data], [12, 26, 18, 8, 12, 10, 12, 10, 12, 16, 15, 16, 14, 13, 12]), `printella-orders-${today()}.xlsx`);
+}
+
+/* ---- My stock (inventory) ----
+   One record per item, kind 'stock': { name, unit, per (pieces in 1 pack), qty (pieces left now), price (1 pack, optional),
+   low (warn when below, optional), log: [{ d: 'YYYY-MM-DD', n: +/- pieces, why }] newest first, last 60 kept }.
+   "I made this" on a saved order takes the materials out of stock by name, and "Put back" returns them. */
+const UNITS = ['pcs', 'sheets', 'rolls', 'meters', 'ml', 'grams'];
+const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const fmtN = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-PH', { maximumFractionDigits: 2 });
+const unitOf = d => UNITS.includes(d.unit) ? d.unit : 'pcs';
+const stocks = () => rows.filter(r => r.kind === 'stock').sort((a, b) => norm(a.data.name).localeCompare(norm(b.data.name)));
+const findStock = name => { const k = norm(name); return k ? stocks().find(s => norm(s.data.name) === k) : null; };
+function stockState(d) { const q = +d.qty || 0; if (q <= 0) return 'out'; return num(d.low) && q < num(d.low) ? 'low' : 'ok'; }
+const addLog = (d, n, why) => { d.log = [{ d: today(), n: Math.round(n * 100) / 100, why: String(why || '').slice(0, 80) }, ...(Array.isArray(d.log) ? d.log : [])].slice(0, 60); };
+/* Pieces this order takes from each stock item: used for 1 product × pieces, plus waste %, rounded up to whole pieces. */
+function stockNeeds(o) {
+  o = fixOrder(o); const qty = Math.max(1, Math.floor(num(o.qty)) || 1), w = o.extras.waste.on ? 1 + num(o.extras.waste.pct) / 100 : 1;
+  const by = new Map(), miss = [];
+  for (const m of o.materials) {
+    if (!m.name.trim() || !num(m.use)) continue;
+    const s = findStock(m.name); if (!s) { miss.push(m.name.trim()); continue; }
+    by.set(s.id, { s, need: (by.has(s.id) ? by.get(s.id).need : 0) + num(m.use) * qty * w });
+  }
+  const hit = [...by.values()].map(x => ({ ...x, need: Math.ceil(x.need - 1e-9) }));
+  return { hit, miss };
+}
+async function saveStockData(id, d) {
+  const saved = await call(() => P.circle.calcSave(opt.getCode(), 'stock', id, d));
+  rows = rows.filter(x => x.id !== saved.id); rows.unshift(saved); return saved;
+}
+function stockHTML() {
+  if (!loaded) return `<p class="empty">Loading your stock…</p>`;
+  const all = stocks(), low = all.filter(s => stockState(s.data) !== 'ok');
+  const value = all.reduce((s, x) => s + (num(x.data.per) && num(x.data.price) ? (+x.data.qty || 0) * num(x.data.price) / num(x.data.per) : 0), 0);
+  const e = stockEdit ? (all.find(x => x.id === stockEdit) || {}).data || {} : {};
+  const list = [...all].sort((a, b) => (stockState(a.data) === 'ok') - (stockState(b.data) === 'ok'));
+  const known = [...new Set(orders().flatMap(o => (o.data.materials || []).map(m => String(m.name || '').trim())).filter(n => n && !findStock(n)))].slice(0, 50);
+  const unitSel = (id, v) => `<div class="cc-f"><label for="${id}">Counted as</label><select class="field" id="${id}">${UNITS.map(u => `<option${u === v ? ' selected' : ''}>${u}</option>`).join('')}</select></div>`;
+  return `<div class="cc-stats"><div class="paper"><span>Items</span><b>${all.length}</b></div><div class="paper${low.length ? ' cc-swarn' : ''}"><span>Running low</span><b>${low.length}</b></div><div class="paper"><span>Stock value</span><b>${peso(value)}</b></div></div>
+  <div class="cc-grid cc-sgrid">
+    <form class="cc-card paper cc-sform" id="ccStockForm" novalidate><span class="tape" aria-hidden="true"></span>
+      <h3>${stockEdit ? 'Change this item' : 'Add an item'}</h3>
+      ${field('ccKname', 'Item', e.name || '', 'maxlength="60" placeholder="e.g. Sticker paper A4" autocomplete="off" list="ccKnown" required')}
+      <datalist id="ccKnown">${known.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+      <div class="cc-row2">${unitSel('ccKunit', unitOf(e))}${field('ccKper', 'Pieces in 1 pack', e.per ? String(e.per) : '', `${count} placeholder="e.g. 20" required`)}</div>
+      ${stockEdit ? field('ccKqty', 'Pieces left now', String(+e.qty || 0), `${count} required`, 'Change this if your real count is different.')
+        : `<div class="cc-row2">${field('ccKpacks', 'Packs you have', '', `${count} placeholder="e.g. 2"`)}${field('ccKloose', 'Extra loose pieces', '', `${count} placeholder="optional"`)}</div>`}
+      <div class="cc-row2">${field('ccKprice', 'Price of 1 pack', e.price ? String(e.price) : '', `${money} placeholder="optional"`)}${field('ccKlow', 'Warn me below', e.low ? String(e.low) : '', `${count} placeholder="optional"`)}</div>
+      ${stockEdit ? '' : `<label class="cc-chk"><input type="checkbox" id="ccKspend"> Also add the packs to My spending</label>`}
+      <p class="cc-kprev" id="ccKprev" aria-live="polite"></p>
+      <div class="cc-btns"><button type="submit" class="btn" id="ccKbtn">${stockEdit ? 'Save changes' : 'Add to my stock'}</button>${stockEdit ? '<button type="button" class="btn ghost" data-cc="stockcancel">Cancel</button>' : ''}</div>
+      <p class="cc-msg" id="ccKmsg" aria-live="polite"></p>
+    </form>
+    <div>
+      <div class="cc-toolbar"><p class="cc-help cc-khelp">When you finish an order, open <b>Saved orders</b> and tap <b>✓ I made this</b>. The materials with the same name as your stock items are taken out automatically.</p>
+        <button type="button" class="btn ghost" data-cc="xlsstock"${all.length ? '' : ' disabled'}>${XLS_SVG}Download Excel</button></div>
+      ${list.length ? `<ul class="cc-olist cc-klist">${list.map(stockItemHTML).join('')}</ul>`
+        : `<p class="empty">Nothing in your stock yet. Add what you have, like paper, ink, vinyl or packaging, and we'll count it down every time you make an order.</p>`}
+    </div>
+  </div>`;
+}
+function stockItemHTML(x) {
+  const d = x.data, st = stockState(d), u = esc(unitOf(d)), q = +d.qty || 0, per = num(d.per), log = Array.isArray(d.log) ? d.log : [];
+  const act = stockAct && stockAct.id === x.id ? stockAct.mode : '';
+  const logLi = l => `<li><span>${niceDay(l.d)}</span><b class="${l.n < 0 ? 'neg' : 'pos'}">${l.n > 0 ? '+' : '−'}${fmtN(Math.abs(l.n))}</b><em>${esc(l.why)}</em></li>`;
+  return `<li class="paper cc-kitem ${st}">
+    <div class="cc-kh"><h4>${esc(d.name)}</h4>${st === 'ok' ? '' : `<span class="cc-kbadge">${st === 'out' ? 'Out of stock' : 'Running low'}</span>`}</div>
+    <p class="cc-kleft"><b>${fmtN(q)}</b> ${u} left${per ? ` <small>≈ ${fmtN(q / per)} ${q / per === 1 ? 'pack' : 'packs'} · ${fmtN(per)} per pack${num(d.price) ? ` · ${peso(num(d.price) / per)} each` : ''}</small>` : ''}</p>
+    ${act ? `<form class="cc-kact" data-kform="${esc(x.id)}" novalidate>
+        ${act === 'buy' ? `${field('ccKn', 'How many packs did you buy?', '1', `${count} required`, per ? `1 pack = ${fmtN(per)} ${u}` : '')}${num(d.price) ? `<label class="cc-chk"><input type="checkbox" id="ccKsp" checked> Also add to My spending</label>` : ''}`
+          : `${field('ccKn', `How many ${u} did you use?`, '', `${count} required`)}${field('ccKwhy', 'For what? (optional)', '', 'maxlength="60" autocomplete="off" placeholder="e.g. Test prints"')}`}
+        <div class="cc-btns"><button type="submit" class="btn">${act === 'buy' ? 'Add to stock' : 'Take out'}</button><button type="button" class="btn ghost" data-cc="kcancel">Cancel</button></div>
+        <p class="cc-msg" id="ccKamsg" aria-live="polite"></p></form>`
+      : `<div class="cc-obtns"><button type="button" class="btn ghost" data-kbuy="${esc(x.id)}">+ Bought more</button><button type="button" class="btn ghost" data-kuse="${esc(x.id)}">− Used some</button><button type="button" class="btn ghost" data-kedit="${esc(x.id)}">Edit</button><button type="button" class="cc-del" data-kdel="${esc(x.id)}">Delete</button></div>`}
+    ${log.length ? `<ul class="cc-klog">${log.slice(0, 3).map(logLi).join('')}</ul>${log.length > 3 ? `<details class="cc-kmore"><summary>See all history (${log.length})</summary><ul class="cc-klog">${log.slice(3).map(logLi).join('')}</ul></details>` : ''}` : ''}
+  </li>`;
+}
+function stockPreview() {
+  const p = $('ccKprev'); if (!p) return;
+  const per = num($('ccKper').value), u = $('ccKunit').value;
+  if (stockEdit) { p.textContent = ''; return; }
+  const total = num($('ccKpacks').value) * per + num($('ccKloose').value);
+  const price = num($('ccKprice').value), packs = num($('ccKpacks').value);
+  p.textContent = total ? `= ${fmtN(total)} ${u} in stock${price && packs ? ` · ${peso(price * packs)} for ${fmtN(packs)} ${packs === 1 ? 'pack' : 'packs'}` : ''}` : '';
+}
+async function saveStock() {
+  if (saving) return;
+  const msg = $('ccKmsg'), name = $('ccKname').value.trim(), per = num($('ccKper').value);
+  if (!name) { msg.textContent = 'Please type the item name.'; $('ccKname').focus(); return; }
+  if (!per) { msg.textContent = 'Please type how many pieces are in 1 pack.'; $('ccKper').focus(); return; }
+  const same = findStock(name); if (same && same.id !== stockEdit) { msg.textContent = `"${same.data.name}" is already in your stock. Use "+ Bought more" on it instead.`; return; }
+  const old = stockEdit ? (rows.find(x => x.id === stockEdit) || {}).data || {} : {};
+  const d = { ...old, name, unit: $('ccKunit').value, per, price: num($('ccKprice').value), low: num($('ccKlow').value) };
+  let spend = null;
+  if (stockEdit) {
+    const q = num($('ccKqty').value), was = +old.qty || 0; d.qty = q;
+    if (Math.abs(q - was) > 1e-9) addLog(d, q - was, 'Count corrected');
+  } else {
+    const packs = num($('ccKpacks').value); d.qty = packs * per + num($('ccKloose').value); d.log = [];
+    addLog(d, d.qty, 'Starting stock');
+    if ($('ccKspend').checked && packs && d.price) spend = { date: today(), item: `${name}, ${fmtN(packs)} ${packs === 1 ? 'pack' : 'packs'}`, store: '', amount: Math.round(packs * d.price * 100) / 100, note: 'From My stock' };
+  }
+  saving = true; $('ccKbtn').disabled = true; msg.textContent = 'Saving…';
+  try {
+    await saveStockData(stockEdit, d);
+    if (spend) { const s = await call(() => P.circle.calcSave(opt.getCode(), 'expense', null, spend)); rows.unshift(s); }
+    const wasEdit = !!stockEdit; stockEdit = null; saving = false; draw();
+    const m = $('ccKmsg'); if (m) m.textContent = wasEdit ? 'Changes saved!' : `Added ${name}: ${fmtN(d.qty)} ${unitOf(d)}.${spend ? ` ${peso(spend.amount)} added to My spending.` : ''}`;
+    if (!wasEdit) { const f = $('ccKname'); if (f) f.focus(); }
+    return;
+  } catch (e) { msg.textContent = ''; }
+  saving = false; const b = $('ccKbtn'); if (b) b.disabled = false;
+}
+async function stockMove(form) {
+  if (saving) return;
+  const x = rows.find(r => r.id === form.dataset.kform); if (!x) return;
+  const d = JSON.parse(JSON.stringify(x.data)), u = unitOf(d), n = num($('ccKn').value), msg = $('ccKamsg');
+  if (!n) { msg.textContent = 'Please type a number.'; $('ccKn').focus(); return; }
+  let spend = null;
+  if (stockAct.mode === 'buy') {
+    const add = n * (num(d.per) || 1); d.qty = (+d.qty || 0) + add; addLog(d, add, `Bought ${fmtN(n)} ${n === 1 ? 'pack' : 'packs'}`);
+    const sp = $('ccKsp'); if (sp && sp.checked && num(d.price)) spend = { date: today(), item: `${d.name}, ${fmtN(n)} ${n === 1 ? 'pack' : 'packs'}`, store: '', amount: Math.round(n * num(d.price) * 100) / 100, note: 'From My stock' };
+  } else {
+    const have = +d.qty || 0, take = Math.min(n, have);
+    if (n > have && !confirm(`You only have ${fmtN(have)} ${u} of ${d.name}. Take out ${fmtN(have)} and set it to 0?`)) return;
+    d.qty = have - take; addLog(d, -take, $('ccKwhy').value.trim() || 'Used');
+  }
+  saving = true; msg.textContent = 'Saving…';
+  try {
+    await saveStockData(x.id, d);
+    if (spend) { const s = await call(() => P.circle.calcSave(opt.getCode(), 'expense', null, spend)); rows.unshift(s); }
+    stockAct = null; saving = false; draw(); say(`${d.name}: ${fmtN(d.qty)} ${u} left.${spend ? ` ${peso(spend.amount)} added to My spending.` : ''}`);
+    return;
+  } catch (e) { msg.textContent = ''; }
+  saving = false;
+}
+/* Saved order → "I made this": take its materials out of stock. "Put back" returns exactly what was taken. */
+async function orderMade(o) {
+  if (saving) return;
+  const { hit, miss } = stockNeeds(o.data);
+  if (!hit.length) { alert(stocks().length ? 'None of the materials in this order are in My stock. Add them in My stock with the same names, then try again.' : 'Your stock is empty. Add your materials in My stock first.'); return; }
+  const lines = hit.map(({ s, need }) => { const have = +s.data.qty || 0, u = unitOf(s.data); return `• ${s.data.name}: −${fmtN(need)} ${u} (${fmtN(have)} → ${fmtN(Math.max(0, have - need))})${need > have ? ` ⚠ you only have ${fmtN(have)}` : ''}`; });
+  if (!confirm(`Take these out of My stock for "${o.data.product || 'this order'}"?\n\n${lines.join('\n')}${miss.length ? `\n\nNot in My stock (skipped): ${miss.join(', ')}` : ''}`)) return;
+  saving = true;
+  const used = [], why = `${o.data.product || 'Order'} × ${Math.max(1, Math.floor(num(o.data.qty)) || 1)}`.slice(0, 80);
+  try {
+    for (const { s, need } of hit) {
+      const d = JSON.parse(JSON.stringify(s.data)), have = +d.qty || 0, take = Math.min(need, have);
+      d.qty = have - take; addLog(d, -take, why); await saveStockData(s.id, d); used.push({ id: s.id, name: d.name, n: take });
+    }
+    const saved = await call(() => P.circle.calcSave(opt.getCode(), 'order', o.id, { ...o.data, made: { at: today(), used } }));
+    rows = rows.filter(x => x.id !== saved.id); rows.unshift(saved);
+    say(`Done! Taken out of My stock: ${used.map(u => `${u.name} −${fmtN(u.n)}`).join(', ')}.`);
+  } catch (e) { if (used.length) say('Some items were taken out before the error. Check My stock.'); }
+  saving = false; draw();
+}
+async function orderPutBack(o) {
+  if (saving) return;
+  const used = (o.data.made && o.data.made.used) || [];
+  if (!confirm(`Put these back in My stock?\n\n${used.map(u => `• ${u.name}: +${fmtN(u.n)}`).join('\n') || '(nothing was taken)'}`)) return;
+  saving = true;
+  try {
+    for (const u of used) {
+      const s = rows.find(r => r.id === u.id && r.kind === 'stock'); if (!s) continue;
+      const d = JSON.parse(JSON.stringify(s.data)); d.qty = (+d.qty || 0) + u.n; addLog(d, u.n, `Put back: ${o.data.product || 'Order'}`); await saveStockData(s.id, d);
+    }
+    const { made, ...rest } = o.data;
+    const saved = await call(() => P.circle.calcSave(opt.getCode(), 'order', o.id, rest));
+    rows = rows.filter(x => x.id !== saved.id); rows.unshift(saved); say('Put back in My stock.');
+  } catch (e) {}
+  saving = false; draw();
+}
+function xlsStock() {
+  const head = ['Item', 'Counted as', 'Pieces in 1 pack', 'Left now', 'Packs left', 'Price of 1 pack', 'Cost per piece', 'Value', 'Warn me below', 'Status'];
+  const data = stocks().map(s => { const d = s.data, per = num(d.per), q = +d.qty || 0, each = per && num(d.price) ? num(d.price) / per : 0, st = stockState(d);
+    return [d.name, unitOf(d), per, q, per ? q / per : '', num(d.price) || '', each || '', each ? each * q : '', num(d.low) || '', st === 'ok' ? 'OK' : st === 'out' ? 'Out of stock' : 'Running low']; });
+  download(xlsx('My stock', [head, ...data], [28, 11, 15, 10, 11, 14, 13, 12, 14, 14]), `printella-stock-${today()}.xlsx`);
 }
 
 /* ---- My spending ---- */
@@ -370,7 +564,12 @@ function xlsSpend() {
 function bind() {
   root.addEventListener('click', async e => {
     const t = e.target;
-    const v = t.closest('[data-cv]'); if (v) { view = v.dataset.cv; spendEdit = null; draw(); if (!loaded) loadRows(); return; }
+    const v = t.closest('[data-cv]'); if (v) { view = v.dataset.cv; spendEdit = null; stockEdit = null; stockAct = null; draw(); if (!loaded) loadRows(); return; }
+    const om = t.closest('[data-omade],[data-oback]');
+    if (om) { const r = rows.find(x => x.id === (om.dataset.omade || om.dataset.oback)); if (r) (om.dataset.omade ? orderMade : orderPutBack)(r); return; }
+    const kb = t.closest('[data-kbuy],[data-kuse]');
+    if (kb) { stockAct = { id: kb.dataset.kbuy || kb.dataset.kuse, mode: kb.dataset.kbuy ? 'buy' : 'use' }; stockEdit = null; draw(); const f = $('ccKn'); if (f) { f.focus(); f.select(); } return; }
+    const ke = t.closest('[data-kedit]'); if (ke) { stockEdit = ke.dataset.kedit; stockAct = null; draw(); const f = $('ccKname'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.focus({ preventScroll: true }); } return; }
     const q = t.closest('[data-quick]');
     if (q) { const blank = O.materials.findIndex(m => !m.name.trim() && !m.price); if (blank >= 0) O.materials[blank].name = q.dataset.quick; else O.materials.push({ name: q.dataset.quick, price: '', pack: '', use: '1' }); saveDraft(); draw(); const i = blank >= 0 ? blank : O.materials.length - 1; const f = $('ccMp' + i); if (f) f.focus(); return; }
     const mk = t.closest('[data-mk]'); if (mk) { O.markup = mk.dataset.mk; $('ccMarkup').value = O.markup; root.querySelectorAll('[data-mk]').forEach(b => b.setAttribute('aria-pressed', String(b === mk))); saveDraft(); updateLive(); return; }
@@ -378,23 +577,22 @@ function bind() {
     if (op) {
       const id = op.dataset.oopen || op.dataset.oagain, r = rows.find(x => x.id === id); if (!r) return;
       const { totals, ...d } = r.data; O = fixOrder(JSON.parse(JSON.stringify(d)));
-      if (op.dataset.oagain) { editId = null; O.customer = ''; O.qty = '1'; O.date = today(); O.own = ''; } else editId = id;
+      if (op.dataset.oagain) { editId = null; delete O.made; O.customer = ''; O.qty = '1'; O.date = today(); O.own = ''; } else editId = id;
       saveDraft(); view = 'calc'; draw(); root.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (op.dataset.oagain) { const f = $('ccQty'); f.focus(); f.select(); }
       return;
     }
-    const od = t.closest('[data-odel],[data-sdel]');
+    const od = t.closest('[data-odel],[data-sdel],[data-kdel]');
     if (od) {
-      const id = od.dataset.odel || od.dataset.sdel, r = rows.find(x => x.id === id); if (!r) return;
-      if (!confirm(`Delete "${r.data.product || r.data.item}"? This can't be undone.`)) return;
-      try { await call(() => P.circle.calcDelete(opt.getCode(), id)); rows = rows.filter(x => x.id !== id); if (editId === id) { editId = null; saveDraft(); } if (spendEdit === id) spendEdit = null; draw(); say('Deleted.'); } catch (err) {}
+      const id = od.dataset.odel || od.dataset.sdel || od.dataset.kdel, r = rows.find(x => x.id === id); if (!r) return;
+      if (!confirm(`Delete "${r.data.product || r.data.item || r.data.name}"? This can't be undone.`)) return;
+      try { await call(() => P.circle.calcDelete(opt.getCode(), id)); rows = rows.filter(x => x.id !== id); if (editId === id) { editId = null; saveDraft(); } if (spendEdit === id) spendEdit = null; if (stockEdit === id) stockEdit = null; draw(); say('Deleted.'); } catch (err) {}
       return;
     }
     const se = t.closest('[data-sedit]'); if (se) { spendEdit = se.dataset.sedit; draw(); $('ccSitem').focus(); return; }
     const b = t.closest('[data-cc]'); if (!b) return;
     const a = b.dataset.cc;
-    if (a === 'colors') { const cz = $('cz'); if (cz) { scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { cz.open = true; const s = cz.querySelector('summary'); if (s) s.focus({ preventScroll: true }); }, 50); } }
-    else if (a === 'addmat') { O.materials.push({ name: '', price: '', pack: '', use: '1' }); saveDraft(); draw(); $('ccMn' + (O.materials.length - 1)).focus(); }
+    if (a === 'addmat') { O.materials.push({ name: '', price: '', pack: '', use: '1' }); saveDraft(); draw(); $('ccMn' + (O.materials.length - 1)).focus(); }
     else if (a === 'delmat') { O.materials.splice(+b.dataset.i, 1); if (!O.materials.length) O.materials = blankOrder().materials; saveDraft(); draw(); }
     else if (a === 'save') saveOrder();
     else if (a === 'new') { if ((O.product || O.materials.some(m => m.price)) && !editId && !confirm('Clear this order and start a new one?')) return; O = blankOrder(); editId = null; saveDraft(); draw(); $('ccProduct').focus(); }
@@ -402,12 +600,22 @@ function bind() {
     else if (a === 'xlsorders') xlsOrders();
     else if (a === 'xlsspend') xlsSpend();
     else if (a === 'spendcancel') { spendEdit = null; draw(); }
+    else if (a === 'stockcancel') { stockEdit = null; draw(); }
+    else if (a === 'kcancel') { stockAct = null; draw(); }
+    else if (a === 'xlsstock') xlsStock();
   });
   root.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.o) { O[t.dataset.o] = t.value; if (t.dataset.o === 'markup') root.querySelectorAll('[data-mk]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mk === t.value.trim()))); }
-    else if (t.dataset.m) { const i = +t.closest('[data-i]').dataset.i; O.materials[i][t.dataset.m] = t.value; }
+    else if (t.dataset.m) {
+      const i = +t.closest('[data-i]').dataset.i, m = O.materials[i]; m[t.dataset.m] = t.value;
+      /* Picked an item from My stock: fill in its pack price and pieces if those are still empty. */
+      if (t.dataset.m === 'name') { const s = findStock(t.value); if (s) {
+        if (!m.price && num(s.data.price)) { m.price = String(s.data.price); const f = $('ccMp' + i); if (f) f.value = m.price; }
+        if (!m.pack && num(s.data.per)) { m.pack = String(s.data.per); const f = $('ccMk' + i); if (f) f.value = m.pack; } } }
+    }
     else if (t.dataset.x) { const [k, f] = t.dataset.x.split('.'); O.extras[k][f] = t.value; }
+    else if (t.closest('#ccStockForm')) { stockPreview(); return; }
     else if (t.id === 'ccOq') { ordersQ = t.value; const pos = t.selectionStart; draw(); const q = $('ccOq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} return; }
     else return;
     if ($('ccMsg')) $('ccMsg').textContent = '';
@@ -419,7 +627,11 @@ function bind() {
     else if (t.id === 'ccRound' || t.id === 'ccDate') { O[t.dataset.o] = t.value; saveDraft(); updateLive(); }
     else if (t.id === 'ccSmonth') { spendMonth = t.value; draw(); }
   });
-  root.addEventListener('submit', e => { if (e.target.id === 'ccSpendForm') { e.preventDefault(); saveSpend(e.target); } });
+  root.addEventListener('submit', e => {
+    if (e.target.id === 'ccSpendForm') { e.preventDefault(); saveSpend(e.target); }
+    else if (e.target.id === 'ccStockForm') { e.preventDefault(); saveStock(); }
+    else if (e.target.dataset.kform) { e.preventDefault(); stockMove(e.target); }
+  });
 }
 
 /* ---- Pictures ---- */
