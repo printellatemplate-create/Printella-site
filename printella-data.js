@@ -460,7 +460,7 @@ const COLS = {
   circle_memberships: ['profile_id', 'status', 'starts_at', 'expires_at'],
   circle_renewal_requests: ['profile_id', 'status', 'via', 'message', 'decided_at'],
   circle_devices: ['member_id', 'device'],
-  circle_items: ['kind', 'title', 'body', 'category', 'image', 'canva_link', 'drive_link', 'video_link', 'pinned', 'hidden'],
+  circle_items: ['kind', 'title', 'body', 'category', 'image', 'images', 'canva_link', 'drive_link', 'video_link', 'pinned', 'hidden'],
   circle_posts: ['member_id', 'is_admin', 'category', 'body', 'approved', 'hidden', 'pinned'],
   circle_comments: ['post_id', 'member_id', 'is_admin', 'body', 'hidden'],
   circle_reactions: ['target_type', 'target_id', 'reactor', 'member_id', 'emoji']
@@ -1115,7 +1115,7 @@ const demoCircle = {
       })() },
       people: Object.fromEntries(mem.circle_members.filter(u => u.avatar && (visPosts.some(p => p.member_id === u.id) || mem.circle_comments.some(c => c.member_id === u.id && !c.hidden && okPost.has(c.post_id)))).map(u => [u.username, u.avatar])),
       items: mem.circle_items.filter(i => !i.hidden).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toMs(b.createdAt) - toMs(a.createdAt))
-        .map(i => ({ id: i.id, created_at: iso(i.createdAt), kind: i.kind, title: i.title, body: i.body || '', category: i.category || '', image: i.image || '', canva_link: i.canva_link || '', drive_link: i.drive_link || '', video_link: i.video_link || '', pinned: !!i.pinned })),
+        .map(i => ({ id: i.id, created_at: iso(i.createdAt), kind: i.kind, title: i.title, body: i.body || '', category: i.category || '', image: i.image || '', images: Array.isArray(i.images) ? i.images : [], canva_link: i.canva_link || '', drive_link: i.drive_link || '', video_link: i.video_link || '', pinned: !!i.pinned })),
       posts: visPosts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toMs(b.createdAt) - toMs(a.createdAt)).map(p => ({ id: p.id, created_at: iso(p.createdAt), author: p.is_admin ? 'Printella' : uname(p.member_id), former: isFormer(p), is_admin: !!p.is_admin, category: p.category || '', body: p.body, approved: !!p.approved, has_image: !!demoPostImages[p.id], pinned: !!p.pinned, mine: p.member_id === m.id })),
       comments: mem.circle_comments.filter(c => !c.hidden && okPost.has(c.post_id)).sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt)).map(c => ({ id: c.id, created_at: iso(c.createdAt), post_id: c.post_id, author: c.is_admin ? 'Printella' : uname(c.member_id), former: isFormer(c), is_admin: !!c.is_admin, body: c.body, mine: c.member_id === m.id })),
       reactions: Object.values(groups)

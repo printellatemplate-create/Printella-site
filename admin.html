@@ -1151,8 +1151,8 @@ const FIELDS={
   ]
 };
 /* Which fields show for each kind of community content. */
-const KIND_FIELDS={template:['category','canva_link','drive_link','video_link','image'],update:['image','pinned'],video:['category','video_link']};
-const KIND_OPTIONAL=['category','canva_link','drive_link','video_link','image','pinned'];
+const KIND_FIELDS={template:['category','canva_link','drive_link','video_link','image','images'],update:['image','pinned'],video:['category','video_link']};
+const KIND_OPTIONAL=['category','canva_link','drive_link','video_link','image','images','pinned'];
 const TITLES={circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit'],orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews','circle_members','circle_items'];
 const data={circle_members:[],circle_memberships:[],circle_renewal_requests:[],circle_devices:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[],templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[],planner_requests:[]};
@@ -1236,7 +1236,7 @@ function resetForm(col){
   editing[col]=null;if(hasImg(col))images[col]='';
   FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!d.def;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type==='date')el.value=toDateIn(addMonths(new Date(),1));else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):col==='circle_members'?'2':'0'):''});
   if(col==='circle_members')$('circle_members-username').dataset.touched='';
-  if(col==='circle_items')showKind();
+  if(col==='circle_items'){CIG.set([]);showKind()}
   if(hasImg(col)){showImg(col);$(`${col}-image-h`).textContent="JPG or PNG. It's resized automatically."}
   $(`${col}-err`).textContent='';$(`${col}-save`).textContent='Add';$(`${col}-cancel`).hidden=true;
   $(`f-${col}-title`).textContent=TITLES[col][0];
@@ -1250,7 +1250,7 @@ function editItem(col,id){
   editing[col]=id;if(hasImg(col))images[col]=it.image||'';
   if(col==='templates'){const sel=$('templates-kind');if(it.kind&&![...sel.options].some(o=>o.value===it.kind))sel.insertAdjacentHTML('beforeend',`<option value="${esc(it.kind)}">(deleted category)</option>`)}
   FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!(it[d.k]??d.def);else if(d.type==='date')el.value=it[d.k]?toDateIn(new Date(it[d.k])):'';else if(d.type!=='image'&&d.type!=='file'){const v=String(it[d.k]??'');if(d.type==='select'&&v&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v}});
-  if(col==='circle_items')showKind();
+  if(col==='circle_items'){CIG.set(it.images);showKind()}
   if(hasImg(col))showImg(col);
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
@@ -1273,6 +1273,7 @@ async function saveItem(col){
     if(d.req&&!out[d.k]){err.textContent=`Please fill in "${d.label}".`;el.focus();return}
     if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'&&!(col==='templates'&&out[d.k].startsWith('paid-files:'))){err.textContent='Links must start with https://';el.focus();return}
   }
+  if(col==='circle_items')out.images=CIG.get();
   if(PREP[col]){const bad=PREP[col](out,!editing[col]);if(bad){err.textContent=bad;return}}
   if(col==='photos'&&!out.image){err.textContent='Please choose a photo.';return}
   if(col==='templates'&&out.sale_price!==null&&out.sale_price!==undefined&&!(out.sale_price>0&&out.sale_price<out.price)){err.textContent='The sale price must be more than 0 and lower than the normal price. Leave it empty for no sale.';$('templates-sale_price').focus();return}
@@ -1283,6 +1284,7 @@ async function saveItem(col){
   err.textContent='';const btn=$(`${col}-save`);btn.disabled=true;
   try{
     if('image' in out)out.image=await toStored(out.image,col);
+    if(col==='circle_items'&&out.images.length){if(out.images.some(u=>String(u).startsWith('data:')))toast('Uploading pictures… please wait.');out.images=await Promise.all(out.images.map(u=>toStored(u,col)));CIG.set(out.images)}
     if(col==='templates'){await TX.store(out);const id=editing[col]||await addReturning(col,out);if(editing[col])await update(col,id,out);await TX.saveLinks(id,out,tplFiles);toast(editing[col]?'Saved!':'Added to your website!')}
     else if(col==='circle_members')await saveMember(out);
     else if(editing[col]){await update(col,editing[col],out);toast('Saved!')}
@@ -1412,12 +1414,33 @@ const PREP={
   },
   circle_items(out){
     const keep=KIND_FIELDS[out.kind]||[];
-    for(const k of KIND_OPTIONAL)if(!keep.includes(k))out[k]=k==='pinned'?false:'';
+    for(const k of KIND_OPTIONAL)if(!keep.includes(k))out[k]=k==='pinned'?false:k==='images'?[]:'';
     if(out.kind==='template'&&!out.canva_link&&!out.drive_link)return 'Please add a Canva link or a Google Drive link.';
     if(out.kind==='video'&&!out.video_link)return 'Please upload the video, or paste its Google Drive or YouTube link.';
     if(out.video_link&&!videoEmbed(out.video_link)&&!isVidFile(out.video_link))return "That video link doesn't work here. Upload the video, or paste a Google Drive link (https://drive.google.com/file/d/…/view) or a YouTube link.";
   }
 };
+/* Community templates: more pictures besides the main one (members see them all and can save each). */
+window.CIG=(()=>{
+  let gal=[];const MAX=15;
+  function ensure(){
+    if($('cigBox'))return;
+    const at=$('f-circle_items').querySelector('[data-k="image"]');
+    at.insertAdjacentHTML('afterend',`<div data-k="images" id="cigBox"><span class="lbl">More pictures (optional)</span><p class="hint" style="margin:0 0 8px">Add more pictures of this template, like other pages or other colors. Members can see each one big and save it in high quality for their posts. Up to ${MAX} pictures.</p><div class="gal" id="cigList"></div><div class="row" style="margin-top:8px"><label class="btn ghost sm" for="cigIn">Add pictures</label><input class="sr" type="file" accept="image/*" multiple id="cigIn" aria-label="Add more pictures"></div><p class="hint" id="cigH" style="margin:4px 0 0"></p></div>`);
+    $('cigIn').addEventListener('change',async e=>{
+      const fs=[...e.target.files];e.target.value='';let bad='';
+      for(const f of fs){if(gal.length>=MAX){bad=`${MAX} pictures is the most.`;break}$('cigH').textContent=`Getting picture ${gal.length+1} ready…`;try{gal.push(await shrink(f,1200,false,true))}catch(err){bad=err.message}render()}
+      $('cigH').textContent=bad||`Ready. Tap ${editing.circle_items?'Save changes':'Add'} to keep them.`;render();
+    });
+    $('cigList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const i=+b.dataset.i,a=b.dataset.g;
+      if(a==='x')gal.splice(i,1);else{const j=a==='l'?i-1:i+1;if(j<0||j>=gal.length)return;[gal[i],gal[j]]=[gal[j],gal[i]]}render()});
+  }
+  function render(){$('cigList').innerHTML=gal.map((u,i)=>`<figure><img src="${esc(safeImg(u))}" alt="More picture ${i+1}"><figcaption><button type="button" data-g="l" data-i="${i}" aria-label="Move left">‹</button><button type="button" data-g="x" data-i="${i}" aria-label="Remove picture ${i+1}">×</button><button type="button" data-g="r" data-i="${i}" aria-label="Move right">›</button></figcaption></figure>`).join('')||'<p class="hint" style="margin:0">No extra pictures yet.</p>'}
+  return {
+    set(list){ensure();gal=(Array.isArray(list)?list:[]).filter(u=>safeImg(u));$('cigH').textContent='';render()},
+    get(){return gal.slice()}
+  };
+})();
 function showKind(){
   const k=$('circle_items-kind').value,keep=KIND_FIELDS[k]||[];
   KIND_OPTIONAL.forEach(f=>{const w=$('f-circle_items').querySelector(`[data-k="${f}"]`);if(w)w.hidden=!keep.includes(f)});
