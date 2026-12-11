@@ -657,7 +657,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <p class="atext" id="annText"></p>
     <div class="abtns">
       <a class="btn" id="annBtn" href="#templates" hidden></a>
-      <a class="btn ghost" href="#" data-page target="_blank" rel="noopener">Follow us on Facebook</a>
+      <a class="btn ghost" id="annFb" href="#" data-page target="_blank" rel="noopener">Follow us on Facebook</a>
     </div>
   </aside>
 </section>
@@ -3114,6 +3114,7 @@ function applySettings(){
   $('annBtn').hidden=!ok;if(ok){$('annBtn').textContent=an.btnText;$('annBtn').href=bl.startsWith('#')?bl:safeUrl(bl);if(bl.startsWith('#')){$('annBtn').removeAttribute('target')}else{$('annBtn').target='_blank';$('annBtn').rel='noopener'}}
   document.querySelectorAll('[data-msg]').forEach(a=>a.href=safeUrl(settings.messageLink));
   document.querySelectorAll('[data-page]').forEach(a=>a.href=safeUrl(settings.pageLink));
+  {const fc=String(('fbFollowers' in settings?settings.fbFollowers:DEFAULT_SETTINGS.fbFollowers)||'').trim();$('annFb').textContent=fc?`Join ${fc} followers on Facebook`:'Follow us on Facebook';}
   if(mIdx>=PMS().length)mIdx=0;
   $('pick').innerHTML='<legend class="sr">Payment method</legend>'+PMS().map((m,i)=>`<label><input type="radio" name="pm" value="${i}"${i===mIdx?' checked':''}><span>${esc(m.name)}</span></label>`).join('');
   if(dlg.open)fillMethod();

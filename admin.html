@@ -849,6 +849,7 @@ textarea.field{min-height:90px;resize:vertical}
       <h3>Links</h3>
       <div><label class="lbl" for="sMsgLink">Messenger link</label><input class="field" id="sMsgLink" type="url" placeholder="https://m.me/printellaprints"><p class="hint">Buyers tap "Message us" to open this.</p></div>
       <div><label class="lbl" for="sPageLink">Facebook page link</label><input class="field" id="sPageLink" type="url" placeholder="https://www.facebook.com/printellaprints"></div>
+      <div><label class="lbl" for="sFbFollowers">Facebook followers</label><input class="field" id="sFbFollowers" type="text" maxlength="20" placeholder="10.8k"><p class="hint">Shown on the website button as "Join 10.8k followers on Facebook". Leave it empty to show "Follow us on Facebook".</p></div>
       <h3>Payment accounts</h3>
       <div class="paygrid" id="payGrid"></div>
       <div class="xbox"><h3>Dollar prices (for Wise)</h3><p class="hint" style="margin:0">Dollar prices are worked out from your peso prices with this rate, rounded up to the cent. A template with its own dollar price keeps it.</p>
@@ -1854,7 +1855,7 @@ $('setForm').addEventListener('submit',async e=>{
     if(!(rate>20&&rate<200)){toast('Type the rate: how many pesos for 1 US dollar, like 58.50.');$('rRate').focus();btn.disabled=false;return}
     const old=SET.usdRate||{},usdRate={rate,auto:$('rAuto').checked,at:rate===Number(old.rate)?(old.at||''):new Date().toISOString()};
     const announce={title:$('aTitle').value.trim(),text:$('aText').value.trim(),btnText:$('aBtn').value.trim(),btnLink:sel==='custom'?custom:sel};
-    await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,payMethods,usdRate});
+    await saveSettings({announce,messageLink:msg||DEFAULT_SETTINGS.messageLink,pageLink:page||DEFAULT_SETTINGS.pageLink,fbFollowers:$('sFbFollowers').value.trim(),payMethods,usdRate});
     toast(getMode()==='live'?'Saved! Your website is updated.':'Saved for this preview only (demo mode).');
   }catch(err){console.warn(err);toast(errText(err))}
   btn.disabled=false;
@@ -2854,7 +2855,7 @@ function startDash(){
   watchSettings(s=>{const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   {const mt=Object.assign({},DEFAULT_SETTINGS.maintenance,s.maintenance||{});$('uOn').checked=!!mt.on;$('uFull').checked=!!mt.full;$('uTitle').value=mt.title||'';$('uText').value=mt.text||'';$('c-upd').textContent=mt.on?'On':'Off'}
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';bAutoFill(bn.auto);{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
-  $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';SET=s;buildPay(s);fillRate(s);renderList('templates');
+  $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';$('sFbFollowers').value='fbFollowers' in s?(s.fbFollowers||''):(DEFAULT_SETTINGS.fbFollowers||'');SET=s;buildPay(s);fillRate(s);renderList('templates');
   $('pfAll').checked=s.perfectForShow!==false;$('pfAllState').textContent=$('pfAll').checked?'On':'Off';
   fcats=(s.findCats||[]).map(c=>({name:String(c.name||'').trim(),icon:catIconKey(c),image:c.image||''}));renderFcats();
   fillExtras(s);
