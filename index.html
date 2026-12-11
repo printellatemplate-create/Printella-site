@@ -98,7 +98,10 @@ h1,h2{font-weight:var(--hweight,400)!important;font-family:var(--hfont,"Cherry B
 h3,h4{font-family:var(--ufont);font-weight:700;line-height:1.2;margin:0 0 .35em}
 a{color:inherit}
 :focus-visible{outline:3px dashed var(--deep);outline-offset:3px;border-radius:12px}
-.wrap{max-width:1180px;margin:0 auto;padding-inline:max(5vw,16px)}
+:root{--gut:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:var(--gut)}
+/* Laptops and desktops: use more of the screen so it doesn't look like the iPad layout. Phones and tablets are unchanged. */
+@media(min-width:1280px){:root{--gut:clamp(40px,4vw,80px)}.wrap{max-width:1560px}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 24px;border:0;border-radius:999px;background:linear-gradient(180deg,var(--accent-l),var(--accent));color:var(--on-accent);font:700 17px/1 var(--ufont);text-decoration:none;white-space:nowrap;box-shadow:0 4px 0 var(--deep),0 8px 18px var(--glow);transition:transform .15s,box-shadow .15s;cursor:pointer}
 .btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--deep),0 12px 22px var(--glow)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep),0 4px 10px var(--glow)}
@@ -616,6 +619,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .abtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .art{width:100%;aspect-ratio:5/4;display:block;overflow:visible}
 .art .sheet{filter:drop-shadow(0 10px 16px var(--glow))}
+@media(min-width:1280px){.board{max-width:600px}}
 @media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}.art{max-width:440px;margin:0 auto}.board{transform:none}}
 </style>
 <section class="xhero" id="xHero" aria-labelledby="xhTitle" hidden>
@@ -714,7 +718,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .notes{position:relative;padding-block:clamp(36px,5vw,64px)}
 .nhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .pause{min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:700 15px var(--ufont);cursor:pointer;margin-bottom:20px}
-.marq{overflow:hidden;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.marq{overflow:hidden;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .track{display:flex;width:max-content;padding:26px 0 14px;animation:slide var(--dur,40s) linear infinite}
 .marq:hover .track,.marq:focus-within .track,.marq.paused .track{animation-play-state:paused}
 @keyframes slide{to{transform:translateX(-50%)}}
@@ -1323,7 +1327,7 @@ body.shield .thumb img,body.shield .pbig img,body.shield .zwrap img{filter:blur(
 }
 @media(max-width:700px){
   /* Phones: the chart box goes almost edge to edge so all 24 columns fit. Pinch to zoom for a closer look. */
-  .vdgrid>.vdbox:first-child{margin-inline:calc(6px - max(5vw,16px));padding:16px 6px 12px}
+  .vdgrid>.vdbox:first-child{margin-inline:calc(6px - var(--gut));padding:16px 6px 12px}
   .vdgrid>.vdbox:first-child>h3,.vdgrid>.vdbox:first-child>.hint,.vdgrid>.vdbox:first-child>.vdnote{padding-inline:10px}
   .vdscroll{border-width:1px;border-radius:8px}
   .vdchart{font-size:1.55vw;letter-spacing:-.04em}
