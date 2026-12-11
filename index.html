@@ -1687,7 +1687,9 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 .pill2.pin{background:var(--accent);color:var(--on-accent)}
 .pill2.wait{background:#fff1bf;color:#5a4500}
 .vbox{aspect-ratio:16/9;margin:14px 14px 0;border-radius:16px;background:var(--soft);overflow:hidden;position:relative;display:grid;place-items:center}
-.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vbox iframe,.vbox video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.vbox.tut{margin:12px 0 0}
+.vbox[hidden]{display:none}
 .play{display:grid;place-items:center;gap:6px;border:0;background:none;color:var(--ink);font:700 16px Quicksand,sans-serif;cursor:pointer;width:100%;height:100%}
 .play span{width:66px;height:66px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 6px 16px var(--glow)}
 .play svg{width:26px;height:26px;margin-left:4px;color:var(--deep)}
@@ -4532,7 +4534,8 @@ function tplCard(t){
   return `<li class="ccard paper"><span class="tape" aria-hidden="true"></span>
     <div class="cimg">${t.category?`<span class="tag">${esc(t.category)}</span>`:''}${img?`<img src="${esc(img)}" alt="" loading="lazy">`:NOIMG}</div>
     <div class="cbody"><h4>${esc(t.title)}</h4>${t.body?`<p>${richText(t.body)}</p>`:''}
-    <div class="cbtns">${cv!=='#'?`<a class="btn" href="${esc(cv)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Canva">Open in Canva</a>`:''}${dr!=='#'?`<a class="btn ghost" href="${esc(dr)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Google Drive">Google Drive</a>`:''}</div>
+    <div class="cbtns">${cv!=='#'?`<a class="btn" href="${esc(cv)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Canva">Open in Canva</a>`:''}${dr!=='#'?`<a class="btn ghost" href="${esc(dr)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Google Drive">Google Drive</a>`:''}${safeUrl(t.video_link)!=='#'?`<button type="button" class="btn ghost" data-tut="${esc(t.id)}" aria-expanded="false" aria-label="Watch the tutorial for ${esc(t.title)}">▶ How to make it</button>`:''}</div>
+    ${safeUrl(t.video_link)!=='#'?`<div class="vbox tut" data-tutbox="${esc(t.id)}" hidden></div>`:''}
     ${rxBar('item',t.id)}</div></li>`;
 }
 function updCard(u){
@@ -4540,18 +4543,34 @@ function updCard(u){
   return `<article class="upd paper"><span class="tape" aria-hidden="true"></span><p class="when">${u.pinned?'<span class="pill2 pin">Pinned</span>':''}${esc(fmtDate(u.created_at))}</p>
     <h4>${esc(u.title)}</h4>${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}<div class="txt">${richText(u.body)}</div>${rxBar('item',u.id)}</article>`;
 }
+/* A video plays inside the page: Google Drive / YouTube in a frame, an uploaded file in a video player. */
+const cmVidFile=u=>/^https:\/\//i.test(u)&&(/\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(u)||/\/storage\/v1\/object\/public\/printella\/videos\//.test(u));
+function cmPlayer(u,title){
+  const src=videoEmbed(u);
+  if(src)return `<iframe src="${esc(src)}" title="${esc(title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
+  if(cmVidFile(u))return `<video src="${esc(u)}" controls autoplay playsinline preload="metadata" controlslist="nodownload" title="${esc(title)}"></video>`;
+  return '';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tut]');if(!b||!D)return;
+  const t=D.items.find(i=>i.id===b.dataset.tut),box=document.querySelector(`[data-tutbox="${CSS.escape(b.dataset.tut)}"]`);if(!t||!box)return;
+  if(!box.hidden){box.hidden=true;box.innerHTML='';b.setAttribute('aria-expanded','false');b.textContent='▶ How to make it';return}
+  const h=cmPlayer(t.video_link,'Tutorial: '+t.title);
+  if(!h){window.open(safeUrl(t.video_link),'_blank','noopener');return}
+  box.innerHTML=h;box.hidden=false;b.setAttribute('aria-expanded','true');b.textContent='✕ Close video';
+});
 function vidCard(v){
-  const ok=videoEmbed(v.video_link),raw=safeUrl(v.video_link);
+  const ok=videoEmbed(v.video_link)||cmVidFile(v.video_link),raw=safeUrl(v.video_link);
   return `<li class="ccard paper"><span class="tape" aria-hidden="true"></span>
     <div class="vbox" data-vbox="${esc(v.id)}">${ok?`<button type="button" class="play" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5.5v21l18-10.5z" fill="currentColor"/></svg></span>Play video</button>`
       :(raw!=='#'?`<a class="btn" href="${esc(raw)}" target="_blank" rel="noopener">Open video</a>`:'<p>Video coming soon</p>')}</div>
     <div class="cbody">${v.category?`<p><span class="pill2">${esc(v.category)}</span></p>`:''}<h4>${esc(v.title)}</h4>${v.body?`<p>${richText(v.body)}</p>`:''}
-    ${raw!=='#'?`<p><a href="${esc(raw)}" target="_blank" rel="noopener">Open in Google Drive</a></p>`:''}${rxBar('item',v.id)}</div></li>`;
+    ${raw!=='#'&&videoEmbed(v.video_link)?`<p><a href="${esc(raw)}" target="_blank" rel="noopener">${/youtu/i.test(raw)?'Open in YouTube':'Open in Google Drive'}</a></p>`:''}${rxBar('item',v.id)}</div></li>`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-play]');if(!b||!D)return;
-  const v=D.items.find(i=>i.id===b.dataset.play);const src=v&&videoEmbed(v.video_link);if(!src)return;
-  b.parentElement.innerHTML=`<iframe src="${esc(src)}" title="${esc(v.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
+  const v=D.items.find(i=>i.id===b.dataset.play);const h=v&&cmPlayer(v.video_link,v.title);if(!h)return;
+  b.parentElement.innerHTML=h;
 });
 function avatar(name,adm,sm,pic){
   if(adm)return `<span class="ava adm${sm?' sm':''}"><img src="logo.png" alt=""></span>`;

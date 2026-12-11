@@ -1144,14 +1144,14 @@ const FIELDS={
     {k:'category',label:'Category (optional)',type:'text',max:40,ph:'Planners',hint:'Members can filter templates by category, like Planners, Stickers or Small business.'},
     {k:'canva_link',label:'Canva link',type:'url',ph:'https://www.canva.com/design/…/view?utm_content=…&mode=preview'},
     {k:'drive_link',label:'Google Drive link',type:'url',ph:'https://drive.google.com/…',hint:'Add a Canva link, a Drive link, or both.'},
-    {k:'video_link',label:'Google Drive video link',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'In Google Drive: Share → General access → "Anyone with the link" → Copy link. The video plays inside the Community page.'},
+    {k:'video_link',label:'Video',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'Tap ⬆️ Upload video, or paste a Google Drive or YouTube link. For Google Drive: Share → General access → "Anyone with the link" → Copy link. The video plays inside the Community page.'},
     {k:'image',label:'Picture (optional)',type:'image'},
     {k:'pinned',label:'Pin to the top',type:'check'},
     {k:'hidden',label:'Hide from members',type:'check'}
   ]
 };
 /* Which fields show for each kind of community content. */
-const KIND_FIELDS={template:['category','canva_link','drive_link','image'],update:['image','pinned'],video:['category','video_link']};
+const KIND_FIELDS={template:['category','canva_link','drive_link','video_link','image'],update:['image','pinned'],video:['category','video_link']};
 const KIND_OPTIONAL=['category','canva_link','drive_link','video_link','image','pinned'];
 const TITLES={circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit'],orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews','circle_members','circle_items'];
@@ -1412,10 +1412,8 @@ const PREP={
     const keep=KIND_FIELDS[out.kind]||[];
     for(const k of KIND_OPTIONAL)if(!keep.includes(k))out[k]=k==='pinned'?false:'';
     if(out.kind==='template'&&!out.canva_link&&!out.drive_link)return 'Please add a Canva link or a Google Drive link.';
-    if(out.kind==='video'){
-      if(!out.video_link)return 'Please paste the Google Drive link of the video.';
-      if(!videoEmbed(out.video_link))return "That doesn't look like a Google Drive video link. It should look like https://drive.google.com/file/d/…/view";
-    }
+    if(out.kind==='video'&&!out.video_link)return 'Please upload the video, or paste its Google Drive or YouTube link.';
+    if(out.video_link&&!videoEmbed(out.video_link)&&!isVidFile(out.video_link))return "That video link doesn't work here. Upload the video, or paste a Google Drive link (https://drive.google.com/file/d/…/view) or a YouTube link.";
   }
 };
 function showKind(){
@@ -1423,7 +1421,12 @@ function showKind(){
   KIND_OPTIONAL.forEach(f=>{const w=$('f-circle_items').querySelector(`[data-k="${f}"]`);if(w)w.hidden=!keep.includes(f)});
   $('circle_items-body').placeholder=k==='update'?'Hello, Ka-Printella! This month…':k==='video'?'What this video teaches':'Editable in Canva. A4 and Letter sizes.';
   $('circle_items-title').placeholder=k==='update'?'New templates are here!':k==='video'?'How to print stickers without borders':'Cute Monthly Budget Planner';
+  const vl=document.querySelector('label[for="circle_items-video_link"]');if(vl)vl.textContent=k==='template'?'Tutorial video for this template (optional)':'Video';
+  if(window.ciVidSync)ciVidSync();
 }
+/* Community video: upload a video file (Supabase Storage, folder videos/) instead of pasting a link.
+   Works for a Video post and for the tutorial video of a member Template. */
+const isVidFile=u=>/^https:\/\//i.test(u)&&(/\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(u)||/\/storage\/v1\/object\/public\/printella\/videos\//.test(u));
 /* Each profile's current membership (the active one, or else the latest). Profiles are permanent;
    memberships come and go. */
 let pinSet=new Set();
@@ -1555,7 +1558,7 @@ function renderCItems(){
   const list=data.circle_items.filter(x=>(f==='all'||x.kind===f)&&(!term||JSON.stringify([x.title,x.body,x.category]).toLowerCase().includes(term)))
     .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
   $('l-circle_items').innerHTML=list.length?list.map(x=>{
-    const img=safeImg(x.image),links=[[x.canva_link,'Canva'],[x.drive_link,'Drive'],[x.video_link,'video']].filter(([u])=>u&&safeUrl(u)!=='#');
+    const img=safeImg(x.image),links=[[x.canva_link,'Canva'],[x.drive_link,'Drive'],[x.video_link,x.kind==='template'?'tutorial video':'video']].filter(([u])=>u&&safeUrl(u)!=='#');
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:esc(KIND_LABEL[x.kind]||'')}</div>
       <div><h3>${esc(x.title)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${x.pinned?'<span class="pill paid">Pinned</span>':''}<span class="pill">${esc(KIND_LABEL[x.kind]||x.kind)}</span>${x.category?esc(x.category)+' · ':''}${links.map(([u,l])=>`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">open ${l}</a>`).join(' · ')}</p></div>${actBtns(x,'circle_items')}</li>`;
   }).join(''):`<li class="empty">${data.circle_items.length?'Nothing matches.':'Nothing yet. Add your first member template, update or video with the form.'}</li>`;
@@ -2773,6 +2776,23 @@ function pnImportHelper(){try{const old=JSON.parse(localStorage.getItem('printel
 
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
+{
+  const inp=$('circle_items-video_link');
+  inp.parentElement.insertAdjacentHTML('beforeend',`<div class="upl" style="margin-top:8px"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn ghost sm" for="ciVUp">⬆️ Upload video</label><input class="sr" id="ciVUp" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" aria-describedby="ciVUpH"><button class="btn ghost sm" type="button" id="ciVX">Remove video</button><a class="btn ghost sm" id="ciVSee" href="#" target="_blank" rel="noopener" hidden>▶ Watch</a></div><p class="hint" id="ciVUpH" style="margin:6px 0 0">MP4 is best (plays on all phones). Up to 50 MB; for longer videos use a Google Drive link.</p></div>`);
+  const sync=()=>{const u=inp.value.trim();$('ciVSee').hidden=safeUrl(u)==='#';$('ciVSee').href=safeUrl(u)};
+  window.ciVidSync=()=>{sync();$('ciVUpH').textContent='MP4 is best (plays on all phones). Up to 50 MB; for longer videos use a Google Drive link.'};
+  inp.addEventListener('input',sync);
+  $('ciVX').addEventListener('click',()=>{inp.value='';$('ciVUpH').textContent='Video removed. Tap Save to keep the change.';sync()});
+  $('ciVUp').addEventListener('change',async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;const h=$('ciVUpH');
+    if(!/^video\//.test(f.type)&&!/\.(mp4|m4v|mov|webm)$/i.test(f.name)){h.textContent='That file is not a video.';return}
+    if(f.size>50*1024*1024){h.textContent=`That video is ${(f.size/1048576).toFixed(0)} MB. The most is 50 MB: make it shorter or smaller, or upload it to Google Drive and paste the link above.`;return}
+    h.textContent=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB)… please wait, don't close this page.`;$('circle_items-save').disabled=true;
+    try{inp.value=await upload(f,'videos');sync();h.textContent=`Uploaded ${f.name}. Tap ${editing.circle_items?'Save changes':'Add'} to keep it.`}
+    catch(err){console.warn(err);h.textContent=err.message||errText(err)}
+    $('circle_items-save').disabled=false;
+  });
+}
 /* Video tutorial: upload a video file instead of pasting a link (goes to Supabase Storage, folder videos/). */
 {
   const box=$('templates-video').parentElement;
