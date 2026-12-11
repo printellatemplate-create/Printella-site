@@ -1059,7 +1059,7 @@ textarea.field{min-height:90px;resize:vertical}
   </style>
   <section class="panel" id="p-cvis" role="tabpanel" aria-labelledby="t-cvis" hidden>
     <div class="setcard paper" style="max-width:980px">
-      <div class="vhead"><div><h2>👀 Community visitors</h2><p class="hint" style="margin:0">See which members opened the Community and which templates they downloaded. A <b>visit</b> is counted when a member opens the Community (once every 30 minutes at most). A <b>download</b> is counted when they tap <b>Open in Canva</b>, <b>Google Drive</b> or <b>Save picture</b> on a Community template. (We can see the tap, not whether the file finished downloading.)</p></div><button class="btn ghost sm" type="button" id="cvRefresh">Refresh</button></div>
+      <div class="vhead"><div><h2>👀 Community visitors</h2><p class="hint" style="margin:0">See which members opened the Community and which templates they downloaded. A <b>visit</b> is counted when a member opens the Community (once every 30 minutes at most). A <b>download</b> is counted when they tap <b>Open in Canva</b>, <b>Google Drive</b>, <b>Download PDF</b> or <b>Save picture</b> on a Community template. (We can see the tap, not whether the file finished downloading.)</p></div><button class="btn ghost sm" type="button" id="cvRefresh">Refresh</button></div>
       <div class="tuper" role="group" aria-label="Pick a time"><button type="button" data-cvp="today" aria-pressed="false">Today</button><button type="button" data-cvp="week" aria-pressed="true">7 days</button><button type="button" data-cvp="month" aria-pressed="false">30 days</button><button type="button" data-cvp="all" aria-pressed="false">All time</button></div>
       <div class="vcards" id="cvCards"></div>
       <div class="vtwo">
@@ -1179,7 +1179,9 @@ const FIELDS={
     {k:'body',label:'Description or message',type:'textarea',max:3000,ph:'Editable in Canva. A4 and Letter sizes.'},
     {k:'category',label:'Category (optional)',type:'text',max:40,ph:'Planners',hint:'Members can filter templates by category, like Planners, Stickers or Small business.'},
     {k:'canva_link',label:'Canva link',type:'url',ph:'https://www.canva.com/design/…/view?utm_content=…&mode=preview'},
-    {k:'drive_link',label:'Google Drive link',type:'url',ph:'https://drive.google.com/…',hint:'Add a Canva link, a Drive link, or both.'},
+    {k:'drive_link',label:'Google Drive link',type:'url',ph:'https://drive.google.com/…'},
+    {k:'pdf_link',label:'PDF file',type:'url',ph:'Tap Choose PDF below, or paste a PDF link',hint:'Add a Canva link, a Drive link, a PDF, or any of them together. Members get a Download PDF button.'},
+    {k:'file',label:'Upload a PDF',type:'file',accept:'.pdf,application/pdf',hint:'PDF up to 50 MB. The PDF file box above fills in by itself.'},
     {k:'video_link',label:'Video',type:'url',ph:'https://drive.google.com/file/d/…/view',hint:'Tap ⬆️ Upload video, or paste a Google Drive or YouTube link. For Google Drive: Share → General access → "Anyone with the link" → Copy link. The video plays inside the Community page.'},
     {k:'image',label:'Picture (optional)',type:'image'},
     {k:'pinned',label:'Pin to the top',type:'check'},
@@ -1187,8 +1189,8 @@ const FIELDS={
   ]
 };
 /* Which fields show for each kind of community content. */
-const KIND_FIELDS={template:['category','canva_link','drive_link','video_link','image','images'],update:['image','pinned'],video:['category','video_link']};
-const KIND_OPTIONAL=['category','canva_link','drive_link','video_link','image','images','pinned'];
+const KIND_FIELDS={template:['category','canva_link','drive_link','pdf_link','file','video_link','image','images'],update:['image','pinned'],video:['category','video_link']};
+const KIND_OPTIONAL=['category','canva_link','drive_link','pdf_link','file','video_link','image','images','pinned'];
 const TITLES={circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit'],orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
 const LISTS=['templates','finds','faqs','photos','orders','reviews','circle_members','circle_items'];
 const data={circle_members:[],circle_memberships:[],circle_renewal_requests:[],circle_devices:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[],templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[],planner_requests:[]};
@@ -1228,7 +1230,7 @@ function buildForm(col){
     const id=`${col}-${d.k}`;
     if(d.type==='check')return `<label class="chk" data-k="${d.k}"><input type="checkbox" id="${id}"${d.toggle?' class="tgl" role="switch"':''}> <span>${d.label}${d.hint?`<small class="hint" style="display:block;margin:0;font-weight:600">${d.hint}</small>`:''}</span></label>`;
     if(d.type==='image')return `<div data-k="${d.k}"><span class="lbl" id="${id}-l">${d.label}</span><div class="imgbox"><div class="pv" id="${id}-pv">No image</div><div class="row"><label class="btn ghost sm" for="${id}">Choose image</label><input class="sr" id="${id}" type="file" accept="image/*" aria-labelledby="${id}-l"><button class="btn ghost sm" type="button" id="${id}-x">Remove</button></div></div><p class="hint" id="${id}-h">JPG or PNG. It's resized automatically.</p></div>`;
-    if(d.type==='file')return `<div><span class="lbl" id="${id}-l">${d.label}</span><div class="upl"><div class="row"><label class="btn ghost sm" for="${id}">Choose file</label><input class="sr" id="${id}" type="file" accept="${d.accept}" aria-labelledby="${id}-l ${id}-h"></div></div><p class="hint" id="${id}-h">${d.hint}</p></div>`;
+    if(d.type==='file')return `<div data-k="${d.k}"><span class="lbl" id="${id}-l">${d.label}</span><div class="upl"><div class="row"><label class="btn ghost sm" for="${id}">Choose file</label><input class="sr" id="${id}" type="file" accept="${d.accept}" aria-labelledby="${id}-l ${id}-h"></div></div><p class="hint" id="${id}-h">${d.hint}</p></div>`;
     const ph=d.ph?` placeholder="${esc(d.ph)}"`:'';
     let input;
     if(d.type==='select')input=`<select class="field" id="${id}">${d.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
@@ -1256,7 +1258,11 @@ function buildForm(col){
       if(file.size>50*1024*1024){h.textContent='That file is too big (max 50 MB).';inp.value='';return}
       if(getMode()!=='live'){h.textContent='Uploading files works once your site is connected to Supabase. For now, paste a link above.';inp.value='';return}
       h.textContent=`Uploading ${file.name}… please wait.`;save.disabled=true;
-      try{const url=col==='templates'&&Number($('templates-price').value)>0?await uploadPaid(file):await upload(file,'files');const tgt=col==='templates'&&Number($('templates-price').value)>0?'link2':'link';$(`${col}-${tgt}`).value=url;h.textContent=`Uploaded ${file.name}. The ${tgt==='link2'?'PDF link':'link'} is filled in above. Tap Add or Save to keep it.`}
+      if(col==='circle_items'&&!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){h.textContent='Please choose a PDF file.';inp.value='';return}
+      try{
+        if(col==='circle_items'){const url=await upload(file,'community');$('circle_items-pdf_link').value=url;h.textContent=`Uploaded ${file.name}. Tap Add or Save to keep it.`}
+        else{const url=col==='templates'&&Number($('templates-price').value)>0?await uploadPaid(file):await upload(file,'files');const tgt=col==='templates'&&Number($('templates-price').value)>0?'link2':'link';$(`${col}-${tgt}`).value=url;h.textContent=`Uploaded ${file.name}. The ${tgt==='link2'?'PDF link':'link'} is filled in above. Tap Add or Save to keep it.`}
+      }
       catch(e){console.warn(e);h.textContent=errText(e)}
       save.disabled=false;inp.value='';
     });
@@ -1451,7 +1457,7 @@ const PREP={
   circle_items(out){
     const keep=KIND_FIELDS[out.kind]||[];
     for(const k of KIND_OPTIONAL)if(!keep.includes(k))out[k]=k==='pinned'?false:k==='images'?[]:'';
-    if(out.kind==='template'&&!out.canva_link&&!out.drive_link)return 'Please add a Canva link or a Google Drive link.';
+    if(out.kind==='template'&&!out.canva_link&&!out.drive_link&&!out.pdf_link)return 'Please add a Canva link, a Google Drive link or a PDF.';
     if(out.kind==='video'&&!out.video_link)return 'Please upload the video, or paste its Google Drive or YouTube link.';
     if(out.video_link&&!videoEmbed(out.video_link)&&!isVidFile(out.video_link))return "That video link doesn't work here. Upload the video, or paste a Google Drive link (https://drive.google.com/file/d/…/view) or a YouTube link.";
   }
@@ -1619,7 +1625,7 @@ function renderCItems(){
   const list=data.circle_items.filter(x=>(f==='all'||x.kind===f)&&(!term||JSON.stringify([x.title,x.body,x.category]).toLowerCase().includes(term)))
     .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
   $('l-circle_items').innerHTML=list.length?list.map(x=>{
-    const img=safeImg(x.image),links=[[x.canva_link,'Canva'],[x.drive_link,'Drive'],[x.video_link,x.kind==='template'?'tutorial video':'video']].filter(([u])=>u&&safeUrl(u)!=='#');
+    const img=safeImg(x.image),links=[[x.canva_link,'Canva'],[x.drive_link,'Drive'],[x.pdf_link,'PDF'],[x.video_link,x.kind==='template'?'tutorial video':'video']].filter(([u])=>u&&safeUrl(u)!=='#');
     return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:esc(KIND_LABEL[x.kind]||'')}</div>
       <div><h3>${esc(x.title)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${x.pinned?'<span class="pill paid">Pinned</span>':''}<span class="pill">${esc(KIND_LABEL[x.kind]||x.kind)}</span>${x.category?esc(x.category)+' · ':''}${links.map(([u,l])=>`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">open ${l}</a>`).join(' · ')}</p></div>${actBtns(x,'circle_items')}</li>`;
   }).join(''):`<li class="empty">${data.circle_items.length?'Nothing matches.':'Nothing yet. Add your first member template, update or video with the form.'}</li>`;
@@ -2682,7 +2688,7 @@ $('thForm').addEventListener('submit',async e=>{
 
 /* ---- Community visitors: who opened the Community and which templates they downloaded ---- */
 let cvRows=[],cvPer='week',cvUser='',cvTimer=0;
-const CV_VIA={canva:'Canva',drive:'Google Drive',picture:'Saved picture'};
+const CV_VIA={canva:'Canva',drive:'Google Drive',pdf:'PDF',picture:'Saved picture'};
 const cvWhen=t=>{const d=new Date(t),m=Math.round((Date.now()-d)/6e4);const exact=d.toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago · ${d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})}`:exact};
 function cvFrom(){const d=new Date();if(cvPer==='today'){d.setHours(0,0,0,0);return +d}return cvPer==='week'?Date.now()-7*864e5:cvPer==='month'?Date.now()-30*864e5:0}
 function cvAva(u){
@@ -2702,7 +2708,7 @@ function renderCv(){
   const today=new Date();today.setHours(0,0,0,0);
   $('c-cvis').textContent=new Set(cvRows.filter(r=>Date.parse(r.created_at)>=+today).map(r=>r.username)).size;
   const card=(l,n,sm)=>`<div class="vcard"><span>${l}</span><b>${n}</b><small>${sm}</small></div>`;
-  $('cvCards').innerHTML=card('Members who visited',people.size,`${vis.length} visit${vis.length===1?'':'s'}`)+card('Downloads',dls.length,'taps on Canva, Drive or Save picture')
+  $('cvCards').innerHTML=card('Members who visited',people.size,`${vis.length} visit${vis.length===1?'':'s'}`)+card('Downloads',dls.length,'taps on Canva, Drive, PDF or Save picture')
     +card('Members who downloaded',dlPeople.size,'at least 1 template')+card('Templates downloaded',tpls.size,'different templates');
   /* Per member */
   const by=new Map();

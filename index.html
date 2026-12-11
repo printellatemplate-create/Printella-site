@@ -4560,12 +4560,18 @@ document.addEventListener('click',async e=>{
 const NOIMG=`<svg class="ico" viewBox="0 0 120 140" aria-hidden="true"><rect x="10" y="6" width="100" height="128" rx="16" fill="var(--paper)" stroke-width="2.5"/><rect x="18" y="14" width="84" height="112" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><use href="#s-heart" x="42" y="40" width="36" height="36" style="color:var(--accent)"/><rect x="30" y="88" width="60" height="9" rx="4.5" fill="var(--soft)" stroke="none"/><rect x="38" y="104" width="44" height="8" rx="4" fill="var(--soft)" stroke="none"/></svg>`;
 /* All pictures of a Community template: the main one first, then the extra ones. */
 const tplPics=t=>[...new Set([t.image,...(Array.isArray(t.images)?t.images:[])].map(u=>safeImg(u)).filter(Boolean))];
+/* Uploaded PDFs (Supabase Storage) download with a nice file name; other PDF links just open. */
+function pdfHref(u,title){
+  if(!/\/storage\/v1\/object\/public\//.test(u))return u;
+  const n=(String(title||'template').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'template')+'-printella.pdf';
+  return u.split('?')[0]+'?download='+encodeURIComponent(n);
+}
 function tplCard(t){
-  const pics=tplPics(t),img=pics[0]||'',cv=safeUrl(t.canva_link),dr=safeUrl(t.drive_link);
+  const pics=tplPics(t),img=pics[0]||'',cv=safeUrl(t.canva_link),dr=safeUrl(t.drive_link),pdf=safeUrl(t.pdf_link);
   return `<li class="ccard paper"><span class="tape" aria-hidden="true"></span>
     <div class="cimg">${t.category?`<span class="tag">${esc(t.category)}</span>`:''}${img?`<button type="button" class="czoom" data-zoomt="${esc(t.id)}" aria-label="See and save the ${esc(t.title)} picture"><img src="${esc(img)}" alt="" loading="lazy"><span class="zchip">View &amp; save${pics.length>1?` · ${pics.length} pictures`:''}</span></button>`:NOIMG}</div>
     <div class="cbody"><h4>${esc(t.title)}</h4>${t.body?`<p>${richText(t.body)}</p>`:''}
-    <div class="cbtns">${cv!=='#'?`<a class="btn" href="${esc(cv)}" target="_blank" rel="noopener" data-dl="canva" data-dlt="${esc(t.id)}" aria-label="Open ${esc(t.title)} in Canva">Open in Canva</a>`:''}${dr!=='#'?`<a class="btn ghost" href="${esc(dr)}" target="_blank" rel="noopener" data-dl="drive" data-dlt="${esc(t.id)}" aria-label="Open ${esc(t.title)} in Google Drive">Google Drive</a>`:''}${safeUrl(t.video_link)!=='#'?`<button type="button" class="btn ghost" data-tut="${esc(t.id)}" aria-expanded="false" aria-label="Watch the tutorial for ${esc(t.title)}">▶ How to make it</button>`:''}</div>
+    <div class="cbtns">${cv!=='#'?`<a class="btn" href="${esc(cv)}" target="_blank" rel="noopener" data-dl="canva" data-dlt="${esc(t.id)}" aria-label="Open ${esc(t.title)} in Canva">Open in Canva</a>`:''}${dr!=='#'?`<a class="btn ghost" href="${esc(dr)}" target="_blank" rel="noopener" data-dl="drive" data-dlt="${esc(t.id)}" aria-label="Open ${esc(t.title)} in Google Drive">Google Drive</a>`:''}${pdf!=='#'?`<a class="btn ghost" href="${esc(pdfHref(pdf,t.title))}" target="_blank" rel="noopener" data-dl="pdf" data-dlt="${esc(t.id)}" aria-label="Download the ${esc(t.title)} PDF">⬇ Download PDF</a>`:''}${safeUrl(t.video_link)!=='#'?`<button type="button" class="btn ghost" data-tut="${esc(t.id)}" aria-expanded="false" aria-label="Watch the tutorial for ${esc(t.title)}">▶ How to make it</button>`:''}</div>
     ${safeUrl(t.video_link)!=='#'?`<div class="vbox tut" data-tutbox="${esc(t.id)}" hidden></div>`:''}
     ${rxBar('item',t.id)}</div></li>`;
 }

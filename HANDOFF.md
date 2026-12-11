@@ -214,3 +214,9 @@ Migration `supabase/migrations/20261211170000_community_activity.sql` (applied t
 - Website (`index.html`): a visit is logged when a member opens `#community` (login, PIN login or reload). Downloads: taps on "Open in Canva" / "Google Drive" (`a[data-dl]`) and "Save picture" in the template zoom window. Errors are ignored so members never notice.
 - Admin → **👀 Community visitors** tab (after Community page): Today / 7 days / 30 days / All time; cards; Members list (visits, downloads, last seen; tap a username to filter); Most downloaded templates (counted per member); Latest activity feed with search and a Visits/Downloads filter. Refreshes every minute while open. The tab badge = members active today.
 - Demo mode keeps the log in memory (`demoActivity`).
+
+## Community templates: PDF upload (added 2026-12-11, LIVE)
+Migration `supabase/migrations/20261211190000_community_template_pdf.sql` (applied to the live project, also appended to `supabase-setup.sql`).
+- `circle_items.pdf_link` (text, ≤ 1000). `circle_load` now returns `pdf_link` (the migration patches the live function text; `circle_track` and `circle_activity.via` accept `'pdf'`).
+- Admin → Community content → Template: "PDF file" box + "Upload a PDF" (PDF only, up to 50 MB, saved to `printella/community/` in the public bucket with a random name, like a Drive "anyone with the link" file). A template needs a Canva link, a Drive link or a PDF.
+- Member page: "⬇ Download PDF" button (`pdfHref()` adds `?download=<title>-printella.pdf` for uploaded files). Taps are logged as downloads via `pdf` and show as "PDF" in Admin → 👀 Community visitors.
