@@ -1096,7 +1096,26 @@ function demoWho({ p_code, p_username, p_pin, p_device }) {
 }
 /* Demo mode: post pictures, kept apart like the circle_post_images table. */
 const demoPostImages = {};
+/* Demo mode: the Community activity log (visits and downloads), newest first. */
+const demoActivity = [];
 const demoCircle = {
+  circle_track({ p_code, p_device, p_action, p_item, p_via }) {
+    const m = demoMember(p_code, p_device), now = Date.now();
+    const recent = (fn, ms) => demoActivity.some(a => a.member_id === m.id && fn(a) && now - Date.parse(a.created_at) < ms);
+    let row = null;
+    if (p_action === 'visit') {
+      if (recent(a => a.action === 'visit', 30 * 60000)) return { ok: true, skipped: true };
+      row = { action: 'visit', item_id: null, item_title: '', via: '' };
+    } else if (p_action === 'download') {
+      if (!['canva', 'drive', 'picture'].includes(p_via)) throw circleError('bad_text');
+      const it = mem.circle_items.find(i => i.id === p_item && i.kind === 'template' && !i.hidden);
+      if (!it) throw circleError('not_found');
+      if (recent(a => a.action === 'download' && a.item_id === p_item && a.via === p_via, 2 * 60000)) return { ok: true, skipped: true };
+      row = { action: 'download', item_id: p_item, item_title: it.title, via: p_via };
+    } else throw circleError('bad_text');
+    demoActivity.unshift({ id: 'local' + idn++, created_at: new Date(now).toISOString(), member_id: m.id, username: m.username, ...row });
+    return { ok: true };
+  },
   circle_load({ p_code, p_device }) {
     const m = demoMember(p_code, p_device);
     const visPosts = mem.circle_posts.filter(p => !p.hidden && (p.approved || p.member_id === m.id));
@@ -1278,6 +1297,23 @@ const circleAdmin = {
   deleteProfile: memberId => circleAdminCall('circle_admin_delete_profile', { p_member: memberId }),
   resetPin: memberId => circleAdminCall('circle_admin_reset_pin', { p_member: memberId }),
   pins: () => circleAdminCall('circle_admin_pins'),
+  /* Community activity log (newest first): { created_at, member_id, username, action: 'visit'|'download', item_id, item_title, via }. */
+  activity: async (limit = 2000) => {
+    if (mode === 'live') {
+      const { data, error } = await sb.from('circle_activity').select('*').order('created_at', { ascending: false }).limit(limit);
+      if (error) throw error;
+      return data;
+    }
+    return clone(demoActivity.slice(0, limit));
+  },
+  clearActivity: async () => {
+    if (mode === 'live') {
+      const { error } = await sb.from('circle_activity').delete().gte('created_at', '1970-01-01');
+      if (error) throw error;
+      return;
+    }
+    demoActivity.length = 0;
+  },
   /* One post picture, or null. Read on its own so the posts list stays light. */
   postImage: async postId => {
     if (mode === 'live') {
@@ -1298,6 +1334,8 @@ const circle = {
   setAvatar: (code, avatar) => circleCall('circle_set_avatar', { ...who(code), p_avatar: avatar }),
   deleteMine: (code, type, id) => circleCall('circle_delete_mine', { ...who(code), p_type: type, p_id: id }),
   setPin: (code, pin) => circleCall('circle_set_pin', { ...who(code), p_pin: String(pin || '') }),
+  /* Activity log for the admin: action 'visit', or 'download' with the template id and via 'canva' | 'drive' | 'picture'. */
+  track: (code, action, itemId, via) => circleCall('circle_track', { ...who(code), p_action: action, p_item: itemId || null, p_via: via || '' }),
   /* Cost Calculator: the member's own saved order costings and spending records. */
   calcList: code => circleCall('circle_calc_list', who(code)),
   calcSave: (code, kind, id, data) => circleCall('circle_calc_save', { ...who(code), p_kind: kind, p_id: id || null, p_data: data }),

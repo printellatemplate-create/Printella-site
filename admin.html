@@ -456,6 +456,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-posts" aria-controls="p-posts" aria-selected="false">Community posts<span class="count" id="c-posts">0</span></button>
     <button role="tab" id="t-circle_items" aria-controls="p-circle_items" aria-selected="false">Community content<span class="count" id="c-circle_items">0</span></button>
     <button role="tab" id="t-cpage" aria-controls="p-cpage" aria-selected="false">Community page</button>
+    <button role="tab" id="t-cvis" aria-controls="p-cvis" aria-selected="false">👀 Community visitors<span class="count" id="c-cvis">0</span></button>
     <button role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false">Setup guide</button>
   </div>
 
@@ -1036,6 +1037,41 @@ textarea.field{min-height:90px;resize:vertical}
         <button type="button" class="btn ghost sm" data-pnf="skip" aria-pressed="false">Not for Pinterest <span id="pnN-skip">0</span></button>
       </div>
       <ul class="pnlist" id="pnList"></ul>
+    </div>
+  </section>
+
+  <style>
+  .cvtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cvtools select{max-width:190px}.cvtools input{max-width:240px}
+  .cvmem{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:420px;overflow:auto}
+  .cvmem li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg);font-size:14px}
+  .cvmem button.who{border:0;background:none;padding:0;font:700 15px Quicksand,Nunito,sans-serif;color:var(--ink);cursor:pointer;text-align:left;text-decoration:underline dotted;overflow-wrap:anywhere}
+  .cvmem .nums{text-align:right;color:var(--muted);font-size:13px;white-space:nowrap}
+  .cvava{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;overflow:hidden;font:700 17px Quicksand,sans-serif;text-transform:uppercase}
+  .cvava img{width:100%;height:100%;object-fit:cover}
+  .cvfeed li{align-items:flex-start}
+  .cvfeed .when{margin-left:auto;color:var(--muted);text-align:right;white-space:nowrap;font-size:13px}
+  .cvvia{display:inline-block;padding:0 8px;border-radius:999px;background:var(--paper);font:700 12px Quicksand,sans-serif;margin-left:4px}
+  .cvnot{font-size:14px;color:var(--muted);margin:0}
+  .cvchip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--accent);font:700 14px Quicksand,sans-serif}
+  .cvchip button{border:0;background:var(--paper);border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:800}
+  @media(max-width:520px){.cvfeed li{flex-wrap:wrap}.cvfeed .when{margin-left:28px;text-align:left}}
+  </style>
+  <section class="panel" id="p-cvis" role="tabpanel" aria-labelledby="t-cvis" hidden>
+    <div class="setcard paper" style="max-width:980px">
+      <div class="vhead"><div><h2>👀 Community visitors</h2><p class="hint" style="margin:0">See which members opened the Community and which templates they downloaded. A <b>visit</b> is counted when a member opens the Community (once every 30 minutes at most). A <b>download</b> is counted when they tap <b>Open in Canva</b>, <b>Google Drive</b> or <b>Save picture</b> on a Community template. (We can see the tap, not whether the file finished downloading.)</p></div><button class="btn ghost sm" type="button" id="cvRefresh">Refresh</button></div>
+      <div class="tuper" role="group" aria-label="Pick a time"><button type="button" data-cvp="today" aria-pressed="false">Today</button><button type="button" data-cvp="week" aria-pressed="true">7 days</button><button type="button" data-cvp="month" aria-pressed="false">30 days</button><button type="button" data-cvp="all" aria-pressed="false">All time</button></div>
+      <div class="vcards" id="cvCards"></div>
+      <div class="vtwo">
+        <div><h3>Members</h3><p class="hint" style="margin:0 0 6px">Tap a username to see only their activity.</p><ul class="cvmem" id="cvMembers"></ul><p class="cvnot" id="cvNot" style="margin-top:8px"></p></div>
+        <div><h3>Most downloaded templates</h3><p class="hint" style="margin:0 0 6px">How many members downloaded each one.</p><ul class="vlist" id="cvTop"></ul></div>
+      </div>
+      <div class="dlbox">
+        <div class="vhead"><h3 style="margin:0">Latest activity</h3>
+          <div class="cvtools"><span id="cvWho"></span><label class="sr" for="cvKind">Show</label><select class="field" id="cvKind"><option value="all">Visits and downloads</option><option value="download">Downloads only</option><option value="visit">Visits only</option></select>
+          <label class="sr" for="cvQ">Search username or template</label><input class="field" id="cvQ" type="search" placeholder="Search username or template…"></div></div>
+        <ul class="dfeed cvfeed" id="cvFeed" style="max-height:560px"></ul>
+      </div>
     </div>
   </section>
 
@@ -2644,6 +2680,62 @@ $('thForm').addEventListener('submit',async e=>{
   btn.disabled=false;
 });
 
+/* ---- Community visitors: who opened the Community and which templates they downloaded ---- */
+let cvRows=[],cvPer='week',cvUser='',cvTimer=0;
+const CV_VIA={canva:'Canva',drive:'Google Drive',picture:'Saved picture'};
+const cvWhen=t=>{const d=new Date(t),m=Math.round((Date.now()-d)/6e4);const exact=d.toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago · ${d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})}`:exact};
+function cvFrom(){const d=new Date();if(cvPer==='today'){d.setHours(0,0,0,0);return +d}return cvPer==='week'?Date.now()-7*864e5:cvPer==='month'?Date.now()-30*864e5:0}
+function cvAva(u){
+  const m=data.circle_members.find(x=>x.username===u),src=m&&avatarSrc(m.avatar);
+  return `<span class="cvava" aria-hidden="true">${src?`<img src="${esc(src)}" alt="">`:esc(String(u||'?').replace(/[^a-z0-9]/gi,'').charAt(0)||'?')}</span>`;
+}
+async function loadCv(quiet){
+  $('cvRefresh').disabled=true;
+  try{cvRows=await circleAdmin.activity(5000)||[];renderCv()}
+  catch(err){console.warn(err);if(!quiet)$('cvCards').innerHTML=`<p class="hint">${esc(/circle_activity|does not exist|schema cache/i.test(String(err&&err.message))?'The activity log is not set up in Supabase yet.':errText(err))}</p>`}
+  $('cvRefresh').disabled=false;
+}
+function renderCv(){
+  const from=cvFrom(),inPer=cvRows.filter(r=>Date.parse(r.created_at)>=from);
+  const vis=inPer.filter(r=>r.action==='visit'),dls=inPer.filter(r=>r.action==='download');
+  const people=new Set(vis.map(r=>r.username)),dlPeople=new Set(dls.map(r=>r.username)),tpls=new Set(dls.map(r=>r.item_id||r.item_title));
+  const today=new Date();today.setHours(0,0,0,0);
+  $('c-cvis').textContent=new Set(cvRows.filter(r=>Date.parse(r.created_at)>=+today).map(r=>r.username)).size;
+  const card=(l,n,sm)=>`<div class="vcard"><span>${l}</span><b>${n}</b><small>${sm}</small></div>`;
+  $('cvCards').innerHTML=card('Members who visited',people.size,`${vis.length} visit${vis.length===1?'':'s'}`)+card('Downloads',dls.length,'taps on Canva, Drive or Save picture')
+    +card('Members who downloaded',dlPeople.size,'at least 1 template')+card('Templates downloaded',tpls.size,'different templates');
+  /* Per member */
+  const by=new Map();
+  for(const r of inPer){const u=r.username||'(deleted profile)';const o=by.get(u)||{u,v:0,d:0,last:0,lastV:0};if(r.action==='visit'){o.v++;o.lastV=Math.max(o.lastV,Date.parse(r.created_at))}else o.d++;o.last=Math.max(o.last,Date.parse(r.created_at));by.set(u,o)}
+  const mem=[...by.values()].sort((a,b)=>b.last-a.last);
+  $('cvMembers').innerHTML=mem.length?mem.map(o=>{const m=data.circle_members.find(x=>x.username===o.u);
+    return `<li>${cvAva(o.u)}<div><button type="button" class="who" data-cvu="${esc(o.u)}">@${esc(o.u)}</button>${m&&m.name?`<br><span class="hint" style="margin:0">${esc(m.name)}</span>`:''}<br><span class="hint" style="margin:0">Last seen ${esc(cvWhen(new Date(o.last).toISOString()))}</span></div>
+      <div class="nums">👀 ${o.v} visit${o.v===1?'':'s'}<br>⬇️ ${o.d} download${o.d===1?'':'s'}</div></li>`}).join('')
+    :'<li class="hint" style="display:block">No member activity in this time yet.</li>';
+  const active=data.circle_members.filter(m=>['active','soon'].includes(mStatus(m)[0])&&!by.has(m.username));
+  $('cvNot').textContent=active.length?`Active members with no visit in this time (${active.length}): ${active.map(m=>'@'+m.username).join(', ')}`:'';
+  /* Top templates: count members, not taps */
+  const top=new Map();
+  for(const r of dls){const k=r.item_id||r.item_title;const o=top.get(k)||{t:r.item_title,who:new Set(),n:0};o.who.add(r.username);o.n++;top.set(k,o)}
+  const tl=[...top.values()].sort((a,b)=>b.who.size-a.who.size||b.n-a.n).slice(0,15),mx=Math.max(1,...tl.map(o=>o.who.size));
+  $('cvTop').innerHTML=tl.length?tl.map(o=>`<li><span>${esc(o.t||'(removed template)')}</span><b>${o.who.size} member${o.who.size===1?'':'s'}</b><i style="--w:${Math.round(o.who.size/mx*100)}%"></i></li>`).join(''):'<li class="hint">No downloads in this time yet.</li>';
+  /* Feed */
+  const k=$('cvKind').value,q=$('cvQ').value.trim().toLowerCase().replace(/^@/,'');
+  const feed=inPer.filter(r=>(k==='all'||r.action===k)&&(!cvUser||r.username===cvUser)&&(!q||String(r.username).toLowerCase().includes(q)||String(r.item_title).toLowerCase().includes(q)));
+  $('cvWho').innerHTML=cvUser?`<span class="cvchip">@${esc(cvUser)}<button type="button" id="cvWhoX" aria-label="Show everyone">✕</button></span>`:'';
+  $('cvFeed').innerHTML=feed.length?feed.slice(0,400).map(r=>`<li><span class="ic" aria-hidden="true">${r.action==='visit'?'👀':'⬇️'}</span><span><b>@${esc(r.username||'deleted profile')}</b> ${r.action==='visit'?'visited the Community':`downloaded <b>${esc(r.item_title||'a template')}</b><span class="cvvia">${esc(CV_VIA[r.via]||r.via)}</span>`}</span><span class="when">${esc(cvWhen(r.created_at))}</span></li>`).join('')
+    +(feed.length>400?`<li class="hint">Showing the newest 400 of ${feed.length}. Search or pick a member to see more.</li>`:'')
+    :`<li class="hint">${cvRows.length?'Nothing matches in this time.':'No activity yet. It shows here as soon as members open the Community or download a template.'}</li>`;
+}
+document.querySelectorAll('[data-cvp]').forEach(b=>b.addEventListener('click',()=>{cvPer=b.dataset.cvp;document.querySelectorAll('[data-cvp]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCv()}));
+$('cvMembers').addEventListener('click',e=>{const b=e.target.closest('[data-cvu]');if(!b)return;cvUser=cvUser===b.dataset.cvu?'':b.dataset.cvu;renderCv();$('cvFeed').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('cvWho').addEventListener('click',e=>{if(e.target.closest('#cvWhoX')){cvUser='';renderCv()}});
+$('cvKind').addEventListener('change',renderCv);$('cvQ').addEventListener('input',renderCv);
+$('cvRefresh').addEventListener('click',()=>loadCv(false));
+$('t-cvis').addEventListener('click',()=>loadCv(false));
+/* While the tab is open, check for new activity every minute. */
+cvTimer=setInterval(()=>{if(!$('p-cvis').hidden&&!document.hidden)loadCv(true)},60000);
+
 /* ---- Tabs ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function selectTab(name){
@@ -2874,6 +2966,7 @@ let started=false;
 function startDash(){
   if(started)return;started=true;
   $('dash').hidden=false;
+  loadCv(true);
   try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
   watch('templates',l=>{data.templates=l;renderPins();emRefreshSaved();emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews');bAutoNow()});
   watch('finds',l=>{data.finds=l;renderList('finds');renderFcats()});
@@ -2888,7 +2981,7 @@ function startDash(){
   watch('planner_requests',l=>{data.planner_requests=l;renderPlanReqs()});
   emLoadCount();
   watch('notes',l=>{data.notes=l;renderNotes()});
-  watch('circle_members',l=>{data.circle_members=l;renderMembers();renderPosts();loadPins()});
+  watch('circle_members',l=>{data.circle_members=l;renderMembers();renderPosts();loadPins();if(cvRows.length)renderCv()});
   watch('circle_memberships',l=>{data.circle_memberships=l;renderMembers()});
   watch('circle_renewal_requests',l=>{data.circle_renewal_requests=l;renderMembers()});
   watch('circle_devices',l=>{data.circle_devices=l;renderMembers()});

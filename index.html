@@ -4378,7 +4378,7 @@ $('cmCodeForm').addEventListener('submit',async e=>{
   const c=memberCode($('cmCode').value);
   if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){$('cmCodeMsg').textContent='Please type your 12-letter code, like ABCD-1234-EFGH.';$('cmCode').focus();return}
   $('cmCodeBtn').disabled=true;$('cmCodeMsg').textContent='Checking your code…';
-  try{D=await circle.load(c);code=c;store.set(KEY,c);$('cmCodeMsg').textContent='';$('cmCode').value='';tab='home';showMember(true)}
+  try{D=await circle.load(c);code=c;store.set(KEY,c);$('cmCodeMsg').textContent='';$('cmCode').value='';tab='home';showMember(true);trackVisit()}
   catch(err){$('cmCodeMsg').textContent=errMsg(err);if(err.reason==='expired'){await showBack({code:c});backEl().scrollIntoView({behavior:'smooth',block:'start'})}}
   $('cmCodeBtn').disabled=false;
 });
@@ -4386,7 +4386,7 @@ function showJoin(msg){
   D=null;$('cmIn').hidden=true;$('cmJoin').hidden=false;
   if(msg){$('cmCodeMsg').textContent=msg;$('cmCode').value=code||''}
 }
-function logout(){store.del(KEY);code='';if(window.PrintellaCalc)PrintellaCalc.reset();showJoin('');$('cmCodeMsg').textContent='You are logged out. See you again soon!';scrollTo(0,0);backHint()}
+function logout(){store.del(KEY);code='';lastVisitLog=0;if(window.PrintellaCalc)PrintellaCalc.reset();showJoin('');$('cmCodeMsg').textContent='You are logged out. See you again soon!';scrollTo(0,0);backHint()}
 
 /* ---- Username + PIN login ---- */
 function showPinForm(open,user){
@@ -4404,7 +4404,7 @@ $('cmPinForm').addEventListener('submit',async e=>{
   $('cmPinBtn').disabled=true;$('cmPinMsg').textContent='Checking…';
   try{
     const r=await circle.login(u,pin);
-    D=await circle.load(r.code);code=r.code;store.set(KEY,code);$('cmPinMsg').textContent='';$('cmPin').value='';tab='home';showMember(true);
+    D=await circle.load(r.code);code=r.code;store.set(KEY,code);$('cmPinMsg').textContent='';$('cmPin').value='';tab='home';showMember(true);trackVisit();
   }catch(err){
     $('cmPinMsg').textContent=errMsg(err);
     if(err.reason==='expired'){$('cmPin').value='';await showBack({username:u,pin})}
@@ -4464,11 +4464,21 @@ backEl().addEventListener('click',async e=>{
 });
 $('cmOut').addEventListener('click',logout);
 
+/* ---- Activity for the admin (Community visitors): visits and template downloads. Never gets in the member's way. ---- */
+let lastVisitLog=0;
+function trackVisit(){
+  if(!code||location.hash!=='#community'||Date.now()-lastVisitLog<30*60000)return;
+  lastVisitLog=Date.now();circle.track(code,'visit').catch(err=>console.warn('Printella: visit not logged',err));
+}
+function trackDownload(id,via){if(code&&id)circle.track(code,'download',id,via).catch(err=>console.warn('Printella: download not logged',err))}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-dl]');if(a)trackDownload(a.dataset.dlt,a.dataset.dl)});
+document.addEventListener('auxclick',e=>{const a=e.target.closest('a[data-dl]');if(a&&e.button===1)trackDownload(a.dataset.dlt,a.dataset.dl)});
+
 /* ---- Load member data ---- */
 async function reload(quiet){
   if(!code||loading)return;
   loading=true;
-  try{D=await circle.load(code);showMember(false)}
+  try{D=await circle.load(code);showMember(false);trackVisit()}
   catch(err){
     if(['bad_code','old_code','disabled','device_limit'].includes(err.reason)){store.del(KEY);code='';showJoin(errMsg(err));backHint()}
     else if(err.reason==='expired'){const c=code;showJoin(errMsg(err));await showBack({code:c})}
@@ -4555,7 +4565,7 @@ function tplCard(t){
   return `<li class="ccard paper"><span class="tape" aria-hidden="true"></span>
     <div class="cimg">${t.category?`<span class="tag">${esc(t.category)}</span>`:''}${img?`<button type="button" class="czoom" data-zoomt="${esc(t.id)}" aria-label="See and save the ${esc(t.title)} picture"><img src="${esc(img)}" alt="" loading="lazy"><span class="zchip">View &amp; save${pics.length>1?` · ${pics.length} pictures`:''}</span></button>`:NOIMG}</div>
     <div class="cbody"><h4>${esc(t.title)}</h4>${t.body?`<p>${richText(t.body)}</p>`:''}
-    <div class="cbtns">${cv!=='#'?`<a class="btn" href="${esc(cv)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Canva">Open in Canva</a>`:''}${dr!=='#'?`<a class="btn ghost" href="${esc(dr)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Google Drive">Google Drive</a>`:''}${safeUrl(t.video_link)!=='#'?`<button type="button" class="btn ghost" data-tut="${esc(t.id)}" aria-expanded="false" aria-label="Watch the tutorial for ${esc(t.title)}">▶ How to make it</button>`:''}</div>
+    <div class="cbtns">${cv!=='#'?`<a class="btn" href="${esc(cv)}" target="_blank" rel="noopener" data-dl="canva" data-dlt="${esc(t.id)}" aria-label="Open ${esc(t.title)} in Canva">Open in Canva</a>`:''}${dr!=='#'?`<a class="btn ghost" href="${esc(dr)}" target="_blank" rel="noopener" data-dl="drive" data-dlt="${esc(t.id)}" aria-label="Open ${esc(t.title)} in Google Drive">Google Drive</a>`:''}${safeUrl(t.video_link)!=='#'?`<button type="button" class="btn ghost" data-tut="${esc(t.id)}" aria-expanded="false" aria-label="Watch the tutorial for ${esc(t.title)}">▶ How to make it</button>`:''}</div>
     ${safeUrl(t.video_link)!=='#'?`<div class="vbox tut" data-tutbox="${esc(t.id)}" hidden></div>`:''}
     ${rxBar('item',t.id)}</div></li>`;
 }
@@ -4714,7 +4724,7 @@ $('zoomSaveBtn').addEventListener('click',async()=>{
   const t=zSaveT;if(!t)return;
   const url=zPics[zAt],ok=$('zoomSaveOk'),btn=$('zoomSaveBtn');
   const base=(String(t.title||'template').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'template')+'-printella'+(zPics.length>1?'-'+(zAt+1):'');
-  btn.disabled=true;ok.textContent='Getting your picture ready…';
+  btn.disabled=true;ok.textContent='Getting your picture ready…';trackDownload(t.id,'picture');
   try{
     const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('fetch failed');
     const blob=await r.blob();
