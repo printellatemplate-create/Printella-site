@@ -23,6 +23,15 @@ h3{font:700 18px Quicksand,Nunito,sans-serif;margin:0 0 .4em}
 a{color:inherit}
 :focus-visible{outline:3px dashed var(--deep);outline-offset:3px;border-radius:10px}
 .wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,14px)}
+/* Screen sizes. Phones: one column, tabs scroll sideways. iPads: roomy one column (portrait) or two columns (landscape).
+   Laptops and desktops: use the whole screen, all tabs visible, forms and lists grow with it. */
+@media(min-width:1024px){.tabs{flex-wrap:wrap;overflow:visible}}
+@media(min-width:1280px){.wrap{max-width:none;padding-inline:clamp(28px,3vw,64px)}
+  .split{grid-template-columns:minmax(0,440px) minmax(0,1fr)}
+  .setcard,.listcard,.guide{max-width:none!important}
+  .emsplit{max-width:none}}
+@media(min-width:1800px){.split{grid-template-columns:minmax(0,520px) minmax(0,1fr)}}
+@media(max-width:520px){.topbar{gap:6px 10px}.brand b{font-size:21px}.brand img{width:40px;height:40px}.who{order:3}.topbar .btn{min-height:38px;padding:6px 14px;font-size:14px}}
 .paper{background:var(--paper);border-radius:20px;box-shadow:0 8px 22px var(--glow);outline:2px dashed var(--line);outline-offset:-8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:linear-gradient(180deg,#b7e8e0,var(--accent));color:var(--ink);font:700 16px/1 Quicksand,Nunito,sans-serif;text-decoration:none;box-shadow:0 3px 0 var(--deep);cursor:pointer;white-space:nowrap}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--deep)}
