@@ -1054,6 +1054,7 @@ function mapCircleError(err) {
 const memberCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.{4})(.{4})$/, '$1-$2-$3');
 /* Demo mode copies of the database functions (see supabase-setup.sql). */
 const demoOldCodes = {}, demoPins = { 'm-cora': '123456' };
+const demoCalc = [];
 function demoExpireDue() { for (const x of mem.circle_memberships) if (x.status === 'active' && Date.parse(x.expires_at) <= Date.now()) x.status = 'expired'; }
 const demoActive = id => { demoExpireDue(); return mem.circle_memberships.find(x => x.profile_id === id && x.status === 'active' && Date.parse(x.expires_at) > Date.now()) || null; };
 const demoEnded = id => { const e = mem.circle_memberships.filter(x => x.profile_id === id).map(x => Date.parse(x.expires_at)); return e.length ? new Date(Math.min(Date.now(), Math.max(...e))).toISOString() : ''; };
@@ -1148,6 +1149,24 @@ const demoCircle = {
     if (i >= 0) { mem.circle_reactions.splice(i, 1); emit('circle_reactions'); return false; }
     mem.circle_reactions.push({ id: 'local' + idn++, target_type: p_type, target_id: p_id, reactor: m.id, member_id: m.id, emoji: p_emoji, createdAt: Date.now() });
     emit('circle_reactions'); return true;
+  },
+  circle_calc_list({ p_code, p_device }) {
+    const m = demoMember(p_code, p_device);
+    return demoCalc.filter(c => c.member_id === m.id).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).map(({ member_id, ...c }) => c);
+  },
+  circle_calc_save({ p_code, p_device, p_kind, p_id, p_data }) {
+    const m = demoMember(p_code, p_device);
+    if (!['order', 'expense'].includes(p_kind)) throw circleError('bad_text');
+    if (!p_data || typeof p_data !== 'object' || JSON.stringify(p_data).length > 20000) throw circleError('too_big');
+    const now = new Date().toISOString();
+    if (!p_id) { const r = { id: 'local' + idn++, member_id: m.id, kind: p_kind, data: clone(p_data), created_at: now, updated_at: now }; demoCalc.push(r); const { member_id, ...out } = r; return out; }
+    const r = demoCalc.find(c => c.id === p_id && c.member_id === m.id && c.kind === p_kind);
+    if (!r) throw circleError('not_found');
+    r.data = clone(p_data); r.updated_at = now; const { member_id, ...out } = r; return out;
+  },
+  circle_calc_delete({ p_code, p_device, p_id }) {
+    const m = demoMember(p_code, p_device), i = demoCalc.findIndex(c => c.id === p_id && c.member_id === m.id);
+    if (i < 0) return false; demoCalc.splice(i, 1); return true;
   },
   circle_set_avatar({ p_code, p_device, p_avatar }) {
     const m = demoMember(p_code, p_device), a = String(p_avatar || '').trim();
@@ -1278,6 +1297,10 @@ const circle = {
   setAvatar: (code, avatar) => circleCall('circle_set_avatar', { ...who(code), p_avatar: avatar }),
   deleteMine: (code, type, id) => circleCall('circle_delete_mine', { ...who(code), p_type: type, p_id: id }),
   setPin: (code, pin) => circleCall('circle_set_pin', { ...who(code), p_pin: String(pin || '') }),
+  /* Cost Calculator: the member's own saved order costings and spending records. */
+  calcList: code => circleCall('circle_calc_list', who(code)),
+  calcSave: (code, kind, id, data) => circleCall('circle_calc_save', { ...who(code), p_kind: kind, p_id: id || null, p_data: data }),
+  calcDelete: (code, id) => circleCall('circle_calc_delete', { ...who(code), p_id: id }),
   /* Username + PIN -> { code } when the membership is active. */
   login: (username, pin) => circleCall('circle_login', { p_username: String(username || '').trim(), p_pin: String(pin || ''), p_device: deviceId() }),
   /* action: 'status' or 'request'. proof: { code } or { username, pin } or { username } (this device). */

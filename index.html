@@ -1489,6 +1489,136 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
 .cm-top p.warn{color:var(--ink);background:var(--soft);display:inline-block;padding:2px 12px;border-radius:999px}
 .cm-tabs{margin-bottom:26px;width:max-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap}
 .cm-tabs button{white-space:nowrap;flex:none}
+/* ---- Cost Calculator (printella-calc.js) ---- */
+.cm-calctab{display:inline-flex;align-items:center;gap:6px}
+.cm-calctab svg{width:22px;height:22px;flex:none}
+.cm-calctile{display:flex;align-items:center;gap:16px;width:100%;margin:6px 0 8px;padding:20px clamp(16px,3vw,26px);border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .2s}
+.cm-calctile:hover{transform:translateY(-3px)}
+.cm-calctile .ci svg{width:64px;height:64px;display:block}
+.cm-calctile .ct{flex:1;display:grid;gap:2px}
+.cm-calctile .ct b{font:700 20px Quicksand,Nunito,sans-serif}
+.cm-calctile .ct span{color:var(--muted);font-size:15px}
+@media(max-width:560px){.cm-calctile{flex-wrap:wrap}.cm-calctile .btn{width:100%}}
+#cmCalc{--cc-good:#2f8a5a;--cc-bad:#c4374d}
+[data-palette=black] #cmCalc{--cc-good:#8fe0b4;--cc-bad:#ff9aa9}
+.cc-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px clamp(18px,3vw,28px);margin-bottom:20px}
+.cc-title{display:flex;align-items:center;gap:14px}
+.cc-ico,.cm-calctile .ci{flex:none}
+.cc-title svg{width:58px;height:58px;display:block}
+@media(max-width:560px){.cc-title{align-items:flex-start}.cc-title svg{width:46px;height:46px}.cc-colors{width:100%}}
+.cc-title h2{font-size:clamp(26px,3.4vw,34px);margin:0}
+.cc-title p{margin:0;color:var(--muted)}
+.cc-colors svg{width:20px;height:20px;color:var(--accent)}
+.cc-tabs{margin-bottom:24px;width:max-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+.cc-tabs button{white-space:nowrap;flex:none}
+.cc-tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--paper);font-size:13px}
+.cc-tabs .n:empty{display:none}
+.cc-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:26px;align-items:start}
+.cc-form{display:grid;gap:30px}
+.cc-card{padding:26px clamp(16px,3vw,26px) 22px}
+.cc-card h3{display:flex;align-items:center;gap:10px;font-size:21px;margin:0 0 14px}
+.cc-card h3 em{font-style:normal;font-weight:600;color:var(--muted);font-size:16px}
+.cc-num{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:16px;flex:none}
+.cc-help{margin:-6px 0 14px;color:var(--muted);font-size:15px}
+.cc-f{display:grid;gap:4px;align-content:start}
+.cc-f label,.cc-lbl{font:700 15px Quicksand,Nunito,sans-serif}
+.cc-lbl{margin:0 0 8px}
+.cc-f small{color:var(--muted);font-size:13px}
+.cc-f .field{min-height:46px;padding:8px 14px;border-radius:14px}
+#cmCalc select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 20px,calc(100% - 14px) 20px;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+.cc-row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px 14px;margin-bottom:12px}
+.cc-row3:last-child{margin-bottom:0}
+.cc-mats{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cc-mat{position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:10px 12px;padding:14px 46px 12px 14px;border-radius:18px;background:var(--bg)}
+.cc-each{grid-column:1/-1;margin:0;font-weight:800;color:var(--deep);font-size:14px;min-height:0}
+.cc-each:empty{display:none}
+.cc-x{position:absolute;top:10px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.cc-add{margin-top:14px}
+.cc-quick-l{margin:16px 0 8px;font:700 14px Quicksand,Nunito,sans-serif;color:var(--muted)}
+.cc-quick{margin:0}
+.cc-quick button,.cc-mk button{min-height:38px;padding:4px 14px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
+.cc-mk button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--deep)}
+.cc-mk{align-items:center;margin-bottom:14px}
+.cc-mkc{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.cc-mkc .field{width:86px;min-height:40px;padding:6px 12px;border-radius:999px}
+.cc-exs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cc-ex{padding:12px 14px;border-radius:18px;background:var(--bg);transition:box-shadow .2s}
+.cc-ex.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.cc-tg{display:flex;align-items:center;gap:12px;cursor:pointer}
+.cc-tg input{position:absolute;opacity:0;width:1px;height:1px}
+.cc-sw{position:relative;flex:none;width:50px;height:30px;border-radius:999px;background:var(--line);transition:background .2s}
+.cc-sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.cc-tg input:checked+.cc-sw{background:var(--deep)}
+.cc-tg input:checked+.cc-sw::after{transform:translateX(20px)}
+.cc-tg input:focus-visible+.cc-sw{outline:3px dashed var(--deep);outline-offset:3px}
+.cc-tg b{display:block;font:700 16px Quicksand,Nunito,sans-serif}
+.cc-tg small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35}
+.cc-exin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:12px;padding-left:62px}
+.cc-exin[hidden]{display:none}
+.cc-sum{position:sticky;top:96px;padding:24px clamp(16px,2.6vw,24px) 20px}
+.cc-sum h3{display:flex;align-items:center;gap:8px;font-size:21px;margin:0 0 12px}
+.cc-sum h3 svg{width:24px;height:24px;color:#ffd36b}
+.cc-empty{margin:0 0 14px;padding:16px;border-radius:16px;background:var(--bg);color:var(--muted)}
+.cc-big{display:grid;gap:2px;padding:14px 16px;border-radius:18px;background:var(--bg);margin-bottom:10px}
+.cc-big span{font:700 14px Quicksand,Nunito,sans-serif;color:var(--muted)}
+.cc-big b{font:700 30px/1.15 Quicksand,Nunito,sans-serif;overflow-wrap:anywhere}
+.cc-big b small{font-size:15px;color:var(--muted)}
+.cc-big>small{color:var(--muted);font-weight:700}
+.cc-price{background:var(--soft)}
+.cc-parts{list-style:none;margin:0 0 12px;padding:0 6px}
+.cc-parts li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:2px dashed var(--line);font-size:15px}
+.cc-parts li span{color:var(--muted)}
+.cc-note{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
+.cc-profit{display:grid;gap:2px;padding:14px 16px;border-radius:18px;border:2.5px solid var(--cc-good);margin-bottom:6px}
+.cc-profit span{font:700 14px Quicksand,Nunito,sans-serif;color:var(--cc-good)}
+.cc-profit b{font:700 28px/1.15 Quicksand,Nunito,sans-serif;color:var(--cc-good)}
+.cc-profit small{color:var(--muted);font-weight:700}
+.cc-profit.lose{border-color:var(--cc-bad)}
+.cc-profit.lose span,.cc-profit.lose b{color:var(--cc-bad)}
+.cc-warn{margin:6px 0 0;font-weight:800;color:var(--cc-bad);font-size:14px}
+.cc-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cc-btns .btn{flex:1 1 140px;min-height:46px;font-size:16px;padding:8px 16px}
+.cc-msg{margin:10px 0 0;font-weight:700;min-height:1.3em;font-size:15px}
+.cc-editing{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding:10px 16px;border-radius:16px;background:var(--soft);font-weight:700}
+.cc-editing svg{width:20px;height:20px;color:var(--deep)}
+.cc-editing button{margin-left:auto;border:0;background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
+.cc-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between;margin-bottom:18px}
+.cc-toolbar .btn{min-height:46px;font-size:16px}
+.cc-toolbar .btn[disabled]{opacity:.5;cursor:not-allowed}
+.cc-xls{width:22px;height:22px;flex:none}
+.cc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.cc-stats>div{display:grid;gap:2px;padding:16px 18px}
+.cc-stats span{font:700 14px Quicksand,Nunito,sans-serif;color:var(--muted)}
+.cc-stats b{font:700 clamp(20px,2.6vw,26px)/1.15 Quicksand,Nunito,sans-serif;overflow-wrap:anywhere}
+.cc-olist{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.cc-olist>li{padding:20px clamp(16px,3vw,24px)}
+.cc-oh h4{font-size:20px;margin:0}
+.cc-oh h4 span{color:var(--muted);font-size:17px}
+.cc-oh p{margin:2px 0 12px;color:var(--muted);font-size:15px}
+.cc-odl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.cc-odl div{padding:10px 12px;border-radius:14px;background:var(--bg)}
+.cc-odl dt{font-size:13px;color:var(--muted);font-weight:700}
+.cc-odl dd{margin:0;font-weight:800}
+.cc-odl dd.neg{color:var(--cc-bad)}
+.cc-obtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cc-obtns .btn{min-height:42px;font-size:15px;padding:6px 16px}
+.cc-del{margin-left:auto;border:0;background:none;color:var(--muted);font:700 14px Quicksand,Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:42px;padding:0 6px}
+.cc-sgrid{grid-template-columns:minmax(260px,.9fr) minmax(0,1.4fr)}
+.cc-sform{display:grid;gap:12px;position:sticky;top:96px}
+.cc-sform h3{margin:0}
+.cc-sform .cc-btns{margin-top:4px}
+.cc-day{margin-bottom:18px}
+.cc-day h4{display:flex;justify-content:space-between;gap:10px;margin:0 0 8px;padding:0 6px;font-size:16px}
+.cc-day h4 span{color:var(--muted)}
+.cc-day ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cc-day li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--paper);box-shadow:0 4px 12px var(--glow)}
+.cc-day li b{display:block;overflow-wrap:anywhere}
+.cc-day li small{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.cc-amt{font:700 18px Quicksand,Nunito,sans-serif;white-space:nowrap}
+.cc-ib{display:flex;gap:4px}
+.cc-ib button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font:700 13px Quicksand,Nunito,sans-serif;cursor:pointer}
+@media(max-width:900px){.cc-grid,.cc-sgrid{grid-template-columns:minmax(0,1fr)}.cc-sum,.cc-sform{position:static}}
+@media(max-width:640px){.cc-mat{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-mname{grid-column:1/-1}.cc-mat .cc-f:last-of-type{grid-column:1/-1}.cc-odl{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-stats{grid-template-columns:minmax(0,1fr)}.cc-exin{padding-left:0}.cc-day li{grid-template-columns:minmax(0,1fr) auto}.cc-ib{grid-column:1/-1}}
 .cm-tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--paper);font-size:13px}
 .cm-tabs button[aria-pressed=true] .n{background:var(--soft)}
 .cm-h{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:34px 0 16px}
@@ -1639,6 +1769,7 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
       <button type="button" data-ct="updates" aria-pressed="false">Updates<span class="n" id="cmN-updates"></span></button>
       <button type="button" data-ct="videos" aria-pressed="false">Videos<span class="n" id="cmN-videos"></span></button>
       <button type="button" data-ct="community" aria-pressed="false">Community<span class="n" id="cmN-community"></span></button>
+      <button type="button" data-ct="calc" aria-pressed="false" class="cm-calctab"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="26" rx="5" fill="var(--paper)" stroke="var(--stroke)" stroke-width="2"/><rect x="10.5" y="6.5" width="11" height="5" rx="2" fill="var(--soft)" stroke="var(--stroke)" stroke-width="1.5"/><g fill="var(--accent)" stroke="var(--stroke)" stroke-width="1.3"><rect x="10.5" y="14.5" width="4" height="4" rx="1.3"/><rect x="17.5" y="14.5" width="4" height="4" rx="1.3"/><rect x="10.5" y="21" width="4" height="4" rx="1.3"/></g><rect x="17.5" y="21" width="4" height="4" rx="1.3" fill="#ffd36b" stroke="var(--stroke)" stroke-width="1.3"/></svg>Cost Calculator</button>
     </div>
     <div class="cm-note paper" id="cmWelcome" hidden></div>
     <div class="cm-note paper" id="cmPinCard" hidden>
@@ -1646,6 +1777,7 @@ chart();for(const id in F)$(id).value=st[F[id]];mark();calc();
       <form id="cmPinSet" novalidate><label class="sr" for="cmNewPin">New 6-digit PIN</label><input class="field" id="cmNewPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••••"><button class="btn" type="submit">Save PIN</button><button class="btn ghost" type="button" id="cmPinLater">Later</button><p class="cmsg" id="cmPinSetMsg" aria-live="polite"></p></form>
     </div>
     <div id="cmPanel" aria-live="polite"></div>
+    <div id="cmCalc" hidden></div>
   </div>
 </section>
 <div class="cmtoast" id="cmToast" role="status" hidden></div>
@@ -2166,7 +2298,8 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261210postpics"></script>
+<script src="printella-data.js?v=20261211calc"></script>
+<script src="printella-calc.js?v=20261211a"></script>
 <script>
 (async()=>{
 /* ===== Printella data (Supabase or demo): see printella-data.js ===== */
@@ -4193,7 +4326,7 @@ function showJoin(msg){
   D=null;$('cmIn').hidden=true;$('cmJoin').hidden=false;
   if(msg){$('cmCodeMsg').textContent=msg;$('cmCode').value=code||''}
 }
-function logout(){store.del(KEY);code='';showJoin('');$('cmCodeMsg').textContent='You are logged out. See you again soon!';scrollTo(0,0);backHint()}
+function logout(){store.del(KEY);code='';if(window.PrintellaCalc)PrintellaCalc.reset();showJoin('');$('cmCodeMsg').textContent='You are logged out. See you again soon!';scrollTo(0,0);backHint()}
 
 /* ---- Username + PIN login ---- */
 function showPinForm(open,user){
@@ -4407,11 +4540,15 @@ const empty=t=>`<p class="empty">${t}</p>`;
 function render(){
   if(!D)return;
   document.querySelectorAll('[data-ct]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ct===tab)));
+  /* Cost Calculator (printella-calc.js) keeps its own screen, so the 1-minute refresh never clears what the member typed. */
+  const calcOn=tab==='calc'&&!!window.PrintellaCalc;$('cmPanel').hidden=calcOn;$('cmCalc').hidden=!calcOn;
+  if(calcOn){PrintellaCalc.show();return}
   const T=D.items.filter(i=>i.kind==='template'),U=D.items.filter(i=>i.kind==='update'),V=D.items.filter(i=>i.kind==='video');
   let h='';
   if(tab==='home'){
     const pins=U.filter(u=>u.pinned),latestU=pins.length?pins:U.slice(0,1);
     const shownPosts=D.posts.filter(p=>p.approved),recent=[...shownPosts.filter(p=>p.pinned),...shownPosts.filter(p=>!p.pinned).slice(0,2)];
+    if(window.PrintellaCalc)h+=`<button type="button" class="cm-calctile paper" data-go-ct="calc"><span class="tape" aria-hidden="true"></span><span class="ci">${PrintellaCalc.CALC_SVG}</span><span class="ct"><b>Live Cost Calculator</b><span>Not sure how to price an order? Type your materials and get your puhunan, price and profit right away.</span></span><span class="btn">Open</span></button>`;
     h+=`<div class="cm-h"><h3>Latest news</h3>${U.length?'<button type="button" data-go-ct="updates">See all updates</button>':''}</div>${latestU.length?latestU.map(updCard).join(''):empty('News from Printella will show here.')}`;
     h+=`<div class="cm-h"><h3>New templates</h3>${T.length?'<button type="button" data-go-ct="templates">See all templates</button>':''}</div>${T.length?`<ul class="cgrid2">${T.slice(0,3).map(tplCard).join('')}</ul>`:empty('Member-only templates are coming soon!')}`;
     if(V.length)h+=`<div class="cm-h"><h3>Newest video</h3><button type="button" data-go-ct="videos">See all videos</button></div><ul class="cgrid2">${V.slice(0,1).map(vidCard).join('')}</ul>`;
@@ -4471,6 +4608,7 @@ function fitPhoto(file,max=1280){
     r.onerror=()=>rej(r.error);r.readAsDataURL(file);
   });
 }
+if(window.PrintellaCalc)PrintellaCalc.init({getCode:()=>code,getUser:()=>D&&D.member?D.member.username:'',toast,errMsg,onAuthError:()=>reload(false)});
 function setTab(t){tab=t;render();const top=$('cmTabs').getBoundingClientRect().top;if(top<0||top>innerHeight)$('cmTabs').scrollIntoView({behavior:'smooth',block:'start'})}
 $('cmTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b)setTab(b.dataset.ct)});
 $('cmPanel').addEventListener('click',async e=>{
