@@ -444,6 +444,7 @@ try{var k=JSON.parse(localStorage.getItem('printella-tk')||'null'),t=document.ge
       <ul>
         <li><a href="#home">Home</a></li>
         <li><a href="#templates">Templates</a></li>
+        <li id="navProd" hidden><a href="#products" data-c="prodNav">Products</a></li>
         <li><a href="#how-to-buy">How to buy</a></li>
         <li><a href="#finds">Finds</a></li>
         <li id="navTips"><a href="#tips">Printing tips</a></li>
@@ -714,6 +715,12 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   <p class="lead" data-c="featLead">A few of our favorites. Tap the heart to save one for later.</p>
   <ul class="grid" id="homeGrid"></ul>
   <div class="more"><a class="btn" href="#templates">See all templates</a></div>
+</section>
+<section class="wrap pphome" id="ppHome" aria-labelledby="h-pphome" hidden>
+  <h2 class="sec-h" id="h-pphome" data-c="prodTitle">Handmade by Printella</h2>
+  <p class="lead" data-c="prodLead">Real products we print, cut and pack by hand. Order one of our products, or see what we made for our clients and ask for your own version.</p>
+  <ul class="ppgrid" id="ppHomeGrid"></ul>
+  <div class="more"><a class="btn" href="#products">See all products</a></div>
 </section>
 
 <style>
@@ -1060,6 +1067,51 @@ body.shield .thumb img,body.shield .pbig img,body.shield .zwrap img{filter:blur(
   <div class="seg fcats pics" id="fcats" role="group" aria-label="Filter finds by category" hidden></div>
   <p class="sr" id="fcount" aria-live="polite"></p>
   <ul class="fgrid" id="fgrid"></ul>
+</section>
+</div>
+<div class="page sub" data-route="products" data-title="Products" hidden>
+<style>
+.pp{position:relative;padding-block:clamp(56px,6vw,88px) clamp(48px,6vw,84px)}
+.pptabs{margin:0 0 16px;width:fit-content;max-width:100%}
+.ppcats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.ppcats button{min-height:38px;padding:6px 16px;border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:700 14px var(--ufont);box-shadow:0 2px 8px var(--glow);cursor:pointer}
+.ppcats button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,var(--ink));box-shadow:0 3px 0 var(--deep)}
+.ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:34px 24px;list-style:none;margin:0;padding:0}
+.ppcard{display:flex;flex-direction:column}
+.ppimg{position:relative;aspect-ratio:1;margin:14px 14px 0;border-radius:16px;background:var(--soft);overflow:hidden}
+.ppsl{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ppsl::-webkit-scrollbar{display:none}
+.ppsl button{flex:0 0 100%;height:100%;padding:0;border:0;background:none;scroll-snap-align:start;cursor:zoom-in}
+.ppsl img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.ppnone{height:100%;display:grid;place-items:center;font-size:56px}
+.pptag{position:absolute;top:10px;left:10px;z-index:1;padding:3px 12px;border-radius:999px;background:var(--paper);font:700 13px var(--ufont);color:var(--ink)}
+.pptag.out{left:auto;right:10px;background:var(--ink);color:var(--paper)}
+.ppn{position:absolute;bottom:10px;right:10px;z-index:1;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 12px var(--ufont);pointer-events:none}
+.ppbody{padding:14px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ppbody h3{font-size:19px;margin:0}
+.ppbody p{margin:0;color:var(--muted);font-size:15px}
+.ppfor{font-weight:700;color:var(--ink)!important}
+.ppdet{font-size:14px!important}
+.ppprice{font:700 18px var(--ufont);color:var(--ink)}
+.ppdesc{white-space:pre-line}
+.ppbody .row{margin-top:auto;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ppcta{margin-top:30px;padding:22px 24px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ppcta p{margin:0;max-width:60ch}
+.pphome{position:relative;padding-block:clamp(36px,5vw,64px)}
+</style>
+<section class="wrap pp" id="sec-products" aria-labelledby="h-products">
+  <svg class="deco ico" style="right:2%;top:40px;color:var(--accent);--r:10deg" viewBox="0 0 32 32" aria-hidden="true"><use href="#s-ribbon"/></svg>
+  <h2 class="sec-h" id="h-products" data-c="prodTitle">Handmade by Printella</h2>
+  <p class="lead" data-c="prodLead">Real products we print, cut and pack by hand. Order one of our products, or see what we made for our clients and ask for your own version.</p>
+  <div class="seg pptabs" id="ppTabs" role="group" aria-label="Show products" hidden>
+    <button type="button" data-ppk="all" aria-pressed="true">All</button>
+    <button type="button" data-ppk="product" aria-pressed="false">🛍️ Ready to order</button>
+    <button type="button" data-ppk="made" aria-pressed="false">💝 Made for our clients</button>
+  </div>
+  <div class="ppcats" id="ppCats" role="group" aria-label="Filter products by category" hidden></div>
+  <p class="sr" id="ppCount" aria-live="polite"></p>
+  <ul class="ppgrid" id="ppGrid"></ul>
+  <div class="ppcta paper"><p data-c="prodOrderLead">Want one? Tap Order this and tell us what you need. We'll message you about the design, price and delivery.</p><button type="button" class="btn" data-pord="">✨ Request a custom order</button></div>
 </section>
 </div>
 <div class="page sub" data-route="faq" data-title="FAQ" hidden>
@@ -2359,7 +2411,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261211calc"></script>
+<script src="printella-data.js?v=20261216prod"></script>
 <script src="printella-excel.js?v=20261211a"></script>
 <script src="printella-calc.js?v=20261211c"></script>
 <script>
@@ -3281,6 +3333,56 @@ $('perForm').addEventListener('submit',async e=>{
   }catch(x){console.warn(x);err.textContent="Sorry, we couldn't send it. Check your internet and try again, or message us on Messenger."}
   finally{btn.disabled=false;btn.textContent='Send request'}
 });
+/* ---- Products: physical products and client orders (admin > 📦 Products) ----
+   kind 'product' = customers can order it; kind 'made' = something made for a client (showcase).
+   "Order this" opens the Personalize form with the product filled in (saved in custom_requests). */
+let PRODUCTS=(Printella.cachedList&&Printella.cachedList('products'))||[],ppKind='all',ppCat='all';
+const ppPics=p=>[p.image,...(Array.isArray(p.gallery)?p.gallery:[])].map(safeImg).filter(Boolean).filter((u,i,a)=>a.indexOf(u)===i);
+function ppCard(p){
+  const pics=ppPics(p),made=p.kind==='made';
+  const btn=p.orderable===false?'':`<button type="button" class="btn" data-pord="${esc(p.id)}" aria-label="${made?'Order one like':'Order'} ${esc(p.name)}">${p.sold_out?'Ask about restock':made?'Order one like this':'Order this'}</button>`;
+  return `<li class="ppcard paper"><span class="tape" aria-hidden="true"></span>
+  <div class="ppimg">${made?'<span class="pptag">💝 Made for a client</span>':p.category?`<span class="pptag">${esc(p.category)}</span>`:''}${p.sold_out&&!made?'<span class="pptag out">Sold out</span>':''}
+  ${pics.length?`<div class="ppsl" data-ppz="${esc(p.id)}">${pics.map((u,i)=>`<button type="button" data-i="${i}" aria-label="See picture ${i+1} of ${esc(p.name)} up close"><img src="${esc(u)}" alt="" loading="lazy" draggable="false"></button>`).join('')}</div>${pics.length>1?`<span class="ppn" aria-hidden="true">1 / ${pics.length}</span>`:''}`:'<div class="ppnone" aria-hidden="true">📦</div>'}</div>
+  <div class="ppbody">${made&&p.category?`<span class="fcat">${esc(p.category)}</span>`:''}<h3>${esc(p.name)}</h3>
+  ${made&&p.made_for?`<p class="ppfor">${esc(p.made_for)}</p>`:''}
+  ${p.price?`<span class="ppprice">${esc(p.price)}</span>`:''}${p.details?`<p class="ppdet">${esc(p.details)}</p>`:''}
+  ${p.description?`<p class="ppdesc">${esc(p.description)}</p>`:''}
+  ${btn?`<div class="row">${btn}</div>`:''}</div></li>`;
+}
+function renderProducts(){
+  const all=PRODUCTS.filter(p=>!p.hidden);
+  $('navProd').hidden=!all.length;
+  const hasP=all.some(p=>p.kind!=='made'),hasM=all.some(p=>p.kind==='made');
+  $('ppTabs').hidden=!(hasP&&hasM);
+  if(!(hasP&&hasM))ppKind='all';
+  $('ppTabs').querySelectorAll('[data-ppk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ppk===ppKind)));
+  const byKind=all.filter(p=>ppKind==='all'||(ppKind==='made'?p.kind==='made':p.kind!=='made'));
+  const cats=[...new Set(byKind.map(p=>String(p.category||'').trim()).filter(Boolean))];
+  if(ppCat!=='all'&&!cats.includes(ppCat))ppCat='all';
+  $('ppCats').hidden=cats.length<2;
+  $('ppCats').innerHTML=cats.length<2?'':[['all','All'],...cats.map(c=>[c,c])].map(([v,l])=>`<button type="button" data-ppc="${esc(v)}" aria-pressed="${v===ppCat}">${esc(l)}</button>`).join('');
+  const list=byKind.filter(p=>ppCat==='all'||String(p.category||'').trim()===ppCat);
+  $('ppCount').textContent=`Showing ${list.length} of ${all.length}`;
+  $('ppGrid').innerHTML=list.length?list.map(ppCard).join(''):'<li class="empty">Our handmade products are coming soon!</li>';
+  const feat=all.filter(p=>p.featured).slice(0,4);
+  $('ppHome').hidden=!feat.length;
+  $('ppHomeGrid').innerHTML=feat.map(ppCard).join('');
+}
+$('ppTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ppk]');if(!b)return;ppKind=b.dataset.ppk;ppCat='all';renderProducts()});
+$('ppCats').addEventListener('click',e=>{const b=e.target.closest('[data-ppc]');if(!b)return;ppCat=b.dataset.ppc;renderProducts();const nb=$('ppCats').querySelector(`[data-ppc="${CSS.escape(ppCat)}"]`);if(nb)nb.focus()});
+/* Swipe counter (1 / 3) and tap a picture to see it big (the same zoom window as templates). */
+document.addEventListener('scroll',e=>{const sl=e.target;if(!(sl instanceof Element)||!sl.matches('.ppsl'))return;const n=sl.parentNode.querySelector('.ppn');if(n)n.textContent=`${Math.round(sl.scrollLeft/sl.clientWidth)+1} / ${sl.children.length}`},true);
+document.addEventListener('click',e=>{
+  const z=e.target.closest('.ppsl [data-i]');
+  if(z){const p=PRODUCTS.find(x=>x.id===z.parentNode.dataset.ppz);if(!p)return;zList=ppPics(p);zI=+z.dataset.i||0;zShow();$('zoomImg').alt=`${p.name}, picture ${zI+1} of ${zList.length}`;zoomDlg.showModal?zoomDlg.showModal():zoomDlg.setAttribute('open','');return}
+  const o=e.target.closest('[data-pord]');if(!o)return;e.preventDefault();
+  const p=PRODUCTS.find(x=>x.id===o.dataset.pord);
+  openPer(o);
+  if(p){$('perProd').value=p.name.slice(0,80);$('perMsg').placeholder=p.kind==='made'?'Your own version: theme, colors, names or text to add, the occasion…':'Size, colors, names or text to add, the occasion…';$('perMsg').focus()}
+  else $('perMsg').placeholder='Theme, colors, names or text to add, the occasion…';
+});
+renderProducts();
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(err){return false}}
 $('copyNum').addEventListener('click',async()=>{$('copyNum').textContent=await copy(String(method().number).replace(/\s/g,''))?'Copied':'Copy failed'});
 
@@ -4284,6 +4386,7 @@ watchUpdates();
 watch('templates',list=>{ALL_TPL=list;tplReady=true;setTpls();render();renderTicker(tickerBanner());loadPopular();if(wantTpl)setTimeout(goTpl,60)},{publicOnly:true});
 watch('reviews',list=>{REVIEWS=list.filter(r=>!r.hidden);render()},{publicOnly:true});
 watch('finds',list=>{FINDS=list.filter(f=>!f.hidden);renderFinds()},{publicOnly:true});
+watch('products',list=>{PRODUCTS=list;renderProducts()},{publicOnly:true});
 watch('notes',renderNotes,{publicOnly:true});
 watch('faqs',list=>{FAQS=list;renderFaqs()},{publicOnly:true});
 watch('photos',renderPhotos,{publicOnly:true});

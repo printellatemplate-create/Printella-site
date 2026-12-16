@@ -437,6 +437,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-faqs" aria-controls="p-faqs" aria-selected="false">FAQ<span class="count" id="c-faqs">0</span></button>
     <button role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false">Customer photos<span class="count" id="c-photos">0</span></button>
     <button role="tab" id="t-orders" aria-controls="p-orders" aria-selected="false">Orders<span class="count" id="c-orders">0</span></button>
+    <button role="tab" id="t-products" aria-controls="p-products" aria-selected="false">📦 Products<span class="count" id="c-products">0</span></button>
     <button role="tab" id="t-reqs" aria-controls="p-reqs" aria-selected="false">Personalize<span class="count" id="c-reqs">0</span></button>
     <button role="tab" id="t-reviews" aria-controls="p-reviews" aria-selected="false">Reviews<span class="count" id="c-reviews">0</span></button>
     <button role="tab" id="t-email" aria-controls="p-email" aria-selected="false">📧 Email<span class="count" id="c-email">0</span></button>
@@ -551,6 +552,16 @@ textarea.field{min-height:90px;resize:vertical}
       <div class="listcard paper">
         <div class="lhead"><h2>Reviews</h2><label class="sr" for="s-reviews">Search reviews</label><input class="field" id="s-reviews" type="search" placeholder="Search…"></div>
         <ul class="items" id="l-reviews"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-products" role="tabpanel" aria-labelledby="t-products" hidden>
+    <div class="split">
+      <div class="formcard paper"><h2 id="f-products-title">Add a product</h2><p class="hint" style="margin:0 0 12px">Your <b>physical products</b> (mug wraps, stickers, souvenirs…) show on the <b>Products</b> page of your website. Pick <b>Product customers can order</b> for things you sell, or <b>Made for a client</b> to show orders and custom work you made for your clients. Visitors tap <b>Order this</b> and their request comes to the <b>Personalize</b> tab with the product name filled in. The Products page and menu link appear by themselves once you have at least one product showing.</p><form id="f-products" novalidate></form></div>
+      <div class="listcard paper">
+        <div class="lhead"><h2>Your products</h2><label class="sr" for="s-products">Search products</label><input class="field" id="s-products" type="search" placeholder="Search…"></div>
+        <ul class="items" id="l-products"></ul>
       </div>
     </div>
   </section>
@@ -1101,7 +1112,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261211calc"></script>
+<script src="printella-data.js?v=20261216prod"></script>
 <script src="printella-email.js?v=20261209b"></script>
 <script>
 (async()=>{
@@ -1139,6 +1150,21 @@ const FIELDS={
     {k:'link',label:'Your affiliate link',type:'url',req:true,ph:'https://s.shopee.ph/…'},
     {k:'image',label:'Product photo',type:'image'},
     {k:'kind',label:'Drawing to show if there is no photo',type:'select',opts:[['paper','Paper'],['cutter','Scissors / cutter'],['tape','Tape'],['other','Shopping bag']]},
+    {k:'hidden',label:'Hide from website',type:'check'}
+  ],
+  products:[
+    {k:'kind',label:'What is this?',type:'select',opts:[['product','🛍️ Product customers can order'],['made','💝 Made for a client (past or custom order)']]},
+    {k:'name',label:'Product name',type:'text',req:true,max:120,ph:'Personalized mug wrap'},
+    {k:'category',label:'Category (optional)',type:'text',max:40,ph:'Mug wraps',list:['Mug wraps','Stickers','Souvenirs','Ref magnets','Notepads','Bookmarks','Keychains','Invitations','Labels'],hint:'Visitors can tap a category to see only those. Type the same name to group products together.'},
+    {k:'made_for',label:'Made for (client orders only)',type:'text',max:120,ph:"For baby Lia's christening · 50 pcs",hint:'A short line about the order. Ask your client first before showing their name or photo.'},
+    {k:'price',label:'Price (optional)',type:'text',max:60,ph:'₱120 each, or From ₱35'},
+    {k:'details',label:'Details (optional)',type:'text',max:200,ph:'Min. 5 pcs · 3–5 days · matte or glossy'},
+    {k:'description',label:'Description (optional)',type:'textarea',max:2000,ph:'Your name, photo or theme on a sublimation mug wrap. Great for birthdays and giveaways.'},
+    {k:'image',label:'Main photo',type:'image'},
+    {k:'sort',label:'Order number (optional)',type:'number',hint:'0 = newest first. Use 1, 2, 3… to put products in your own order (1 shows first).'},
+    {k:'orderable',label:'Show the "Order this" button',type:'check',toggle:true,def:true,hint:'Turn off if visitors should only look (no order button).'},
+    {k:'sold_out',label:'Sold out',type:'check',hint:'Shows a "Sold out" tag. The button changes to "Ask about restock".'},
+    {k:'featured',label:'Show on Home page (featured, up to 4)',type:'check'},
     {k:'hidden',label:'Hide from website',type:'check'}
   ],
   faqs:[
@@ -1193,11 +1219,11 @@ const FIELDS={
 /* Which fields show for each kind of community content. */
 const KIND_FIELDS={template:['category','canva_link','drive_link','pdf_link','file','guide_link','guide_file','video_link','image','images'],update:['image','pinned'],video:['category','video_link']};
 const KIND_OPTIONAL=['category','canva_link','drive_link','pdf_link','file','guide_link','guide_file','video_link','image','images','pinned'];
-const TITLES={circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit'],orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],faqs:['Add a question','Edit question']};
-const LISTS=['templates','finds','faqs','photos','orders','reviews','circle_members','circle_items'];
-const data={circle_members:[],circle_memberships:[],circle_renewal_requests:[],circle_devices:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[],templates:[],finds:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[],planner_requests:[]};
-const editing={circle_members:null,circle_items:null,templates:null,finds:null,faqs:null,photos:null,orders:null,reviews:null};
-const images={circle_items:'',templates:'',finds:'',photos:''};
+const TITLES={circle_members:['Add a member','Edit member'],circle_items:['Add to the Community','Edit'],orders:['Add an order','Edit order'],reviews:['Add a review','Edit review'],photos:['Add a customer photo','Edit photo'],templates:['Add a template','Edit template'],finds:['Add an affiliate link','Edit affiliate link'],products:['Add a product','Edit product'],faqs:['Add a question','Edit question']};
+const LISTS=['templates','finds','products','faqs','photos','orders','reviews','circle_members','circle_items'];
+const data={circle_members:[],circle_memberships:[],circle_renewal_requests:[],circle_devices:[],circle_items:[],circle_posts:[],circle_comments:[],circle_reactions:[],templates:[],finds:[],products:[],notes:[],faqs:[],photos:[],orders:[],reviews:[],subscribers:[],custom_requests:[],campaigns:[],planner_users:[],planner_requests:[]};
+const editing={circle_members:null,circle_items:null,templates:null,finds:null,products:null,faqs:null,photos:null,orders:null,reviews:null};
+const images={circle_items:'',templates:'',finds:'',products:'',photos:''};
 const hasImg=col=>FIELDS[col].some(d=>d.type==='image');
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
@@ -1269,6 +1295,7 @@ function buildForm(col){
     });
   }
   if(col==='circle_items')$('circle_items-kind').addEventListener('change',showKind);
+  if(col==='products')$('products-kind').addEventListener('change',prodKind);
   if(col==='circle_members')$('circle_members-name').addEventListener('input',()=>{if(editing.circle_members)return;const u=$('circle_members-username');if(!u.dataset.touched)u.value=suggestUser($('circle_members-name').value)});
   if(col==='circle_members')$('circle_members-username').addEventListener('input',e=>{e.target.dataset.touched=e.target.value?'1':''});
   f.addEventListener('submit',e=>{e.preventDefault();saveItem(col)});
@@ -1280,6 +1307,7 @@ function resetForm(col){
   FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!d.def;else if(d.type==='select')el.selectedIndex=0;else if(d.type==='file'){el.value='';$(`${col}-${d.k}-h`).textContent=d.hint}else if(d.type==='date')el.value=toDateIn(addMonths(new Date(),1));else if(d.type!=='image')el.value=d.type==='number'?(col==='faqs'?String(nextSort()):col==='circle_members'?'2':'0'):''});
   if(col==='circle_members')$('circle_members-username').dataset.touched='';
   if(col==='circle_items'){CIG.set([]);showKind()}
+  if(col==='products'){PGAL.set([]);prodKind()}
   if(hasImg(col)){showImg(col);$(`${col}-image-h`).textContent="JPG or PNG. It's resized automatically."}
   $(`${col}-err`).textContent='';$(`${col}-save`).textContent='Add';$(`${col}-cancel`).hidden=true;
   $(`f-${col}-title`).textContent=TITLES[col][0];
@@ -1294,6 +1322,7 @@ function editItem(col,id){
   if(col==='templates'){const sel=$('templates-kind');if(it.kind&&![...sel.options].some(o=>o.value===it.kind))sel.insertAdjacentHTML('beforeend',`<option value="${esc(it.kind)}">(deleted category)</option>`)}
   FIELDS[col].forEach(d=>{const el=$(`${col}-${d.k}`);if(d.type==='check')el.checked=!!(it[d.k]??d.def);else if(d.type==='date')el.value=it[d.k]?toDateIn(new Date(it[d.k])):'';else if(d.type!=='image'&&d.type!=='file'){const v=String(it[d.k]??'');if(d.type==='select'&&v&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v}});
   if(col==='circle_items'){CIG.set(it.images);showKind()}
+  if(col==='products'){PGAL.set(it.gallery);prodKind()}
   if(hasImg(col))showImg(col);
   $(`${col}-save`).textContent='Save changes';$(`${col}-cancel`).hidden=false;
   $(`f-${col}-title`).textContent=TITLES[col][1];
@@ -1317,6 +1346,7 @@ async function saveItem(col){
     if(d.type==='url'&&out[d.k]&&safeUrl(out[d.k])==='#'&&!(col==='templates'&&out[d.k].startsWith('paid-files:'))){err.textContent='Links must start with https://';el.focus();return}
   }
   if(col==='circle_items')out.images=CIG.get();
+  if(col==='products'){out.gallery=PGAL.get();if(out.kind!=='made')out.made_for=''}
   if(PREP[col]){const bad=PREP[col](out,!editing[col]);if(bad){err.textContent=bad;return}}
   if(col==='photos'&&!out.image){err.textContent='Please choose a photo.';return}
   if(col==='templates'&&out.sale_price!==null&&out.sale_price!==undefined&&!(out.sale_price>0&&out.sale_price<out.price)){err.textContent='The sale price must be more than 0 and lower than the normal price. Leave it empty for no sale.';$('templates-sale_price').focus();return}
@@ -1327,6 +1357,7 @@ async function saveItem(col){
   err.textContent='';const btn=$(`${col}-save`);btn.disabled=true;
   try{
     if('image' in out)out.image=await toStored(out.image,col);
+    if(col==='products'&&out.gallery.length){if(out.gallery.some(u=>String(u).startsWith('data:')))toast('Uploading pictures… please wait.');out.gallery=await Promise.all(out.gallery.map(u=>toStored(u,col)));PGAL.set(out.gallery)}
     if(col==='circle_items'&&out.images.length){if(out.images.some(u=>String(u).startsWith('data:')))toast('Uploading pictures… please wait.');out.images=await Promise.all(out.images.map(u=>toStored(u,col)));CIG.set(out.images)}
     if(col==='templates'){await TX.store(out);const id=editing[col]||await addReturning(col,out);if(editing[col])await update(col,id,out);await TX.saveLinks(id,out,tplFiles);toast(editing[col]?'Saved!':'Added to your website!')}
     else if(col==='circle_members')await saveMember(out);
@@ -1484,6 +1515,30 @@ window.CIG=(()=>{
     get(){return gal.slice()}
   };
 })();
+/* Products: more photos (swipe on the website) and fields for each kind. */
+window.PGAL=(()=>{
+  let gal=[];const MAX=14;
+  function ensure(){
+    if($('pgBox'))return;
+    $('f-products').querySelector('[data-k="image"]').insertAdjacentHTML('afterend',`<div data-k="gallery" id="pgBox"><span class="lbl">More photos (optional)</span><p class="hint" style="margin:0 0 8px">Other angles, colors or close-ups. Visitors swipe through them on the card and can tap to see them big. Up to ${MAX} photos.</p><div class="gal" id="pgList"></div><div class="row" style="margin-top:8px"><label class="btn ghost sm" for="pgIn">Add photos</label><input class="sr" type="file" accept="image/*" multiple id="pgIn" aria-label="Add more product photos"></div><p class="hint" id="pgH" style="margin:4px 0 0"></p></div>`);
+    $('pgIn').addEventListener('change',async e=>{
+      const fs=[...e.target.files];e.target.value='';let bad='';
+      for(const f of fs){if(gal.length>=MAX){bad=`${MAX} photos is the most.`;break}$('pgH').textContent=`Getting photo ${gal.length+1} ready…`;try{gal.push(await shrink(f,1400))}catch(err){bad=err.message}render()}
+      $('pgH').textContent=bad||`Ready. Tap ${editing.products?'Save changes':'Add'} to keep them.`;render();
+    });
+    $('pgList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const i=+b.dataset.i,a=b.dataset.g;
+      if(a==='x')gal.splice(i,1);else{const j=a==='l'?i-1:i+1;if(j<0||j>=gal.length)return;[gal[i],gal[j]]=[gal[j],gal[i]]}render()});
+  }
+  function render(){$('pgList').innerHTML=gal.map((u,i)=>`<figure><img src="${esc(safeImg(u))}" alt="Photo ${i+1}"><figcaption><button type="button" data-g="l" data-i="${i}" aria-label="Move left">‹</button><button type="button" data-g="x" data-i="${i}" aria-label="Remove photo ${i+1}">×</button><button type="button" data-g="r" data-i="${i}" aria-label="Move right">›</button></figcaption></figure>`).join('')||'<p class="hint" style="margin:0">No extra photos yet.</p>'}
+  return {set(list){ensure();gal=(Array.isArray(list)?list:[]).filter(u=>safeImg(u));$('pgH').textContent='';render()},get(){return gal.slice()}};
+})();
+function prodKind(){
+  const made=$('products-kind').value==='made',f=$('f-products');
+  f.querySelector('[data-k="made_for"]').hidden=!made;
+  f.querySelector('[data-k="sold_out"]').hidden=made;
+  f.querySelector('[data-k="price"] .lbl').textContent=made?'Price for an order like this (optional)':'Price (optional)';
+  $('products-name').placeholder=made?'Baptism souvenir set':'Personalized mug wrap';
+}
 function showKind(){
   const k=$('circle_items-kind').value,keep=KIND_FIELDS[k]||[];
   KIND_OPTIONAL.forEach(f=>{const w=$('f-circle_items').querySelector(`[data-k="${f}"]`);if(w)w.hidden=!keep.includes(f)});
@@ -1742,7 +1797,7 @@ function renderList(col){
   if(col==='circle_members')return renderMembers();
   if(col==='circle_items')return renderCItems();
   const term=$(`s-${col}`).value.trim().toLowerCase();
-  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.category,x.store,x.note,x.question,x.answer,x.caption,x.item,x.message]).toLowerCase().includes(term));
+  const list=data[col].filter(x=>!term||JSON.stringify([x.name,x.fmt,x.category,x.store,x.note,x.question,x.answer,x.caption,x.item,x.message,x.description,x.made_for,x.details]).toLowerCase().includes(term));
   $(`c-${col}`).textContent=col==='reviews'?(data.reviews.filter(r=>r.hidden).length||data.reviews.length):data[col].length;
   const when=x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):''};
   if(col==='orders'){
@@ -1777,8 +1832,9 @@ function renderList(col){
     const img=safeImg(x.image);
     const meta=col==='templates'
       ?`${x.featured?'<span class="pill">Home</span>':''}`+`<span class="pill">${esc(catLabel(cats.find(c=>c.id===x.kind))||'No category')}</span>`+`<span class="pill${Number(x.price)>0?' paid':''}">${Number(x.price)>0?'₱'+esc(x.price):'Free'}</span>${x.sale_price!=null&&x.sale_price!==''&&Number(x.sale_price)>0?`<span class="pill paid">Sale ₱${esc(x.sale_price)}</span>`:''}${(c=>c&&(c.hidden||(c.parent&&(cats.find(p=>p.id===c.parent)||{}).hidden)))(cats.find(c=>c.id===x.kind))?'<span class="pill hid">Category hidden</span>':''}${esc(x.fmt||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length} pictures`:''}${x.video?` · <span class="pill">▶ ${Number(x.price)>0?'Preview':'Video'}</span>`:''}${Number(x.price)>0&&TX.hasVideo(x)?' · <span class="pill paid">🔒 Buyer video</span>':''}${x.sell_items&&(x.items||[]).length?` · <span class="pill paid">Set · ${(x.items||[]).length} items</span>`:''}${Number(x.price)>0?`<span class="pill paid">$${esc((x.price_usd>0?Number(x.price_usd):P.toUsd(x.price,SET)).toFixed(2))}${x.price_usd>0?'':' auto'}</span>`:''}${Number(x.price)>0?(TX.linkOk(x)?' · private link saved':' · <b>no file link yet</b>'):x.link&&x.link!=='#'?` · <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">open link</a>`:' · <b>no link yet</b>'}`
+      :col==='products'?`<span class="pill${x.kind==='made'?'':' paid'}">${x.kind==='made'?'💝 Made for a client':'🛍️ For sale'}</span>${x.featured?'<span class="pill">Home</span>':''}${x.sold_out&&x.kind!=='made'?'<span class="pill hid">Sold out</span>':''}${x.orderable===false?'<span class="pill hid">No order button</span>':''}${x.category?`<span class="pill">${esc(x.category)}</span>`:''}${esc(x.price||'')}${(x.gallery||[]).length?` · ${(x.gallery||[]).length+1} photos`:''}${x.made_for?` · ${esc(x.made_for)}`:''}`
       :`${x.show_for===false&&x.note?'<span class="pill hid">Perfect for: off</span>':''}${x.category?`<span class="pill">${esc(x.category)}</span>`:'<span class="pill hid">No category</span>'}${x.store?`<span class="pill">${esc(x.store)}</span>`:''}${esc(x.price||'')}`;
-    return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'?'No photo':'No image')}</div>
+    return `<li class="item${x.hidden?' off':''}"><div class="thumb">${img?`<img src="${esc(img)}" alt="">`:(col==='finds'||col==='products'?'No photo':'No image')}</div>
       <div><h3>${esc(x.name)}</h3><p>${x.hidden?'<span class="pill hid">Hidden</span>':''}${meta}</p></div>${actBtns(x,col)}</li>`;
   }).join(''):`<li class="empty">${data[col].length?'Nothing matches that search.':'Nothing here yet. Add your first one with the form.'}</li>`;
 }
@@ -1791,7 +1847,7 @@ function renderNotes(){
     <div class="acts"><button class="btn ghost sm" type="button" data-act="toggle" data-id="${esc(n.id)}">${n.hidden?'Show':'Hide'}</button><button class="btn del sm" type="button" data-act="del" data-id="${esc(n.id)}">Delete</button></div></li>`;
   }).join(''):'<li class="empty">No thank-you notes yet. They show up here as soon as buyers post them.</li>';
 }
-for(const col of ['templates','finds','notes','faqs','photos','orders','reviews','circle_items']){
+for(const col of ['templates','finds','products','notes','faqs','photos','orders','reviews','circle_items']){
   $(`l-${col}`).addEventListener('click',async e=>{
     const b=e.target.closest('[data-act]');if(!b)return;
     const id=b.dataset.id,it=data[col].find(x=>x.id===id);if(!it)return;
@@ -1822,6 +1878,7 @@ const CONTENT_GROUPS=[
   ['Home page',[['heroTitle','Big title',60],['heroHighlight','Colored words after the title',40],['heroText','Text under the title',400,1],['featTitle','Featured section title',60],['featLead','Featured section text',300,1],['notesTitle','Thank-you notes title',60],['notesLead','Thank-you notes text',400,1]]],
   ['Templates page',[['tplTitle','Title',60],['tplLead','Text under the title',300,1]]],
   ['How to buy page',[['buyTitle','Title',80],['buyLead','Text under the title',300,1]]],
+  ['Products page',[['prodNav','Menu link name',20],['prodTitle','Title',60],['prodLead','Text under the title',400,1],['prodOrderLead','Order box text (bottom of the page)',300,1]]],
   ['Printella Finds page',[['findsTitle','Title',60],['findsLead','Text under the title',300,1],['findsDisc','Affiliate note (small print)',600,1]]],
   ['FAQ page',[['faqTitle','FAQ title',60],['sugTitle','Suggestion box title',60],['sugLead','Suggestion box text',300,1]]],
   ['Footer',[['footTagline','Tagline under "Printella"',60]]]
@@ -2977,6 +3034,7 @@ function startDash(){
   try{if(getMode()==='live'){if(localStorage.getItem('printella-not-mine')!=='1'){localStorage.setItem('printella-is-admin','1');P.markMyVisits(localStorage.getItem('printella-vid'),true).catch(e=>console.warn(e))}showMine()}}catch(e){}
   watch('templates',l=>{data.templates=l;renderPins();emRefreshSaved();emPicks();emPreview();renderList('templates');fillFreebie();renderCats();renderList('reviews');bAutoNow()});
   watch('finds',l=>{data.finds=l;renderList('finds');renderFcats()});
+  watch('products',l=>{data.products=l;renderList('products')});
   watch('photos',l=>{data.photos=l;renderList('photos')});
   watch('orders',l=>{data.orders=l;renderList('orders')});
   TX.loadFiles();

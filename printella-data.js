@@ -33,6 +33,10 @@ const DEFAULT_CONTENT = {
   findsTitle: 'Printella Finds',
   findsLead: "Printing and crafting supplies we love and recommend. Tap a find to check it out in the online shop where it's sold.",
   findsDisc: "Printella doesn't sell these items. These are affiliate links: when you buy through them, Printella may earn a small commission at no extra cost to you. Your order, payment, shipping and returns are all handled by the shop.",
+  prodNav: 'Products',
+  prodTitle: 'Handmade by Printella',
+  prodLead: 'Real products we print, cut and pack by hand. Order one of our products, or see what we made for our clients and ask for your own version.',
+  prodOrderLead: 'Want one? Tap Order this and tell us what you need. We\'ll message you about the design, price and delivery.',
   faqTitle: 'Questions',
   sugTitle: 'Suggestion box',
   sugLead: 'What free template should we make next? Tell us and we might make it for you!',
@@ -395,6 +399,13 @@ const SAMPLE = {
   reviews: [],
   subscribers: [],
   custom_requests: [],
+  products: [
+    { name: 'Personalized mug wrap', kind: 'product', category: 'Mug wraps', price: '₱120 each', details: 'Min. 5 pcs · 3–5 days', description: 'Your name, photo or theme on a sublimation mug wrap. Great for birthdays and giveaways.', orderable: true, featured: true },
+    { name: 'Cute sticker sheets', kind: 'product', category: 'Stickers', price: 'From ₱35', details: 'A6 or A5 · matte or glossy', description: 'Kiss-cut planner and label stickers. Choose a ready design or send us your own.', orderable: true },
+    { name: 'Ref magnet souvenirs', kind: 'product', category: 'Souvenirs', price: '₱25 each', details: 'Min. 20 pcs', description: 'Laminated ref magnets for weddings, christenings and birthdays.', orderable: true, sold_out: true },
+    { name: 'Baptism souvenir set', kind: 'made', category: 'Souvenirs', made_for: 'For baby Lia\'s christening · 50 pcs', description: 'Ref magnets and thank-you tags in soft pink.', orderable: true },
+    { name: 'Small business label pack', kind: 'made', category: 'Stickers', made_for: 'For a home bakery · 300 labels', description: 'Round labels with their logo for cookie jars.', orderable: true }
+  ],
   campaigns: [],
   planner_users: [],
   planner_requests: [],
@@ -441,7 +452,7 @@ const SAMPLE = {
   ]
 };
 const CIRCLE_TABLES = ['circle_members', 'circle_memberships', 'circle_renewal_requests', 'circle_devices', 'circle_items', 'circle_posts', 'circle_comments', 'circle_reactions'];
-const TABLES = [...CIRCLE_TABLES, 'templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'campaigns', 'planner_users', 'planner_requests'];
+const TABLES = [...CIRCLE_TABLES, 'templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'products', 'campaigns', 'planner_users', 'planner_requests'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'price_usd', 'sale_usd', 'gallery', 'items', 'sell_items', 'link', 'video', 'image', 'featured', 'hidden'],
@@ -456,6 +467,7 @@ const COLS = {
   planner_users: ['name', 'email', 'code', 'active', 'hidden'],
   planner_requests: ['username', 'hidden'],
   custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden'],
+  products: ['name', 'kind', 'category', 'price', 'details', 'description', 'made_for', 'image', 'gallery', 'orderable', 'sold_out', 'featured', 'sort', 'hidden'],
   circle_members: ['name', 'username', 'code', 'note', 'avatar', 'max_devices'],
   circle_memberships: ['profile_id', 'status', 'starts_at', 'expires_at'],
   circle_renewal_requests: ['profile_id', 'status', 'via', 'message', 'decided_at'],
@@ -505,6 +517,7 @@ function connect() {
 
 const toMs = v => typeof v === 'number' ? v : (v ? Date.parse(v) || Date.now() : Date.now());
 function sortList(table, arr) {
+  if (table === 'products') return arr.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || toMs(b.createdAt) - toMs(a.createdAt));
   if (table === 'faqs') return arr.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || toMs(a.createdAt) - toMs(b.createdAt));
   return arr.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
 }
