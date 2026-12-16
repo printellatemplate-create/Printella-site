@@ -3227,6 +3227,8 @@ function applySettings(){
   const bl=String(an.btnLink||'').trim(),ok=an.btnText&&(/^#[a-z-]+$/.test(bl)||safeUrl(bl)!=='#');
   $('annBtn').hidden=!ok;if(ok){$('annBtn').textContent=an.btnText;$('annBtn').href=bl.startsWith('#')?bl:safeUrl(bl);if(bl.startsWith('#')){$('annBtn').removeAttribute('target')}else{$('annBtn').target='_blank';$('annBtn').rel='noopener'}}
   document.querySelectorAll('[data-msg]').forEach(a=>a.href=safeUrl(settings.messageLink));
+  /* The order form is for physical products: its Message us button opens the Handmade by Printella page when it is set (admin > 📣 Handmade FB). */
+  {const hm=safeUrl((settings.handmade||{}).msgLink||'');const pa=document.querySelector('#perDone [data-msg]');if(pa&&hm!=='#')pa.href=hm}
   document.querySelectorAll('[data-page]').forEach(a=>a.href=safeUrl(settings.pageLink));
   {const fc=String(('fbFollowers' in settings?settings.fbFollowers:DEFAULT_SETTINGS.fbFollowers)||'').trim();$('annFb').textContent=fc?`Join ${fc} followers on Facebook`:'Follow us on Facebook';}
   if(mIdx>=PMS().length)mIdx=0;

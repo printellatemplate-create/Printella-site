@@ -229,3 +229,9 @@ Migration `supabase/migrations/20261216100000_products.sql` (also appended to `s
 - Admin → **📦 Products** tab: generic form/list (`FIELDS.products`), more photos via `PGAL`, `prodKind()` shows "Made for" only for client orders. Sort: `sort` number ascending, then newest.
 - Words: admin → Website words → Products page (`prodNav`, `prodTitle`, `prodLead`, `prodOrderLead`).
 - Demo mode has 5 sample products.
+
+## Handmade by Printella Facebook kit (added 2026-12-16)
+- Admin → **📣 Handmade FB** tab (after 📦 Products). For the owner's separate Facebook **Page** "Handmade by Printella" (physical product orders).
+- Pictures drawn in the browser in the Pinterest-pin style (reuses `pnRound`, `pnWrap`, `pnLoadImg`, `pnCopy`, `pnSite`): profile picture 720×720 (`fkDrawProfile`), cover 1640×856 (`fkDrawCover`, words kept in the middle; product photos in the corners), "Now open for orders" and "How to order" posts 1080×1350 (`fkDrawNowOpen`, `fkDrawHow`, steps in `FK_STEPS`), and one post per shown product with a photo (`fkDrawProduct`; tag changes for Made for a client / Sold out). Redrawn when a product changes (`fkSig`). One at a time (`fkQueue`), like the pins.
+- Copy texts: page name, categories, username, bio (under 101 letters), website (`?from=Facebook-Handmade#products`), About, Messenger greeting, instant reply, 4 FAQs, quote saved reply (`fkTexts()`), plus captions (`fkStartPosts()`, `fkCaption(p)`).
+- Page link saved in `settings.data.handmade` = {link, msgLink} (facebook.com/<name> → m.me/<name>). On the website only the order form's "Message us now" (`#perDone [data-msg]`) uses `msgLink`; everything else keeps `settings.messageLink`.
