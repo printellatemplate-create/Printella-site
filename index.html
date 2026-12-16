@@ -301,7 +301,7 @@ a.tk-item:hover{text-decoration:underline}
 .tk-pause{flex:none;min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.6);color:#33283d;font:700 13px var(--ufont);cursor:pointer}
 @media(max-width:600px){.tk-badge{font-size:12px;padding:3px 9px}.ticker{font-size:15px}}
 /* Phones and iPads: menu gets its own row under the logo, so Customize stays at the top right. */
-@media(max-width:1120px){nav{order:3;width:100%;overflow-x:auto}nav a{white-space:nowrap}}
+@media(max-width:1300px){nav{order:3;width:100%;overflow-x:auto}nav a{white-space:nowrap}}
 
 /* ===== Night mode, background patterns ===== */
 html.night{--bg:#1c1a2e;--paper:#272442;--ink:#fbf4ff;--muted:#d4cbe8;--soft:#38315a;--line:#51497c;--check:rgba(255,255,255,.03);--glow:rgba(0,0,0,.45);--stroke:var(--accent);color-scheme:dark}
@@ -444,7 +444,7 @@ try{var k=JSON.parse(localStorage.getItem('printella-tk')||'null'),t=document.ge
       <ul>
         <li><a href="#home">Home</a></li>
         <li><a href="#templates">Templates</a></li>
-        <li id="navProd" hidden><a href="#products" data-c="prodNav">Products</a></li>
+        <li id="navProd" hidden><a href="#products" data-c="prodNav">Handmade by Printella</a></li>
         <li><a href="#how-to-buy">How to buy</a></li>
         <li><a href="#finds">Finds</a></li>
         <li id="navTips"><a href="#tips">Printing tips</a></li>
@@ -1069,7 +1069,7 @@ body.shield .thumb img,body.shield .pbig img,body.shield .zwrap img{filter:blur(
   <ul class="fgrid" id="fgrid"></ul>
 </section>
 </div>
-<div class="page sub" data-route="products" data-title="Products" hidden>
+<div class="page sub" data-route="products" data-title="Handmade by Printella" hidden>
 <style>
 .pp{position:relative;padding-block:clamp(56px,6vw,88px) clamp(48px,6vw,84px)}
 .pptabs{margin:0 0 16px;width:fit-content;max-width:100%}
@@ -2411,7 +2411,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261216prod"></script>
+<script src="printella-data.js?v=20261216hand"></script>
 <script src="printella-excel.js?v=20261211a"></script>
 <script src="printella-calc.js?v=20261211c"></script>
 <script>

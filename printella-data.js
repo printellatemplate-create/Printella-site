@@ -33,7 +33,7 @@ const DEFAULT_CONTENT = {
   findsTitle: 'Printella Finds',
   findsLead: "Printing and crafting supplies we love and recommend. Tap a find to check it out in the online shop where it's sold.",
   findsDisc: "Printella doesn't sell these items. These are affiliate links: when you buy through them, Printella may earn a small commission at no extra cost to you. Your order, payment, shipping and returns are all handled by the shop.",
-  prodNav: 'Products',
+  prodNav: 'Handmade by Printella',
   prodTitle: 'Handmade by Printella',
   prodLead: 'Real products we print, cut and pack by hand. Order one of our products, or see what we made for our clients and ask for your own version.',
   prodOrderLead: 'Want one? Tap Order this and tell us what you need. We\'ll message you about the design, price and delivery.',
