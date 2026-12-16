@@ -164,6 +164,9 @@ textarea.field{min-height:90px;resize:vertical}
 .fktexts{grid-template-columns:1fr}
 .fkset{display:grid;gap:10px;max-width:640px}
 #fkSetup .pnpic .ph{aspect-ratio:auto;min-height:160px}
+.fkwform{display:grid;gap:14px;margin-top:10px}
+.fkwg{border:2px dashed var(--line);border-radius:18px;padding:12px 16px 16px;display:grid;gap:10px;margin:0}
+.fkwg legend{font:700 15px Quicksand,sans-serif;padding:0 6px}
 .note-item{grid-template-columns:minmax(0,1fr) auto}
 .reqf{display:flex;gap:6px;flex-wrap:wrap}
 .reqf button{min-height:38px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 14px Quicksand,Nunito,sans-serif;cursor:pointer}
@@ -579,6 +582,7 @@ textarea.field{min-height:90px;resize:vertical}
         <div><label class="lbl" for="fkLink">Your Handmade by Printella page link</label><input class="field" id="fkLink" maxlength="200" placeholder="https://www.facebook.com/handmadebyprintella"><p class="hint" style="margin:6px 0 0">Paste it once your page is made. The <b>Message us now</b> button after someone sends an order on your website will open this page's Messenger. Empty = your Printella Messenger link.</p></div>
         <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Save link</button></div>
       </form>
+      <details class="pnhow fkwd"><summary>✏️ Change the words</summary><p class="hint">Change any word on your pictures, captions and page texts. Tap <b>Save words</b> and the pictures are drawn again by themselves. To change a product post, edit the product in the 📦 Products tab.</p><form id="fkWords" class="fkwform" novalidate></form></details>
       <h3 class="fkh">1. Set up your page</h3>
       <details class="pnhow"><summary>How to make the page</summary><ol>
         <li>In the Facebook app: <b>Menu (☰) → Pages → Create</b> (you stay on your own profile; the Page is separate).</li>
@@ -2988,13 +2992,43 @@ function pnImportHelper(){try{const old=JSON.parse(localStorage.getItem('printel
 /* ---- 📣 Handmade by Printella Facebook page kit ----
    Pictures are drawn in the browser in the same style as the Pinterest pins (pnDraw), and redrawn when products change.
    The page link is saved in settings.data.handmade = {link, msgLink}; the website's order form "Message us now" uses msgLink. */
-const FK={urls:{},queue:[],drawing:null,set:{}};
+const FK={urls:{},queue:[],drawing:null,hm:{}};
 const FK_INK='#1d3f3b',FK_MUTED='#426662',FK_PINK='#e9577a',FK_MINT='#a6dcd6';
 const fkSite=()=>pnSite()+'?from=Facebook-Handmade#products';
 const fkCats=()=>{const c=[...new Set((data.products||[]).filter(p=>!p.hidden).map(p=>String(p.category||'').trim()).filter(Boolean))];return c.length>=3?c.slice(0,6):['Mug wraps','Stickers','Souvenirs','Ref magnets','Bookmarks','Keychains']};
 const fkTag=s=>'#'+String(s).replace(/[^a-z0-9]+/gi,' ').trim().split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join('');
+/* Words the owner can change (admin > 📣 Handmade FB > ✏️ Change the words). Saved in settings.data.handmade.words;
+   only words that differ from the default are saved, so empty = default. {link} = the website's Products page link. */
+const FK_DEF_STEPS=[['Message us','Tell us the product, design or theme, how many pieces and when you need it.'],['Get your quote','We send the price and a design preview for your approval.'],['Confirm your order','Pay via GCash, Maya or MariBank to lock in your slot.'],['Pick up or delivery','We print, cut and pack it with love, then send it your way.']];
+const FKW_GROUPS=[
+  ['Profile picture',[['profileTag','Label on the logo','HANDMADE',16]]],
+  ['Cover photo',[['coverTag','Pink label','NOW TAKING ORDERS',30],['coverTitle','Big title','Handmade by Printella',30],['coverLine','Line under the title','We customize gifts, souvenirs & more for any occasion',80],['coverLine2','Second line','Personalized · Made just for you 💝',60],['coverWeb','Website button','🌐 Visit us: printellatemplate.site',45]]],
+  ['"Now open for orders" post',[['nowTag','Pink label','NOW OPEN FOR ORDERS',30],['nowTitle','Big title','Handmade by Printella',40],['nowSub','Line under the title','Personalized products, printed, cut & packed by hand',90],['nowListTitle','Title above the list','WE CUSTOMIZE',30],['nowList','The list, one per line (up to 6). Shown until your products have photos.',()=>fkCats().join('\n'),240,1],
+    ['nowCap','Caption',()=>`✨ Now open for orders! ✨\n\nHello! Welcome to Handmade by Printella 💝 This is our page for personalized handmade products: ${fkCats().join(', ').toLowerCase()} and more, printed, cut and packed by hand, just for you.\n\nPerfect for birthdays, weddings, christenings, giveaways and small businesses. 🎀\n\n💌 Message us to order, or see our products here: {link}\n\n#HandmadeByPrintella #PersonalizedGifts #Souvenirs #SmallBusinessPH`,2000,1]]],
+  ['"How to order" post',[['howTag','Label at the top','HANDMADE BY PRINTELLA',30],['howTitle','Big title','How to order',24],
+    ...FK_DEF_STEPS.flatMap(([t,d],i)=>[[`step${i+1}t`,`Step ${i+1} title`,t,24],[`step${i+1}d`,`Step ${i+1} text`,d,110,1]]),
+    ['howCap','Caption',()=>`📌 How to order from Handmade by Printella\n\n${fkSteps().map(([t,d],i)=>`${i+1}️⃣ ${t}: ${d}`).join('\n')}\n\n💌 Message us anytime! See our products: {link}\n\n#HandmadeByPrintella #HowToOrder #PersonalizedGifts`,2000,1]]],
+  ['Product post labels',[['tagSale','For sale','NOW TAKING ORDERS',32],['tagMade','Made for a client','MADE FOR OUR CLIENT 💝',32],['tagSold','Sold out','SOLD OUT · ASK FOR RESTOCK',32]]],
+  ['Bottom of every post',[['footName','Big word','Handmade',14],['footSub','Small line under it','by Printella · Made with love',34],['footRight','Right side','Message us to order 💌',30],['footMade','Right side (client orders)','Want one like this? 💌',30],['footWeb','Website','printellatemplate.site',34]]],
+  ['Page texts (to copy into Facebook)',[['pName','Page name','Handmade by Printella',75],['pCat','Category (pick up to 3)','Craft store, Gift shop, Printing service',100],['pUser','Username (if free)','handmadebyprintella',50],['pBio','Bio (Facebook allows 101 letters)','Personalized mug wraps, stickers & souvenirs, made by hand just for you 💝 Message us to order!',101],['pWeb','Website','{link}',200],
+    ['pAbout','About / description',()=>`Handmade by Printella makes personalized physical products: ${fkCats().join(', ').toLowerCase()} and more. Each order is printed, cut and packed by hand, just for you. 💝\n\nPerfect for birthdays, weddings, christenings, giveaways and small businesses.\n\nMessage us your design idea, how many pieces and when you need it, and we'll send you a quote. ✨\n\nFor printable templates (digital), visit our main page Printella.`,2000,1],
+    ['pGreet','Messenger greeting',"Hi! 👋 Welcome to Handmade by Printella 💝 Tell us what you'd like to order and we'll reply as soon as we can!",300,1],
+    ['pInstant','Instant reply',"Thank you for messaging Handmade by Printella! 💌 To help us quote you faster, please send:\n1) Product\n2) Design, theme or names to add\n3) How many pieces\n4) When you need it\nWe'll reply soon! ✨",600,1],
+    ['pQ1','FAQ 1 question','How do I order?',80],['pA1','FAQ 1 answer',"Send us the product, your design or theme, how many pieces and the date you need it. We'll reply with the price and a design preview. 💝",500,1],
+    ['pQ2','FAQ 2 question','How much is it?',80],['pA2','FAQ 2 answer',"It depends on the product, design and number of pieces. Send us the details and we'll give you a quote right away! ✨",500,1],
+    ['pQ3','FAQ 3 question','How long does it take?',80],['pA3','FAQ 3 answer',"It depends on the order and how many pieces. Tell us your date and we'll let you know if we can make it on time. 🗓️",500,1],
+    ['pQ4','FAQ 4 question','Can I see your products?',80],['pA4','FAQ 4 answer','Yes! See our products and orders we made for our clients here: {link}',500,1],
+    ['pQuote','Saved reply: quote',"Here's your quote ✨\nProduct: \nDesign: \nPieces: \nPrice each: ₱\nTotal: ₱\nReady by: \n\nTo confirm your order, please pay via GCash, Maya or MariBank and send your receipt here. Thank you! 💝",1000,1]]]
+];
+const FKW={};FKW_GROUPS.forEach(([,fs])=>fs.forEach(([k,l,d,max,ta])=>FKW[k]={l,d,max,ta}));
+const fwDef=k=>{const d=FKW[k].d;return typeof d==='function'?d():d};
+/* raw: the words with {link} still in them (for the edit boxes). */
+const fwRaw=k=>{const v=(FK.hm.words||{})[k];return typeof v==='string'&&v.trim()?v:fwDef(k)};
+const fw=k=>fwRaw(k).replace(/\{link\}/g,fkSite());
+const fkSteps=()=>[1,2,3,4].map(i=>[fw(`step${i}t`),fw(`step${i}d`)]);
+const fkWordsSig=()=>JSON.stringify(FK.hm.words||{});
 function fkBg(x,W,H){x.fillStyle='#edf8f7';x.fillRect(0,0,W,H);x.fillStyle='rgba(166,220,214,.28)';for(let i=0;i<W;i+=56)x.fillRect(i,0,28,H);for(let j=0;j<H;j+=56)x.fillRect(0,j,W,28)}
-function fkPill(x,text,cx,y,bg,size=30){x.font=`700 ${size}px Quicksand`;const tw=x.measureText(text).width+size*2.2,h=size*2;x.fillStyle=bg;pnRound(x,cx-tw/2,y,tw,h,h/2);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(text,cx,y+h*.68)}
+function fkPill(x,text,cx,y,bg,size=30){x.font=`700 ${size}px Quicksand`;const tw=Math.min(x.measureText(text).width,900)+size*2.2,h=size*2;x.fillStyle=bg;pnRound(x,cx-tw/2,y,tw,h,h/2);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(text,cx,y+h*.68,900)}
 function fkTitle(x,text,cx,y,maxW,big,min,maxLines=2){let fs=big,lines;for(;fs>=min;fs-=4){x.font=`400 ${fs}px "Cherry Bomb One"`;lines=pnWrap(x,text,maxW);if(lines.length<=maxLines)break}lines=lines.slice(0,maxLines+1);x.fillStyle=FK_INK;x.textAlign='center';y+=fs*.9;for(const l of lines){x.fillText(l,cx,y);y+=fs*1.02}return y-fs*1.02+fs*.25}
 /* A white photo card with a tape strip, slightly turned (same as the pins). */
 function fkCard(x,img,cx,cy,maxW,maxH,rot=-1.6){
@@ -3010,13 +3044,13 @@ function fkCard(x,img,cx,cy,maxW,maxH,rot=-1.6){
 function fkTile(x,img,a,b,w,h,rot){x.save();x.translate(a+w/2,b+h/2);x.rotate(rot*Math.PI/180);
   x.shadowColor='rgba(29,63,59,.16)';x.shadowBlur=30;x.shadowOffsetY=14;x.fillStyle='#fff';pnRound(x,-w/2-14,-h/2-14,w+28,h+28,22);x.fill();x.shadowColor='transparent';
   x.save();pnRound(x,-w/2,-h/2,w,h,14);x.clip();if(img){const s=Math.max(w/img.width,h/img.height);x.drawImage(img,-img.width*s/2,-img.height*s/2,img.width*s,img.height*s)}else{x.fillStyle='#d9f0ed';x.fillRect(-w/2,-h/2,w,h)}x.restore();x.restore()}
-function fkFooter(x,W,H,logo,right1='Message us to order 💌',right2='printellatemplate.site'){
+function fkFooter(x,W,H,logo,right1=fw('footRight'),right2=fw('footWeb')){
   x.shadowColor='rgba(29,63,59,.08)';x.shadowBlur=24;x.shadowOffsetY=-6;x.fillStyle='#fff';x.fillRect(0,H-150,W,150);x.shadowColor='transparent';
   if(logo)x.drawImage(logo,50,H-123,96,96);
-  x.textAlign='left';x.fillStyle=FK_INK;x.font='400 40px "Cherry Bomb One"';x.fillText('Handmade',164,H-80);
-  x.font='700 24px Quicksand';x.fillStyle=FK_MUTED;x.fillText('by Printella · Made with love',164,H-44);
-  x.textAlign='right';x.font='800 30px Nunito';x.fillStyle=FK_INK;x.fillText(right1,W-50,H-80);
-  x.font='700 22px Quicksand';x.fillStyle='#689590';x.fillText(right2,W-50,H-44);
+  x.textAlign='left';x.fillStyle=FK_INK;x.font='400 40px "Cherry Bomb One"';x.fillText(fw('footName'),164,H-80,330);
+  x.font='700 24px Quicksand';x.fillStyle=FK_MUTED;x.fillText(fw('footSub'),164,H-44,380);
+  x.textAlign='right';x.font='800 30px Nunito';x.fillStyle=FK_INK;x.fillText(right1,W-50,H-80,W-620);
+  x.font='700 22px Quicksand';x.fillStyle='#689590';x.fillText(right2,W-50,H-44,W-620);
 }
 const fkFonts=()=>Promise.all(['400 92px "Cherry Bomb One"','700 36px Quicksand','800 32px Nunito'].map(f=>document.fonts.load(f).catch(()=>{})));
 const fkImg=src=>src?pnLoadImg(src).catch(()=>null):Promise.resolve(null);
@@ -3028,7 +3062,7 @@ async function fkDrawProfile(){
   await fkFonts();const logo=await fkImg('logo.png');const W=720,[cv,x]=fkCanvas(W,W);fkBg(x,W,W);
   x.shadowColor='rgba(29,63,59,.15)';x.shadowBlur=40;x.shadowOffsetY=14;x.fillStyle='#fff';x.beginPath();x.arc(W/2,W/2-10,272,0,Math.PI*2);x.fill();x.shadowColor='transparent';
   if(logo)x.drawImage(logo,W/2-205,W/2-230,410,410);
-  fkPill(x,'HANDMADE',W/2,W/2+150,FK_PINK,34);
+  fkPill(x,fw('profileTag'),W/2,W/2+150,FK_PINK,34);
   return fkBlob(cv);
 }
 /* Cover photo 1640×624 (Facebook's size for Page covers, so nothing is cut on computers). Phones show only the middle
@@ -3044,48 +3078,47 @@ async function fkDrawCover(){
   /* decorations on both sides (fine if a phone cuts them) */
   [[150,170,58,FK_PINK,-14],[250,430,40,FK_MINT,10],[1490,180,52,FK_MINT,12],[1400,450,44,FK_PINK,-10],[90,470,30,'#f6b3c4',8],[1560,400,30,'#f6b3c4',-8]].forEach(([a,b,s2,c,r])=>fkHeart(x,a,b,s2,c,r));
   [[260,110,22,'#fff'],[120,320,16,FK_PINK],[1380,110,20,'#fff'],[1550,300,18,FK_PINK],[300,540,14,'#fff'],[1320,560,16,'#fff']].forEach(([a,b,r,c])=>fkSpark(x,a,b,r,c));
-  fkPill(x,'NOW TAKING ORDERS',W/2,128,FK_PINK,26);
-  let fs=96;for(;fs>=64;fs-=4){x.font=`400 ${fs}px "Cherry Bomb One"`;if(x.measureText('Handmade by Printella').width<=900)break}
-  x.fillStyle=FK_INK;x.textAlign='center';x.fillText('Handmade by Printella',W/2,278);
-  x.font='700 34px Quicksand';x.fillStyle=FK_MUTED;x.fillText('We customize gifts, souvenirs & more for any occasion',W/2,342);
-  x.font='800 30px Nunito';x.fillStyle=FK_INK;x.fillText('Personalized · Made just for you 💝',W/2,394);
+  fkPill(x,fw('coverTag'),W/2,128,FK_PINK,26);const ct=fw('coverTitle');
+  let fs=96;for(;fs>=64;fs-=4){x.font=`400 ${fs}px "Cherry Bomb One"`;if(x.measureText(ct).width<=900)break}
+  x.fillStyle=FK_INK;x.textAlign='center';x.fillText(ct,W/2,278,900);
+  x.font='700 34px Quicksand';x.fillStyle=FK_MUTED;x.fillText(fw('coverLine'),W/2,342,900);
+  x.font='800 30px Nunito';x.fillStyle=FK_INK;x.fillText(fw('coverLine2'),W/2,394,900);
   /* website button */
-  const wt='🌐 Visit us: printellatemplate.site';x.font='800 30px Nunito';const ww=x.measureText(wt).width+64;
-  x.fillStyle=FK_MINT;pnRound(x,(W-ww)/2,422,ww,60,30);x.fill();x.fillStyle=FK_INK;x.fillText(wt,W/2,462);
+  const wt=fw('coverWeb');x.font='800 30px Nunito';const ww=Math.min(x.measureText(wt).width,860)+64;
+  x.fillStyle=FK_MINT;pnRound(x,(W-ww)/2,422,ww,60,30);x.fill();x.fillStyle=FK_INK;x.fillText(wt,W/2,462,860);
   return fkBlob(cv);
 }
 /* Post 1080×1350 (4:5, the biggest size in the Facebook feed). */
 async function fkDrawNowOpen(){
   await fkFonts();const ps=fkPhotos().slice(0,4),[logo,...imgs]=await Promise.all([fkImg('logo.png'),...ps.map(p=>fkImg(safeImg(p.image)))]);
   const W=1080,H=1350,[cv,x]=fkCanvas(W,H);fkBg(x,W,H);
-  fkPill(x,'NOW OPEN FOR ORDERS',W/2,60,FK_PINK,30);
-  let y=fkTitle(x,'Handmade by Printella',W/2,140,900,96,64,2);
-  x.font='700 34px Quicksand';x.fillStyle=FK_MUTED;x.textAlign='center';for(const l of pnWrap(x,'Personalized products, printed, cut & packed by hand',900).slice(0,2)){y+=44;x.fillText(l,W/2,y)}
+  fkPill(x,fw('nowTag'),W/2,60,FK_PINK,30);
+  let y=fkTitle(x,fw('nowTitle'),W/2,140,900,96,64,2);
+  x.font='700 34px Quicksand';x.fillStyle=FK_MUTED;x.textAlign='center';for(const l of pnWrap(x,fw('nowSub'),900).slice(0,2)){y+=44;x.fillText(l,W/2,y)}
   const top=y+56,s=262,g=36;
   if(imgs.length){[[W/2-s-g/2,top,-3],[W/2+g/2,top+10,3],[W/2-s-g/2,top+s+g,2],[W/2+g/2,top+s+g+10,-3]].forEach(([a,b,r],i)=>fkTile(x,imgs[i%imgs.length],a,b,s,s,r))}
   else{/* No product photos yet: a list of what you make, with little hearts. */
-    const list=fkCats().slice(0,6),avail=H-190-top,rh=Math.min(130,(avail-90)/list.length),bh=list.length*rh+60,y0=top+(avail-bh)/2,fz=Math.min(58,rh*.5);
+    const list=fw('nowList').split('\n').map(v=>v.trim()).filter(Boolean).slice(0,6),avail=H-190-top,rh=Math.min(130,(avail-90)/list.length),bh=list.length*rh+60,y0=top+(avail-bh)/2,fz=Math.min(58,rh*.5);
     x.shadowColor='rgba(29,63,59,.12)';x.shadowBlur=30;x.shadowOffsetY=12;x.fillStyle='#fff';pnRound(x,170,y0,740,bh,40);x.fill();x.shadowColor='transparent';
     x.setLineDash([12,10]);x.lineWidth=3;x.strokeStyle=FK_MINT;pnRound(x,184,y0+14,712,bh-28,30);x.stroke();x.setLineDash([]);
-    x.textAlign='center';x.fillStyle=FK_PINK;x.font='700 32px Quicksand';x.fillText('WE CUSTOMIZE',W/2,y0-22);
-    list.forEach((c,i)=>{const ly=y0+30+i*rh;fkHeart(x,262,ly+rh/2-4,fz*.9,i%2?FK_MINT:FK_PINK,-8);x.textAlign='left';x.fillStyle=FK_INK;x.font=`400 ${fz}px "Cherry Bomb One"`;x.fillText(c,318,ly+rh/2+fz*.32)});
+    x.textAlign='center';x.fillStyle=FK_PINK;x.font='700 32px Quicksand';x.fillText(fw('nowListTitle'),W/2,y0-22,900);
+    list.forEach((c,i)=>{const ly=y0+30+i*rh;fkHeart(x,262,ly+rh/2-4,fz*.9,i%2?FK_MINT:FK_PINK,-8);x.textAlign='left';x.fillStyle=FK_INK;x.font=`400 ${fz}px "Cherry Bomb One"`;x.fillText(c,318,ly+rh/2+fz*.32,560)});
   }
   const cy=top+2*s+g+58;if(!imgs.length){fkFooter(x,W,H,logo);return fkBlob(cv)}x.font='700 30px Quicksand';const chips=fkCats().slice(0,5);let rowW=0;const pad=24,gap=12;const ws=chips.map(c=>x.measureText(c).width+pad*2);
   const total=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);let cx=(W-Math.min(total,980))/2;
   chips.forEach((c,i)=>{if(cx+ws[i]>W-40)return;x.fillStyle='#fff';pnRound(x,cx,cy,ws[i],54,27);x.fill();x.fillStyle=FK_INK;x.textAlign='center';x.fillText(c,cx+ws[i]/2,cy+37);cx+=ws[i]+gap;rowW++});
   fkFooter(x,W,H,logo);return fkBlob(cv);
 }
-const FK_STEPS=[['Message us','Tell us the product, design or theme, how many pieces and when you need it.'],['Get your quote','We send the price and a design preview for your approval.'],['Confirm your order','Pay via GCash, Maya or MariBank to lock in your slot.'],['Pick up or delivery','We print, cut and pack it with love, then send it your way.']];
 async function fkDrawHow(){
   await fkFonts();const logo=await fkImg('logo.png');const W=1080,H=1350,[cv,x]=fkCanvas(W,H);fkBg(x,W,H);
-  fkPill(x,'HANDMADE BY PRINTELLA',W/2,60,FK_INK,28);
-  let y=fkTitle(x,'How to order',W/2,140,900,104,70,1);y+=40;
+  fkPill(x,fw('howTag'),W/2,60,FK_INK,28);
+  let y=fkTitle(x,fw('howTitle'),W/2,140,900,104,70,1);y+=40;
   const bw=900,bx=(W-bw)/2,bh=196,gap=26;
-  FK_STEPS.forEach(([t,d],i)=>{const by=y+i*(bh+gap);
+  fkSteps().forEach(([t,d],i)=>{const by=y+i*(bh+gap);
     x.shadowColor='rgba(29,63,59,.12)';x.shadowBlur=30;x.shadowOffsetY=12;x.fillStyle='#fff';pnRound(x,bx,by,bw,bh,28);x.fill();x.shadowColor='transparent';
     x.fillStyle=i%2?FK_PINK:FK_MINT;x.beginPath();x.arc(bx+90,by+bh/2,54,0,Math.PI*2);x.fill();
     x.fillStyle=i%2?'#fff':FK_INK;x.font='400 56px "Cherry Bomb One"';x.textAlign='center';x.fillText(String(i+1),bx+90,by+bh/2+20);
-    x.textAlign='left';x.fillStyle=FK_INK;x.font='400 42px "Cherry Bomb One"';x.fillText(t,bx+176,by+74);
+    x.textAlign='left';x.fillStyle=FK_INK;x.font='400 42px "Cherry Bomb One"';x.fillText(t,bx+176,by+74,bw-210);
     x.font='700 27px Quicksand';x.fillStyle=FK_MUTED;pnWrap(x,d,bw-210).slice(0,2).forEach((l,j)=>x.fillText(l,bx+176,by+120+j*36));
   });
   fkFooter(x,W,H,logo);return fkBlob(cv);
@@ -3093,42 +3126,28 @@ async function fkDrawHow(){
 async function fkDrawProduct(p){
   await fkFonts();const [img,logo]=await Promise.all([pnLoadImg(safeImg(p.image)),fkImg('logo.png')]);
   const made=p.kind==='made',W=1080,H=1350,[cv,x]=fkCanvas(W,H);fkBg(x,W,H);
-  fkPill(x,made?'MADE FOR OUR CLIENT 💝':p.sold_out?'SOLD OUT · ASK FOR RESTOCK':'NOW TAKING ORDERS',W/2,56,made?FK_INK:p.sold_out?'#6b7f7c':FK_PINK,28);
+  fkPill(x,made?fw('tagMade'):p.sold_out?fw('tagSold'):fw('tagSale'),W/2,56,made?FK_INK:p.sold_out?'#6b7f7c':FK_PINK,28);
   let y=fkTitle(x,p.name,W/2,128,940,88,58,2);
   const sub=made?(p.made_for||p.category||''):[p.price,p.details].filter(Boolean).join(' · ')||p.category||'';
   if(sub){x.font='700 34px Quicksand';x.fillStyle=FK_MUTED;x.textAlign='center';for(const l of pnWrap(x,sub,940).slice(0,2)){y+=44;x.fillText(l,W/2,y)}}
   const top=y+44,bottom=H-150-50;fkCard(x,img,W/2,top+(bottom-top)/2,880,bottom-top-50);
-  fkFooter(x,W,H,logo,made?'Want one like this? 💌':'Message us to order 💌');return fkBlob(cv);
+  fkFooter(x,W,H,logo,made?fw('footMade'):fw('footRight'));return fkBlob(cv);
 }
 /* The words to paste on the page. Bio must stay under 101 letters (Facebook's limit). */
 function fkTexts(){
-  const link=fkSite(),cats=fkCats();
-  return [
-    ['Page name','Handmade by Printella'],
-    ['Category (pick up to 3)','Craft store, Gift shop, Printing service'],
-    ['Username (if free)','handmadebyprintella'],
-    ['Bio (101 letters max)','Personalized mug wraps, stickers & souvenirs, made by hand just for you 💝 Message us to order!'],
-    ['Website',link],
-    ['About / description',`Handmade by Printella makes personalized physical products: ${cats.join(', ').toLowerCase()} and more. Each order is printed, cut and packed by hand, just for you. 💝\n\nPerfect for birthdays, weddings, christenings, giveaways and small businesses.\n\nMessage us your design idea, how many pieces and when you need it, and we'll send you a quote. ✨\n\nFor printable templates (digital), visit our main page Printella.`],
-    ['Messenger greeting',`Hi! 👋 Welcome to Handmade by Printella 💝 Tell us what you'd like to order and we'll reply as soon as we can!`],
-    ['Instant reply',`Thank you for messaging Handmade by Printella! 💌 To help us quote you faster, please send:\n1) Product\n2) Design, theme or names to add\n3) How many pieces\n4) When you need it\nWe'll reply soon! ✨`],
-    ['FAQ 1: How do I order?','Send us the product, your design or theme, how many pieces and the date you need it. We\'ll reply with the price and a design preview. 💝'],
-    ['FAQ 2: How much is it?','It depends on the product, design and number of pieces. Send us the details and we\'ll give you a quote right away! ✨'],
-    ['FAQ 3: How long does it take?','It depends on the order and how many pieces. Tell us your date and we\'ll let you know if we can make it on time. 🗓️'],
-    ['FAQ 4: Can I see your products?',`Yes! See our products and orders we made for our clients here: ${link}`],
-    ['Saved reply: quote',`Here's your quote ✨\nProduct: \nDesign: \nPieces: \nPrice each: ₱\nTotal: ₱\nReady by: \n\nTo confirm your order, please pay via GCash, Maya or MariBank and send your receipt here. Thank you! 💝`]
-  ];
+  return [['Page name',fw('pName')],['Category (pick up to 3)',fw('pCat')],['Username (if free)',fw('pUser')],['Bio (101 letters max)',fw('pBio')],['Website',fw('pWeb')],['About / description',fw('pAbout')],['Messenger greeting',fw('pGreet')],['Instant reply',fw('pInstant')],
+    ...[1,2,3,4].map(i=>[`FAQ ${i}: ${fw('pQ'+i)}`,fw('pA'+i)]),['Saved reply: quote',fw('pQuote')]];
 }
 const fkStartPosts=()=>[
-  {id:'now',name:'"Now open for orders" post',draw:fkDrawNowOpen,cap:`✨ Now open for orders! ✨\n\nHello! Welcome to Handmade by Printella 💝 This is our page for personalized handmade products: ${fkCats().join(', ').toLowerCase()} and more, printed, cut and packed by hand, just for you.\n\nPerfect for birthdays, weddings, christenings, giveaways and small businesses. 🎀\n\n💌 Message us to order, or see our products here: ${fkSite()}\n\n#HandmadeByPrintella #PersonalizedGifts #Souvenirs #SmallBusinessPH`},
-  {id:'how',name:'"How to order" post (pin this one)',draw:fkDrawHow,cap:`📌 How to order from Handmade by Printella\n\n${FK_STEPS.map(([t,d],i)=>`${i+1}️⃣ ${t}: ${d}`).join('\n')}\n\n💌 Message us anytime! See our products: ${fkSite()}\n\n#HandmadeByPrintella #HowToOrder #PersonalizedGifts`}
+  {id:'now',name:'"Now open for orders" post',draw:fkDrawNowOpen,cap:fw('nowCap')},
+  {id:'how',name:'"How to order" post (pin this one)',draw:fkDrawHow,cap:fw('howCap')}
 ];
 function fkCaption(p){
   const tags=['#HandmadeByPrintella',p.category?fkTag(p.category):'#PersonalizedGifts','#Personalized','#SmallBusinessPH'].filter((v,i,a)=>a.indexOf(v)===i).join(' ');
   if(p.kind==='made')return `💝 Made for our client: ${p.name}${p.made_for?'\n'+p.made_for:''}${p.description?'\n\n'+p.description:''}\n\nThank you so much for trusting us! 🥹 Want one like this for your own event? Message us and we'll make yours. 💌\n🔗 ${fkSite()}\n\n${tags}`;
   return `✨ ${p.name} ✨${p.description?'\n\n'+p.description:''}${p.price?'\n\n💸 '+p.price:''}${p.details?'\n📦 '+p.details:''}${p.sold_out?'\n\n⏳ Sold out for now, message us to ask about the next batch!':'\n\n💌 Message us to order!'}\n🔗 ${fkSite()}\n\n${tags}`;
 }
-const fkSig=p=>[p.image,p.name,p.kind,p.price,p.details,p.made_for,p.category,p.sold_out].join('|');
+const fkSig=p=>[p.image,p.name,p.kind,p.price,p.details,p.made_for,p.category,p.sold_out,fkWordsSig()].join('|');
 function fkQueue(key,draw,sig){const u=FK.urls[key];if(u&&u.sig===sig)return;if(u&&u.url){URL.revokeObjectURL(u.url);delete FK.urls[key]}if(!FK.queue.some(q=>q.key===key))FK.queue.push({key,draw,sig});fkNext()}
 async function fkNext(){
   if(FK.drawing||!FK.queue.length)return;const q=FK.queue.shift();FK.drawing=q.key;
@@ -3153,8 +3172,8 @@ function renderFk(){
   $('fkProds').innerHTML=prods.length?prods.map(p=>`<li class="pncard"><div class="pnpic" data-fkpic="p-${esc(p.id)}">${fkPicHtml('p-'+p.id,p.name)}</div><div><p class="pnmeta">${esc(p.name)} · <span class="pill">${p.kind==='made'?'💝 Made for a client':'🛍️ For sale'}</span></p>${fkField('Caption',fkCaption(p))}</div></li>`).join('')
     :'<li class="empty">No products with photos yet. Add one in the 📦 Products tab.</li>';
   if($('p-fbkit').hidden)return;
-  fkQueue('profile',fkDrawProfile,'logo');fkQueue('cover',fkDrawCover,'c2|'+fkCats().join(','));
-  sp.forEach(s=>fkQueue(s.id,s.draw,s.id==='now'?photoSig:'how'));
+  const ws=fkWordsSig();fkQueue('profile',fkDrawProfile,'logo|'+ws);fkQueue('cover',fkDrawCover,'c2|'+ws);
+  sp.forEach(s=>fkQueue(s.id,s.draw,(s.id==='now'?photoSig:'how')+'|'+ws));
   prods.forEach(p=>fkQueue('p-'+p.id,()=>fkDrawProduct(p),fkSig(p)));
 }
 $('p-fbkit').addEventListener('click',async e=>{
@@ -3174,9 +3193,23 @@ $('fkForm').addEventListener('submit',async e=>{e.preventDefault();
   /* Messenger link for the page: facebook.com/<name> → m.me/<name>. */
   let msg=v;const m=v.match(/^https:\/\/(?:www\.|m\.|web\.)?facebook\.com\/([A-Za-z0-9.]{3,80})\/?$/);if(m&&!/^(profile\.php|people|pages)$/i.test(m[1]))msg='https://m.me/'+m[1];
   $('fkLink').value=v;
-  try{await saveSettings({handmade:{link:v,msgLink:msg}});toast(v?'Saved! The order form\'s Message us button opens this page now.':'Saved. The order form uses your Printella Messenger link.')}catch(err){console.warn(err);toast(errText(err))}
+  FK.hm={...FK.hm,link:v,msgLink:msg};
+  try{await saveSettings({handmade:FK.hm});toast(v?'Saved! The order form\'s Message us button opens this page now.':'Saved. The order form uses your Printella Messenger link.')}catch(err){console.warn(err);toast(errText(err))}
 });
 
+/* ---- Start ---- */
+/* ✏️ Change the words: one box per word, grouped. Each box starts with the word in use. */
+$('fkWords').innerHTML=FKW_GROUPS.map(([g,fs])=>`<fieldset class="fkwg"><legend>${esc(g)}</legend>${fs.map(([k,l,,max,ta])=>`<div><label class="lbl" for="fw-${k}">${esc(l)}</label>${ta?`<textarea class="field" id="fw-${k}" maxlength="${max}" rows="${max>400?6:3}"></textarea>`:`<input class="field" id="fw-${k}" maxlength="${max}">`}</div>`).join('')}</fieldset>`).join('')
+  +`<p class="hint" style="margin:0">Type <b>{link}</b> where your website link should go. Long words get a little smaller on the picture so they still fit.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Save words</button><button class="btn ghost" type="button" id="fkWReset">Use the original words</button></div>`;
+function fkFillWords(){if($('fkWords').contains(document.activeElement))return;for(const k in FKW)$('fw-'+k).value=fwRaw(k)}
+async function fkSaveWords(words){FK.hm={...FK.hm,words};try{await saveSettings({handmade:FK.hm});renderFk();toast('Saved! Your pictures and captions are updated.')}catch(err){console.warn(err);toast(errText(err))}}
+$('fkWords').addEventListener('submit',e=>{e.preventDefault();const words={};
+  for(const k in FKW){const v=$('fw-'+k).value.replace(/\r/g,'').trim();if(v&&v!==fwDef(k))words[k]=v}
+  fkSaveWords(words)});
+$('fkWReset').addEventListener('click',async()=>{const b=$('fkWReset');
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to use the original words';clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('armed');b.textContent='Use the original words'},3500);return}
+  clearTimeout(b.t);b.classList.remove('armed');b.textContent='Use the original words';await fkSaveWords({});for(const k in FKW)$('fw-'+k).value=fwDef(k)});
+fkFillWords();
 /* ---- Start ---- */
 for(const col of LISTS){buildForm(col);resetForm(col)}
 {
@@ -3277,7 +3310,7 @@ function startDash(){
   watch('circle_comments',l=>{data.circle_comments=l;renderPosts()});
   watch('circle_reactions',l=>{data.circle_reactions=l;renderPosts()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
-  watchSettings(s=>{if(document.activeElement!==$('fkLink'))$('fkLink').value=(s.handmade&&s.handmade.link)||'';const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
+  watchSettings(s=>{FK.hm=s.handmade||{};if(document.activeElement!==$('fkLink'))$('fkLink').value=FK.hm.link||'';fkFillWords();renderFk();const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   {const mt=Object.assign({},DEFAULT_SETTINGS.maintenance,s.maintenance||{});$('uOn').checked=!!mt.on;$('uFull').checked=!!mt.full;$('uTitle').value=mt.title||'';$('uText').value=mt.text||'';$('c-upd').textContent=mt.on?'On':'Off'}
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';bAutoFill(bn.auto);{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';$('sFbFollowers').value='fbFollowers' in s?(s.fbFollowers||''):(DEFAULT_SETTINGS.fbFollowers||'');SET=s;buildPay(s);fillRate(s);renderList('templates');
