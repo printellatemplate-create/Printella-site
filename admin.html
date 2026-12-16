@@ -3031,18 +3031,27 @@ async function fkDrawProfile(){
   fkPill(x,'HANDMADE',W/2,W/2+150,FK_PINK,34);
   return fkBlob(cv);
 }
-/* Cover photo 1640×856. Keep the words in the middle: phones cut the sides, and the profile picture covers the bottom-left. */
+/* Cover photo 1640×624 (Facebook's size for Page covers, so nothing is cut on computers). Phones show only the middle
+   (about 1100 wide), so all words stay inside x 300–1340. No photos: little drawn hearts and sparkles instead. */
+function fkHeart(x,cx,cy,s,col,rot=0){x.save();x.translate(cx,cy);x.rotate(rot*Math.PI/180);x.scale(s/32,s/32);x.fillStyle=col;x.beginPath();x.moveTo(0,10);x.bezierCurveTo(-18,-2,-14,-16,-6,-16);x.bezierCurveTo(-2,-16,0,-13,0,-10);x.bezierCurveTo(0,-13,2,-16,6,-16);x.bezierCurveTo(14,-16,18,-2,0,10);x.fill();x.restore()}
+function fkSpark(x,cx,cy,r,col){x.fillStyle=col;x.beginPath();x.moveTo(cx,cy-r);x.quadraticCurveTo(cx,cy,cx+r,cy);x.quadraticCurveTo(cx,cy,cx,cy+r);x.quadraticCurveTo(cx,cy,cx-r,cy);x.quadraticCurveTo(cx,cy,cx,cy-r);x.fill()}
 async function fkDrawCover(){
-  await fkFonts();const ps=fkPhotos().slice(0,4),imgs=await Promise.all(ps.map(p=>fkImg(safeImg(p.image))));
-  const W=1640,H=856,[cv,x]=fkCanvas(W,H);fkBg(x,W,H);
-  const tiles=imgs.length?imgs:[null,null,null,null];
-  const spots=[[70,130,-6],[190,480,5],[1250,120,6],[1370,470,-5]];
-  spots.forEach(([a,b,r],i)=>fkTile(x,tiles[i%tiles.length],a,b,210,210,r));
-  fkPill(x,'NOW TAKING ORDERS',W/2,200,FK_PINK,30);
-  let y=fkTitle(x,'Handmade by Printella',W/2,290,760,104,70,2);
-  x.font='700 36px Quicksand';x.fillStyle=FK_MUTED;x.textAlign='center';
-  for(const l of pnWrap(x,fkCats().slice(0,4).join(' · ')+' & more',760).slice(0,2)){y+=48;x.fillText(l,W/2,y)}
-  x.font='800 30px Nunito';x.fillStyle=FK_INK;x.fillText('Personalized · Made just for you 💝',W/2,y+64);
+  await fkFonts();
+  const W=1640,H=624,[cv,x]=fkCanvas(W,H);fkBg(x,W,H);
+  /* soft white band behind the words */
+  x.shadowColor='rgba(29,63,59,.10)';x.shadowBlur=40;x.shadowOffsetY=14;x.fillStyle='rgba(255,255,255,.88)';pnRound(x,330,96,980,420,46);x.fill();x.shadowColor='transparent';
+  x.setLineDash([14,12]);x.lineWidth=4;x.strokeStyle=FK_MINT;pnRound(x,346,112,948,388,36);x.stroke();x.setLineDash([]);
+  /* decorations on both sides (fine if a phone cuts them) */
+  [[150,170,58,FK_PINK,-14],[250,430,40,FK_MINT,10],[1490,180,52,FK_MINT,12],[1400,450,44,FK_PINK,-10],[90,470,30,'#f6b3c4',8],[1560,400,30,'#f6b3c4',-8]].forEach(([a,b,s2,c,r])=>fkHeart(x,a,b,s2,c,r));
+  [[260,110,22,'#fff'],[120,320,16,FK_PINK],[1380,110,20,'#fff'],[1550,300,18,FK_PINK],[300,540,14,'#fff'],[1320,560,16,'#fff']].forEach(([a,b,r,c])=>fkSpark(x,a,b,r,c));
+  fkPill(x,'NOW TAKING ORDERS',W/2,128,FK_PINK,26);
+  let fs=96;for(;fs>=64;fs-=4){x.font=`400 ${fs}px "Cherry Bomb One"`;if(x.measureText('Handmade by Printella').width<=900)break}
+  x.fillStyle=FK_INK;x.textAlign='center';x.fillText('Handmade by Printella',W/2,278);
+  x.font='700 34px Quicksand';x.fillStyle=FK_MUTED;x.fillText('We customize gifts, souvenirs & more for any occasion',W/2,342);
+  x.font='800 30px Nunito';x.fillStyle=FK_INK;x.fillText('Personalized · Made just for you 💝',W/2,394);
+  /* website button */
+  const wt='🌐 Visit us: printellatemplate.site';x.font='800 30px Nunito';const ww=x.measureText(wt).width+64;
+  x.fillStyle=FK_MINT;pnRound(x,(W-ww)/2,422,ww,60,30);x.fill();x.fillStyle=FK_INK;x.fillText(wt,W/2,462);
   return fkBlob(cv);
 }
 /* Post 1080×1350 (4:5, the biggest size in the Facebook feed). */
@@ -3052,9 +3061,16 @@ async function fkDrawNowOpen(){
   fkPill(x,'NOW OPEN FOR ORDERS',W/2,60,FK_PINK,30);
   let y=fkTitle(x,'Handmade by Printella',W/2,140,900,96,64,2);
   x.font='700 34px Quicksand';x.fillStyle=FK_MUTED;x.textAlign='center';for(const l of pnWrap(x,'Personalized products, printed, cut & packed by hand',900).slice(0,2)){y+=44;x.fillText(l,W/2,y)}
-  const t=imgs.length?imgs:[null,null,null,null],top=y+56,s=262,g=36;
-  [[W/2-s-g/2,top,-3],[W/2+g/2,top+10,3],[W/2-s-g/2,top+s+g,2],[W/2+g/2,top+s+g+10,-3]].forEach(([a,b,r],i)=>fkTile(x,t[i%t.length],a,b,s,s,r));
-  const cy=top+2*s+g+58;x.font='700 30px Quicksand';const chips=fkCats().slice(0,5);let rowW=0;const pad=24,gap=12;const ws=chips.map(c=>x.measureText(c).width+pad*2);
+  const top=y+56,s=262,g=36;
+  if(imgs.length){[[W/2-s-g/2,top,-3],[W/2+g/2,top+10,3],[W/2-s-g/2,top+s+g,2],[W/2+g/2,top+s+g+10,-3]].forEach(([a,b,r],i)=>fkTile(x,imgs[i%imgs.length],a,b,s,s,r))}
+  else{/* No product photos yet: a list of what you make, with little hearts. */
+    const list=fkCats().slice(0,6),avail=H-190-top,rh=Math.min(130,(avail-90)/list.length),bh=list.length*rh+60,y0=top+(avail-bh)/2,fz=Math.min(58,rh*.5);
+    x.shadowColor='rgba(29,63,59,.12)';x.shadowBlur=30;x.shadowOffsetY=12;x.fillStyle='#fff';pnRound(x,170,y0,740,bh,40);x.fill();x.shadowColor='transparent';
+    x.setLineDash([12,10]);x.lineWidth=3;x.strokeStyle=FK_MINT;pnRound(x,184,y0+14,712,bh-28,30);x.stroke();x.setLineDash([]);
+    x.textAlign='center';x.fillStyle=FK_PINK;x.font='700 32px Quicksand';x.fillText('WE CUSTOMIZE',W/2,y0-22);
+    list.forEach((c,i)=>{const ly=y0+30+i*rh;fkHeart(x,262,ly+rh/2-4,fz*.9,i%2?FK_MINT:FK_PINK,-8);x.textAlign='left';x.fillStyle=FK_INK;x.font=`400 ${fz}px "Cherry Bomb One"`;x.fillText(c,318,ly+rh/2+fz*.32)});
+  }
+  const cy=top+2*s+g+58;if(!imgs.length){fkFooter(x,W,H,logo);return fkBlob(cv)}x.font='700 30px Quicksand';const chips=fkCats().slice(0,5);let rowW=0;const pad=24,gap=12;const ws=chips.map(c=>x.measureText(c).width+pad*2);
   const total=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);let cx=(W-Math.min(total,980))/2;
   chips.forEach((c,i)=>{if(cx+ws[i]>W-40)return;x.fillStyle='#fff';pnRound(x,cx,cy,ws[i],54,27);x.fill();x.fillStyle=FK_INK;x.textAlign='center';x.fillText(c,cx+ws[i]/2,cy+37);cx+=ws[i]+gap;rowW++});
   fkFooter(x,W,H,logo);return fkBlob(cv);
@@ -3127,9 +3143,9 @@ const fkField=(l,v)=>`<div class="pnf"><b>${esc(l)}</b><div class="r"><div class
 function renderFk(){
   if(!$('fkSetup'))return;
   const photoSig=fkPhotos().slice(0,4).map(p=>p.image).join('|')+'|'+fkCats().join(',');
-  const pics=[['profile','Profile picture',fkDrawProfile,'logo'],['cover','Cover photo',fkDrawCover,photoSig]];
+  const pics=[['profile','Profile picture',fkDrawProfile,'logo'],['cover','Cover photo',fkDrawCover,'c2|'+fkCats().join(',')]];
   const tx=fkTexts();
-  $('fkSetup').innerHTML=pics.map(([k,n])=>`<li class="pncard"><div class="pnpic" data-fkpic="${k}">${fkPicHtml(k,n)}</div><div><p class="pnmeta">${n}</p><p class="hint" style="margin:0">${k==='profile'?'Facebook shows it as a circle. 720 × 720.':'Words stay in the middle, so phones and computers both show them. 1640 × 856.'+(fkPhotos().length?'':' Add products with photos and they will show in the corners.')}</p></div></li>`).join('')
+  $('fkSetup').innerHTML=pics.map(([k,n])=>`<li class="pncard"><div class="pnpic" data-fkpic="${k}">${fkPicHtml(k,n)}</div><div><p class="pnmeta">${n}</p><p class="hint" style="margin:0">${k==='profile'?'Facebook shows it as a circle. 720 × 720.':'1640 × 624, Facebook\'s size for Page covers. The words stay in the middle, so phones show them too. When Facebook asks you to drag to reposition, just tap Save.'}</p></div></li>`).join('')
     +`<li class="pncard fktexts"><div>${tx.map(([l,v])=>fkField(l,v)).join('')}</div></li>`;
   const sp=fkStartPosts();
   $('fkStart').innerHTML=sp.map(s=>`<li class="pncard"><div class="pnpic" data-fkpic="${s.id}">${fkPicHtml(s.id,s.name)}</div><div><p class="pnmeta">${esc(s.name)}</p>${fkField('Caption',s.cap)}</div></li>`).join('');
@@ -3137,7 +3153,7 @@ function renderFk(){
   $('fkProds').innerHTML=prods.length?prods.map(p=>`<li class="pncard"><div class="pnpic" data-fkpic="p-${esc(p.id)}">${fkPicHtml('p-'+p.id,p.name)}</div><div><p class="pnmeta">${esc(p.name)} · <span class="pill">${p.kind==='made'?'💝 Made for a client':'🛍️ For sale'}</span></p>${fkField('Caption',fkCaption(p))}</div></li>`).join('')
     :'<li class="empty">No products with photos yet. Add one in the 📦 Products tab.</li>';
   if($('p-fbkit').hidden)return;
-  fkQueue('profile',fkDrawProfile,'logo');fkQueue('cover',fkDrawCover,photoSig);
+  fkQueue('profile',fkDrawProfile,'logo');fkQueue('cover',fkDrawCover,'c2|'+fkCats().join(','));
   sp.forEach(s=>fkQueue(s.id,s.draw,s.id==='now'?photoSig:'how'));
   prods.forEach(p=>fkQueue('p-'+p.id,()=>fkDrawProduct(p),fkSig(p)));
 }
