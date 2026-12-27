@@ -96,6 +96,10 @@ Facebook links, payment accounts and QR codes.
 - Plans live in `planner_items`, which nobody reads directly: only `planner_open/save/delete(code, ...)` functions. Admin only sees counts (`planner_counts`). Wrong codes are rate limited (`private.planner_attempts`).
 - The email function source is kept in `supabase/functions/send-email/index.ts` (the Resend key is only in Supabase secrets).
 
+## Seasonal themes (added 2026-12-27)
+- The Christmas themes tab is now **🎨 Seasonal themes**, grouped by season. New Year: `nyemidnight`, `nyechampagne`, `nyeconfetti`. Valentine's: `valsweet`, `valrose`, `valletter`.
+- Same `XMAS_THEMES` list, with `season` and `shape` (star or heart lights and ornaments). `THEME_SEASONS` holds each season's banner words. In admin, picking a theme from another season swaps the banner words; `?theme=<id>` previews use the season's words when the saved theme is from another season.
+
 ## Christmas themes (added 2026-12-07)
 - Admin → **🎄 Christmas themes** tab: on/off switch, 10 themes (Classic Christmas, Candy Cane, Winter Wonderland, Gold & Ivory, Pink Christmas, Gingerbread House, Paskong Pinoy, Silent Night, Evergreen Plaid, Santa's Workshop), Christmas banner text and button, extras, and an optional "turn off by itself" date. Saved in `settings.data.theme`.
 - Each theme is a full set: website colors (shown first; visitors can still pick any color, plus a "Christmas colors" swatch at the start of the Color list to go back; saved in localStorage `printella-xcolor`, separate from their normal color), buttons, a big Christmas banner with hanging ornaments at the top of Home, twinkling lights under the menu, a small icon beside section titles, the moving banner colors (switchable) and falling snow/Christmas drawings for visitors who haven't picked their own.

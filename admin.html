@@ -285,7 +285,8 @@ textarea.field{min-height:90px;resize:vertical}
 .pfprev>span{font:700 12px Quicksand,sans-serif;color:var(--muted)}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
 .bdz{border:0;margin:0;padding:0}
-/* Christmas themes */
+/* Seasonal themes */
+.thsea{grid-column:1/-1;margin:8px 0 0}
 .thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
 .thc{position:relative;cursor:pointer}
 .thc input{position:absolute;opacity:0}
@@ -452,7 +453,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-email" aria-controls="p-email" aria-selected="false">📧 Email<span class="count" id="c-email">0</span></button>
     <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false">🗓️ Planner codes<span class="count" id="c-plan">0</span></button>
     <button role="tab" id="t-subs" aria-controls="p-subs" aria-selected="false">Mailing list<span class="count" id="c-subs">0</span></button>
-    <button role="tab" id="t-theme" aria-controls="p-theme" aria-selected="false">🎄 Christmas themes<span class="count" id="c-theme">Off</span></button>
+    <button role="tab" id="t-theme" aria-controls="p-theme" aria-selected="false">🎨 Seasonal themes<span class="count" id="c-theme">Off</span></button>
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
     <button role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop tools</button>
     <button role="tab" id="t-tips" aria-controls="p-tips" aria-selected="false">Printing tips</button>
@@ -814,12 +815,13 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-theme" role="tabpanel" aria-labelledby="t-theme" hidden>
     <form class="setcard paper" id="thForm" novalidate style="max-width:980px">
-      <div><h2>🎄 Christmas themes</h2><p class="hint" style="margin:0">Pick one of 10 Christmas looks for your whole website. Each one is a complete set: website colors, buttons, a big Christmas banner on Home, the moving banner, twinkling lights under the menu, little icons beside the titles, and falling snow. Turn it off anytime and your website goes back to normal.</p></div>
-      <div class="thstate" id="thState"><label class="chk" style="min-height:0"><input type="checkbox" id="thOn"> Turn on the Christmas theme</label><span class="hint" id="thStateText" style="margin:0"></span></div>
+      <div><h2>🎨 Seasonal themes</h2><p class="hint" style="margin:0">Pick a Christmas, New Year or Valentine's look for your whole website. Each one is a complete set: website colors, buttons, a big holiday banner on Home, the moving banner, twinkling lights under the menu, little icons beside the titles, and falling drawings. Turn it off anytime and your website goes back to normal.</p></div>
+      <div class="thstate" id="thState"><label class="chk" style="min-height:0"><input type="checkbox" id="thOn"> Turn on the seasonal theme</label><span class="hint" id="thStateText" style="margin:0"></span></div>
       <fieldset class="bdz"><legend class="lbl">Choose a theme</legend><div class="thgrid" id="thGrid"></div></fieldset>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn ghost" id="thPrevBtn" href="index.html?theme=classic" target="_blank" rel="noopener">👀 Preview this theme on my website</a><span class="hint" style="margin:0">Opens your website with this theme so you can look around. Only you see it, until you save with the theme turned on.</span></div>
-      <h3 style="margin-top:6px">Christmas banner on Home</h3>
-      <label class="chk"><input type="checkbox" id="thHeroShow"> Show the big Christmas banner at the top of Home</label>
+      <h3 style="margin-top:6px">Holiday banner on Home</h3>
+      <p class="hint" style="margin:0">When you pick a theme from another season, these words change to match it. You can still edit them before you save.</p>
+      <label class="chk"><input type="checkbox" id="thHeroShow"> Show the big holiday banner at the top of Home</label>
       <div class="paygrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div><label class="lbl" for="thTag">Little tag</label><input class="field" id="thTag" maxlength="30" placeholder="Merry Christmas"></div>
         <div><label class="lbl" for="thTitle">Big title</label><input class="field" id="thTitle" maxlength="70" placeholder="Merry Christmas from Printella!"></div>
@@ -832,9 +834,9 @@ textarea.field{min-height:90px;resize:vertical}
       <div id="thCustomWrap" hidden><label class="lbl" for="thCustom">Link</label><input class="field" id="thCustom" type="url" placeholder="https://…"></div>
       <h3 style="margin-top:6px">Extras</h3>
       <label class="chk"><input type="checkbox" id="thTick"> The moving banner uses the theme colors</label>
-      <label class="chk"><input type="checkbox" id="thSnow"> Falling snow or Christmas drawings (only for visitors who haven't picked their own in Customize)</label>
-      <div style="max-width:320px"><label class="lbl" for="thUntil">Turn the theme off by itself on (optional)</label><input class="field" id="thUntil" type="date"><p class="hint">Example: January 7. After this day your website goes back to normal colors by itself. Leave empty to keep it on until you turn it off.</p></div>
-      <div><button class="btn" type="submit">Save Christmas theme</button></div>
+      <label class="chk"><input type="checkbox" id="thSnow"> Falling drawings that match the theme (only for visitors who haven't picked their own in Customize)</label>
+      <div style="max-width:320px"><label class="lbl" for="thUntil">Turn the theme off by itself on (optional)</label><input class="field" id="thUntil" type="date"><p class="hint">Example: <span id="thUntilEx">January 7</span>. After this day your website goes back to normal colors by itself. Leave empty to keep it on until you turn it off.</p></div>
+      <div><button class="btn" type="submit">Save theme</button></div>
     </form>
   </section>
 
@@ -1146,7 +1148,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261216hand"></script>
+<script src="printella-data.js?v=20261227season"></script>
 <script src="printella-email.js?v=20261209b"></script>
 <script>
 (async()=>{
@@ -2742,22 +2744,34 @@ $('l-fcats').addEventListener('click',async e=>{
   }catch(er){console.warn(er);toast(errText(er))}
 });
 
-/* ---- Christmas themes ---- */
+/* ---- Seasonal themes ---- */
 {const st=document.createElement('style');st.textContent=Object.keys(P.XMAS_THEMES).map(id=>P.themeCss(id,'.thc-'+id)).join('\n');document.head.appendChild(st)}
-$('thGrid').innerHTML=Object.entries(P.XMAS_THEMES).map(([id,t])=>`<label class="thc thc-${id}"><input type="radio" name="xtheme" value="${id}"><span class="thbox"><span class="thm" aria-hidden="true"><span class="thm-top"><i></i>Printella</span><span class="thm-lights">${t.lights.concat(t.lights,t.lights).slice(0,10).map(c=>`<b style="background:${c};box-shadow:0 0 4px ${c}"></b>`).join('')}</span><span class="thm-hero"><span class="thm-card"><b>Merry Christmas!</b><em class="thm-btn">See templates</em></span></span><span class="thm-body"><i></i><i></i><i></i></span></span><span class="thname">${esc(t.name)}</span><small>${esc(t.desc)}</small></span></label>`).join('');
+$('thGrid').innerHTML=Object.entries(P.THEME_SEASONS).map(([sid,se])=>`<h3 class="thsea">${se.icon} ${esc(se.name)}</h3>`+Object.entries(P.XMAS_THEMES).filter(([id])=>P.themeSeason(id)===sid).map(([id,t])=>`<label class="thc thc-${id}"><input type="radio" name="xtheme" value="${id}"><span class="thbox"><span class="thm" aria-hidden="true"><span class="thm-top"><i></i>Printella</span><span class="thm-lights">${t.lights.concat(t.lights,t.lights).slice(0,10).map(c=>`<b style="background:${c};box-shadow:0 0 4px ${c}"></b>`).join('')}</span><span class="thm-hero"><span class="thm-card"><b>${esc(se.hi)}</b><em class="thm-btn">See templates</em></span></span><span class="thm-body"><i></i><i></i><i></i></span></span><span class="thname">${esc(t.name)}</span><small>${esc(t.desc)}</small></span></label>`).join('')).join('');
+/* Banner words for each season while editing, so switching seasons back and forth never loses what was typed. */
+let thSeason='christmas',thWords={};
+const thHeroIds={tag:'thTag',title:'thTitle',text:'thText',btnText:'thBtn'};
+function thSwapWords(){
+  const next=P.themeSeason(thSel());if(next===thSeason)return;
+  const now={},w=thWords[next]||P.THEME_SEASONS[next].hero;
+  for(const k in thHeroIds){now[k]=$(thHeroIds[k]).value;$(thHeroIds[k]).value=w[k]||''}
+  thWords[thSeason]=now;thSeason=next;
+}
 const thSel=()=>(document.querySelector('input[name=xtheme]:checked')||{}).value||'classic';
 function thStatus(){
   const on=$('thOn').checked,t=P.XMAS_THEMES[thSel()];
   $('thState').classList.toggle('on',on);
   $('thStateText').textContent=on?`Showing "${t.name}" after you save.`:'Off: your website uses its normal colors.';
   $('thPrevBtn').href='index.html?theme='+thSel();
+  const se=P.THEME_SEASONS[P.themeSeason(thSel())],eh=se.hero;$('thUntilEx').textContent=se.until;
+  $('thTag').placeholder=eh.tag;$('thTitle').placeholder=eh.title;$('thText').placeholder=eh.text;$('thBtn').placeholder=eh.btnText;
 }
-$('thGrid').addEventListener('change',thStatus);$('thOn').addEventListener('change',thStatus);
+$('thGrid').addEventListener('change',()=>{thSwapWords();thStatus()});$('thOn').addEventListener('change',thStatus);
 $('thLink').addEventListener('change',()=>{$('thCustomWrap').hidden=$('thLink').value!=='custom'});
 function fillTheme(th){
   th=Object.assign({},DEFAULT_SETTINGS.theme,th||{});const h=Object.assign({},DEFAULT_SETTINGS.theme.hero,th.hero||{});
   $('thOn').checked=!!th.on;
   const r=document.querySelector(`input[name=xtheme][value="${P.XMAS_THEMES[th.id]?th.id:'classic'}"]`);if(r)r.checked=true;
+  thSeason=P.themeSeason(thSel());thWords={};
   $('thHeroShow').checked=h.show!==false;$('thTag').value=h.tag||'';$('thTitle').value=h.title||'';$('thText').value=h.text||'';$('thBtn').value=h.btnText||'';
   const isHash=/^#[a-z-]+$/.test(h.btnLink||'');$('thLink').value=isHash&&[...$('thLink').options].some(o=>o.value===h.btnLink)?h.btnLink:(h.btnLink?'custom':'#templates');$('thCustom').value=isHash?'':(h.btnLink||'');$('thCustomWrap').hidden=$('thLink').value!=='custom';
   $('thTick').checked=th.tickMatch!==false;$('thSnow').checked=th.snow!==false;$('thUntil').value=th.until||'';
@@ -2773,7 +2787,7 @@ $('thForm').addEventListener('submit',async e=>{
     hero:{show:$('thHeroShow').checked,tag:$('thTag').value.trim(),title:$('thTitle').value.trim(),text:$('thText').value.trim(),btnText:$('thBtn').value.trim(),btnLink:sel==='custom'?custom:sel}};
   if(theme.on&&!P.themeActive(theme)){toast('The "turn off by itself" date has already passed. Pick a later date or clear it.');$('thUntil').focus();return}
   const btn=e.submitter||$('thForm').querySelector('[type=submit]');btn.disabled=true;
-  try{await saveSettings({theme});$('c-theme').textContent=theme.on?'On':'Off';saved(theme.on?`Saved! "${P.XMAS_THEMES[theme.id].name}" is now on your website. 🎄`:'Saved! The Christmas theme is off.')}
+  try{await saveSettings({theme});$('c-theme').textContent=theme.on?'On':'Off';saved(theme.on?`Saved! "${P.XMAS_THEMES[theme.id].name}" is now on your website. ${P.THEME_SEASONS[P.themeSeason(theme.id)].icon}`:'Saved! The seasonal theme is off.')}
   catch(err){console.warn(err);toast(errText(err))}
   btn.disabled=false;
 });

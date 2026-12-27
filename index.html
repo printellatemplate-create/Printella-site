@@ -394,7 +394,7 @@ html.bgx body{background-image:var(--bgi);background-size:var(--bgs)}
 .bub{pointer-events:auto;position:relative;max-width:210px;margin:0 6px 8px 0;padding:10px 14px;border-radius:18px 18px 4px 18px;background:var(--paper);color:var(--ink);box-shadow:0 8px 18px var(--glow);font:700 15px/1.35 var(--ufont)}
 </style>
 <style>
-/* ===== Christmas themes (admin > 🎄 Christmas themes). Colors come from Printella.themeCss(). ===== */
+/* ===== Seasonal themes (admin > 🎨 Seasonal themes). Colors come from Printella.themeCss(). ===== */
 html[data-theme]:not([data-tc=own]) .btn:not(.ghost){background:var(--t-btn);color:var(--t-btn-ink);box-shadow:0 4px 0 var(--t-btn-deep),0 8px 18px var(--glow)}
 html[data-theme]:not([data-tc=own]) .btn:not(.ghost):hover{box-shadow:0 6px 0 var(--t-btn-deep),0 12px 22px var(--glow)}
 html[data-theme]:not([data-tc=own]) .btn:not(.ghost):active{box-shadow:0 1px 0 var(--t-btn-deep),0 4px 10px var(--glow)}
@@ -2411,7 +2411,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261216hand"></script>
+<script src="printella-data.js?v=20261227season"></script>
 <script src="printella-excel.js?v=20261211a"></script>
 <script src="printella-calc.js?v=20261211c"></script>
 <script>
@@ -2476,39 +2476,43 @@ function setFall(id,save){
 setFall(store.get('printella-fall')||'off');
 $('fallList').addEventListener('change',e=>setFall(e.target.value,true));
 
-/* ---- Christmas themes (admin > 🎄 Christmas themes) ----
-   A theme changes the website colors, buttons, the Christmas banner on Home, the moving banner,
+/* ---- Seasonal themes: Christmas, New Year, Valentine's (admin > 🎨 Seasonal themes) ----
+   A theme changes the website colors, buttons, the holiday banner on Home, the moving banner,
    the string of lights under the menu and the little icons beside headings.
    Open the website with ?theme=classic (or any theme id) to preview one without turning it on; ?theme=off previews no theme. */
 const TH=Printella.XMAS_THEMES;
 const thPreview=(new URLSearchParams(location.search).get('theme')||'').toLowerCase();
 let themeId='';
 {const st=document.createElement('style');st.id='themeCss';st.textContent=Object.keys(TH).map(id=>Printella.themeCss(id)).join('\n');document.head.appendChild(st)}
+/* Star and heart shapes for the New Year and Valentine's lights and hanging ornaments (32x32). */
+const TH_SHAPES={star:'M16 2l3.800 9.600 10.200.6-7.900 6.500 2.600 9.900L16 23l-8.700 5.600 2.600-9.900L2 12.200l10.200-.6z',heart:'M16 28C5 20 2 13.500 5.500 8.500S14 5 16 10c2-5 7.500-6.500 10.500-1.500S27 20 16 28z'};
 function buildLights(){
   const box=$('xLights');if(!themeId){box.innerHTML='';return}
-  const cols=TH[themeId].lights,gap=40,n=Math.ceil(Math.max(innerWidth,320)/gap)+1,W=n*gap;
+  const shape=TH_SHAPES[TH[themeId].shape],cols=TH[themeId].lights,gap=40,n=Math.ceil(Math.max(innerWidth,320)/gap)+1,W=n*gap;
   let wire='M0 4',b='';
   for(let i=0;i<n;i++){
     const x=i*gap,bx=x+gap/2,c=cols[i%cols.length];wire+=` Q${bx} 16 ${x+gap} 4`;
-    b+=`<g class="b"><rect x="${bx-3}" y="8" width="6" height="5" rx="1.2" fill="#4d5a52"/><ellipse cx="${bx}" cy="19.5" rx="5" ry="7.5" fill="${c}" stroke="rgba(0,0,0,.18)" style="filter:drop-shadow(0 0 4px ${c})"/><ellipse cx="${bx-1.6}" cy="17" rx="1.4" ry="2.4" fill="#fff" opacity=".7"/></g>`;
+    b+=`<g class="b"><rect x="${bx-3}" y="8" width="6" height="5" rx="1.2" fill="#4d5a52"/>${shape?`<path d="${shape}" transform="translate(${bx-8} 11) scale(.5)" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1.6" style="filter:drop-shadow(0 0 4px ${c})"/></g>`:`<ellipse cx="${bx}" cy="19.5" rx="5" ry="7.5" fill="${c}" stroke="rgba(0,0,0,.18)" style="filter:drop-shadow(0 0 4px ${c})"/><ellipse cx="${bx-1.6}" cy="17" rx="1.4" ry="2.4" fill="#fff" opacity=".7"/></g>`}`;
   }
   box.innerHTML=`<svg viewBox="0 0 ${W} 30" style="width:${W}px" aria-hidden="true"><path d="${wire}" fill="none" stroke="#4d5a52" stroke-width="1.6"/>${b}</svg>`;
 }
 const BALL_SPOTS=[[2,30,30],[8,64,38],[15,22,28],[23,48,34],[77,40,32],[85,18,28],[91,66,38],[97,34,30]];
 function renderXHero(){
-  const box=$('xHero'),th=settings.theme||{},h=Object.assign({},DEFAULT_SETTINGS.theme.hero,th.hero||{});
+  const box=$('xHero'),th=settings.theme||{},seas=Printella.themeSeason(themeId),
+    /* Previewing a theme from another season: show that season's own words, not the saved ones. */
+    h=thPreview&&themeId&&seas!==Printella.themeSeason(th.id)?Object.assign({show:true},Printella.THEME_SEASONS[seas].hero):Object.assign({},DEFAULT_SETTINGS.theme.hero,th.hero||{});
   const show=!!themeId&&h.show!==false;box.hidden=!show;if(!show)return;
   const t=TH[themeId];
   $('xhTag').textContent=h.tag||'';$('xhTag').hidden=!h.tag;
-  $('xhTitle').textContent=h.title||'Merry Christmas!';
+  $('xhTitle').textContent=h.title||Printella.THEME_SEASONS[seas].hi;
   $('xhText').textContent=h.text||'';$('xhText').hidden=!h.text;
   const bl=String(h.btnLink||'').trim(),ok=h.btnText&&(/^#[a-z-]+$/.test(bl)||safeUrl(bl)!=='#'),btn=$('xhBtn');
   btn.hidden=!ok;if(ok){btn.textContent=h.btnText;btn.href=bl.startsWith('#')?bl:safeUrl(bl);if(bl.startsWith('#')){btn.removeAttribute('target');btn.removeAttribute('rel')}else{btn.target='_blank';btn.rel='noopener'}}
   ['xhD1','xhD2','xhD3'].forEach((id,i)=>$(id).setAttribute('href','#'+t.deco[i]));
-  $('xhOrn').innerHTML=BALL_SPOTS.map(([l,hgt,sz],i)=>{const c=t.balls[i%t.balls.length];return `<i style="left:${l}%;--h:${hgt}px;--s:${sz}px"><svg viewBox="0 0 40 48"><rect x="15" y="0" width="10" height="7" rx="2" fill="#d9b45a"/><circle cx="20" cy="27" r="18" fill="${c}" stroke="rgba(0,0,0,.12)"/><path d="M4 24q16 8 32 0" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2.5"/><ellipse cx="13" cy="20" rx="4" ry="6" fill="#fff" opacity=".5"/></svg></i>`}).join('');
+  $('xhOrn').innerHTML=BALL_SPOTS.map(([l,hgt,sz],i)=>{const c=t.balls[i%t.balls.length];const sh=TH_SHAPES[t.shape];if(sh)return `<i style="left:${l}%;--h:${hgt}px;--s:${sz}px"><svg viewBox="0 0 32 32"><path d="${sh}" fill="${c}" stroke="rgba(0,0,0,.16)" stroke-linejoin="round"/><ellipse cx="11" cy="13" rx="1.8" ry="2.6" fill="#fff" opacity=".6"/></svg></i>`;return `<i style="left:${l}%;--h:${hgt}px;--s:${sz}px"><svg viewBox="0 0 40 48"><rect x="15" y="0" width="10" height="7" rx="2" fill="#d9b45a"/><circle cx="20" cy="27" r="18" fill="${c}" stroke="rgba(0,0,0,.12)"/><path d="M4 24q16 8 32 0" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2.5"/><ellipse cx="13" cy="20" rx="4" ry="6" fill="#fff" opacity=".5"/></svg></i>`}).join('');
 }
 let palReady=false;
-$('palList').querySelector('legend').insertAdjacentHTML('afterend','<label class="opt" id="palXmas" title="Christmas colors" hidden><input type="radio" name="pal" value="xmas" aria-label="Christmas colors"><span class="sw"></span></label>');
+$('palList').querySelector('legend').insertAdjacentHTML('afterend','<label class="opt" id="palXmas" title="Theme colors" hidden><input type="radio" name="pal" value="xmas" aria-label="Theme colors"><span class="sw"></span></label>');
 function syncThemeColor(){
   if(!palReady)return;
   const x=$('palXmas');x.hidden=!themeId;
@@ -2537,7 +2541,7 @@ function applyTheme(){
   if(!thPreview)store.set('printella-theme',id);
   setTheme(id);
 }
-if(thPreview&&(TH[thPreview]||thPreview==='off'))document.body.insertAdjacentHTML('beforeend',`<p class="thprev">👀 Preview: ${thPreview==='off'?'no Christmas theme':esc(TH[thPreview].name)} (only you see this)</p>`);
+if(thPreview&&(TH[thPreview]||thPreview==='off'))document.body.insertAdjacentHTML('beforeend',`<p class="thprev">👀 Preview: ${thPreview==='off'?'no theme':esc(TH[thPreview].name)} (only you see this)</p>`);
 setTheme(thPreview?(thPreview==='off'?'':thPreview):(store.get('printella-theme')||''));
 let thW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==thW){thW=innerWidth;buildLights()}});
 
@@ -2750,8 +2754,8 @@ function applyCute(){
 const savedCute=store.get('printella-cute');
 cute=savedCute===null?!reduce:savedCute==='1';
 setPal(store.get('printella-color')||'teal');
-/* While a Christmas theme is on, the theme's colors come first. A visitor can still pick any color
-   (saved separately in printella-xcolor, so their normal color comes back after Christmas). */
+/* While a seasonal theme is on, the theme's colors come first. A visitor can still pick any color
+   (saved separately in printella-xcolor, so their normal color comes back after the season). */
 $('palList').addEventListener('change',e=>{
   const v=e.target.value;
   if(themeId){store.set('printella-xcolor',v==='xmas'?'theme':v);syncThemeColor();return}

@@ -60,13 +60,19 @@ const BANNER_DESIGNS = {
   christmas: ['Christmas', 'repeating-linear-gradient(-45deg,#f9c9cd 0 12px,#fff6f6 12px 24px)', '#7a1520'],
   holly: ['Holly green', 'radial-gradient(circle,#e8505b 2.5px,transparent 3px) 0 0/24px 24px,#2f7d5b', '#fffaf0']
 };
-/* ---------- Christmas themes (admin > 🎄 Christmas themes) ----------
-   Each theme is a full set: website colors, buttons, the big Christmas banner on Home,
+/* ---------- Seasonal themes: Christmas, New Year, Valentine's (admin > 🎨 Seasonal themes) ----------
+   season = 'newyear' or 'valentine' (none = Christmas); shape = hanging ornaments and lights ('star', 'heart' or none = Christmas balls).
+   Each theme is a full set: website colors, buttons, the big holiday banner on Home,
    the moving banner, the string of lights under the menu, little heading icons and falling snow.
-   c = website colors, btn = button background, hero = Christmas banner background,
+   c = website colors, btn = button background, hero = holiday banner background,
    tick = moving banner [background, text], lights = bulb colors, balls = hanging ornament colors,
    mark = small icon beside headings, deco = drawings on the banner card, fall = falling pack. */
 const MARKS = {
+  firework: `<g fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M16 11V3M16 21v8" stroke="#f0b93a"/><path d="M11 16H3M21 16h8" stroke="#f0b93a"/><path d="M12.5 12.5L6.8 6.8M19.5 19.5l5.700 5.700" stroke="#ff7fa8"/><path d="M19.500 12.500l5.700-5.700M12.500 19.500l-5.700 5.700" stroke="#5fb4ea"/></g><circle cx="16" cy="16" r="2.600" fill="#f0b93a"/>`,
+  clink: `<g stroke="#a8803a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8l8-2 1 9a4.300 4.300 0 0 1-8 2z" fill="#f7d98c"/><path d="M27 8l-8-2-1 9a4.300 4.300 0 0 0 8 2z" fill="#f7d98c"/><path d="M10.500 19l1.500 8M8.500 28l7-1.500M21.500 19L20 27M23.500 28l-7-1.500" fill="none"/></g><circle cx="16" cy="3" r="1.500" fill="#e9bd4c"/>`,
+  heart: `<path d="M16 28C5 20 2 13.500 5.500 8.500S14 5 16 10c2-5 7.500-6.500 10.500-1.500S27 20 16 28z" fill="#ef5f8a"/><ellipse cx="10" cy="11.500" rx="2" ry="3" fill="#fff" opacity=".7" transform="rotate(30 10 11.500)"/>`,
+  rose: `<path d="M16 18v12M16 26c-4-1-6-4-6-4s4-1 6 2" fill="none" stroke="#3f8a5c" stroke-width="2.400" stroke-linecap="round"/><circle cx="16" cy="11" r="8.500" fill="#c8283f"/><path d="M16 6.500a4.500 4.500 0 1 1-4.500 4.500M16 9.500a1.700 1.700 0 1 0 1.700 1.700" fill="none" stroke="#ffc4cc" stroke-width="1.700" stroke-linecap="round"/>`,
+  letter: `<rect x="3" y="7" width="26" height="19" rx="3" fill="#fff" stroke="#9a6aa8" stroke-width="2"/><path d="M4 9l12 9L28 9" fill="none" stroke="#9a6aa8" stroke-width="2"/><path d="M16 23c-4-3-5-5-3.700-6.800s3.200-1 3.700.6c.5-1.600 2.400-2.400 3.700-.6S20 20 16 23z" fill="#ee6f8c"/>`,
   holly: `<path d="M16 17C12 9 5 9 3 12c3 0 4 3 3 5 3-1 6 1 6 4 2-2 4-3 4-4z" fill="#2f7d5b"/><path d="M16 17c4-8 11-8 13-5-3 0-4 3-3 5-3-1-6 1-6 4-2-2-4-3-4-4z" fill="#3f9670"/><circle cx="13" cy="19" r="3.2" fill="#d6334a"/><circle cx="19" cy="19" r="3.2" fill="#d6334a"/><circle cx="16" cy="15" r="3.2" fill="#e8475a"/>`,
   cane: `<path d="M12 29V11a6 6 0 0 1 12 0v2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M12 29V11a6 6 0 0 1 12 0v2" fill="none" stroke="#d6334a" stroke-width="6" stroke-dasharray="3.2 3.2"/>`,
   snow: `<g fill="none" stroke="#5aa6dc" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13"/><path d="M12.5 5.5L16 8.5l3.5-3M12.5 26.5L16 23.5l3.5 3"/></g>`,
@@ -169,8 +175,70 @@ const XMAS_THEMES = {
     tick: ['radial-gradient(circle,rgba(255,255,255,.3) 2px,transparent 2.5px) 0 0/20px 20px,#c73a30', '#ffffff'],
     lights: ['#e23b4e', '#ffffff', '#3fae72', '#ffd34d'], balls: ['#cf3f35', '#ffffff', '#3fae72'],
     mark: 'hat', deco: ['f-santa', 'f-gift', 'f-cookie'], fall: 'christmas'
+  },
+  nyemidnight: {
+    name: 'Midnight Countdown', desc: 'Midnight blue sky with gold sparkles, right when the clock strikes twelve.', season: 'newyear', dark: true,
+    c: { bg: '#12132b', paper: '#1d1f42', ink: '#fbf6e6', muted: '#cdcbe4', accent: '#f4cd62', onAccent: '#2a2105', soft: '#2a2c5a', line: '#41447f', stroke: '#f4cd62', deep: '#dcb04a', check: 'rgba(255,255,255,.03)', glow: 'rgba(0,0,0,.45)', accentL: '#f9e09a', tape: 'rgba(244,205,98,.75)' },
+    btn: 'linear-gradient(180deg,#f9e09a,#f4cd62)', btnInk: '#2a2105', btnDeep: '#a8842a',
+    hero: 'radial-gradient(circle,#f4cd62 1.6px,transparent 2px) 0 0/34px 34px,radial-gradient(circle,#ff9ec4 1.3px,transparent 1.8px) 17px 9px/46px 46px,radial-gradient(circle,#fff 1px,transparent 1.5px) 9px 21px/28px 28px,linear-gradient(180deg,#0c0d22,#33307a)',
+    tick: ['radial-gradient(circle,#f4cd62 1.2px,transparent 1.7px) 0 0/24px 24px,linear-gradient(90deg,#1a1b40,#33307a,#1a1b40)', '#fff3cf'],
+    lights: ['#f4cd62', '#ff9ec4', '#9fd3f5', '#ffffff'], balls: ['#f4cd62', '#ff9ec4', '#ffffff'], shape: 'star',
+    mark: 'firework', deco: ['f-confetti', 's-star', 's-sparkle'], fall: 'newyear'
+  },
+  nyechampagne: {
+    name: 'Champagne Toast', desc: 'Champagne gold and blush with soft bubbles. Classy Media Noche.', season: 'newyear',
+    c: { bg: '#fdf8f1', paper: '#fffdfa', ink: '#3d2b1c', muted: '#6d5744', accent: '#eac586', onAccent: '#3d2b1c', soft: '#f8ead8', line: '#ecd6b8', stroke: '#97703a', deep: '#ab8044', check: 'rgba(234,197,134,.1)', glow: 'rgba(120,85,40,.16)', accentL: '#f6ddb0', tape: 'rgba(242,184,176,.8)' },
+    btn: 'linear-gradient(180deg,#f9e3b8,#e6bd78)', btnInk: '#3d2b1c', btnDeep: '#ab8044',
+    hero: 'radial-gradient(circle,rgba(255,255,255,.75) 3px,transparent 3.5px) 0 0/38px 38px,radial-gradient(circle,rgba(255,255,255,.6) 1.6px,transparent 2.1px) 19px 13px/27px 27px,linear-gradient(135deg,#e8c088,#f3c9bd)',
+    tick: ['radial-gradient(circle,rgba(255,255,255,.8) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(90deg,#f3d9a8,#f7d6cb,#f3d9a8)', '#3d2b1c'],
+    lights: ['#ffd77a', '#ffffff', '#f5b8a8', '#fff0c4'], balls: ['#dcae5c', '#ffffff', '#f2b8b0'], shape: 'star',
+    mark: 'clink', deco: ['s-sparkle', 'f-bubble', 's-star'], fall: 'newyear'
+  },
+  nyeconfetti: {
+    name: 'Confetti Party', desc: 'Bright paputok colors and confetti. Manigong Bagong Taon!', season: 'newyear',
+    c: { bg: '#fff8fb', paper: '#ffffff', ink: '#35204d', muted: '#65507a', accent: '#ff8fb3', onAccent: '#35103a', soft: '#ffe4ee', line: '#f8cbdc', stroke: '#9a4f86', deep: '#d1608c', check: 'rgba(159,211,245,.12)', glow: 'rgba(130,60,120,.16)', accentL: '#ffb5cd', tape: 'rgba(255,211,107,.85)' },
+    btn: 'linear-gradient(180deg,#ffb0ca,#ff8fb3)', btnInk: '#35103a', btnDeep: '#cc5f8a',
+    hero: 'radial-gradient(circle,#ffd36b 4px,transparent 4.5px) 0 0/52px 52px,radial-gradient(circle,#ff9ec4 3.5px,transparent 4px) 26px 14px/52px 52px,radial-gradient(circle,#9fe3c4 3px,transparent 3.5px) 12px 36px/52px 52px,linear-gradient(135deg,#6a55c9,#4d8fe0)',
+    tick: ['linear-gradient(90deg,#ffd9e6,#fff0b8,#d3f3e4,#d6e9ff,#ffd9e6)', '#35204d'],
+    lights: ['#ff8fb3', '#ffd36b', '#8fdcbb', '#8fc6f5', '#c5b3f0'], balls: ['#ffd36b', '#ff8fb3', '#8fdcbb'], shape: 'star',
+    mark: 'firework', deco: ['f-balloon', 'f-confetti', 'f-gift'], fall: 'newyear'
+  },
+  valsweet: {
+    name: 'Sweetheart Pink', desc: 'Soft pink with little hearts everywhere. Very Printella.', season: 'valentine',
+    c: { bg: '#fff4f7', paper: '#ffffff', ink: '#4f1430', muted: '#7d4660', accent: '#f58bb0', onAccent: '#45102a', soft: '#ffdfe9', line: '#f8c0d3', stroke: '#b04a74', deep: '#cb5f8a', check: 'rgba(245,139,176,.1)', glow: 'rgba(190,80,120,.2)', accentL: '#ffb3cb', tape: 'rgba(245,139,176,.75)' },
+    btn: 'linear-gradient(180deg,#ffb3cb,#f58bb0)', btnInk: '#45102a', btnDeep: '#c65c86',
+    hero: 'radial-gradient(circle,rgba(255,255,255,.75) 3px,transparent 3.5px) 0 0/30px 30px,linear-gradient(135deg,#ffb3cb,#ffd9e4)',
+    tick: ['repeating-linear-gradient(90deg,#ffd3e0 0 18px,#ffeaf1 18px 36px)', '#4f1430'],
+    lights: ['#f58bb0', '#ffffff', '#ff6f91', '#ffc9da'], balls: ['#f58bb0', '#ffffff', '#ff6f91'], shape: 'heart',
+    mark: 'heart', deco: ['f-letter', 's-heart', 's-ribbon'], fall: 'valentine'
+  },
+  valrose: {
+    name: 'Red Roses', desc: 'Deep rose red on warm ivory, like a romantic bouquet.', season: 'valentine',
+    c: { bg: '#fdf6f3', paper: '#ffffff', ink: '#43101a', muted: '#74434b', accent: '#c0283f', onAccent: '#ffffff', soft: '#f9e0e0', line: '#efc4c6', stroke: '#962035', deep: '#8a1a2e', check: 'rgba(192,40,63,.06)', glow: 'rgba(130,20,40,.18)', accentL: '#dc5468', tape: 'rgba(240,170,175,.85)' },
+    btn: 'linear-gradient(180deg,#d8455b,#b8243a)', btnInk: '#ffffff', btnDeep: '#7d1527',
+    hero: 'radial-gradient(circle,rgba(255,200,205,.3) 2px,transparent 2.5px) 0 0/26px 26px,linear-gradient(135deg,#a81d34,#6f1024)',
+    tick: ['radial-gradient(circle,rgba(255,220,225,.3) 2px,transparent 2.5px) 0 0/22px 22px,#a81d34', '#fff6f4'],
+    lights: ['#e23b55', '#ffb3bf', '#ffffff', '#e9bd6c'], balls: ['#e8556b', '#ffc9d0', '#ffffff'], shape: 'heart',
+    mark: 'rose', deco: ['f-rose', 'f-letter', 'f-rose'], fall: 'valentine'
+  },
+  valletter: {
+    name: 'Love Letter', desc: 'Cream paper, lavender and airmail stripes. Sweet and vintage.', season: 'valentine',
+    c: { bg: '#fcf7f4', paper: '#fffefb', ink: '#3f2440', muted: '#6d5170', accent: '#d9b3e6', onAccent: '#3f2440', soft: '#f3e6f5', line: '#e3cde8', stroke: '#875a94', deep: '#a274b0', check: 'rgba(217,179,230,.12)', glow: 'rgba(110,70,120,.16)', accentL: '#ead0f2', tape: 'rgba(240,139,160,.75)' },
+    btn: 'linear-gradient(180deg,#ecd3f4,#d9b3e6)', btnInk: '#3f2440', btnDeep: '#a274b0',
+    hero: 'repeating-linear-gradient(-45deg,#ee8aa0 0 14px,#fffaf5 14px 28px,#b48fd0 28px 42px,#fffaf5 42px 56px)',
+    tick: ['linear-gradient(90deg,#f0dcf5,#ffe1e8,#f0dcf5)', '#3f2440'],
+    lights: ['#d9b3e6', '#ee8aa0', '#ffffff', '#f9d9a8'], balls: ['#d9b3e6', '#ee8aa0', '#ffffff'], shape: 'heart',
+    mark: 'letter', deco: ['f-letter', 'f-rose', 's-heart'], fall: 'valentine'
   }
 };
+/* One entry per season: its name in admin, the short greeting on the theme cards, a good "turn off by itself" day
+   and the starting words for the big banner on Home. */
+const THEME_SEASONS = {
+  christmas: { name: 'Christmas', icon: '🎄', hi: 'Merry Christmas!', until: 'January 7', hero: { tag: 'Merry Christmas', title: 'Merry Christmas from Printella!', text: 'Cute Christmas templates for your gifts, parties and small business. Print, cut and celebrate with us!', btnText: 'See Christmas templates', btnLink: '#templates' } },
+  newyear: { name: 'New Year', icon: '🎆', hi: 'Happy New Year!', until: 'January 15', hero: { tag: 'Happy New Year', title: 'Happy New Year from Printella!', text: 'New year, new plans! Start fresh with cute calendars, planners and party printables made for you.', btnText: 'See templates', btnLink: '#templates' } },
+  valentine: { name: "Valentine's", icon: '💕', hi: 'Be my Valentine!', until: 'February 15', hero: { tag: "Happy Valentine's Day", title: 'Made with love, just for you', text: 'Sweet printables for your special someone, your barkada and your small business. Print, cut and share the love!', btnText: 'See templates', btnLink: '#templates' } }
+};
+const themeSeason = id => (XMAS_THEMES[id] && XMAS_THEMES[id].season) || 'christmas';
 /* CSS for one theme: every color the website uses, plus the theme's own button, banner and icon. */
 function themeCss(id, sel) {
   const t = XMAS_THEMES[id]; if (!t) return '';
@@ -179,7 +247,7 @@ function themeCss(id, sel) {
   /* Theme pieces always apply; the colors step aside when a visitor picks their own color (data-tc="own"). */
   return `${S}{--t-btn:${t.btn};--t-btn-ink:${t.btnInk};--t-btn-deep:${t.btnDeep};--t-hero:${t.hero};--t-mark:${markUrl(t.mark)}}${S}:not([data-tc=own]):not(.night){--bg:${c.bg};--paper:${c.paper};--ink:${c.ink};--muted:${c.muted};--accent:${c.accent};--on-accent:${c.onAccent};--soft:${c.soft};--line:${c.line};--stroke:${c.stroke};--deep:${c.deep};--check:${c.check};--glow:${c.glow};--accent-l:${c.accentL};--tape:${c.tape};color-scheme:${t.dark ? 'dark' : 'light'}}`;
 }
-/* Is the Christmas theme on right now? (Turns itself off after the "until" date, by the visitor's own calendar.) */
+/* Is the seasonal theme on right now? (Turns itself off after the "until" date, by the visitor's own calendar.) */
 function themeActive(th, now) {
   th = th || {};
   if (!th.on || !XMAS_THEMES[th.id]) return '';
@@ -1408,7 +1476,7 @@ function perfectForHtml(note, open) {
 function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u) ? u : ''; }
 
 window.Printella = {
-  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
+  ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, THEME_SEASONS, themeSeason, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
   watchSettings, cachedSettings, cachedList, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, toolPing, toolStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml,
