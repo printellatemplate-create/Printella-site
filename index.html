@@ -449,6 +449,7 @@ try{var k=JSON.parse(localStorage.getItem('printella-tk')||'null'),t=document.ge
         <li><a href="#finds">Finds</a></li>
         <li id="navTips"><a href="#tips">Printing tips</a></li>
         <li><a href="#vinyl-decal" class="navico" aria-label="Vinyl Decal Calculator" title="Vinyl Decal Calculator"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><rect x="7" y="5.5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></a></li>
+        <li id="navIdp" hidden><a href="#id-photo">ID Photo</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="#community">Community</a></li>
         <li id="navPlan" hidden><a href="#planner">Planner</a></li>
@@ -1310,6 +1311,82 @@ body.shield .thumb img,body.shield .pbig img,body.shield .zwrap img{filter:blur(
   <p class="lead">Little tricks for neat, bright and perfectly sized prints at home.</p>
   <ol class="tipgrid" id="tipGrid"></ol>
   <div class="more"><a class="btn ghost" href="#finds">See the supplies we love</a></div>
+</section>
+</div>
+<div class="page sub" data-route="id-photo" data-title="ID Photo Maker" hidden>
+<style>
+.idp{padding-block:clamp(36px,5vw,64px)}
+.idpgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.idpbox{padding:24px 22px;display:grid;gap:14px}
+.idpbox>img{width:100%;height:auto;border-radius:14px;display:block}
+.idpbox h3{margin:0;font-size:22px}
+.idpbox ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.idpprice{font:700 44px/1 var(--ufont);margin:0}.idpprice small{font-size:17px;color:var(--muted)}
+.idpbox form{display:grid;gap:12px;margin:0}
+.idpbox .btn{justify-self:start}
+.idppick{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.idppick label{cursor:pointer;position:relative}.idppick input{position:absolute;opacity:0}
+.idppick span{display:block;padding:11px 20px;border-radius:999px;border:2px solid var(--line);font:700 16px var(--ufont)}
+.idppick input:checked+span{background:var(--accent);color:var(--on-accent);border-color:var(--deep)}
+.idppick input:focus-visible+span{outline:3px dashed var(--deep);outline-offset:3px}
+.idpqr{display:grid;justify-items:center;gap:8px;padding:16px;border-radius:18px;background:var(--soft);text-align:center}
+.idpqr img{width:min(260px,100%);height:auto;border-radius:12px;background:#fff}
+.idpqr b{overflow-wrap:anywhere}
+.idpor{border-top:2px dashed var(--line);padding-top:16px}
+#idpFrame{display:block;width:100%;border:0;min-height:700px;color-scheme:auto}
+.idpnote{padding:10px 16px;border-radius:14px;background:var(--soft);font-weight:700;margin:0 0 18px}
+.idperr{margin:0;font-weight:700;color:var(--ink);min-height:1.4em}
+.idpfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+@media(max-width:820px){.idpgrid{grid-template-columns:minmax(0,1fr)}.idpbox{padding:22px 16px}}
+</style>
+<section class="wrap idp" aria-labelledby="h-idp">
+  <h2 class="sec-h" id="h-idp">ID Photo Maker</h2>
+  <p class="idpnote" id="idpPrev" hidden>Only you can see this page for now. Turn it on in admin → 🪪 ID Photo.</p>
+  <div id="idpGate">
+    <p class="lead" id="idpText"></p>
+    <div class="idpgrid">
+      <div class="idpbox paper">
+        <img src="id-photo-sample.jpg" width="1000" height="760" alt="Sample: a page of ID photos ready to print, and the same photo with a white, blue and red background" loading="lazy">
+        <ul>
+          <li>Exact 2×2, 1×1 and passport sizes, on A4, Letter, Long, 4R and more</li>
+          <li>White, blue or red background, brightness and crop</li>
+          <li>Names on the photo, with 10 font styles</li>
+          <li>PDF that is ready to print, with cutting lines</li>
+          <li>Calculator, job history and paper inventory for your business</li>
+          <li>Private: photos stay on your own phone or computer</li>
+        </ul>
+      </div>
+      <div class="idpbox paper">
+        <p class="idpnote" id="idpEnded" style="margin:0" hidden></p>
+        <h3>Use it as often as you like for 1 year</h3>
+        <p class="idpprice"><span id="idpPrice">₱99</span> <small>for 1 year, one payment</small></p>
+        <button type="button" class="btn" id="idpBuy" aria-expanded="false" aria-controls="idpPay">Get access</button>
+        <form id="idpPay" novalidate hidden>
+          <span class="lbl2">1. Pay with</span>
+          <fieldset class="idppick" id="idpPick"><legend class="sr">Payment method</legend></fieldset>
+          <div class="idpqr" id="idpQr"></div>
+          <span class="lbl2">2. Send your receipt</span>
+          <div><label class="lbl2" for="idpName">Your name</label><input class="field" id="idpName" maxlength="60" autocomplete="name"></div>
+          <div><label class="lbl2" for="idpEmail">Your email (we send your code here)</label><input class="field" id="idpEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@email.com"></div>
+          <div><label class="lbl2" for="idpRef">Reference number (optional)</label><input class="field" id="idpRef" maxlength="80" autocomplete="off"></div>
+          <div><label class="lbl2" for="idpFile">Screenshot of your receipt</label><input class="field" id="idpFile" type="file" accept="image/*,application/pdf"></div>
+          <button class="btn" type="submit" id="idpSend">Send my receipt</button>
+          <p class="idperr" id="idpPayMsg" role="status"></p>
+        </form>
+        <form id="idpForm" class="idpor" novalidate>
+          <label class="lbl2" for="idpCode">Already have a code?</label>
+          <input class="field" id="idpCode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IDP-XXXX-XXXX">
+          <p class="hint" id="idpCircle" style="margin:0">Printella Community members can type their member code here.</p>
+          <button class="btn ghost" type="submit" id="idpOpen">Open</button>
+          <p class="idperr" id="idpMsg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="idpTool" hidden>
+    <iframe id="idpFrame" title="ID Photo Maker"></iframe>
+    <div class="idpfoot"><button type="button" class="btn ghost" id="idpOut">Use another code</button></div>
+  </div>
 </section>
 </div>
 <div class="page sub" data-route="vinyl-decal" data-title="Vinyl Decal Calculator" hidden>
@@ -2411,7 +2488,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261228scene"></script>
+<script src="printella-data.js?v=20261228idp"></script>
 <script src="printella-scenes.js?v=20261228a"></script>
 <script src="printella-excel.js?v=20261211a"></script>
 <script src="printella-calc.js?v=20261211c"></script>
@@ -2893,6 +2970,7 @@ function route(first){
   let r=h===''?'home':h;
   if(!ROUTES.includes(r))return;
   if(r==='planner'&&!plAllowed()){if(curRoute!=='home'){curRoute=null;r='home'}else return}
+  if(r==='id-photo'&&!idpAllowed()){if(curRoute!=='home'){curRoute=null;r='home'}else return}
   if(r===curRoute)return;
   curRoute=r;
   try{sessionStorage.setItem('printella-route',r)}catch(e){}
@@ -3665,6 +3743,12 @@ const plFmt=(s,o)=>{const d=plDate(s);return d?d.toLocaleDateString('en-US',o||{
 /* People who already use the planner (saved code or open) keep it, even if the Planner switch or a settings hiccup says otherwise. */
 function plAllowed(){let user=false;try{user=plOpen||!!plCode}catch(e){/* called before the planner code below has loaded */user=!!store.get('printella-plan-code')}return ((settings.planner||{}).show===true)||store.get('printella-is-admin')==='1'||user}
 const plLate=it=>it.status!=='done'&&((it.due&&it.due<plToday())||(it.day&&it.day<plToday()));
+/* ID Photo Maker (paid). Shown when it is on in admin, on the owner's own devices, and to people who have a code. The page itself: printella-idphoto.js */
+function idpAllowed(){return((settings.idphoto||{}).show===true)||store.get('printella-is-admin')==='1'||!!store.get('printella-idp-code')}
+function idpGate(){
+  const p=settings.idphoto||{},ok=idpAllowed();$('navIdp').hidden=!ok;$('idpPrev').hidden=!(ok&&p.show!==true&&store.get('printella-is-admin')==='1');
+  if(location.hash==='#id-photo'&&(curRoute!=='id-photo'||!ok)){curRoute=null;route(true)}
+}
 function plGate(){
   const p=settings.planner||{},ok=plAllowed();
   $('navPlan').hidden=!ok;
@@ -4033,7 +4117,7 @@ addEventListener('hashchange',()=>{if(location.hash==='#planner'&&plCode&&!plOpe
 if(location.hash==='#planner'&&plCode)plLogin(plCode,true);
 
 HOOKS.render=()=>{renderCats();renderFreebie();renderRecent();renderTod();renderReviews()};
-HOOKS.settings=()=>{plGate();render();renderGreeting();renderCountdown();renderFreebie();renderPoll();renderShopStatus();renderPromos();renderBundles();renderHomeSteps();renderOrderBox();renderJoin();renderTips()};
+HOOKS.settings=()=>{plGate();idpGate();render();renderGreeting();renderCountdown();renderFreebie();renderPoll();renderShopStatus();renderPromos();renderBundles();renderHomeSteps();renderOrderBox();renderJoin();renderTips()};
 
 /* ---- Font styles: change the headings AND the normal text (all stay easy to read) ---- */
 const FONTS=[
@@ -4972,5 +5056,6 @@ setInterval(()=>{
 },60000);
 })();
 </script>
+<script src="printella-idphoto.js?v=20261228a"></script>
 </body>
 </html>

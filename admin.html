@@ -453,6 +453,7 @@ textarea.field{min-height:90px;resize:vertical}
     <button role="tab" id="t-reviews" aria-controls="p-reviews" aria-selected="false">Reviews<span class="count" id="c-reviews">0</span></button>
     <button role="tab" id="t-email" aria-controls="p-email" aria-selected="false">📧 Email<span class="count" id="c-email">0</span></button>
     <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false">🗓️ Planner codes<span class="count" id="c-plan">0</span></button>
+    <button role="tab" id="t-idp" aria-controls="p-idp" aria-selected="false">🪪 ID Photo<span class="count" id="c-idp">0</span></button>
     <button role="tab" id="t-subs" aria-controls="p-subs" aria-selected="false">Mailing list<span class="count" id="c-subs">0</span></button>
     <button role="tab" id="t-theme" aria-controls="p-theme" aria-selected="false">🎨 Seasonal themes<span class="count" id="c-theme">Off</span></button>
     <button role="tab" id="t-extras" aria-controls="p-extras" aria-selected="false">Home extras</button>
@@ -633,6 +634,29 @@ textarea.field{min-height:90px;resize:vertical}
       </form>
       <div><label class="lbl" for="plnFind">Find a person</label><input class="field" id="plnFind" type="search" placeholder="Type a username or code"></div>
       <ul class="items" id="l-plan"></ul>
+    </div>
+  </section>
+
+  <section class="panel" id="p-idp" role="tabpanel" aria-labelledby="t-idp" hidden>
+    <div class="setcard paper" style="max-width:900px">
+      <div><h2>🪪 ID Photo Maker</h2><p class="hint" style="margin:0">Customers pay once and use it for 1 year. They pay with your GCash or MariBank QR (from Home, payment &amp; links), then send the receipt here. Check the money in your app first, then tap <b>Approve</b>. Their code is made and emailed.</p></div>
+      <form class="plnset" id="idpSet" novalidate>
+        <label class="chk"><input type="checkbox" id="idpShow"> Show the ID Photo Maker on my website</label>
+        <p class="plnnote" id="idpState"></p>
+        <div style="max-width:220px"><label class="lbl" for="idpPriceIn">Price for 1 year (₱)</label><input class="field" id="idpPriceIn" type="number" min="1" max="100000" step="1"></div>
+        <label class="chk"><input type="checkbox" id="idpCircleIn"> Free for active Community members (they use their member code)</label>
+        <div><label class="lbl" for="idpTextIn">Message under the title</label><textarea class="field" id="idpTextIn" maxlength="400" rows="3"></textarea></div>
+        <div class="plnacts"><button class="btn" type="submit">Save</button><a class="btn ghost" href="./#id-photo" target="_blank" rel="noopener">👀 Open the page</a></div>
+      </form>
+      <div class="plnwait"><h3>⏳ Payments to check</h3><ul class="items" id="l-idpo"></ul></div>
+      <form class="plnnew" id="idpNew" novalidate>
+        <h3>Make a code yourself</h3><p class="hint" style="margin:0">For people who paid in Messenger, or for you.</p>
+        <div class="plnrow"><div><label class="lbl" for="idpN">Name</label><input class="field" id="idpN" maxlength="60" autocomplete="off"></div><div><label class="lbl" for="idpE">Email (optional)</label><input class="field" id="idpE" type="email" maxlength="120" autocomplete="off"></div></div>
+        <button class="btn" type="submit">✨ Create code</button><p class="hint" id="idpNMsg" role="status"></p>
+      </form>
+      <div><label class="lbl" for="idpFind">People with access</label><input class="field" id="idpFind" type="search" placeholder="Type a name, email or code"></div>
+      <ul class="items" id="l-idpu"></ul>
+      <details><summary class="lbl">Checked payments</summary><ul class="items" id="l-idpd" style="margin-top:10px"></ul></details>
     </div>
   </section>
 
@@ -1149,7 +1173,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261228scene"></script>
+<script src="printella-data.js?v=20261228idp"></script>
 <script src="printella-scenes.js?v=20261228a"></script>
 <script src="printella-email.js?v=20261209b"></script>
 <script>
@@ -2398,6 +2422,52 @@ $('l-plan').addEventListener('click',async e=>{
     try{await remove('planner_users',u.id);toast('Deleted.')}catch(err){console.warn(err);toast(errText(err))}}
 });
 
+/* ---- ID Photo Maker: payments, codes, settings ---- */
+const idpDay=v=>v?new Date(v).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'}):'';
+const idpAt=x=>typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);
+const idpMsg=u=>`Hi ${u.name}! ♡ Here's your own Printella ID Photo Maker code: ${u.code}\n\nOpen https://printellatemplate.site/#id-photo and type your code once. You can use it as often as you like until ${idpDay(u.expires_at)}. It works on 2 of your own devices, so please keep it to yourself.`;
+function idpFill(s){const p=Object.assign({},DEFAULT_SETTINGS.idphoto,(s&&s.idphoto)||{});if(!$('idpSet').contains(document.activeElement)){$('idpShow').checked=p.show===true;$('idpPriceIn').value=p.price;$('idpCircleIn').checked=p.circle!==false;$('idpTextIn').value=p.text||''}idpState()}
+function idpState(){const on=$('idpShow').checked,n=$('idpState');n.className='plnnote '+(on?'on':'off');n.textContent=on?'✓ On: everyone can see the ID Photo tab and pay.':"Off: customers can't see it yet. Only you (on your own devices) and people with a code can open it."}
+$('idpShow').addEventListener('change',idpState);
+$('idpSet').addEventListener('submit',async e=>{e.preventDefault();const price=Math.round(Number($('idpPriceIn').value));if(!(price>0)){toast('Type a price first.');$('idpPriceIn').focus();return}
+  const idphoto={show:$('idpShow').checked,price,circle:$('idpCircleIn').checked,text:$('idpTextIn').value.trim()||DEFAULT_SETTINGS.idphoto.text};
+  try{await saveSettings({idphoto});toast(idphoto.show?'Saved! The ID Photo Maker is on your website.':'Saved! The ID Photo Maker is hidden from customers.')}catch(err){console.warn(err);toast(errText(err))}});
+function renderIdp(){
+  const os=data.idphoto_orders||[],us=data.idphoto_users||[],ds=data.idphoto_devices||[],wait=os.filter(o=>o.status==='waiting'),q=$('idpFind').value.trim().toLowerCase();
+  $('c-idp').textContent=wait.length;
+  const row=o=>{const u=us.find(x=>x.id===o.user_id);return `<li class="pln"><h3>${esc(o.name)} · ₱${esc(Number(o.price).toLocaleString('en-PH'))}</h3><div class="meta"><span>${esc(o.method)}</span>${o.reference?`<span>Ref ${esc(o.reference)}</span>`:''}<span>${esc(o.email)}</span><span>${esc(new Date(idpAt(o)).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span>${o.status==='waiting'&&u?`<span>Renewal of ${esc(u.code)}</span>`:''}${o.status!=='waiting'?`<span>${o.status==='approved'?'✓ Approved':'✕ Rejected'}</span>`:''}</div>
+    <div class="acts"><button class="btn ghost sm" type="button" data-io="receipt" data-id="${esc(o.id)}">View receipt</button>${o.status!=='approved'?`<button class="btn sm" type="button" data-io="ok" data-id="${esc(o.id)}">✓ Approve</button>`:''}${o.status==='waiting'?`<button class="btn ghost sm" type="button" data-io="no" data-id="${esc(o.id)}">Reject</button>`:`<button class="btn del sm" type="button" data-io="del" data-id="${esc(o.id)}">Delete</button>`}</div></li>`};
+  $('l-idpo').innerHTML=wait.length?wait.map(row).join(''):'<li class="empty">No payments waiting.</li>';
+  const done=os.filter(o=>o.status!=='waiting');$('l-idpd').innerHTML=done.length?done.map(row).join(''):'<li class="empty">Nothing here yet.</li>';
+  const list=us.filter(u=>!q||[u.name,u.email,u.code].some(v=>String(v||'').toLowerCase().includes(q)));
+  $('l-idpu').innerHTML=list.length?list.map(u=>{const on=u.active!==false,end=Date.parse(u.expires_at)<=Date.now(),soon=!end&&Date.parse(u.expires_at)-Date.now()<30*864e5,n=ds.filter(d=>d.user_id===u.id).length,b=(k,t,c='ghost')=>`<button class="btn ${c} sm" type="button" data-iu="${k}" data-id="${esc(u.id)}">${t}</button>`;
+    return `<li class="pln${on&&!end?'':' off'}"><h3>${esc(u.name)}</h3><div class="plncode">${esc(u.code)}</div><div class="meta"><span>${!on?'⏸ Turned off':end?'Ended '+esc(idpDay(u.expires_at)):(soon?'⏰ Ends soon: ':'✓ Until ')+esc(idpDay(u.expires_at))}</span>${u.email?`<span>${esc(u.email)}</span>`:''}<span>${n} of ${esc(u.max_devices)} devices</span><span>${u.last_used_at?'Last used '+esc(idpDay(u.last_used_at)):'Not used yet'}</span></div>
+      <div class="acts">${b('msg','Copy message for Messenger','')}${u.email?b('mail','📧 Email the code'):''}${b('renew','Renew +1 year')}${b('toggle',on?'Turn off':'Turn on')}${b('devices','Reset devices')}${b('code','New code')}${b('del','Delete','del')}</div></li>`}).join(''):`<li class="empty">${us.length?'No one matches your search.':'No one yet. They show here after you approve a payment.'}</li>`;
+}
+$('idpFind').addEventListener('input',renderIdp);
+const idpSure=(b,t)=>{if(b.classList.contains('armed'))return true;const o=b.textContent;b.classList.add('armed');b.textContent=t;setTimeout(()=>{b.classList.remove('armed');b.textContent=o},4500);return false};
+const idpMail=async(u,pre)=>{if(!u.email){toast(pre+'Copy the message and send it in Messenger.');return}try{const r=await P.idphoto.email('code',{userId:u.id});toast(`${pre}Code emailed to ${r.to}.`)}catch(err){console.warn(err);toast(`${pre}The email was not sent: ${err.message}`)}};
+$('p-idp').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-io],[data-iu]');if(!b)return;
+  try{
+    if(b.dataset.io){const o=data.idphoto_orders.find(x=>x.id===b.dataset.id),k=b.dataset.io;if(!o)return;
+      if(k==='receipt'){const w=window.open('','_blank');try{const u=await P.receiptUrl(o.receipt);if(w)w.location=u;else location.href=u}catch(err){if(w)w.close();throw err}return}
+      if(k==='ok'){if(!idpSure(b,`Tap again: I got the ₱${o.price}`))return;b.disabled=true;const u=await P.idphoto.admin('approve',{p_order:o.id});await idpMail(u,`✓ Approved ${u.name}. `)}
+      if(k==='no'){if(!idpSure(b,'Tap again: reject and email them'))return;b.disabled=true;await update('idphoto_orders',o.id,{status:'rejected'});try{await P.idphoto.email('reject',{orderId:o.id});toast('Rejected. We emailed them.')}catch(err){toast('Rejected, but the email was not sent: '+err.message)}}
+      if(k==='del'){if(!idpSure(b,'Tap again to delete'))return;b.disabled=true;await P.removeReceipt(o.receipt).catch(err=>console.warn(err));await remove('idphoto_orders',o.id);toast('Deleted.')}
+      return}
+    const u=data.idphoto_users.find(x=>x.id===b.dataset.id),k=b.dataset.iu;if(!u)return;
+    if(k==='msg'){try{await navigator.clipboard.writeText(idpMsg(u));toast('Message copied. Paste it in Messenger.')}catch(_){toast("Couldn't copy here.")}return}
+    if(k==='mail'){b.disabled=true;await idpMail(u,'');b.disabled=false;return}
+    if(k==='toggle'){await update('idphoto_users',u.id,{active:u.active===false});toast(u.active===false?'Turned on. Their code works again.':'Turned off. Their code stops working.');return}
+    if(k==='del'){if(!idpSure(b,'Tap again: deletes their history too'))return;await remove('idphoto_users',u.id);toast('Deleted.');return}
+    if(!idpSure(b,{renew:'Tap again: add 1 year',devices:'Tap again: reset devices',code:'Tap again: old code stops working'}[k]))return;
+    const r=await P.idphoto.admin('user',{p_user:u.id,p_do:k});toast(k==='renew'?`Renewed until ${idpDay(r.expires_at)}.`:k==='code'?`New code: ${r.code}`:'Devices reset. They can type their code on new devices.')
+  }catch(err){console.warn(err);toast(errText(err))}finally{b.disabled=false}
+});
+$('idpNew').addEventListener('submit',async e=>{e.preventDefault();const n=$('idpN').value.trim(),m=$('idpE').value.trim();if(!n){$('idpNMsg').textContent='Type a name first.';return}
+  try{const u=await P.idphoto.admin('add',{p_name:n,p_email:m});$('idpN').value=$('idpE').value='';$('idpNMsg').textContent=`✓ Code for ${u.name}: ${u.code}`;toast('Code made. Copy the message below, or email it.')}catch(err){console.warn(err);$('idpNMsg').textContent=errText(err)}});
+
 function renderSubs(){
   $('c-subs').textContent=data.subscribers.filter(x=>!x.unsubscribed).length;
   $('l-subs').innerHTML=data.subscribers.length?data.subscribers.map(x=>{const ms=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);return `<li class="item note-item"><div><h3>${esc(x.contact)}${x.unsubscribed?' <span class="pill hid">Unsubscribed</span>':''}</h3><p>Joined ${esc(ms?new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'')}</p></div><div class="acts"><button class="btn del sm" type="button" data-sdel="${esc(x.id)}">Remove</button></div></li>`}).join('')
@@ -3315,6 +3385,7 @@ function startDash(){
   watch('custom_requests',l=>{data.custom_requests=l;renderReqs()});
   watch('campaigns',l=>{data.campaigns=l;renderEmails()});
   watch('planner_users',l=>{data.planner_users=l;renderPlan();plnLoadCounts()});
+  for(const t of ['idphoto_users','idphoto_orders','idphoto_devices'])watch(t,l=>{data[t]=l;renderIdp()});
   watch('planner_requests',l=>{data.planner_requests=l;renderPlanReqs()});
   emLoadCount();
   watch('notes',l=>{data.notes=l;renderNotes()});
@@ -3327,7 +3398,7 @@ function startDash(){
   watch('circle_comments',l=>{data.circle_comments=l;renderPosts()});
   watch('circle_reactions',l=>{data.circle_reactions=l;renderPosts()});
   watch('faqs',l=>{data.faqs=l;renderList('faqs');if(!editing.faqs)$('faqs-sort').value=String(nextSort())});
-  watchSettings(s=>{FK.hm=s.handmade||{};if(document.activeElement!==$('fkLink'))$('fkLink').value=FK.hm.link||'';fkFillWords();renderFk();const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
+  watchSettings(s=>{idpFill(s);FK.hm=s.handmade||{};if(document.activeElement!==$('fkLink'))$('fkLink').value=FK.hm.link||'';fkFillWords();renderFk();const an=Object.assign({},DEFAULT_SETTINGS.announce,s.announce||{});$('aTitle').value=an.title||'';$('aText').value=an.text||'';$('aBtn').value=an.btnText||'';const isHash=/^#[a-z-]+$/.test(an.btnLink||'');$('aLink').value=isHash&&[...$('aLink').options].some(o=>o.value===an.btnLink)?an.btnLink:(an.btnLink?'custom':'#templates');$('aCustom').value=isHash?'':(an.btnLink||'');$('aCustomWrap').hidden=$('aLink').value!=='custom';
   {const mt=Object.assign({},DEFAULT_SETTINGS.maintenance,s.maintenance||{});$('uOn').checked=!!mt.on;$('uFull').checked=!!mt.full;$('uTitle').value=mt.title||'';$('uText').value=mt.text||'';$('c-upd').textContent=mt.on?'On':'Off'}
   const bn=Object.assign({},DEFAULT_SETTINGS.banner,s.banner||{});$('bShow').checked=!!bn.show;$('bLabel').value=bn.label||'';$('bItems').value=(Array.isArray(bn.items)?bn.items:[]).join('\n');$('bStyle').value=bn.style==='slide'?'slide':'scroll';$('bSpeed').value=['slow','fast'].includes(bn.speed)?bn.speed:'normal';const bHash=!bn.link||/^#[a-z-]+$/.test(bn.link);$('bLink').value=bHash&&[...$('bLink').options].some(o=>o.value===(bn.link||''))?(bn.link||''):'custom';$('bCustom').value=bHash?'':bn.link;$('bCustomWrap').hidden=$('bLink').value!=='custom';$('c-banner').textContent=bn.show?'On':'Off';bAutoFill(bn.auto);{const r=document.querySelector(`input[name=bdesign][value="${P.BANNER_DESIGNS[bn.design]?bn.design:'stripes'}"]`);if(r)r.checked=true}bannerPreview();
   $('sMsgLink').value=s.messageLink||'';$('sPageLink').value=s.pageLink||'';$('sFbFollowers').value='fbFollowers' in s?(s.fbFollowers||''):(DEFAULT_SETTINGS.fbFollowers||'');SET=s;buildPay(s);fillRate(s);renderList('templates');

@@ -339,6 +339,8 @@ const DEFAULT_SETTINGS = {
   shop: { status: 'open', statusText: '', popular: true, todShow: true, stepsShow: true, joinShow: true, joinText: 'Get an email when we add new templates, products, freebies and sales.', reviewsShow: true, orderShow: true },
   promos: { show: true, items: [] },
   maintenance: { on: false, full: false, title: '', text: '' },
+  /* ID Photo Maker: paid page (admin > 🪪 ID Photo). circle = active Community members can use their member code. */
+  idphoto: { show: false, price: 99, circle: true, text: 'Make 2×2, 1×1 and passport photos on your phone or computer. Change the background, add a name, then save a PDF that is ready to print.' },
   planner: { show: false, mode: 'message', title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. It\'s all free, and it\'s just for you.' },
   bundles: { show: true, items: [] },
   tips: {
@@ -484,6 +486,7 @@ const SAMPLE = {
   campaigns: [],
   planner_users: [],
   planner_requests: [],
+  idphoto_users: [], idphoto_orders: [], idphoto_devices: [],
   /* Demo-mode only: sample community so the pages can be previewed. Try the code DEMO-CODE-2026. */
   /* Profiles are permanent. Access comes from circle_memberships. Cora's membership ended and she asked to renew. */
   circle_members: [
@@ -527,7 +530,7 @@ const SAMPLE = {
   ]
 };
 const CIRCLE_TABLES = ['circle_members', 'circle_memberships', 'circle_renewal_requests', 'circle_devices', 'circle_items', 'circle_posts', 'circle_comments', 'circle_reactions'];
-const TABLES = [...CIRCLE_TABLES, 'templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'products', 'campaigns', 'planner_users', 'planner_requests'];
+const TABLES = [...CIRCLE_TABLES, 'templates', 'finds', 'notes', 'faqs', 'photos', 'orders', 'reviews', 'subscribers', 'custom_requests', 'products', 'campaigns', 'planner_users', 'planner_requests', 'idphoto_users', 'idphoto_orders', 'idphoto_devices'];
 /* Columns each table accepts (anything else is dropped before saving). */
 const COLS = {
   templates: ['name', 'fmt', 'kind', 'price', 'sale_price', 'price_usd', 'sale_usd', 'gallery', 'items', 'sell_items', 'link', 'video', 'image', 'featured', 'hidden'],
@@ -541,6 +544,9 @@ const COLS = {
   campaigns: ['subject', 'data', 'html', 'status', 'hidden'],
   planner_users: ['name', 'email', 'code', 'active', 'hidden'],
   planner_requests: ['username', 'hidden'],
+  idphoto_users: ['name', 'email', 'active'],
+  idphoto_orders: ['status'],
+  idphoto_devices: ['user_id'],
   custom_requests: ['product', 'message', 'pieces', 'needed_by', 'contact', 'status', 'hidden'],
   products: ['name', 'kind', 'category', 'price', 'details', 'description', 'made_for', 'image', 'gallery', 'orderable', 'sold_out', 'featured', 'sort', 'hidden'],
   circle_members: ['name', 'username', 'code', 'note', 'avatar', 'max_devices'],
@@ -711,6 +717,7 @@ function mergeSettings(s) {
     shop: { ...DEFAULT_SETTINGS.shop, ...(s.shop || {}) },
     promos: { ...DEFAULT_SETTINGS.promos, ...(s.promos || {}) },
     planner: { ...DEFAULT_SETTINGS.planner, ...(s.planner || {}) },
+    idphoto: { ...DEFAULT_SETTINGS.idphoto, ...(s.idphoto || {}) },
     maintenance: { ...DEFAULT_SETTINGS.maintenance, ...(s.maintenance || {}) },
     bundles: { ...DEFAULT_SETTINGS.bundles, ...(s.bundles || {}) },
     tips: { ...DEFAULT_SETTINGS.tips, ...(s.tips || {}), items: (s.tips && Array.isArray(s.tips.items)) ? s.tips.items : DEFAULT_SETTINGS.tips.items },
@@ -982,9 +989,9 @@ async function plannerCounts() {
   const { data, error } = await sb.rpc('planner_counts'); if (error) throw error; return data || {};
 }
 /* Email campaigns: talks to the send-email function (Resend). Admin only. */
-async function emailAction(action, body) {
+async function emailAction(action, body, fn = 'send-email') {
   if (mode !== 'live') throw new Error('Sending emails works once your site is connected to Supabase.');
-  const { data, error } = await sb.functions.invoke('send-email', { body: { action, ...(body || {}) } });
+  const { data, error } = await sb.functions.invoke(fn, { body: { action, ...(body || {}) } });
   if (error) {
     let msg = error.message;
     try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
@@ -1069,6 +1076,36 @@ async function placeOrder(o, receiptFile) {
   if (error) throw error;
   return data;
 }
+/* ---- ID Photo Maker: paid access. The database checks the code, the device and the end date every time. ---- */
+const demoIdp = { records: [] };
+async function idpCall(fn, args) {
+  if (mode !== 'live') {
+    if (fn === 'idphoto_request') return { ok: true, order: 'DEMO1234' };
+    if (args.p_code === 'IDP-OLDD-CODE') return { error: 'expired' };
+    if (args.p_code !== 'IDP-DEMO-2026') return { error: 'bad_code' };
+    if (fn === 'idphoto_open') return { name: 'Demo shop', expires_at: new Date(Date.now() + 365 * 864e5).toISOString(), records: clone(demoIdp.records) };
+    if (fn === 'idphoto_delete') { demoIdp.records = demoIdp.records.filter(r => r.id !== args.p_id); return { ok: true }; }
+    let r = demoIdp.records.find(x => x.id === args.p_id); if (r) r.data = clone(args.p_data); else demoIdp.records.push(r = { id: 'idp' + idn++, kind: args.p_kind, data: clone(args.p_data), created_at: new Date().toISOString() }); return clone(r);
+  }
+  const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data || {};
+}
+const idphoto = {
+  open: code => idpCall('idphoto_open', { p_code: code, p_device: deviceId() }),
+  save: (code, kind, id, data) => idpCall('idphoto_save', { p_code: code, p_device: deviceId(), p_kind: kind, p_id: id || null, p_data: data }),
+  remove: (code, id) => idpCall('idphoto_delete', { p_code: code, p_device: deviceId(), p_id: id }),
+  request: async (o, file) => {
+    const ext = ((file.name || '').match(/\.([a-z0-9]+)$/i) || [])[1] || ({ 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[file.type] || 'jpg'), path = `r/${rid()}.${ext.toLowerCase().replace('jpeg', 'jpg')}`;
+    if (mode === 'live') { const up = await sb.storage.from('receipts').upload(path, file, { contentType: file.type || undefined, upsert: false }); if (up.error) throw up.error; }
+    return idpCall('idphoto_request', { p_name: o.name, p_email: o.email, p_method: o.method, p_reference: o.reference || '', p_receipt: path, p_code: o.code || '' });
+  },
+  /* Admin only (the database checks): 'approve' {p_order}, 'add' {p_name, p_email}, 'user' {p_user, p_do: 'renew' | 'code' | 'devices'} */
+  admin: async (what, args) => {
+    if (mode !== 'live') throw new Error('This works once your site is connected to Supabase.');
+    const { data, error } = await sb.rpc('idphoto_admin_' + what, args); if (error) throw error;
+    ['idphoto_users', 'idphoto_orders', 'idphoto_devices'].forEach(refresh); return data;
+  },
+  email: (action, body) => emailAction(action, body, 'idphoto-email')
+};
 /* Admin: open a buyer's receipt (link works for 10 minutes). */
 async function receiptUrl(path) {
   if (mode !== 'live' || !path) return '';
@@ -1485,7 +1522,7 @@ function safeImg(u) { u = String(u || '').trim(); return /^(data:image\/(png|jpe
 window.Printella = {
   ADMIN_EMAIL, DEFAULT_SETTINGS, BANNER_DESIGNS, XMAS_THEMES, THEME_SEASONS, themeSeason, themeCss, themeActive, DEFAULT_CONTENT, DEFAULT_FAQS, FIND_CATEGORIES, CAT_ICONS, catIconKey, catIconSvg,
   isConfigured, getMode, connect, watch, add, update, remove,
-  watchSettings, cachedSettings, cachedList, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, toolPing, toolStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
+  watchSettings, cachedSettings, cachedList, saveSettings, onStatus, watchNewVersion, upload, vote, pollCounts, resetPoll, idphoto, trackVisit, markMyVisits, emailAction, plannerOpen, plannerSave, plannerDelete, plannerReceipts, plannerReceiptSave, plannerReceiptDelete, plannerCounts, plannerRequest, plannerClaim, addReturning, visitStats, toolPing, toolStats, viewTemplate, downloadStats, popularTemplates, lookupOrder, placeOrder, receiptUrl, removeReceipt, usdRateOf, toUsd, fetchUsdRate, uploadPaid, getFiles, allFiles, saveFiles, onUser, login, logout, resetPassword, setPassword,
   esc, safeUrl, safeImg, perfectForParts, perfectForHtml,
   DEFAULT_CIRCLE, REACTIONS, AVATARS, avatarSrc, circle, circleAdmin, newMemberCode, memberCode, videoEmbed, richText
 };

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* Opened outside the website page: go to the page with the code box. */if(self===top)location.replace("./#id-photo")</script>
+<title>ID Photo Maker · Printella</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Quicksand:wght@600;700&family=Nunito:wght@400;700&family=Arimo:wght@400;700&family=Tinos:wght@400;700&family=Montserrat:wght@400;700&family=Poppins:wght@400;700&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@400;700&family=Courier+Prime:wght@400;700&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* The tool runs in a frame on the ID Photo page (index.html#id-photo) and takes the website colors from it. */
+:root{--bg:#edf8f7;--ink:#1d3f3b;--muted:#426662;--accent:#a6dcd6;--on-accent:#1d3f3b;--soft:#cbebe7;--line:#b1e0db;--deep:#4f807a;--paper:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background:transparent}
+h1{font:700 17px/1.35 Quicksand,sans-serif;margin:0}h1 small{display:block;font:400 14px/1.35 Nunito,sans-serif;color:var(--muted)}
+button,label.b{font:700 16px/1.1 Quicksand,sans-serif;color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px dashed var(--deep);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1100px;margin:0 auto;padding:4px 2px 16px;display:grid;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+label.b,.big{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 17px;white-space:nowrap;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--deep)}
+label.b:active,.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+label.b:focus-within{outline:3px dashed var(--deep);outline-offset:3px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.work{display:grid;gap:16px;background:var(--paper);border-radius:24px;padding:16px;box-shadow:0 10px 26px rgba(80,130,124,.2)}
+.stage{position:relative;display:grid;place-items:center;background:var(--soft);border-radius:16px;padding:12px}
+.pic{position:relative;line-height:0;box-shadow:0 4px 14px rgba(20,60,55,.25);max-width:100%}
+canvas{display:block;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dot{position:absolute;border:2px solid #fff;outline:2px solid var(--ink);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.8);color:#1d3f3b;font:700 17px/1.3 Quicksand,sans-serif;text-align:center}
+.tabs{display:grid;grid-template-columns:repeat(5,auto);gap:2px;background:var(--soft);padding:5px;border-radius:18px}
+.tabs button{min-height:46px;font-size:14px;border:0;background:none;border-radius:14px;padding:4px 2px}
+.tabs button[aria-selected=true]{background:var(--paper);box-shadow:0 2px 6px rgba(20,60,55,.18)}
+.side{display:grid;gap:14px;align-content:start}.panel{display:grid;gap:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:8px 15px;border-radius:999px;border:2px solid var(--line);background:var(--paper)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip:disabled{opacity:.45;cursor:default}
+.sl{display:grid;grid-template-columns:1fr auto;font:700 15px Quicksand,sans-serif}.sl input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--deep);margin:0}
+.bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bgs button{display:grid;gap:6px;justify-items:center;padding:8px 2px;border:3px solid transparent;border-radius:16px;background:none;font-size:14px}
+.bgs i{width:100%;max-width:64px;height:48px;border-radius:12px;border:2px solid var(--line)}
+.bgs button[aria-pressed=true]{border-color:var(--ink)}
+p{margin:0}.hint{color:var(--muted);font-size:15px}
+#sheets{display:grid;gap:12px;justify-items:center;width:100%}#sheets canvas{background:#fff;box-shadow:0 4px 14px rgba(20,60,55,.25);touch-action:auto;height:auto}
+.qty{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;font:700 16px Quicksand,sans-serif}.qty small{display:block;font:400 14px/1.3 Nunito,sans-serif;color:var(--muted)}
+.step{display:flex;align-items:center;gap:4px}.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);font-size:22px;line-height:1}.step input{width:52px;height:44px;text-align:center;font:700 18px Quicksand,sans-serif;color:var(--ink);border:2px solid var(--line);border-radius:12px;background:#fff}
+.in{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:700 17px Quicksand,sans-serif;padding:0 14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fonts button{min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--paper);font-size:18px;padding:4px 8px;line-height:1.15;overflow:hidden}.fonts button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.f{display:grid;gap:4px;font:700 15px Quicksand,sans-serif}h2{font:700 18px/1.2 Quicksand,sans-serif;margin:4px 0 0}.pap{color:var(--ink);font:700 14px Quicksand,sans-serif;text-align:center}
+#fits{font:700 17px/1.35 Quicksand,sans-serif}select{width:100%;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:700 16px Quicksand,sans-serif;padding:0 12px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.ck input{width:22px;height:22px;accent-color:var(--deep)}.big:disabled{opacity:.5;cursor:default}
+.rec{background:var(--paper);border-radius:24px;padding:18px 16px;display:grid;gap:14px;box-shadow:0 10px 26px rgba(80,130,124,.2)}.rec h2{font-size:22px}.rec .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.rec .tabs button{font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cards div{background:var(--soft);border-radius:16px;padding:10px 12px;font-size:14px;color:var(--ink)}.cards b{display:block;font:700 21px/1.2 Quicksand,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.cards .main,.cards .main b{background:var(--accent);color:var(--on-accent)}
+.lst{list-style:none;margin:0;padding:0;display:grid}.lst li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 2px;border-top:2px solid var(--line)}.lst b{font:700 16px/1.3 Quicksand,sans-serif}.lst small{color:var(--muted);font-size:14px;display:block}.lst .r{text-align:right;font-variant-numeric:tabular-nums}.lst .row{grid-column:1/-1}.lst .chip{font-size:14px;padding:6px 13px}
+.lst .neg,.lst .low{color:light-dark(#b3263a,#ff9fb0)}#rmsg{min-height:1.5em}form{display:grid;gap:12px;margin:0}
+@media(min-width:760px){.rec{padding:24px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.recg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}}
+@media(min-width:760px){.work{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:22px;gap:24px}}
+</style></head><body>
+<main>
+<header><h1 id="hi">ID Photo Maker</h1><label class="b">Choose a photo<input type="file" id="file" accept="image/*"></label></header>
+<section class="work">
+  <div class="stage"><div class="pic" id="pic"><canvas id="cv" role="img" aria-label="Your ID photo"></canvas><svg id="guide" aria-hidden="true"></svg><span id="dot" hidden></span><div id="busy" role="status" hidden>Cutting out the background…</div></div><div id="sheets" hidden></div></div>
+  <div class="side">
+    <div class="tabs" role="tablist"><button role="tab" id="t-crop" aria-controls="p-crop">Crop</button><button role="tab" id="t-light" aria-controls="p-light">Light</button><button role="tab" id="t-bg" aria-controls="p-bg">Background</button><button role="tab" id="t-name" aria-controls="p-name">Name</button><button role="tab" id="t-print" aria-controls="p-print">Print</button></div>
+    <div class="panel" id="p-crop" role="tabpanel" aria-labelledby="t-crop">
+      <p class="hint" id="found">Put the top of the hair on the upper line and the chin on the lower line. Drag to move, pinch or use the slider to zoom.</p>
+      <div class="row"><button class="chip" id="refit">Fit the face for me</button></div>
+      <label class="sl">Zoom<output id="zo"></output><input type="range" id="zoom" min="0" max="100" value="0"></label>
+      <label class="sl">Straighten<output id="ro"></output><input type="range" id="rot" min="-15" max="15" step=".5" value="0"></label>
+    </div>
+    <div class="panel" id="p-light" role="tabpanel" aria-labelledby="t-light" hidden>
+      <div class="row"><button class="chip" id="auto">Auto fix</button><button class="chip" id="reset">Reset</button></div>
+      <label class="sl">Brightness<output id="bo"></output><input type="range" id="bri" min="-50" max="50" value="0"></label>
+      <label class="sl">Contrast<output id="co"></output><input type="range" id="con" min="-50" max="50" value="0"></label>
+      <p class="hint">Only the person changes. The white, blue or red background keeps its exact color.</p>
+    </div>
+    <div class="panel" id="p-bg" role="tabpanel" aria-labelledby="t-bg" hidden>
+      <div class="bgs" id="bgs"></div>
+      <div class="panel" id="fix" hidden>
+        <p class="hint">Edge not perfect? Pick a brush and paint on the photo.</p>
+        <div class="row"><button class="chip" id="erase" aria-pressed="false">Erase</button><button class="chip" id="back" aria-pressed="false">Bring back</button><button class="chip" id="undo" disabled>Undo</button></div>
+        <label class="sl">Brush size<output id="so"></output><input type="range" id="size" min="8" max="90" value="30"></label>
+      </div>
+    </div>
+    <div class="panel" id="p-name" role="tabpanel" aria-labelledby="t-name" hidden>
+      <label class="f">Name on the photo<input class="in" id="name" maxlength="60" autocomplete="off" placeholder="Leave empty for no name"></label>
+      <div class="row" role="group" aria-label="Text style"><button class="chip" id="bold" aria-pressed="true">Bold</button><button class="chip" id="caps" aria-pressed="true">ALL CAPS</button></div>
+      <h2>Font style</h2><div class="two fonts" id="fonts"></div>
+      <label class="sl">Text size<output id="to"></output><input type="range" id="ts" min="60" max="150" value="100"></label>
+      <h2>Where it goes</h2>
+      <div class="row"><button class="chip" id="strip" aria-pressed="true">White strip below</button><button class="chip" id="over" aria-pressed="false">On the photo</button></div>
+      <h2>Which photos get the name</h2>
+      <div class="row"><label class="ck"><input type="checkbox" id="n-pp" checked>Passport</label><label class="ck"><input type="checkbox" id="n-p2">2 × 2</label><label class="ck"><input type="checkbox" id="n-p1">1 × 1</label></div>
+    </div>
+    <div class="panel" id="p-print" role="tabpanel" aria-labelledby="t-print" hidden>
+      <p id="fits" role="status"></p>
+      <button class="big" id="pdf">Save PDF for printing</button>
+      <p class="hint" id="saved" role="status">Print at 100% or “Actual size”, not “Fit to page”.</p>
+      <h2>Type how many you need</h2>
+      <div class="qty" id="qty"></div>
+      <div class="row"><button class="chip" id="fill">Repeat to fill the page</button><button class="chip" id="clear">Clear</button></div>
+      <label class="f">Paper size<select id="paper"></select></label>
+      <div class="two" id="own" hidden><label class="f">Width (inches)<input class="in" id="ow" inputmode="decimal" value="5"></label><label class="f">Height (inches)<input class="in" id="oh" inputmode="decimal" value="5"></label></div>
+      <div class="two"><label class="f">Paper direction<select id="dir"><option value="auto">Best fit</option><option value="p">Portrait</option><option value="l">Landscape</option></select></label>
+      <label class="f">Space at the edge<select id="edge"><option value="0">0 (borderless)</option><option value="2">2 mm</option><option value="3">3 mm</option><option value="4">4 mm</option><option value="5" selected>5 mm (usual)</option><option value="6">6 mm (safer)</option><option value="8">8 mm</option><option value="10">10 mm (safest)</option><option value="12.7">12.7 mm (½ in)</option><option value="own">My own…</option></select></label></div>
+      <label class="f" id="eown" hidden>Space at the edge (mm)<input class="in" id="em" inputmode="decimal" value="7"></label>
+      <p class="hint" id="etip"></p>
+      <label class="ck"><input type="checkbox" id="lines" checked>Thin cutting lines</label>
+      <label class="ck"><input type="checkbox" id="chk" checked>Print a 2-inch line to check the size</label>
+      <h2>Afraid a photo will be cut off?</h2>
+      <p class="hint">Print the test page once. It shows how much edge space your printer needs.</p>
+      <div class="row"><button class="chip" id="test">Save printer test page</button></div>
+      <h2>Quick packages</h2><div class="row" id="packs"></div>
+      <h2>Save one picture (JPG)</h2><div class="row" id="ones"><button class="chip" data-k="p2">2 × 2</button><button class="chip" data-k="p1">1 × 1</button><button class="chip" data-k="pp">Passport</button></div>
+    </div>
+    <button class="chip" id="cmp">Hold to see the original</button>
+  </div>
+</section>
+<section class="rec" aria-labelledby="h-rec">
+  <h2 id="h-rec">My ID photo business</h2>
+  <div class="tabs" id="rtabs" role="tablist"><button role="tab" id="r-calc" aria-controls="q-calc">Calculator</button><button role="tab" id="r-hist" aria-controls="q-hist">History</button><button role="tab" id="r-stock" aria-controls="q-stock">Inventory</button></div>
+  <div id="q-calc" role="tabpanel" aria-labelledby="r-calc"><form id="jobForm" class="recg" novalidate>
+    <div class="panel">
+      <p id="jobWhat" class="hint"></p>
+      <label class="f">Customer (optional)<input class="in" id="jn" maxlength="60" autocomplete="off"></label>
+      <label class="f">How much the customer pays (₱)<input class="in" id="jp" inputmode="decimal" placeholder="Example: 60"></label>
+      <label class="f">Paper used<select id="js"></select></label>
+      <div class="two"><label class="f">Paper, each sheet (₱)<input class="in" id="jc" inputmode="decimal" placeholder="0"></label><label class="f">Ink, each sheet (₱)<input class="in" id="ji" inputmode="decimal" placeholder="0"></label></div>
+      <label class="f">Other cost for this job (₱)<input class="in" id="jo" inputmode="decimal" placeholder="Plastic, lamination…"></label>
+    </div>
+    <div class="panel" style="align-content:start">
+      <div class="cards" id="jobCards" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <label class="ck"><input type="checkbox" id="jd" checked>Already paid</label>
+      <button class="big" type="submit" id="jobSave">Save this job</button>
+      <p class="hint">Saving adds it to your History and takes the sheets off your Inventory. Photos are never saved.</p>
+    </div></form></div>
+  <div class="panel" id="q-hist" role="tabpanel" aria-labelledby="r-hist" hidden>
+    <div class="row" id="per"><button class="chip" data-p="day">Today</button><button class="chip" data-p="month">This month</button><button class="chip" data-p="year">This year</button><button class="chip" data-p="all">All</button></div>
+    <div class="cards" id="sum"></div>
+    <ul class="lst" id="jobs"></ul>
+    <div class="row"><button class="chip" id="moreJobs" hidden>Show more</button><button class="chip" id="csv">Download list (Excel, CSV)</button></div>
+  </div>
+  <div id="q-stock" role="tabpanel" aria-labelledby="r-stock" hidden><div class="recg">
+    <form id="stockForm" novalidate>
+      <h2 style="font-size:18px">Add paper</h2>
+      <label class="f">Name<input class="in" id="sn" maxlength="60" autocomplete="off" placeholder="Example: Glossy photo paper A4"></label>
+      <div class="two"><label class="f">Sheets in all<input class="in" id="sq" inputmode="numeric" placeholder="20"></label><label class="f">Total price (₱)<input class="in" id="sp" inputmode="decimal" placeholder="120"></label></div>
+      <label class="f">Tell me when it goes below<input class="in" id="sl" inputmode="numeric" value="5"></label>
+      <button class="big" type="submit">Add to inventory</button>
+    </form>
+    <ul class="lst" id="stocks"></ul></div></div>
+  <p class="hint" id="rmsg" role="status"></p>
+</section>
+<p class="hint" id="note">The person shown is a sample drawing. Your own photo stays on your phone or computer; it is never uploaded.</p>
+</main>
+<script src="id-photo-cutout.js?v=20261228a"></script>
+<script src="id-photo-face.js?v=20261228a"></script>
+<script src="id-photo-sheet.js?v=20261228a"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d',{willReadFrequently:true}),H=900,W=900;
+const BGS=[['none','Original',null],['white','White',[255,255,255]],['blue','Blue',[31,95,191]],['red','Red',[200,16,46]]];
+let img=null,iw=0,ih=0,cx=0,cy=0,sc=1,rot=0,tab='crop',bg='none',bri=0,con=0,raw=null,cut=null,strokes=[],brush='',job=0,peek=false;
+const cover=()=>Math.max(W/iw,H/ih);
+/* ---- sample drawing: a person in front of a plain wall ---- */
+function sample(){
+  const c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d');
+  let w=x.createLinearGradient(0,0,900,900);w.addColorStop(0,'#d9d0bd');w.addColorStop(1,'#bdb29c');x.fillStyle=w;x.fillRect(0,0,900,1200);
+  const P=(d,f)=>{x.fillStyle=f;x.fill(new Path2D(d))},L=(d,s,lw)=>{x.strokeStyle=s;x.lineWidth=lw;x.lineCap='round';x.stroke(new Path2D(d))};
+  P('M300 520C280 300 350 215 455 212 570 212 630 310 612 520 610 610 640 680 660 735 600 770 540 740 520 700H390C360 745 300 765 245 735 280 670 302 610 300 520z','#2c1d1b');
+  P('M90 1200C95 960 150 880 300 840L455 815 610 840C760 880 805 960 810 1200z','#2f6f8f');
+  P('M392 690h126v120c0 60-126 60-126 0z','#d99a72');P('M392 730c40 40 90 38 126 0v40c-40 36-90 36-126 0z','#c78559');
+  P('M340 470c0-120 45-165 115-165s115 45 115 165c0 130-50 225-115 225S340 600 340 470z','#ebb088');
+  P('M330 500C322 330 380 262 458 262c80 0 130 70 122 238-14-60-34-100-60-128-50 26-110 34-150 26-18 26-32 60-40 102z','#36241f');
+  P('M392 806l63 70 63-70 40 22-66 110-37-44-37 44-66-110z','#f7f4ec');
+  for(const e of [405,505]){P(`M${e-24} 492q24-22 48 0-24 18-48 0z`,'#fff');x.fillStyle='#3a2418';x.beginPath();x.arc(e,490,10.5,0,7);x.fill();L(`M${e-27} 490q26-24 54 0`,'#2c1d1b',4);L(`M${e-30} 458q28-17 58-3`,'#3b2822',7)}
+  L('M455 495c-5 30-14 48-12 56 6 8 20 8 26 0','#c78559',4);P('M416 603q39 22 80-1-12 34-40 34t-40-33z','#c2585a');L('M416 603q39 14 80-1','#9c4043',3);
+  L('M360 300q40-46 92-46','rgba(255,255,255,.13)',12);
+  const d=x.getImageData(0,0,900,1200),p=d.data;for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*9;p[i]+=n;p[i+1]+=n;p[i+2]+=n}x.putImageData(d,0,0);return c;
+}
+/* Head height is about 53% of the picture. For the sample we know where the head is; other photos start fitted. */
+function use(src,w,h,at){img=src;iw=w;ih=h;rot=0;$('rot').value=0;bri=con=0;$('bri').value=$('con').value=0;strokes=[];bg='none';brush='';fit(at);go(at?'bg':'crop')}
+function fit(at){sc=at?at.s:cover();cx=at?at.x:iw/2;cy=at?at.y:Math.min(ih/2,H/2/sc);limit()}
+/* Finds the face and frames the whole head: hair on the upper line, chin on the lower line. */
+let face=null;
+function autofit(){
+  const k=Math.min(1,360/Math.max(iw,ih)),c=document.createElement('canvas');c.width=Math.round(iw*k);c.height=Math.round(ih*k);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  try{face=findFace(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)}catch(e){face=null}
+  if(!face)return false;const s=face.s/k;rot=0;$('rot').value=0;sc=H*.34/s;cx=face.x/k;cy=face.y/k+(H/2-H*.465)/sc;strokes=[];limit();return true}
+function limit(){sc=Math.min(cover()*6,Math.max(cover()*.35,sc));cx=Math.min(iw,Math.max(0,cx));cy=Math.min(ih,Math.max(0,cy));raw=cut=null}
+/* ---- draw ---- */
+function placed(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.imageSmoothingQuality='high';
+  g.translate(W/2,H/2);g.rotate(rot*Math.PI/180);g.scale(sc,sc);g.drawImage(img,-cx,-cy);g.setTransform(1,0,0,1,0,0)}
+function lut(){const t=new Uint8ClampedArray(256),gm=Math.pow(2,-bri/42),k=1+con/70;for(let i=0;i<256;i++){const v=Math.pow(i/255,gm);t[i]=255*((v-.5)*k+.5)}return t}
+function draw(){
+  if(!img)return;if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
+  if(!raw){placed();raw=g.getImageData(0,0,W,H)}
+  const o=g.createImageData(W,H),d=o.data,col=!peek&&cut&&(BGS.find(b=>b[0]===bg)||[])[2],s=col?cut.clean:raw.data,t=peek?null:lut(),n=W*H;
+  for(let i=0,q=0;i<n;i++,q+=4){const a=col?cut.a[i]:1;for(let j=0;j<3;j++){let v=t?t[s[q+j]]:s[q+j];if(!col&&raw.data[q+3]<255)v+=(255-v)*(1-raw.data[q+3]/255);d[q+j]=col?v*a+col[j]*(1-a):v}d[q+3]=255}
+  g.putImageData(o,0,0);
+}
+let raf=0;const soon=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+/* ---- background ---- */
+function makeCut(){
+  const me=++job;$('busy').hidden=false;
+  setTimeout(()=>{if(me!==job)return;draw();
+    const h=240,w=Math.round(W/H*h),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+    const f=document.createElement('canvas');f.width=W;f.height=H;f.getContext('2d').putImageData(raw,0,0);x.drawImage(f,0,0,w,h);
+    try{const r=Cutout.finish(Cutout.cutout(x.getImageData(0,0,w,h).data,w,h),raw.data,W,H);cut={base:r.alpha,cleanBase:r.clean,a:r.alpha.slice(),clean:r.clean.slice()};strokes.forEach(paint)}catch(e){console.error(e);$('note').textContent='Sorry, the background could not be cut out. Try another photo.'}
+    $('busy').hidden=true;ui();draw();show();
+  },60);
+}
+function dab(s,x,y){const r=s.r,a=cut.a;for(let Y=Math.max(0,y-r|0);Y<Math.min(H,y+r+1);Y++)for(let X=Math.max(0,x-r|0);X<Math.min(W,x+r+1);X++){const k=Math.min(1,(1-Math.hypot(X-x,Y-y)/r)*3);if(k<=0)continue;const i=Y*W+X;if(s.add){if(a[i]<k){a[i]=k;const q=i*4;for(let j=0;j<3;j++)cut.clean[q+j]=raw.data[q+j]}}else a[i]=Math.min(a[i],1-k)}}
+function paint(s){let p=s.p[0];dab(s,p[0],p[1]);for(const c of s.p.slice(1)){line(s,p,c);p=c}}
+function line(s,p,c){const d=Math.hypot(c[0]-p[0],c[1]-p[1]),n=Math.ceil(d/(s.r*.3))||1;for(let i=1;i<=n;i++)dab(s,p[0]+(c[0]-p[0])*i/n,p[1]+(c[1]-p[1])*i/n)}
+/* ---- screen ---- */
+function ui(){
+  for(const t of['crop','light','bg','name','print']){$('t-'+t).setAttribute('aria-selected',t===tab);$('p-'+t).hidden=t!==tab}
+  $('guide').style.display=tab==='crop'&&!peek?'':'none';
+  const pr=tab==='print'||tab==='name';$('pic').hidden=pr&&$('busy').hidden;$('sheets').hidden=!pr;$('cmp').hidden=pr;
+  $('bgs').innerHTML=BGS.map(([i,n,c])=>`<button id="b-${i}" aria-pressed="${i===bg}"><i style="background:${c?`rgb(${c})`:'linear-gradient(135deg,#d9d0bd 50%,#a89c84 50%)'}"></i>${n}</button>`).join('');
+  $('fix').hidden=bg==='none'||!cut;$('erase').setAttribute('aria-pressed',brush==='erase');$('back').setAttribute('aria-pressed',brush==='back');$('undo').disabled=!strokes.length;
+  $('zoom').value=100*Math.log(sc/(cover()*.35))/Math.log(6/.35);$('zo').value=(sc/cover()).toFixed(1)+'×';$('ro').value=rot+'°';$('bo').value=bri;$('co').value=con;$('so').value=$('size').value;
+  const m=innerWidth<760?Math.min(innerHeight*.46,400):460;cv.style.width=Math.round(m*W/H)+'px';cv.style.height='auto';
+  $('guide').setAttribute('viewBox','0 0 100 100');
+  const d='<path d="M12 13.500H88M12 67H88"/><ellipse cx="50" cy="44" rx="16" ry="23"/>';
+  $('guide').innerHTML=['stroke="#1d3f3b" stroke-width="1.4" opacity=".6"','stroke="#fff" stroke-width=".7" stroke-dasharray="2.4 1.8"'].map(s=>`<g fill="none" ${s} stroke-linecap="round">${d}</g>`).join('')+[['Top of hair',11.500],['Chin',72]].map(([t,y])=>`<text x="12" y="${y}" font-family="Quicksand,sans-serif" font-weight="700" font-size="4.600" fill="#fff" stroke="#1d3f3b" stroke-width="1" paint-order="stroke" stroke-linejoin="round">${t}</text>`).join('');
+}
+function go(t){tab=t;brush='';$('dot').hidden=true;ui();if(bg!=='none'&&!cut&&t!=='crop')makeCut();draw();show()}
+for(const t of['crop','light','bg','name','print'])$('t-'+t).onclick=()=>go(t);
+document.querySelector('.tabs').onkeydown=e=>{const o=['crop','light','bg','name','print'],d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=o[(o.indexOf(tab)+d+5)%5];go(n);$('t-'+n).focus()}};
+$('bgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;bg=b.id.slice(2);if(bg==='none')brush='';if(bg!=='none'&&!cut)makeCut();ui();draw();$(b.id).focus()};
+const moved=()=>{strokes=[];limit();ui();soon()};
+$('zoom').oninput=e=>{sc=cover()*.35*Math.pow(6/.35,e.target.value/100);moved()};
+$('rot').oninput=e=>{rot=+e.target.value;moved()};
+$('bri').oninput=e=>{bri=+e.target.value;$('bo').value=bri;soon()};$('con').oninput=e=>{con=+e.target.value;$('co').value=con;soon()};
+$('reset').onclick=()=>{bri=con=0;$('bri').value=$('con').value=0;ui();draw()};
+/* Auto fix: brings the face area to a good, even light. */
+$('auto').onclick=()=>{const v=[],d=raw.data;for(let y=H*.28|0;y<H*.56;y+=3)for(let x=W/2-H*.09|0;x<W/2+H*.09;x+=3){const q=(y*W+x)*4;v.push(.3*d[q]+.59*d[q+1]+.11*d[q+2])}v.sort((a,b)=>a-b);const m=Math.max(8,v[v.length>>1])/255,sp=(v[v.length*.95|0]-v[v.length*.05|0])/255;
+  bri=Math.round(Math.max(-35,Math.min(45,-42*Math.log2(Math.log(.69)/Math.log(Math.min(.97,m))))));con=Math.round(Math.max(-8,Math.min(18,(.5-sp)*40)));$('bri').value=bri;$('con').value=con;ui();draw()};
+for(const k of['erase','back'])$(k).onclick=()=>{brush=brush===k?'':k;$('dot').hidden=true;ui()};
+$('undo').onclick=()=>{strokes.pop();cut.a=cut.base.slice();cut.clean=cut.cleanBase.slice();strokes.forEach(paint);ui();draw()};
+$('size').oninput=e=>{$('so').value=e.target.value};
+const pk=v=>{if(peek!==v){peek=v;ui();draw()}},cmp=$('cmp');cmp.onpointerdown=()=>pk(true);for(const e of['pointerup','pointerleave','pointercancel','blur','keyup'])cmp.addEventListener(e,()=>pk(false));cmp.onkeydown=e=>{if(e.key===' '||e.key==='Enter')pk(true)};cmp.oncontextmenu=e=>e.preventDefault();cmp.style.touchAction='none';
+/* drag, pinch, paint */
+const pts=new Map();let cur=null;const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,r.width/W]};
+const ring=p=>{const d=$('dot'),r=$('size').value*2*p[2];d.hidden=!brush;d.style.cssText=`left:${p[0]*p[2]}px;top:${p[1]*p[2]}px;width:${r}px;height:${r}px`};
+cv.onpointerdown=e=>{const p=at(e);if(tab==='crop'){cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,p)}else if(brush&&cut){cv.setPointerCapture(e.pointerId);cur={r:+$('size').value,add:brush==='back',p:[p]};strokes.push(cur);dab(cur,p[0],p[1]);ring(p);ui();soon()}};
+cv.onpointermove=e=>{const p=at(e);if(brush)ring(p);if(cur){line(cur,cur.p[cur.p.length-1],p);cur.p.push(p);soon();return}
+  const a=pts.get(e.pointerId);if(!a)return;const turn=(dx,dy)=>{const t=-rot*Math.PI/180;cx-=(dx*Math.cos(t)-dy*Math.sin(t))/sc;cy-=(dx*Math.sin(t)+dy*Math.cos(t))/sc};
+  if(pts.size>1){const o=[...pts].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1]),d1=Math.hypot(p[0]-o[0],p[1]-o[1]);if(d0>10)sc*=d1/d0;turn((p[0]-a[0])/2,(p[1]-a[1])/2)}else turn(p[0]-a[0],p[1]-a[1]);
+  pts.set(e.pointerId,p);moved()};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);cur=null};cv.onpointerleave=()=>{if(!cur)$('dot').hidden=true};
+cv.addEventListener('wheel',e=>{if(tab!=='crop')return;e.preventDefault();sc*=Math.exp(-e.deltaY*.0015);moved()},{passive:false});
+/* photo */
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),m=new Image();
+  m.onload=()=>{const k=Math.min(1,2200/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*k);c.height=Math.round(m.naturalHeight*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);$('note').textContent='Your photo stays on your phone or computer; it is never uploaded.';use(c,c.width,c.height);found(autofit())};
+  m.onerror=()=>{URL.revokeObjectURL(u);$('note').textContent='This file could not be opened as a photo. Try a JPG or PNG.'};m.src=u;e.target.value=''};
+const found=ok=>{$('found').textContent=ok?'The face was framed for you. Check that the hair is on the upper line and the chin on the lower line. Drag or zoom to adjust.':'No face was found by itself. Drag and zoom until the top of the hair is on the upper line and the chin is on the lower line.';ui();draw()};
+$('refit').onclick=()=>found(autofit());
+/* ---- print sheet ---- */
+const PK=[['4 pcs 2×2 + 6 pcs 1×1',{p2:4,p1:6,pp:0}],['2 pcs 2×2 + 4 pcs 1×1',{p2:2,p1:4,pp:0}],['8 pcs 1×1',{p2:0,p1:8,pp:0}],['4 pcs passport + 4 pcs 2×2',{p2:4,p1:0,pp:4}]],NOTE={p2:'inches',p1:'inch',pp:'35 × 45 mm, closer to the face'};
+let qty={...PK[0][1]};
+const groups=[...new Set(Object.values(Sheet.PAPERS).map(p=>p[3]))];
+$('paper').innerHTML=groups.map(g=>`<optgroup label="${g}">${Object.entries(Sheet.PAPERS).filter(([,p])=>p[3]===g).map(([k,p])=>`<option value="${k}">${p[0]}</option>`).join('')}</optgroup>`).join('');
+const FONTS=[['Arimo','Arial','sans-serif'],['Tinos','Times','serif'],['Montserrat','Montserrat','sans-serif'],['Poppins','Poppins','sans-serif'],['Oswald','Oswald','sans-serif'],['Quicksand','Quicksand','sans-serif'],['Playfair Display','Playfair','serif'],['Merriweather','Merriweather','serif'],['Courier Prime','Typewriter','monospace'],['Dancing Script','Script','cursive']];
+let font=0,bold=true,caps=true,strip=true;const ff=()=>`"${FONTS[font][0]}",${FONTS[font][2]}`;
+$('fonts').innerHTML=FONTS.map(([f,n,g],i)=>`<button id="f-${i}" style='font-family:"${f}",${g}'>${n}</button>`).join('');
+/* Writes the name. It gets smaller by itself so a long name always fits. */
+function label(t,w,h,y,sh){let n=$('name').value.trim();if(caps)n=n.toUpperCase();let z=sh*.62*$('ts').value/100;const set=()=>t.font=`${bold?700:400} ${z}px ${ff()}`;set();const m=t.measureText(n).width;if(m>w*.92){z*=w*.92/m;set()}
+  t.textAlign='center';t.textBaseline='middle';t.fillStyle='#111';if(!strip){t.lineJoin='round';t.strokeStyle='#fff';t.lineWidth=z*.24;t.strokeText(n,w/2,y+sh/2)}t.fillText(n,w/2,y+sh/2)}
+const paper=()=>{const v=$('paper').value,p=Sheet.PAPERS[v];if(v!=='custom')return{name:p[0].split(' (')[0].split(' / ')[0],w:p[1],h:p[2]};const n=i=>Math.min(20,Math.max(1.5,parseFloat($(i).value)||5));return{name:`${n('ow')} × ${n('oh')} in`,w:n('ow')*25.4,h:n('oh')*25.4}};
+$('qty').innerHTML=Object.entries(Sheet.PHOTOS).map(([k,p])=>`<label for="q-${k}">${p[0]}<small>${NOTE[k]}</small></label><span class="step"><button data-k="${k}" data-d="-1" aria-label="Fewer ${p[0]}">−</button><input id="q-${k}" inputmode="numeric" maxlength="3"><button data-k="${k}" data-d="1" aria-label="More ${p[0]}">+</button></span>`).join('');
+/* Passport photos need a bigger face, so they use a closer part of the same picture. */
+const PART={p2:[0,0,1,1],p1:[0,0,1,1],pp:[(1-.81*35/45)/2,.05,.81*35/45,.81]};
+function photo(k,w,h){const [x,y,a,b]=PART[k],c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,w,h);t.imageSmoothingQuality='high';const nm=$('n-'+k).checked&&$('name').value.trim(),sh=h*.145,ph=nm&&strip?h-sh:h;t.drawImage(cv,x*W,y*H,a*W,b*H*ph/h,0,0,w,ph);if(nm)label(t,w,h,h-sh,sh);return c}
+const gap=()=>$('edge').value==='own'?Math.min(30,Math.max(0,parseFloat($('em').value)||0)):+$('edge').value;
+function lay(q,edge){const p=paper(),m=edge??gap(),d=$('dir').value,one=l=>{const g=Sheet.arrange(q||qty,l?Math.max(p.w,p.h):Math.min(p.w,p.h),l?Math.min(p.w,p.h):Math.max(p.w,p.h),m);g.PW=l?Math.max(p.w,p.h):Math.min(p.w,p.h);g.PH=l?Math.min(p.w,p.h):Math.max(p.w,p.h);return g};
+  if(d!=='auto')return one(d==='l');const a=one(false),b=one(true);return b.missing<a.missing||(b.missing===a.missing&&b.length<a.length)?b:a}
+const show=()=>{if(tab==='print')sheets();else if(tab==='name')named()};
+/* The Name tab shows one passport photo, up close. */
+function named(){draw();const k=['pp','p2','p1'].find(t=>$('n-'+t).checked)||'pp',[,w,h]=Sheet.PHOTOS[k],c=photo(k,Math.round(w*18),Math.round(h*18)),box=$('sheets');box.textContent='';c.style.width=Math.min(innerWidth-110,innerWidth<760?250:330)+'px';c.setAttribute('role','img');c.setAttribute('aria-label','Photo with the name');box.append(c);
+  FONTS.forEach((_,i)=>{const b=$('f-'+i);b.setAttribute('aria-pressed',i===font);b.style.fontWeight=bold?700:400});$('bold').setAttribute('aria-pressed',bold);$('caps').setAttribute('aria-pressed',caps);$('strip').setAttribute('aria-pressed',strip);$('over').setAttribute('aria-pressed',!strip);$('to').value=$('ts').value+'%'}
+const ready=()=>{named();document.fonts?.load(`${bold?700:400} 40px "${FONTS[font][0]}"`,$('name').value||'A').then(()=>show()).catch(()=>{})};
+$('name').oninput=$('ts').oninput=()=>ready();for(const k of['pp','p2','p1'])$('n-'+k).onchange=()=>named();
+$('bold').onclick=()=>{bold=!bold;ready()};$('caps').onclick=()=>{caps=!caps;ready()};$('strip').onclick=()=>{strip=true;named()};$('over').onclick=()=>{strip=false;named()};
+$('fonts').onclick=e=>{const b=e.target.closest('button');if(b){font=+b.id.slice(2);ready()}};
+const total=q=>q.p2+q.p1+q.pp;
+function sheets(){
+  draw();const pg=lay(),name=paper().name,{PW,PH}=pg,k=4,box=$('sheets'),pic={};for(const t in qty)pic[t]=photo(t,Math.round(Sheet.PHOTOS[t][1]*k),Math.round(Sheet.PHOTOS[t][2]*k));
+  box.textContent='';const n=Math.max(1,pg.length);
+  for(let i=0;i<n;i++){const c=document.createElement('canvas');c.width=PW*k;c.height=PH*k;/* bigger paper looks bigger, so 4R and A4 are easy to tell apart */
+    const m=innerWidth<760?Math.min(innerWidth-90,300):380,z=.42+.58*Math.min(1,Math.max(PW,PH)/297);c.style.width=Math.round(Math.min(m,m*z*PW/Math.max(PW,PH*.707))*(n>1?.86:1))+'px';c.setAttribute('role','img');c.setAttribute('aria-label',`${name} page ${i+1} of ${n}`);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    for(const a of pg[i]?pg[i].at:[]){x.drawImage(pic[a.k],a.x*k,a.y*k,a.w*k,a.h*k);if($('lines').checked){x.strokeStyle='#999';x.lineWidth=1;x.strokeRect(a.x*k,a.y*k,a.w*k,a.h*k)}}
+    /* on screen only: the dashed line is where the photos stay inside; the 2-inch line is printed */
+    const mg=gap();if(mg){x.save();x.setLineDash([6,6]);x.strokeStyle='#7fb8b1';x.lineWidth=1.5;x.strokeRect(mg*k,mg*k,c.width-2*mg*k,c.height-2*mg*k);x.restore()}
+    const cy=pg[i]&&$('chk').checked?Sheet.checkAt(pg[i],PW,PH,mg):null;if(cy!==null){const X=Math.max(mg,Math.min(...pg[i].at.map(a=>a.x)))*k,Y=cy*k;x.strokeStyle=x.fillStyle='#111';x.lineWidth=1.5;x.beginPath();for(const[a,b,d,e]of[[X,Y,X+50.8*k,Y],[X,Y-6,X,Y+6],[X+50.8*k,Y-6,X+50.8*k,Y+6]]){x.moveTo(a,b);x.lineTo(d,e)}x.stroke();x.font=`700 ${4*25.4/72*k}px Arial,sans-serif`;x.fillText(Sheet.CHECK,X,Y+4*k)}
+    box.append(c)}
+  $('eown').hidden=$('edge').value!=='own';const ed=gap();$('etip').textContent=ed===0?'Careful: in borderless mode many printers enlarge the page a little, so a 2 × 2 can come out bigger. Check the 2-inch line with a ruler before cutting.':ed<4?'Some printers cut off the outer 3 to 5 mm. If a photo gets cut, choose a bigger space.':'The photos stay inside the dashed line, so nothing is cut off on printers that need this much space.';
+  const cap=document.createElement('p');cap.className='pap';cap.textContent=`${name}: ${+(PW/25.4).toFixed(2)} × ${+(PH/25.4).toFixed(2)} in (${Math.round(PW)} × ${Math.round(PH)} mm)`;box.prepend(cap);$('own').hidden=$('paper').value!=='custom';
+  /* how many times the whole package fits on one page */
+  let times=0;const all=total(qty);if(all&&n===1)for(let m=2;m<60;m++){const q={p2:qty.p2*m,p1:qty.p1*m,pp:qty.pp*m};const l=lay(q);if(l.length>1||l.missing)break;times=m}
+  let tip='';if(all&&gap()&&(n>1||pg.missing)){const z=lay(qty,0);if(!z.missing&&(pg.missing||z.length<n))tip=` With 0 mm edge space it fits on ${z.length} page${z.length>1?'s':''}, but only on a printer that can print borderless.`}
+  $('fits').textContent=!all?'Type how many photos you need.':pg.missing?`Some photos are too big for ${name} paper.${tip||' Pick a bigger paper.'}`:n>1?`${all} photos need ${n} pages of ${name}.${tip}`:`${all} photo${all>1?'s':''} fit on 1 page of ${name}.`+(times?` There is room for this package ${times} times.`:'');
+  $('fill').disabled=!times;$('fill').dataset.m=times;$('pdf').disabled=!$('busy').hidden||!all||!!pg.missing;$('clear').disabled=!all;
+  for(const t in qty)if(document.activeElement!==$('q-'+t))$('q-'+t).value=qty[t];
+  if(window.jobInfo)jobInfo();
+  $('packs').innerHTML=PK.map(([t,q],i)=>`<button class="chip" id="k-${i}" aria-pressed="${Object.keys(q).every(z=>q[z]===qty[z])}">${t}</button>`).join('');
+}
+const forJob=()=>{const g=lay();return{q:{...qty},pages:total(qty)&&!g.missing?g.length:0,paper:paper().name}};window.forJob=forJob;
+const put=(k,v)=>{qty[k]=Math.min(200,Math.max(0,v|0));sheets()};
+$('packs').onclick=e=>{const b=e.target.closest('button');if(b){qty={...PK[+b.id.slice(2)][1]};sheets();$(b.id).focus()}};
+$('qty').onclick=e=>{const b=e.target.closest('button');if(b)put(b.dataset.k,qty[b.dataset.k]+ +b.dataset.d)};
+$('qty').addEventListener('input',e=>put(e.target.id.slice(2),parseInt(e.target.value)||0));$('qty').addEventListener('focusout',()=>setTimeout(sheets));
+$('fill').onclick=()=>{const m=+$('fill').dataset.m;for(const k in qty)qty[k]*=m;sheets()};
+$('paper').onchange=()=>{$('edge').value=/^r/.test($('paper').value)?'3':'5';sheets()};$('lines').onchange=$('chk').onchange=$('em').oninput=$('dir').onchange=$('edge').onchange=$('ow').oninput=$('oh').oninput=()=>sheets();$('clear').onclick=()=>{qty={p2:0,p1:0,pp:0};sheets();$('q-p2').focus()};$('qty').addEventListener('focusin',e=>e.target.select?.());
+const jpg=(c,dpi)=>new Promise((y,n)=>c.toBlob(b=>b?b.arrayBuffer().then(a=>y(Sheet.jpegDpi(new Uint8Array(a),dpi))):n(Error('jpg')),'image/jpeg',.95));
+async function makePdf(){const pics={};for(const k in qty)if(qty[k]){const [,w,h]=Sheet.PHOTOS[k],c=photo(k,Math.round(w/25.4*400),Math.round(h/25.4*400));pics[k]={w:c.width,h:c.height,data:await jpg(c,400)}}const g=lay();return Sheet.pdf(g,g.PW,g.PH,pics,$('lines').checked,{check:$('chk').checked,margin:gap()})}
+/* Facebook and Messenger open links in their own small browser, which often can't save files. */
+const inApp=/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent);
+async function save(name,make){const m=$('saved');m.textContent='Preparing your file…';try{const b=await make(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  m.textContent=inApp?'If nothing was saved, open this page in Chrome or Safari: tap the three dots, then “Open in browser”.':'Saved to your downloads. Print at 100% or “Actual size”, not “Fit to page”.'}catch(e){console.warn(e);m.textContent='The file could not be saved here. Please try again in Chrome or Safari.'}}
+$('pdf').onclick=()=>save(`ID photos ${paper().name.replace(/ × /g,'x')}.pdf`,makePdf);
+$('test').onclick=()=>{const g=lay();save(`Printer test page ${paper().name.replace(/ × /g,'x')}.pdf`,async()=>Sheet.testPage(g.PW,g.PH,1))};
+$('ones').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,[n,w,h]=Sheet.PHOTOS[k];save(`ID photo ${n.replace(/ × /,'x')}.jpg`,async()=>new Blob([await jpg(photo(k,Math.round(w/25.4*300),Math.round(h/25.4*300)),300)],{type:'image/jpeg'}))};
+let vw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==vw){vw=innerWidth;ui();show()}});
+use(sample(),900,1200,{s:H*.53/485,x:455,y:212+485/2+.1*485/.53});
+bg='blue';go('bg');
+}
+</script>
+<script src="id-photo-records.js?v=20261228a"></script>
+</body></html>
