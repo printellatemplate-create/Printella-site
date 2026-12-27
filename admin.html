@@ -639,19 +639,21 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-idp" role="tabpanel" aria-labelledby="t-idp" hidden>
     <div class="setcard paper" style="max-width:900px">
-      <div><h2>🪪 ID Photo Maker</h2><p class="hint" style="margin:0">Customers pay once and use it for 1 year. They pay with your GCash or MariBank QR (from Home, payment &amp; links), then send the receipt here. Check the money in your app first, then tap <b>Approve</b>. Their code is made and emailed.</p></div>
+      <div><h2>🪪 ID Photo Maker</h2><p class="hint" style="margin:0" id="idpHowFree">Free, but only for people with an access code. They ask you on Messenger, you make a code here, then tap <b>Copy message for Messenger</b> and send it to them.</p><p class="hint" style="margin:0" id="idpHowPaid" hidden>Customers pay once and use it for 1 year. They pay with your GCash or MariBank QR (from Home, payment &amp; links), then send the receipt here. Check the money in your app first, then tap <b>Approve</b>. Their code is made and emailed.</p></div>
       <form class="plnset" id="idpSet" novalidate>
         <label class="chk"><input type="checkbox" id="idpShow"> Show the ID Photo Maker on my website</label>
         <p class="plnnote" id="idpState"></p>
-        <div style="max-width:220px"><label class="lbl" for="idpPriceIn">Price for 1 year (₱)</label><input class="field" id="idpPriceIn" type="number" min="1" max="100000" step="1"></div>
+        <label class="chk"><input type="checkbox" id="idpFreeIn"> Free: people message me on Messenger for an access code</label>
+        <div style="max-width:220px" id="idpPriceBox"><label class="lbl" for="idpPriceIn">Price for 1 year (₱)</label><input class="field" id="idpPriceIn" type="number" min="1" max="100000" step="1"></div>
         <label class="chk"><input type="checkbox" id="idpCircleIn"> Free for active Community members (they use their member code)</label>
         <div><label class="lbl" for="idpTextIn">Message under the title</label><textarea class="field" id="idpTextIn" maxlength="400" rows="3"></textarea></div>
         <div class="plnacts"><button class="btn" type="submit">Save</button><a class="btn ghost" href="./#id-photo" target="_blank" rel="noopener">👀 Open the page</a></div>
       </form>
-      <div class="plnwait"><h3>⏳ Payments to check</h3><ul class="items" id="l-idpo"></ul></div>
+      <div><h3 style="margin:0 0 8px;font-size:18px">📊 Who uses it</h3><div class="vcards" id="idpStats"></div><p class="hint" style="margin:8px 0 0">Counts people with a code from the list below. Community members who use their member code are not counted.</p></div>
+      <div class="plnwait" id="idpWait"><h3>⏳ Payments to check</h3><ul class="items" id="l-idpo"></ul></div>
       <form class="plnnew" id="idpNew" novalidate>
-        <h3>Make a code yourself</h3><p class="hint" style="margin:0">For people who paid in Messenger, or for you.</p>
-        <div class="plnrow"><div><label class="lbl" for="idpN">Name</label><input class="field" id="idpN" maxlength="60" autocomplete="off"></div><div><label class="lbl" for="idpE">Email (optional)</label><input class="field" id="idpE" type="email" maxlength="120" autocomplete="off"></div></div>
+        <h3>Make a code yourself</h3><p class="hint" style="margin:0">One code for each person who asks on Messenger, so you can see who really uses it. Type their Facebook name, the same as in Messenger.</p>
+        <div class="plnrow"><div><label class="lbl" for="idpN">Facebook name</label><input class="field" id="idpN" maxlength="60" autocomplete="off" placeholder="Same as in Messenger"></div><div><label class="lbl" for="idpE">Email (optional)</label><input class="field" id="idpE" type="email" maxlength="120" autocomplete="off"></div></div>
         <button class="btn" type="submit">✨ Create code</button><p class="hint" id="idpNMsg" role="status"></p>
       </form>
       <div><label class="lbl" for="idpFind">People with access</label><input class="field" id="idpFind" type="search" placeholder="Type a name, email or code"></div>
@@ -1173,7 +1175,7 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261228idp"></script>
+<script src="printella-data.js?v=20261229free"></script>
 <script src="printella-scenes.js?v=20261228a"></script>
 <script src="printella-email.js?v=20261209b"></script>
 <script>
@@ -2426,23 +2428,24 @@ $('l-plan').addEventListener('click',async e=>{
 const idpDay=v=>v?new Date(v).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'}):'';
 const idpAt=x=>typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);
 const idpMsg=u=>`Hi ${u.name}! ♡ Here's your own Printella ID Photo Maker code: ${u.code}\n\nOpen https://printellatemplate.site/#id-photo and type your code once. You can use it as often as you like until ${idpDay(u.expires_at)}. It works on 2 of your own devices, so please keep it to yourself.`;
-function idpFill(s){const p=Object.assign({},DEFAULT_SETTINGS.idphoto,(s&&s.idphoto)||{});if(!$('idpSet').contains(document.activeElement)){$('idpShow').checked=p.show===true;$('idpPriceIn').value=p.price;$('idpCircleIn').checked=p.circle!==false;$('idpTextIn').value=p.text||''}idpState()}
-function idpState(){const on=$('idpShow').checked,n=$('idpState');n.className='plnnote '+(on?'on':'off');n.textContent=on?'✓ On: everyone can see the ID Photo tab and pay.':"Off: customers can't see it yet. Only you (on your own devices) and people with a code can open it."}
-$('idpShow').addEventListener('change',idpState);
-$('idpSet').addEventListener('submit',async e=>{e.preventDefault();const price=Math.round(Number($('idpPriceIn').value));if(!(price>0)){toast('Type a price first.');$('idpPriceIn').focus();return}
-  const idphoto={show:$('idpShow').checked,price,circle:$('idpCircleIn').checked,text:$('idpTextIn').value.trim()||DEFAULT_SETTINGS.idphoto.text};
+function idpFill(s){const p=Object.assign({},DEFAULT_SETTINGS.idphoto,(s&&s.idphoto)||{});if(!$('idpSet').contains(document.activeElement)){$('idpShow').checked=p.show===true;$('idpPriceIn').value=p.price;$('idpFreeIn').checked=p.free!==false;$('idpCircleIn').checked=p.circle!==false;$('idpTextIn').value=p.text||''}idpState();renderIdp()}
+function idpState(){const on=$('idpShow').checked,n=$('idpState');n.className='plnnote '+(on?'on':'off');const fr=$('idpFreeIn').checked;$('idpHowFree').hidden=!fr;$('idpHowPaid').hidden=fr;$('idpPriceBox').hidden=fr;n.textContent=on?(fr?'✓ On: everyone can see the ID Photo tab, but only people with a code can use it.':'✓ On: everyone can see the ID Photo tab and pay.'):"Off: customers can't see it yet. Only you (on your own devices) and people with a code can open it."}
+$('idpShow').addEventListener('change',idpState);$('idpFreeIn').addEventListener('change',()=>{idpState();renderIdp()});
+$('idpSet').addEventListener('submit',async e=>{e.preventDefault();const free=$('idpFreeIn').checked,price=Math.round(Number($('idpPriceIn').value))||(free?DEFAULT_SETTINGS.idphoto.price:0);if(!(price>0)){toast('Type a price first.');$('idpPriceIn').focus();return}
+  const idphoto={show:$('idpShow').checked,free,price,circle:$('idpCircleIn').checked,text:$('idpTextIn').value.trim()||DEFAULT_SETTINGS.idphoto.text};
   try{await saveSettings({idphoto});toast(idphoto.show?'Saved! The ID Photo Maker is on your website.':'Saved! The ID Photo Maker is hidden from customers.')}catch(err){console.warn(err);toast(errText(err))}});
 function renderIdp(){
   const os=data.idphoto_orders||[],us=data.idphoto_users||[],ds=data.idphoto_devices||[],wait=os.filter(o=>o.status==='waiting'),q=$('idpFind').value.trim().toLowerCase();
-  $('c-idp').textContent=wait.length;
+  $('c-idp').textContent=wait.length;$('idpWait').hidden=$('idpFreeIn').checked&&!wait.length;
+  {const used=us.filter(u=>u.last_used_at),wk=used.filter(u=>Date.now()-Date.parse(u.last_used_at)<7*864e5),c=(n,t)=>`<div class="vcard"><b>${n}</b><span>${t}</span></div>`;$('idpStats').innerHTML=c(us.length,'Codes given')+c(used.length,'People who used it')+c(wk.length,'Used it in the last 7 days')+c(us.length-used.length,'Not used yet')}
   const row=o=>{const u=us.find(x=>x.id===o.user_id);return `<li class="pln"><h3>${esc(o.name)} · ₱${esc(Number(o.price).toLocaleString('en-PH'))}</h3><div class="meta"><span>${esc(o.method)}</span>${o.reference?`<span>Ref ${esc(o.reference)}</span>`:''}<span>${esc(o.email)}</span><span>${esc(new Date(idpAt(o)).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span>${o.status==='waiting'&&u?`<span>Renewal of ${esc(u.code)}</span>`:''}${o.status!=='waiting'?`<span>${o.status==='approved'?'✓ Approved':'✕ Rejected'}</span>`:''}</div>
     <div class="acts"><button class="btn ghost sm" type="button" data-io="receipt" data-id="${esc(o.id)}">View receipt</button>${o.status!=='approved'?`<button class="btn sm" type="button" data-io="ok" data-id="${esc(o.id)}">✓ Approve</button>`:''}${o.status==='waiting'?`<button class="btn ghost sm" type="button" data-io="no" data-id="${esc(o.id)}">Reject</button>`:`<button class="btn del sm" type="button" data-io="del" data-id="${esc(o.id)}">Delete</button>`}</div></li>`};
   $('l-idpo').innerHTML=wait.length?wait.map(row).join(''):'<li class="empty">No payments waiting.</li>';
   const done=os.filter(o=>o.status!=='waiting');$('l-idpd').innerHTML=done.length?done.map(row).join(''):'<li class="empty">Nothing here yet.</li>';
-  const list=us.filter(u=>!q||[u.name,u.email,u.code].some(v=>String(v||'').toLowerCase().includes(q)));
+  const list=us.filter(u=>!q||[u.name,u.email,u.code].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>(Date.parse(b.last_used_at)||0)-(Date.parse(a.last_used_at)||0));
   $('l-idpu').innerHTML=list.length?list.map(u=>{const on=u.active!==false,end=Date.parse(u.expires_at)<=Date.now(),soon=!end&&Date.parse(u.expires_at)-Date.now()<30*864e5,n=ds.filter(d=>d.user_id===u.id).length,b=(k,t,c='ghost')=>`<button class="btn ${c} sm" type="button" data-iu="${k}" data-id="${esc(u.id)}">${t}</button>`;
     return `<li class="pln${on&&!end?'':' off'}"><h3>${esc(u.name)}</h3><div class="plncode">${esc(u.code)}</div><div class="meta"><span>${!on?'⏸ Turned off':end?'Ended '+esc(idpDay(u.expires_at)):(soon?'⏰ Ends soon: ':'✓ Until ')+esc(idpDay(u.expires_at))}</span>${u.email?`<span>${esc(u.email)}</span>`:''}<span>${n} of ${esc(u.max_devices)} devices</span><span>${u.last_used_at?'Last used '+esc(idpDay(u.last_used_at)):'Not used yet'}</span></div>
-      <div class="acts">${b('msg','Copy message for Messenger','')}${u.email?b('mail','📧 Email the code'):''}${b('renew','Renew +1 year')}${b('toggle',on?'Turn off':'Turn on')}${b('devices','Reset devices')}${b('code','New code')}${b('del','Delete','del')}</div></li>`}).join(''):`<li class="empty">${us.length?'No one matches your search.':'No one yet. They show here after you approve a payment.'}</li>`;
+      <div class="acts">${b('msg','Copy message for Messenger','')}${u.email&&!$('idpFreeIn').checked?b('mail','📧 Email the code'):''}${b('renew','Renew +1 year')}${b('toggle',on?'Turn off':'Turn on')}${b('devices','Reset devices')}${b('code','New code')}${b('del','Delete','del')}</div></li>`}).join(''):`<li class="empty">${us.length?'No one matches your search.':'No one yet. Make a code above and they show here.'}</li>`;
 }
 $('idpFind').addEventListener('input',renderIdp);
 const idpSure=(b,t)=>{if(b.classList.contains('armed'))return true;const o=b.textContent;b.classList.add('armed');b.textContent=t;setTimeout(()=>{b.classList.remove('armed');b.textContent=o},4500);return false};
@@ -2466,7 +2469,7 @@ $('p-idp').addEventListener('click',async e=>{
   }catch(err){console.warn(err);toast(errText(err))}finally{b.disabled=false}
 });
 $('idpNew').addEventListener('submit',async e=>{e.preventDefault();const n=$('idpN').value.trim(),m=$('idpE').value.trim();if(!n){$('idpNMsg').textContent='Type a name first.';return}
-  try{const u=await P.idphoto.admin('add',{p_name:n,p_email:m});$('idpN').value=$('idpE').value='';$('idpNMsg').textContent=`✓ Code for ${u.name}: ${u.code}`;toast('Code made. Copy the message below, or email it.')}catch(err){console.warn(err);$('idpNMsg').textContent=errText(err)}});
+  try{const u=await P.idphoto.admin('add',{p_name:n,p_email:m});$('idpN').value=$('idpE').value='';$('idpNMsg').textContent=`✓ Code for ${u.name}: ${u.code}`;toast('Code made. Copy the message below and send it in Messenger.')}catch(err){console.warn(err);$('idpNMsg').textContent=errText(err)}});
 
 function renderSubs(){
   $('c-subs').textContent=data.subscribers.filter(x=>!x.unsubscribed).length;

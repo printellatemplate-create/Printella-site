@@ -1358,9 +1358,10 @@ body.shield .thumb img,body.shield .pbig img,body.shield .zwrap img{filter:blur(
       </div>
       <div class="idpbox paper">
         <p class="idpnote" id="idpEnded" style="margin:0" hidden></p>
-        <h3>Use it as often as you like for 1 year</h3>
-        <p class="idpprice"><span id="idpPrice">₱99</span> <small>for 1 year, one payment</small></p>
-        <button type="button" class="btn" id="idpBuy" aria-expanded="false" aria-controls="idpPay">Get access</button>
+        <h3 id="idpHead">Get your own access code</h3>
+        <p class="idpprice"><span id="idpPrice">Free</span> <small id="idpPer">with an access code</small></p>
+        <div id="idpFree" style="display:grid;gap:12px;justify-items:start"><p class="hint" style="margin:0">Message us on Messenger and ask for your own access code. Then type it below.</p><a class="btn" id="idpAsk" href="https://m.me/printellaprints" target="_blank" rel="noopener">Ask for a code on Messenger</a></div>
+        <button type="button" class="btn" id="idpBuy" aria-expanded="false" aria-controls="idpPay" hidden>Get access</button>
         <form id="idpPay" novalidate hidden>
           <span class="lbl2">1. Pay with</span>
           <fieldset class="idppick" id="idpPick"><legend class="sr">Payment method</legend></fieldset>
@@ -2488,7 +2489,7 @@ textarea.pf{min-height:96px;resize:vertical}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261228idp"></script>
+<script src="printella-data.js?v=20261229free"></script>
 <script src="printella-scenes.js?v=20261228a"></script>
 <script src="printella-excel.js?v=20261211a"></script>
 <script src="printella-calc.js?v=20261211c"></script>
@@ -5056,6 +5057,6 @@ setInterval(()=>{
 },60000);
 })();
 </script>
-<script src="printella-idphoto.js?v=20261228b"></script>
+<script src="printella-idphoto.js?v=20261229a"></script>
 </body>
 </html>

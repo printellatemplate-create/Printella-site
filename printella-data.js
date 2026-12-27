@@ -340,7 +340,7 @@ const DEFAULT_SETTINGS = {
   promos: { show: true, items: [] },
   maintenance: { on: false, full: false, title: '', text: '' },
   /* ID Photo Maker: paid page (admin > 🪪 ID Photo). circle = active Community members can use their member code. */
-  idphoto: { show: false, price: 99, circle: true, text: 'Make 2×2, 1×1 and passport photos on your phone or computer. Change the background, add a name, then save a PDF that is ready to print.' },
+  idphoto: { show: false, free: true, price: 99, circle: true, text: 'Make 2×2, 1×1 and passport photos on your phone or computer. Change the background, add a name, then save a PDF that is ready to print.' },
   planner: { show: false, mode: 'message', title: 'My Printella Planner', text: 'Want your own planner? Save your plans, projects and orders in one cute place. It\'s all free, and it\'s just for you.' },
   bundles: { show: true, items: [] },
   tips: {
