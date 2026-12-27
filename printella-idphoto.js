@@ -43,7 +43,7 @@ async function open(c, quiet) {
     } else {
       code = c; set(c); $('idpMsg').textContent = ''; const check = x => { if (x && x.error) throw Object.assign(new Error(x.error), { idp: x.error }); return x };
       window.PrintellaIdp = { name: r.name, expires: r.expires_at, records: r.records || [], save: async (k, id, d) => check(await P.idphoto.save(c, k, id, d)), remove: async id => check(await P.idphoto.remove(c, id)) };
-      $('idpGate').hidden = true; $('idpTool').hidden = false; $('idpFrame').src = 'id-photo.html?v=20261228a';
+      $('idpGate').hidden = true; $('idpTool').hidden = false; $('idpFrame').src = 'id-photo.html?v=20261228a'; if (!quiet) scrollTo(0, 0);
     }
   } catch (x) { console.warn(x); $('idpMsg').textContent = 'No connection. Check your internet and tap Open again.'; $('idpCode').value = c }
   opening = false; $('idpOpen').disabled = false;
