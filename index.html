@@ -3743,8 +3743,8 @@ const plFmt=(s,o)=>{const d=plDate(s);return d?d.toLocaleDateString('en-US',o||{
 /* People who already use the planner (saved code or open) keep it, even if the Planner switch or a settings hiccup says otherwise. */
 function plAllowed(){let user=false;try{user=plOpen||!!plCode}catch(e){/* called before the planner code below has loaded */user=!!store.get('printella-plan-code')}return ((settings.planner||{}).show===true)||store.get('printella-is-admin')==='1'||user}
 const plLate=it=>it.status!=='done'&&((it.due&&it.due<plToday())||(it.day&&it.day<plToday()));
-/* ID Photo Maker (paid). Shown when it is on in admin, on the owner's own devices, and to people who have a code. The page itself: printella-idphoto.js */
-function idpAllowed(){return((settings.idphoto||{}).show===true)||store.get('printella-is-admin')==='1'||!!store.get('printella-idp-code')}
+/* ID Photo Maker (paid). Shown when it is on in admin, on the owner's own devices, and to people who have a code. The link /?idphoto#id-photo also opens it while it is hidden (paying stays closed). The page itself: printella-idphoto.js */
+function idpAllowed(){return((settings.idphoto||{}).show===true)||/[?&]idphoto\b/.test(location.search)||store.get('printella-is-admin')==='1'||!!store.get('printella-idp-code')}
 function idpGate(){
   const p=settings.idphoto||{},ok=idpAllowed();$('navIdp').hidden=!ok;$('idpPrev').hidden=!(ok&&p.show!==true&&store.get('printella-is-admin')==='1');
   if(location.hash==='#id-photo'&&(curRoute!=='id-photo'||!ok)){curRoute=null;route(true)}
