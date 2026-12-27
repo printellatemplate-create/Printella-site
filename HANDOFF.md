@@ -99,6 +99,7 @@ Facebook links, payment accounts and QR codes.
 ## Seasonal themes (added 2026-12-27)
 - The Christmas themes tab is now **🎨 Seasonal themes**, grouped by season. New Year: `nyemidnight`, `nyechampagne`, `nyeconfetti`. Valentine's: `valsweet`, `valrose`, `valletter`.
 - Same `XMAS_THEMES` list, with `season` and `shape` (star or heart lights and ornaments). `THEME_SEASONS` holds each season's banner words. In admin, picking a theme from another season swaps the banner words; `?theme=<id>` previews use the season's words when the saved theme is from another season.
+- New Year and Valentine's banners are drawn scenes in `printella-scenes.js` (canvas fireworks over a town; an SVG couple sitting on the banner card), set by `scene` in each theme. They only show while the holiday banner is on. Visitors with reduced motion get a still picture.
 
 ## Christmas themes (added 2026-12-07)
 - Admin → **🎄 Christmas themes** tab: on/off switch, 10 themes (Classic Christmas, Candy Cane, Winter Wonderland, Gold & Ivory, Pink Christmas, Gingerbread House, Paskong Pinoy, Silent Night, Evergreen Plaid, Santa's Workshop), Christmas banner text and button, extras, and an optional "turn off by itself" date. Saved in `settings.data.theme`.

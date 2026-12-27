@@ -66,6 +66,7 @@ const BANNER_DESIGNS = {
    the moving banner, the string of lights under the menu, little heading icons and falling snow.
    c = website colors, btn = button background, hero = holiday banner background,
    tick = moving banner [background, text], lights = bulb colors, balls = hanging ornament colors,
+   scene = drawn moving scene on the banner (printella-scenes.js; those themes have no falling drawings),
    mark = small icon beside headings, deco = drawings on the banner card, fall = falling pack. */
 const MARKS = {
   firework: `<g fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M16 11V3M16 21v8" stroke="#f0b93a"/><path d="M11 16H3M21 16h8" stroke="#f0b93a"/><path d="M12.5 12.5L6.8 6.8M19.5 19.5l5.700 5.700" stroke="#ff7fa8"/><path d="M19.500 12.500l5.700-5.700M12.500 19.500l-5.700 5.700" stroke="#5fb4ea"/></g><circle cx="16" cy="16" r="2.600" fill="#f0b93a"/>`,
@@ -177,58 +178,64 @@ const XMAS_THEMES = {
     mark: 'hat', deco: ['f-santa', 'f-gift', 'f-cookie'], fall: 'christmas'
   },
   nyemidnight: {
-    name: 'Midnight Countdown', desc: 'Midnight blue sky with gold sparkles, right when the clock strikes twelve.', season: 'newyear', dark: true,
+    name: 'Midnight Countdown', desc: 'Real fireworks over a little town at midnight. Navy and gold.', season: 'newyear', dark: true,
     c: { bg: '#12132b', paper: '#1d1f42', ink: '#fbf6e6', muted: '#cdcbe4', accent: '#f4cd62', onAccent: '#2a2105', soft: '#2a2c5a', line: '#41447f', stroke: '#f4cd62', deep: '#dcb04a', check: 'rgba(255,255,255,.03)', glow: 'rgba(0,0,0,.45)', accentL: '#f9e09a', tape: 'rgba(244,205,98,.75)' },
     btn: 'linear-gradient(180deg,#f9e09a,#f4cd62)', btnInk: '#2a2105', btnDeep: '#a8842a',
-    hero: 'radial-gradient(circle,#f4cd62 1.6px,transparent 2px) 0 0/34px 34px,radial-gradient(circle,#ff9ec4 1.3px,transparent 1.8px) 17px 9px/46px 46px,radial-gradient(circle,#fff 1px,transparent 1.5px) 9px 21px/28px 28px,linear-gradient(180deg,#0c0d22,#33307a)',
-    tick: ['radial-gradient(circle,#f4cd62 1.2px,transparent 1.7px) 0 0/24px 24px,linear-gradient(90deg,#1a1b40,#33307a,#1a1b40)', '#fff3cf'],
+    hero: 'linear-gradient(180deg,#080a1f 0%,#1a1b4b 58%,#4a3a7c 100%)',
+    tick: ['linear-gradient(90deg,#1a1b40,#33307a,#1a1b40)', '#fff3cf'],
     lights: ['#f4cd62', '#ff9ec4', '#9fd3f5', '#ffffff'], balls: ['#f4cd62', '#ff9ec4', '#ffffff'], shape: 'star',
-    mark: 'firework', deco: ['f-confetti', 's-star', 's-sparkle'], fall: 'newyear'
+    mark: 'firework', deco: ['f-confetti', 's-star', 's-sparkle'], fall: 'off',
+    scene: { kind: 'fireworks', colors: ['#ffd66b', '#ff7fa8', '#7fd0ff', '#ffffff', '#b79bff'], far: '#2b2860', near: '#0b0c22', lit: '#ffd98a', shade: 'rgba(8,10,31,.85)' }
   },
   nyechampagne: {
-    name: 'Champagne Toast', desc: 'Champagne gold and blush with soft bubbles. Classy Media Noche.', season: 'newyear',
+    name: 'Champagne Toast', desc: 'Golden fireworks at dusk, champagne and blush. Classy Media Noche.', season: 'newyear',
     c: { bg: '#fdf8f1', paper: '#fffdfa', ink: '#3d2b1c', muted: '#6d5744', accent: '#eac586', onAccent: '#3d2b1c', soft: '#f8ead8', line: '#ecd6b8', stroke: '#97703a', deep: '#ab8044', check: 'rgba(234,197,134,.1)', glow: 'rgba(120,85,40,.16)', accentL: '#f6ddb0', tape: 'rgba(242,184,176,.8)' },
     btn: 'linear-gradient(180deg,#f9e3b8,#e6bd78)', btnInk: '#3d2b1c', btnDeep: '#ab8044',
-    hero: 'radial-gradient(circle,rgba(255,255,255,.75) 3px,transparent 3.5px) 0 0/38px 38px,radial-gradient(circle,rgba(255,255,255,.6) 1.6px,transparent 2.1px) 19px 13px/27px 27px,linear-gradient(135deg,#e8c088,#f3c9bd)',
-    tick: ['radial-gradient(circle,rgba(255,255,255,.8) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(90deg,#f3d9a8,#f7d6cb,#f3d9a8)', '#3d2b1c'],
+    hero: 'linear-gradient(180deg,#23122b 0%,#5b2b46 55%,#c9785a 88%,#f0b070 100%)',
+    tick: ['linear-gradient(90deg,#f3d9a8,#f7d6cb,#f3d9a8)', '#3d2b1c'],
     lights: ['#ffd77a', '#ffffff', '#f5b8a8', '#fff0c4'], balls: ['#dcae5c', '#ffffff', '#f2b8b0'], shape: 'star',
-    mark: 'clink', deco: ['s-sparkle', 'f-bubble', 's-star'], fall: 'newyear'
+    mark: 'clink', deco: ['s-sparkle', 'f-bubble', 's-star'], fall: 'off',
+    scene: { kind: 'fireworks', colors: ['#ffe2a0', '#ffc46b', '#ffb3a0', '#fff6e0'], far: '#7c3f50', near: '#2c1428', lit: '#ffdf9a', shade: 'rgba(40,18,40,.85)' }
   },
   nyeconfetti: {
-    name: 'Confetti Party', desc: 'Bright paputok colors and confetti. Manigong Bagong Taon!', season: 'newyear',
+    name: 'Confetti Party', desc: 'Every color of paputok in a violet sky. Manigong Bagong Taon!', season: 'newyear',
     c: { bg: '#fff8fb', paper: '#ffffff', ink: '#35204d', muted: '#65507a', accent: '#ff8fb3', onAccent: '#35103a', soft: '#ffe4ee', line: '#f8cbdc', stroke: '#9a4f86', deep: '#d1608c', check: 'rgba(159,211,245,.12)', glow: 'rgba(130,60,120,.16)', accentL: '#ffb5cd', tape: 'rgba(255,211,107,.85)' },
     btn: 'linear-gradient(180deg,#ffb0ca,#ff8fb3)', btnInk: '#35103a', btnDeep: '#cc5f8a',
-    hero: 'radial-gradient(circle,#ffd36b 4px,transparent 4.5px) 0 0/52px 52px,radial-gradient(circle,#ff9ec4 3.5px,transparent 4px) 26px 14px/52px 52px,radial-gradient(circle,#9fe3c4 3px,transparent 3.5px) 12px 36px/52px 52px,linear-gradient(135deg,#6a55c9,#4d8fe0)',
+    hero: 'linear-gradient(180deg,#1b1152 0%,#4a2a96 55%,#b24fa0 100%)',
     tick: ['linear-gradient(90deg,#ffd9e6,#fff0b8,#d3f3e4,#d6e9ff,#ffd9e6)', '#35204d'],
     lights: ['#ff8fb3', '#ffd36b', '#8fdcbb', '#8fc6f5', '#c5b3f0'], balls: ['#ffd36b', '#ff8fb3', '#8fdcbb'], shape: 'star',
-    mark: 'firework', deco: ['f-balloon', 'f-confetti', 'f-gift'], fall: 'newyear'
+    mark: 'firework', deco: ['f-balloon', 'f-confetti', 'f-gift'], fall: 'off',
+    scene: { kind: 'fireworks', colors: ['#ffe066', '#ff8fc0', '#7ff0c4', '#8fd0ff', '#ff9f6b'], far: '#4f2f94', near: '#1c1046', lit: '#ffe08a', shade: 'rgba(27,17,82,.85)' }
   },
   valsweet: {
-    name: 'Sweetheart Pink', desc: 'Soft pink with little hearts everywhere. Very Printella.', season: 'valentine',
+    name: 'Sweetheart Pink', desc: 'A sweet couple watching the pink sunset, with heart balloons.', season: 'valentine',
     c: { bg: '#fff4f7', paper: '#ffffff', ink: '#4f1430', muted: '#7d4660', accent: '#f58bb0', onAccent: '#45102a', soft: '#ffdfe9', line: '#f8c0d3', stroke: '#b04a74', deep: '#cb5f8a', check: 'rgba(245,139,176,.1)', glow: 'rgba(190,80,120,.2)', accentL: '#ffb3cb', tape: 'rgba(245,139,176,.75)' },
     btn: 'linear-gradient(180deg,#ffb3cb,#f58bb0)', btnInk: '#45102a', btnDeep: '#c65c86',
-    hero: 'radial-gradient(circle,rgba(255,255,255,.75) 3px,transparent 3.5px) 0 0/30px 30px,linear-gradient(135deg,#ffb3cb,#ffd9e4)',
-    tick: ['repeating-linear-gradient(90deg,#ffd3e0 0 18px,#ffeaf1 18px 36px)', '#4f1430'],
+    hero: 'linear-gradient(180deg,#ff9db5 0%,#ffc2bd 48%,#ffe0c8 100%)',
+    tick: ['linear-gradient(90deg,#ffd3e0,#ffeaf1,#ffd3e0)', '#4f1430'],
     lights: ['#f58bb0', '#ffffff', '#ff6f91', '#ffc9da'], balls: ['#f58bb0', '#ffffff', '#ff6f91'], shape: 'heart',
-    mark: 'heart', deco: ['f-letter', 's-heart', 's-ribbon'], fall: 'valentine'
+    mark: 'heart', deco: ['f-letter', 's-heart', 's-ribbon'], fall: 'off',
+    scene: { kind: 'couple', place: 'sunset', disc: 'radial-gradient(circle,#fff6dc 0 52%,#ffe9c4 100%)', look: { dress: '#f2688f', trim: '#ffffff', dots: '#ffd3de', bow: '#ffffff', top: '#fff4e6', stripe: '#7fb6d8', pants: '#5f7fb0', shoe1: '#d8436c', hair1: '#6b3a2c', hair2: '#3f2a2a', heart: '#e8486f', heart2: '#ff8fab' } }
   },
   valrose: {
-    name: 'Red Roses', desc: 'Deep rose red on warm ivory, like a romantic bouquet.', season: 'valentine',
+    name: 'Red Roses', desc: 'Date night under a big moon, with rose bushes on both sides.', season: 'valentine',
     c: { bg: '#fdf6f3', paper: '#ffffff', ink: '#43101a', muted: '#74434b', accent: '#c0283f', onAccent: '#ffffff', soft: '#f9e0e0', line: '#efc4c6', stroke: '#962035', deep: '#8a1a2e', check: 'rgba(192,40,63,.06)', glow: 'rgba(130,20,40,.18)', accentL: '#dc5468', tape: 'rgba(240,170,175,.85)' },
     btn: 'linear-gradient(180deg,#d8455b,#b8243a)', btnInk: '#ffffff', btnDeep: '#7d1527',
-    hero: 'radial-gradient(circle,rgba(255,200,205,.3) 2px,transparent 2.5px) 0 0/26px 26px,linear-gradient(135deg,#a81d34,#6f1024)',
-    tick: ['radial-gradient(circle,rgba(255,220,225,.3) 2px,transparent 2.5px) 0 0/22px 22px,#a81d34', '#fff6f4'],
+    hero: 'linear-gradient(180deg,#3d0a1c 0%,#7a1630 60%,#a82a42 100%)',
+    tick: ['linear-gradient(90deg,#8f1a30,#b3263e,#8f1a30)', '#fff6f4'],
     lights: ['#e23b55', '#ffb3bf', '#ffffff', '#e9bd6c'], balls: ['#e8556b', '#ffc9d0', '#ffffff'], shape: 'heart',
-    mark: 'rose', deco: ['f-rose', 'f-letter', 'f-rose'], fall: 'valentine'
+    mark: 'rose', deco: ['f-rose', 'f-letter', 'f-rose'], fall: 'off',
+    scene: { kind: 'couple', place: 'roses', disc: 'radial-gradient(circle at 42% 40%,#fff8e8 0 45%,#ffe3c2 100%)', look: { dress: '#c8283f', trim: '#ffe9e2', dots: '', bow: '#c8283f', top: '#3d4668', stripe: '', pants: '#2d3048', shoe1: '#7a1630', hair1: '#2f1d22', hair2: '#4a2c24', heart: '#e0445c', heart2: '#f0798a' } }
   },
   valletter: {
-    name: 'Love Letter', desc: 'Cream paper, lavender and airmail stripes. Sweet and vintage.', season: 'valentine',
+    name: 'Love Letter', desc: 'Above the lavender clouds, with love letters flying by.', season: 'valentine',
     c: { bg: '#fcf7f4', paper: '#fffefb', ink: '#3f2440', muted: '#6d5170', accent: '#d9b3e6', onAccent: '#3f2440', soft: '#f3e6f5', line: '#e3cde8', stroke: '#875a94', deep: '#a274b0', check: 'rgba(217,179,230,.12)', glow: 'rgba(110,70,120,.16)', accentL: '#ead0f2', tape: 'rgba(240,139,160,.75)' },
     btn: 'linear-gradient(180deg,#ecd3f4,#d9b3e6)', btnInk: '#3f2440', btnDeep: '#a274b0',
-    hero: 'repeating-linear-gradient(-45deg,#ee8aa0 0 14px,#fffaf5 14px 28px,#b48fd0 28px 42px,#fffaf5 42px 56px)',
+    hero: 'linear-gradient(180deg,#a98fd0 0%,#cfb3e2 50%,#f3d3e0 100%)',
     tick: ['linear-gradient(90deg,#f0dcf5,#ffe1e8,#f0dcf5)', '#3f2440'],
     lights: ['#d9b3e6', '#ee8aa0', '#ffffff', '#f9d9a8'], balls: ['#d9b3e6', '#ee8aa0', '#ffffff'], shape: 'heart',
-    mark: 'letter', deco: ['f-letter', 'f-rose', 's-heart'], fall: 'valentine'
+    mark: 'letter', deco: ['f-letter', 'f-rose', 's-heart'], fall: 'off',
+    scene: { kind: 'couple', place: 'letters', disc: 'radial-gradient(circle,#fffaf0 0 50%,#fdeedd 100%)', look: { dress: '#b58ad0', trim: '#fffaf3', dots: '#e9d5f2', bow: '#e8607f', top: '#e88a9c', stripe: '#fff0ee', pants: '#6a5a8c', shoe1: '#7a5596', hair1: '#8a5236', hair2: '#33262e', heart: '#e8607f', heart2: '#ffffff' } }
   }
 };
 /* One entry per season: its name in admin, the short greeting on the theme cards, a good "turn off by itself" day

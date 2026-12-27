@@ -286,6 +286,7 @@ textarea.field{min-height:90px;resize:vertical}
 @media(max-width:700px){.cgrid{grid-template-columns:minmax(0,1fr)}.savebar{border-radius:20px}}
 .bdz{border:0;margin:0;padding:0}
 /* Seasonal themes */
+.thm-hero:has(svg){padding-top:46px;position:relative}.thm-fire{position:absolute;left:0;top:0;width:100%;height:46px;fill:none}.thm-pair{position:absolute;left:50%;top:2px;width:62px;transform:translateX(-50%);z-index:1}.thm-pair+.thm-card{padding-top:18px}.thm-pair .up{opacity:0}
 .thsea{grid-column:1/-1;margin:8px 0 0}
 .thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
 .thc{position:relative;cursor:pointer}
@@ -815,7 +816,7 @@ textarea.field{min-height:90px;resize:vertical}
 
   <section class="panel" id="p-theme" role="tabpanel" aria-labelledby="t-theme" hidden>
     <form class="setcard paper" id="thForm" novalidate style="max-width:980px">
-      <div><h2>🎨 Seasonal themes</h2><p class="hint" style="margin:0">Pick a Christmas, New Year or Valentine's look for your whole website. Each one is a complete set: website colors, buttons, a big holiday banner on Home, the moving banner, twinkling lights under the menu, little icons beside the titles, and falling drawings. Turn it off anytime and your website goes back to normal.</p></div>
+      <div><h2>🎨 Seasonal themes</h2><p class="hint" style="margin:0">Pick a Christmas, New Year or Valentine's look for your whole website. Each one is a complete set: website colors, buttons, a big holiday banner on Home, the moving banner, twinkling lights under the menu, little icons beside the titles, and falling snow. New Year themes have moving fireworks, and Valentine's themes have a cute couple sitting on the banner. Turn it off anytime and your website goes back to normal.</p></div>
       <div class="thstate" id="thState"><label class="chk" style="min-height:0"><input type="checkbox" id="thOn"> Turn on the seasonal theme</label><span class="hint" id="thStateText" style="margin:0"></span></div>
       <fieldset class="bdz"><legend class="lbl">Choose a theme</legend><div class="thgrid" id="thGrid"></div></fieldset>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn ghost" id="thPrevBtn" href="index.html?theme=classic" target="_blank" rel="noopener">👀 Preview this theme on my website</a><span class="hint" style="margin:0">Opens your website with this theme so you can look around. Only you see it, until you save with the theme turned on.</span></div>
@@ -834,7 +835,7 @@ textarea.field{min-height:90px;resize:vertical}
       <div id="thCustomWrap" hidden><label class="lbl" for="thCustom">Link</label><input class="field" id="thCustom" type="url" placeholder="https://…"></div>
       <h3 style="margin-top:6px">Extras</h3>
       <label class="chk"><input type="checkbox" id="thTick"> The moving banner uses the theme colors</label>
-      <label class="chk"><input type="checkbox" id="thSnow"> Falling drawings that match the theme (only for visitors who haven't picked their own in Customize)</label>
+      <label class="chk"><input type="checkbox" id="thSnow"> Falling snow and drawings, for Christmas themes (only for visitors who haven't picked their own in Customize)</label>
       <div style="max-width:320px"><label class="lbl" for="thUntil">Turn the theme off by itself on (optional)</label><input class="field" id="thUntil" type="date"><p class="hint">Example: <span id="thUntilEx">January 7</span>. After this day your website goes back to normal colors by itself. Leave empty to keep it on until you turn it off.</p></div>
       <div><button class="btn" type="submit">Save theme</button></div>
     </form>
@@ -1148,7 +1149,8 @@ textarea.field{min-height:90px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="supabase-config.js"></script>
-<script src="printella-data.js?v=20261227season"></script>
+<script src="printella-data.js?v=20261228scene"></script>
+<script src="printella-scenes.js?v=20261228a"></script>
 <script src="printella-email.js?v=20261209b"></script>
 <script>
 (async()=>{
@@ -2746,7 +2748,7 @@ $('l-fcats').addEventListener('click',async e=>{
 
 /* ---- Seasonal themes ---- */
 {const st=document.createElement('style');st.textContent=Object.keys(P.XMAS_THEMES).map(id=>P.themeCss(id,'.thc-'+id)).join('\n');document.head.appendChild(st)}
-$('thGrid').innerHTML=Object.entries(P.THEME_SEASONS).map(([sid,se])=>`<h3 class="thsea">${se.icon} ${esc(se.name)}</h3>`+Object.entries(P.XMAS_THEMES).filter(([id])=>P.themeSeason(id)===sid).map(([id,t])=>`<label class="thc thc-${id}"><input type="radio" name="xtheme" value="${id}"><span class="thbox"><span class="thm" aria-hidden="true"><span class="thm-top"><i></i>Printella</span><span class="thm-lights">${t.lights.concat(t.lights,t.lights).slice(0,10).map(c=>`<b style="background:${c};box-shadow:0 0 4px ${c}"></b>`).join('')}</span><span class="thm-hero"><span class="thm-card"><b>${esc(se.hi)}</b><em class="thm-btn">See templates</em></span></span><span class="thm-body"><i></i><i></i><i></i></span></span><span class="thname">${esc(t.name)}</span><small>${esc(t.desc)}</small></span></label>`).join('')).join('');
+$('thGrid').innerHTML=Object.entries(P.THEME_SEASONS).map(([sid,se])=>`<h3 class="thsea">${se.icon} ${esc(se.name)}</h3>`+Object.entries(P.XMAS_THEMES).filter(([id])=>P.themeSeason(id)===sid).map(([id,t])=>`<label class="thc thc-${id}"><input type="radio" name="xtheme" value="${id}"><span class="thbox"><span class="thm" aria-hidden="true"><span class="thm-top"><i></i>Printella</span><span class="thm-lights">${t.lights.concat(t.lights,t.lights).slice(0,10).map(c=>`<b style="background:${c};box-shadow:0 0 4px ${c}"></b>`).join('')}</span><span class="thm-hero">${window.PrintellaScenes?PrintellaScenes.thumb(t):''}<span class="thm-card"><b>${esc(se.hi)}</b><em class="thm-btn">See templates</em></span></span><span class="thm-body"><i></i><i></i><i></i></span></span><span class="thname">${esc(t.name)}</span><small>${esc(t.desc)}</small></span></label>`).join('')).join('');
 /* Banner words for each season while editing, so switching seasons back and forth never loses what was typed. */
 let thSeason='christmas',thWords={};
 const thHeroIds={tag:'thTag',title:'thTitle',text:'thText',btnText:'thBtn'};
@@ -2755,6 +2757,7 @@ function thSwapWords(){
   const now={},w=thWords[next]||P.THEME_SEASONS[next].hero;
   for(const k in thHeroIds){now[k]=$(thHeroIds[k]).value;$(thHeroIds[k]).value=w[k]||''}
   thWords[thSeason]=now;thSeason=next;
+  if(P.XMAS_THEMES[thSel()].scene)$('thHeroShow').checked=true; /* the fireworks and the couple live on the banner */
 }
 const thSel=()=>(document.querySelector('input[name=xtheme]:checked')||{}).value||'classic';
 function thStatus(){
