@@ -2502,7 +2502,8 @@ function renderXHero(){
   const box=$('xHero'),th=settings.theme||{},seas=Printella.themeSeason(themeId),
     /* Previewing a theme from another season: show that season's own words, not the saved ones. */
     h=thPreview&&themeId&&seas!==Printella.themeSeason(th.id)?Object.assign({show:true},Printella.THEME_SEASONS[seas].hero):Object.assign({},DEFAULT_SETTINGS.theme.hero,th.hero||{});
-  const show=!!themeId&&h.show!==false;box.hidden=!show;if(!show)return;
+  /* A preview always shows the fireworks or the couple, even while the banner is switched off. */
+  const show=!!themeId&&(h.show!==false||!!(thPreview&&TH[themeId].scene));box.hidden=!show;if(!show)return;
   const t=TH[themeId];
   $('xhTag').textContent=h.tag||'';$('xhTag').hidden=!h.tag;
   $('xhTitle').textContent=h.title||Printella.THEME_SEASONS[seas].hi;
